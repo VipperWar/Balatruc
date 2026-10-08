@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 38fd584a37c4f9a469fd2b52c1b3e160
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358274
+  packageName: 'CraftCards: Ultimate Card Framework & VFX'
+  packageVersion: 1.2.0
+  assetPath: Assets/Ace Horizon Studios/CraftCards/ScriptableObjects/Cards/Card_Warrior.asset
+  uploadId: 984192

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70bff511bb5fee3479e280e4e5ea2539, type: 3}
+  m_Name: Legendary
+  m_EditorClassIdentifier: 
+  rarityName: Legendary
+  frameTint: {r: 0.2117647, g: 1, b: 0.98186535, a: 1}
+  frameOverride: {fileID: 0}
+  backgroundOverride: {fileID: 1112102070, guid: 2067738bee4a0b845858663b910abace, type: 3}
+  backgroundTint: {r: 0.41099128, g: 0.15686277, b: 0.4509804, a: 1}
+  fontOverride: {fileID: 0}
+  nameColor: {r: 1, g: 1, b: 1, a: 1}
+  isHolographic: 1
+  holoTexture: {fileID: 2800000, guid: ce0887b8fd8240d4693af214b2b22d21, type: 3}
+  blendMode: 0
+  animationType: 2
+  speed: 1
+  tiling: {x: 1, y: 1}
+  rainbowMode: 1
+  minAlpha: 0.5
+  maxAlpha: 0.8
+  brightness: 1.5
+  enableScanlines: 1
+  scanlineDensity: 25
+  scanlineSpeed: 0.5
+  enableRimLight: 1
+  rimStrength: 0.3
+  distortionAmount: 0.1

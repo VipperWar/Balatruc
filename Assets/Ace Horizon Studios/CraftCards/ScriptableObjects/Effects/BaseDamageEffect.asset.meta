@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: f445846d15b4bca41a5f3acf74ab5d50
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358274
+  packageName: 'CraftCards: Ultimate Card Framework & VFX'
+  packageVersion: 1.2.0
+  assetPath: Assets/Ace Horizon Studios/CraftCards/ScriptableObjects/Effects/BaseDamageEffect.asset
+  uploadId: 984192

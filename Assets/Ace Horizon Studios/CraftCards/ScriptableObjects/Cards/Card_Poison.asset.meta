@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 1fd1c0cbd27301e488d6954ccfb95728
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358274
+  packageName: 'CraftCards: Ultimate Card Framework & VFX'
+  packageVersion: 1.2.0
+  assetPath: Assets/Ace Horizon Studios/CraftCards/ScriptableObjects/Cards/Card_Poison.asset
+  uploadId: 984192

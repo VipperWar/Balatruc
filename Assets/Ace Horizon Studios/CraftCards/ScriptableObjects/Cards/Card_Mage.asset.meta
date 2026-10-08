@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: f6c71ef26cf9c864485cce6f1694adc3
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358274
+  packageName: 'CraftCards: Ultimate Card Framework & VFX'
+  packageVersion: 1.2.0
+  assetPath: Assets/Ace Horizon Studios/CraftCards/ScriptableObjects/Cards/Card_Mage.asset
+  uploadId: 984192

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 0233ced6cb0d6b34cb6bcf3d601bdcfe
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358274
+  packageName: 'CraftCards: Ultimate Card Framework & VFX'
+  packageVersion: 1.2.0
+  assetPath: Assets/Ace Horizon Studios/CraftCards/ScriptableObjects/Rarities/Legendary.asset
+  uploadId: 984192

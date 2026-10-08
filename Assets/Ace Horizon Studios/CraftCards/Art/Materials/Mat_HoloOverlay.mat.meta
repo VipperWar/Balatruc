@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: a3668e7d746f60f489c5615c6d6e2beb
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358274
+  packageName: 'CraftCards: Ultimate Card Framework & VFX'
+  packageVersion: 1.2.0
+  assetPath: Assets/Ace Horizon Studios/CraftCards/Art/Materials/Mat_HoloOverlay.mat
+  uploadId: 984192

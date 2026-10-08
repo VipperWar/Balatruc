@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 048f286cf39dd044794996cf0f9b6557
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358274
+  packageName: 'CraftCards: Ultimate Card Framework & VFX'
+  packageVersion: 1.2.0
+  assetPath: Assets/Ace Horizon Studios/CraftCards/Art/Shaders/HoloOverlay.shader
+  uploadId: 984192

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: Card_Mage
+  m_EditorClassIdentifier: 
+  id: Mage
+  cardName: Mage
+  rarity: {fileID: 11400000, guid: 35c0ef1af96dbd7499155e5b6acd50d0, type: 2}
+  description: Master of the arcane winds.
+  illustration: {fileID: 21300000, guid: cde6bde36f002f24ba18f143331c9643, type: 3}
+  isFullArt: 0
+  baseFrame: {fileID: 21300000, guid: 5cbe4c936665a3b4ebf7bdb63b7fa25a, type: 3}
+  useRarityTintColor: 1
+  backgroundColor: {r: 0.09976861, g: 0.3584906, b: 0.22034615, a: 1}
+  gemColor: {r: 1, g: 0.47267404, b: 0.0039215684, a: 1}
+  gemIcon: {fileID: 21300000, guid: a3aa97d1dabab93449d4c31b2351142b, type: 3}
+  stats:
+  - statName: ATK
+    value: 500
+    icon: {fileID: 21300000, guid: 1ed5cced957934c49af170953f6962ca, type: 3}
+  - statName: DEF
+    value: 100
+    icon: {fileID: 21300000, guid: bc16c51a367a2f44dad83506680848c4, type: 3}

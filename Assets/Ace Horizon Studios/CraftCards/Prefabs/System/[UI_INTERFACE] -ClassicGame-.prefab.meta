@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: f3b30aed162cb15408f66f193f1fe996
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358274
+  packageName: 'CraftCards: Ultimate Card Framework & VFX'
+  packageVersion: 1.2.0
+  assetPath: Assets/Ace Horizon Studios/CraftCards/Prefabs/System/[UI_INTERFACE]
+    -ClassicGame-.prefab
+  uploadId: 984192

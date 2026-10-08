@@ -169,3 +169,32 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# ==========================================
+# Cross-platform text normalization
+# Windows / Linux / macOS
+# ==========================================
+
+# Detectar automaticamente archivos de texto
+* text=auto
+
+# Codigo fuente
+*.cs text eol=lf
+*.cginc text eol=lf
+*.compute text eol=lf
+*.hlsl text eol=lf
+*.raytrace text eol=lf
+*.shader text eol=lf
+
+# Otros archivos de texto
+*.md text eol=lf
+*.txt text eol=lf
+*.xml text eol=lf
+*.json text eol=lf
+*.uxml text eol=lf
+*.uss text eol=lf
+*.tss text eol=lf
+
+# Configuracion de Git
+.gitattributes text eol=lf
+.gitignore text eol=lf

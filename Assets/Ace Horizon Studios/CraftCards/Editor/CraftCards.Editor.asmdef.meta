@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 5767d6b2be1a84f4b8f88049de8013e2
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358274
+  packageName: 'CraftCards: Ultimate Card Framework & VFX'
+  packageVersion: 1.2.0
+  assetPath: Assets/Ace Horizon Studios/CraftCards/Editor/CraftCards.Editor.asmdef
+  uploadId: 984192

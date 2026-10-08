@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: Card_Warrior
+  m_EditorClassIdentifier: 
+  id: Warrior
+  cardName: Warrior
+  rarity: {fileID: 11400000, guid: 11b1ac5aa38e08948b8909ae8950b05b, type: 2}
+  description: A brave 8-bit warrior.
+  illustration: {fileID: 21300000, guid: 0f08f1a93379de94e9cf08f1edd21b78, type: 3}
+  isFullArt: 0
+  baseFrame: {fileID: 21300000, guid: 5cbe4c936665a3b4ebf7bdb63b7fa25a, type: 3}
+  useRarityTintColor: 1
+  backgroundColor: {r: 0.09976861, g: 0.3584906, b: 0.22034615, a: 1}
+  gemColor: {r: 0.090196066, g: 0.77254903, b: 0.69758576, a: 1}
+  gemIcon: {fileID: 21300000, guid: 1ed5cced957934c49af170953f6962ca, type: 3}
+  stats:
+  - statName: ATK
+    value: 300
+    icon: {fileID: 21300000, guid: 1ed5cced957934c49af170953f6962ca, type: 3}
+  - statName: DEF
+    value: 300
+    icon: {fileID: 21300000, guid: bc16c51a367a2f44dad83506680848c4, type: 3}

@@ -1,0 +1,13 @@
+{
+  "name": "com.acehorizonstudios.craftcards",
+  "version": "1.2.0",
+  "displayName": "CraftCards: Ultimate Card Framework",
+  "description": "A professional framework for creating card games, roguelike deckbuilders, and holographic VFX.",
+  "unity": "2021.3",
+  "author": {
+    "name": "Ace Horizon Studios",
+    "email": "acehorizonstudios@gmail.com",
+    "url": "https://www.acehorizonstudio.com"
+  },
+  "dependencies": {}
+}
