@@ -6,8 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
+    path: Assets/_Balatruc/Scenes/Boot.unity
+    guid: f42842f3ed11f1f489a5cea01ea8c37f
+  - enabled: 1
+    path: Assets/_Balatruc/Scenes/MainMenu.unity
+    guid: d1c6bd31f77cb12409f4cd267c45340c
+  - enabled: 1
+    path: Assets/_Balatruc/Scenes/Map.unity
+    guid: b797fac8b53d8df46bc54fda4e7a5047
+  - enabled: 1
+    path: Assets/_Balatruc/Scenes/Combat.unity
+    guid: 871a96e8be0a3354a89f16e4b4e627bd
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
