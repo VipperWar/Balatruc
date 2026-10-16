@@ -1,0 +1,20 @@
+{
+    "name": "Balatruc.Editor",
+    "rootNamespace": "Balatruc.EditorTools",
+    "references": [
+        "Balatruc.Core",
+        "Balatruc.Data",
+        "Balatruc.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
