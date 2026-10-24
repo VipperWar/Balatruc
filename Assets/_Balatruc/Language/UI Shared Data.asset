@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 9e2a37426ec07fb46ba9368e51cc44bf
+  m_Entries:
+  - m_Id: 10001
+    m_Key: interact.default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10002
+    m_Key: menu.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10003
+    m_Key: menu.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10004
+    m_Key: menu.item.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10005
+    m_Key: menu.item.deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10006
+    m_Key: menu.item.options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10007
+    m_Key: map.exit.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10008
+    m_Key: map.boss.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10009
+    m_Key: map.boss.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10010
+    m_Key: map.exit.pending.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10011
+    m_Key: map.exit.pending.many
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10012
+    m_Key: map.exit.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10013
+    m_Key: map.exit.stay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10014
+    m_Key: ui.dialog.ok
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 1007179414138519768
+  references:
+    version: 2
+    RefIds:
+    - rid: 1007179414138519768
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1792156445723

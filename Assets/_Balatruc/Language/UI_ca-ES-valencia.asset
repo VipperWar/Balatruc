@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_ca-ES-valencia
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ca-ES-valencia
+  m_SharedData: {fileID: 11400000, guid: 9e2a37426ec07fb46ba9368e51cc44bf, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 10001
+    m_Localized: "Interactuar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10002
+    m_Localized: "Fes clic en la pantalla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10003
+    m_Localized: "Selecciona el port\u00e0til per a iniciar partida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10004
+    m_Localized: "Iniciar partida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10005
+    m_Localized: "Crear baralla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10006
+    m_Localized: "Opcions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10007
+    m_Localized: "Baixar al pis seg\u00fcent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10008
+    m_Localized: "Desafiar el cap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10009
+    m_Localized: "Ac\u00ed anir\u00e0 el duel contra el cap (pendent de la taula de Truc)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10010
+    m_Localized: "Queda 1 sala sense visitar. Si baixes, no podr\u00e0s tornar a este pis."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10011
+    m_Localized: "Queden {0} sales sense visitar. Si baixes, no podr\u00e0s tornar a este pis."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10012
+    m_Localized: "Baixar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10013
+    m_Localized: "Quedar-me"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10014
+    m_Localized: "D'acord"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

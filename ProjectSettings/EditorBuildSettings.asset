@@ -18,5 +18,7 @@ EditorBuildSettings:
     path: Assets/_Balatruc/Scenes/Combat.unity
     guid: 871a96e8be0a3354a89f16e4b4e627bd
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: df819edede26808448f37f41d589ad9d, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: 519f4cb941cd47442978028150681061, type: 2}
   m_UseUCBPForAssetBundles: 0
