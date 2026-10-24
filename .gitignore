@@ -115,3 +115,8 @@ InitTestScene*.unity*
 
 # Configuración local del editor
 .vscode/
+
+# Herramienta de consola del generador de mapas (fuera de Assets): su .csproj sí se sube
+!/Tools/MapConsole/MapConsole.csproj
+/Tools/**/bin/
+/Tools/**/obj/

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Prueba del generador de pisos SIN abrir Unity.
+    Compila el mismo código de Core (Core no usa UnityEngine), así que lo que sale aquí es lo que sale en el juego.
+    Uso: dotnet run, con las opciones descritas en Program.cs
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Balatruc.Tools.MapConsole</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Assets/_Balatruc/Code/Core/Map/*.cs" />
+    <Compile Include="../../Assets/_Balatruc/Code/Core/Common/SeededRng.cs" />
+  </ItemGroup>
+
+</Project>

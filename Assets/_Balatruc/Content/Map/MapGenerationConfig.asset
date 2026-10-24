@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfbb5c9f8f53ba343ac431dc543e149b, type: 3}
+  m_Name: MapGenerationConfig
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.MapGenerationConfig
+  settings:
+    minRooms: 6
+    baseRooms: 6
+    roomsPerFloor: 2
+    randomExtraRooms: 1
+    maxRooms: 8
+    roomsPerBranch: 4
+    branchChance: 0.75
+    longBranchChance: 0.35
+    deadEndsMin: 1
+    deadEndsMinLarge: 2
+    largeFloorRooms: 8
+    secretChance: 0.05
+    secretMinRooms: 8
+    secretMinNeighbors: 2
+    rules:
+    - type: 1
+      min: 2
+      max: -1
+      weight: 30
+      repeatWeight: 30
+      fullMaxFromRooms: 0
+      extraCopiesAreSecret: 0
+      preferDeadEnd: 0
+      controlPresence: 0
+      presenceChance: 0
+    - type: 4
+      min: 1
+      max: 1
+      weight: 70
+      repeatWeight: 0
+      fullMaxFromRooms: 0
+      extraCopiesAreSecret: 0
+      preferDeadEnd: 1
+      controlPresence: 0
+      presenceChance: 0
+    - type: 3
+      min: 0
+      max: 1
+      weight: 20
+      repeatWeight: 0
+      fullMaxFromRooms: 0
+      extraCopiesAreSecret: 0
+      preferDeadEnd: 1
+      controlPresence: 1
+      presenceChance: 0.99
+    - type: 2
+      min: 0
+      max: 2
+      weight: 25
+      repeatWeight: 0
+      fullMaxFromRooms: 8
+      extraCopiesAreSecret: 1
+      preferDeadEnd: 0
+      controlPresence: 0
+      presenceChance: 0
+    maxAttempts: 50
