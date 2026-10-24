@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Localization;
 
 namespace Balatruc.MainMenu
 {
@@ -8,6 +9,9 @@ namespace Balatruc.MainMenu
     {
         [Tooltip("Vacio = nombre del objeto sin \"_lowpoly\". Menu ⋮ > \"Nombre automatico\" lo rellena")]
         [SerializeField] private string displayName;
+
+        [Tooltip("Texto localizado (tabla UI). Si esta vacio, se usa Display Name.")]
+        [SerializeField] private LocalizedString label;
 
         [SerializeField] private bool useHighlight = true;
 
@@ -23,8 +27,12 @@ namespace Balatruc.MainMenu
 
         private Renderer rend;
         private MaterialPropertyBlock block;
+        private string localizedLabel;
 
-        public string DisplayName => string.IsNullOrEmpty(displayName) ? name.Replace("_lowpoly", "") : displayName;
+        // Primero el texto localizado; si no hay (o aun no ha cargado), displayName o el nombre del objeto.
+        public string DisplayName =>
+            !string.IsNullOrEmpty(localizedLabel) ? localizedLabel :
+            string.IsNullOrEmpty(displayName) ? name.Replace("_lowpoly", "") : displayName;
 
         void Awake()
         {
@@ -33,6 +41,18 @@ namespace Balatruc.MainMenu
 
             if (!TryGetComponent<Collider>(out _)) gameObject.AddComponent<MeshCollider>();
         }
+
+        void OnEnable()
+        {
+            if (label != null && !label.IsEmpty) label.StringChanged += OnLabelChanged;
+        }
+
+        void OnDisable()
+        {
+            if (label != null) label.StringChanged -= OnLabelChanged;
+        }
+
+        private void OnLabelChanged(string value) => localizedLabel = value;
 
         public void HoverEnter()
         {

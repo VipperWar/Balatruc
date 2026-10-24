@@ -232,6 +232,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.MainMenu.InteractableObject
   displayName: Crear mazo
+  label:
+    m_TableReference:
+      m_TableCollectionName: GUID:9e2a37426ec07fb46ba9368e51cc44bf
+    m_TableEntryReference:
+      m_KeyId: 10005
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   useHighlight: 1
   highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
   onClick:
@@ -261,6 +270,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.MainMenu.InteractableObject
   displayName: Opciones
+  label:
+    m_TableReference:
+      m_TableCollectionName: GUID:9e2a37426ec07fb46ba9368e51cc44bf
+    m_TableEntryReference:
+      m_KeyId: 10006
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   useHighlight: 1
   highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
   onClick:
@@ -290,6 +308,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.MainMenu.InteractableObject
   displayName: Iniciar partida
+  label:
+    m_TableReference:
+      m_TableCollectionName: GUID:9e2a37426ec07fb46ba9368e51cc44bf
+    m_TableEntryReference:
+      m_KeyId: 10004
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   useHighlight: 1
   highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
   onClick:

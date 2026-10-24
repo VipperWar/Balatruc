@@ -1,107 +1,162 @@
 using System.Collections;
+using Balatruc.Run;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Localization;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Balatruc.MainMenu
 {
-    // Flujo del menu principal: "Haz clic en la pantalla" -> menu activo -> etiqueta al pasar el raton.
-    public class MainMenuController : MonoBehaviour
+    /// <summary>
+    /// Flujo del menú principal: «Haz clic en la pantalla» → menú activo (etiqueta al pasar el ratón) → Iniciar partida.
+    /// Los textos salen de la tabla de localización UI y se actualizan solos si cambia el idioma.
+    /// Con Boot cargado, la partida la empieza el Bootstrapper (genera el mapa y carga Map en aditivo).
+    /// </summary>
+    public sealed class MainMenuController : MonoBehaviour
     {
+        private enum State { Intro, Menu, Starting }
+
         [Header("Referencias")]
-        [Tooltip("Arrastra aqui la Main Camera (la que tiene RoomRaycaster)")]
+        [Tooltip("La Main Camera (la que tiene RoomRaycaster).")]
         [SerializeField] private RoomRaycaster raycaster;
         [SerializeField] private Text hintText;
         [SerializeField] private Text hoverLabel;
 
-        [Header("Textos")]
-        [SerializeField] private string introMessage = "Haz clic en la pantalla";
-        [SerializeField] private string menuMessage = "Selecciona el laptop para iniciar partida";
+        [Header("Textos (tabla UI)")]
+        [SerializeField] private LocalizedString introText = new LocalizedString("UI", "menu.intro");
+        [SerializeField] private LocalizedString menuText = new LocalizedString("UI", "menu.hint");
         [SerializeField] private Vector2 labelOffset = new Vector2(24f, -24f);
 
-        [Header("Partida")]
-        [Tooltip("Nombre exacto de la escena (debe estar en Build Profiles)")]
-        [SerializeField] private string gameScene;
+        [Header("Solo para pruebas sin Boot")]
+        [Tooltip("Escena que se carga al iniciar partida si se abre MainMenu sin Boot. Con Boot se ignora.")]
+        [FormerlySerializedAs("gameScene")]
+        [SerializeField] private string fallbackScene;
 
-        private bool started;
+        private State state = State.Intro;
+        private LocalizedString shownHint;
 
-        void Awake()
+        private void Awake()
         {
             if (hintText == null || hoverLabel == null) CreateUI();
         }
 
-        void Start()
+        private void Start()
         {
             if (raycaster == null)
             {
-                Debug.LogError("MainMenuController: falta asignar el RoomRaycaster.", this);
+                Debug.LogError("[MainMenuController] Falta asignar el RoomRaycaster.", this);
                 enabled = false;
                 return;
             }
 
             raycaster.enabled = false;
             raycaster.HoverChanged += OnHoverChanged;
-            hintText.text = introMessage;
             hoverLabel.gameObject.SetActive(false);
+            ShowHint(introText);
         }
 
-        void OnDestroy()
+        private void OnDestroy()
         {
             if (raycaster != null) raycaster.HoverChanged -= OnHoverChanged;
+            ShowHint(null);
         }
 
-        void Update()
+        private void Update()
         {
-            if (Mouse.current == null) return;
+            var mouse = Mouse.current;
+            if (mouse == null) return;
 
-            if (!started)
+            switch (state)
             {
-                SetAlpha(hintText, 0.55f + 0.45f * Mathf.Sin(Time.time * 3f));
-                if (Mouse.current.leftButton.wasPressedThisFrame) StartCoroutine(EnterMenu());
+                case State.Intro:
+                    SetAlpha(hintText, 0.55f + 0.45f * Mathf.Sin(Time.time * 3f));
+                    if (mouse.leftButton.wasPressedThisFrame) StartCoroutine(EnterMenu());
+                    break;
+
+                case State.Menu:
+                    if (hoverLabel.gameObject.activeSelf)
+                        hoverLabel.rectTransform.position = mouse.position.ReadValue() + labelOffset;
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Asignado al On Click del portátil (prefab MainMenuRoom). No cambiar el nombre: lo referencia el prefab.
+        /// </summary>
+        public void StartGame()
+        {
+            if (state == State.Starting) return; // doble clic
+            state = State.Starting;
+            raycaster.enabled = false;
+            hoverLabel.gameObject.SetActive(false);
+
+            var boot = Bootstrapper.Instance;
+            if (boot != null)
+            {
+                boot.StartRun();
                 return;
             }
 
-            if (hoverLabel.gameObject.activeSelf)
-                hoverLabel.rectTransform.position = Mouse.current.position.ReadValue() + labelOffset;
+            // Sin Boot (MainMenu abierto suelo en el editor): no hay RunManager, así que solo se carga la escena.
+            if (string.IsNullOrEmpty(fallbackScene))
+            {
+                Debug.LogWarning("[MainMenuController] Sin Boot no se puede empezar una run. Dale a Play desde Boot " +
+                                 "(o rellena Fallback Scene para cargar una escena de prueba).", this);
+                state = State.Menu;
+                raycaster.enabled = true;
+                return;
+            }
+            SceneManager.LoadScene(fallbackScene);
         }
 
-        // Espera un frame para que el mismo clic no seleccione ya un objeto.
+        // Espera un fotograma para que el mismo clic no seleccione ya un objeto.
         private IEnumerator EnterMenu()
         {
-            started = true;
-            hintText.text = menuMessage;
+            state = State.Menu;
+            ShowHint(menuText);
             SetAlpha(hintText, 1f);
             yield return null;
             raycaster.enabled = true;
         }
 
-        private void OnHoverChanged(InteractableObject obj)
+        private void OnHoverChanged(InteractableObject target)
         {
-            hoverLabel.gameObject.SetActive(obj != null);
-            if (obj != null) hoverLabel.text = obj.DisplayName;
+            if (state != State.Menu) return;
+            hoverLabel.gameObject.SetActive(target != null);
+            if (target != null) hoverLabel.text = target.DisplayName;
         }
 
-        // Asignalo al On Click del laptop.
-        public void StartGame()
+        // Cambia el texto de la pista. StringChanged se dispara al suscribirse (si la tabla ya está cargada),
+        // al terminar de cargar y al cambiar de idioma.
+        private void ShowHint(LocalizedString text)
         {
-            if (string.IsNullOrEmpty(gameScene))
-            {
-                Debug.LogWarning("MainMenuController: no hay escena de partida asignada.");
-                return;
-            }
-            SceneManager.LoadScene(gameScene);
+            if (ReferenceEquals(text, shownHint)) return;
+            if (shownHint != null) shownHint.StringChanged -= OnHintChanged;
+            shownHint = text;
+            if (shownHint != null && !shownHint.IsEmpty) shownHint.StringChanged += OnHintChanged;
+        }
+
+        private void OnHintChanged(string value)
+        {
+            if (hintText != null) hintText.text = value;
         }
 
         private static void SetAlpha(Text text, float alpha)
         {
-            Color c = text.color;
-            c.a = alpha;
-            text.color = c;
+            var color = text.color;
+            color.a = alpha;
+            text.color = color;
         }
 
-        // Crea un Canvas con los dos textos. Usalo en el editor (menu ⋮ del componente) para poder editarlos luego a mano.
-        [ContextMenu("Crear UI del menu")]
+        // ------------------------------------------------------------------ UI por defecto
+
+        /// <summary>
+        /// Crea un Canvas con los dos textos. Úsalo en el editor (menú ⋮ del componente) para poder editarlos luego
+        /// a mano; en Play solo se crea si faltan.
+        /// </summary>
+        [ContextMenu("Crear UI del menú")]
         private void CreateUI()
         {
             if (hintText != null && hoverLabel != null) return;
@@ -114,14 +169,15 @@ namespace Balatruc.MainMenu
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            hintText = CreateText(canvasGo.transform, "Hint", 48, new Vector2(0.5f, 0f), new Vector2(0f, 90f), TextAnchor.MiddleCenter);
-            hoverLabel = CreateText(canvasGo.transform, "HoverLabel", 34, new Vector2(0f, 1f), Vector2.zero, TextAnchor.UpperLeft);
-            hintText.text = introMessage;
+            if (hintText == null)
+                hintText = CreateText(canvasGo.transform, "Hint", 48, new Vector2(0.5f, 0f), new Vector2(0f, 90f), TextAnchor.MiddleCenter);
+            if (hoverLabel == null)
+                hoverLabel = CreateText(canvasGo.transform, "HoverLabel", 34, new Vector2(0f, 1f), Vector2.zero, TextAnchor.UpperLeft);
 
 #if UNITY_EDITOR
             if (!Application.isPlaying)
             {
-                UnityEditor.Undo.RegisterCreatedObjectUndo(canvasGo, "Crear UI del menu");
+                UnityEditor.Undo.RegisterCreatedObjectUndo(canvasGo, "Crear UI del menú");
                 UnityEditor.EditorUtility.SetDirty(this);
             }
 #endif
@@ -132,10 +188,10 @@ namespace Balatruc.MainMenu
             var go = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(Outline));
             go.transform.SetParent(parent, false);
 
-            var rt = (RectTransform)go.transform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
-            rt.anchoredPosition = position;
-            rt.sizeDelta = new Vector2(1200f, 80f);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(1200f, 80f);
 
             var text = go.GetComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
