@@ -12,10 +12,12 @@ Casi todo el código son **esqueletos**: clases con su `/// <summary>` y un `// 
 
 | Funciona | Esqueleto |
 |---|---|
-| `Map/ChibiController` (moverse, correr con Shift, Animator `Speed`) | Todo `Core/` (reglas del Truc, IA, eventos) |
-| `MainMenu/*` (menú en una habitación 3D) | Todo `Data/` (ScriptableObjects) |
-| Escenas creadas y orden de build | `Run/`, `Combat/`, `Presentation/`, `DesignSystem/`, `Map/` salvo `ChibiController` |
-| | Tests: los 4 están en `Inconclusive` |
+| `Map/ChibiController` (moverse, correr con Shift, Animator `Speed`) | `Core/` salvo el mapa (reglas del Truc, IA, eventos) |
+| `MainMenu/*` (menú en una habitación 3D) | `Data/` salvo `MapGenerationConfig` y `RoomCatalog` |
+| **Mapa:** generación (`Core/Map/`), montaje, puertas y cámara (`Map/`), con greybox | `Combat/`, `Presentation/`, `DesignSystem/` |
+| `Core/Common/SeededRng`, `Run/SeedService`, `Run/Bootstrapper` (menú → run → mapa) | `Run/RunManager` y `RunState`: solo la parte del mapa; `SaveSystem` vacío |
+| Bajar de piso (`Map/FloorExit`) e interacción con E (`Map/Interactable`, `PlayerInteractor`) | Comportamiento de duelo, cofre, tienda y evento |
+| Escenas creadas y orden de build | Tests: los 4 de cartas en `Inconclusive`; `MapGeneratorTests` pasan |
 
 ## Capas de código
 
@@ -23,7 +25,7 @@ El código se divide en tres capas. **Las dependencias solo van hacia abajo**: G
 
 | Capa | Carpeta | Assembly | Qué contiene | Puede usar |
 |---|---|---|---|---|
-| **Core** | `Code/Core/` | `Balatruc.Core` | Reglas del Truc en C# puro: cartas, bazas, envit, truc, IA del NPC, eventos, RNG con semilla | Nada. Ni siquiera `UnityEngine`. |
+| **Core** | `Code/Core/` | `Balatruc.Core` | Reglas del Truc en C# puro: cartas, bazas, envit, truc, IA del NPC, eventos, generación del mapa, RNG con semilla | Nada. Ni siquiera `UnityEngine`. |
 | **Data** | `Code/Data/` | `Balatruc.Data` | ScriptableObjects de definición (cartas, objetos, NPCs, encuentros, botín) | Core, Unity |
 | **Game** | `Code/Run`, `Map`, `Combat`, `Presentation`, `DesignSystem`, `MainMenu` | `Balatruc.Game` | MonoBehaviours: run, mapa, combate, vista, menú | Core, Data, CraftCards, UI, TMP, Input System |
 
@@ -81,17 +83,46 @@ Reglas:
 
 La escena `Map` está casi vacía. El mapa se crea en dos pasos:
 
-1. **Datos:** al empezar la run, `MapGenerator` genera la lista de `RoomNode` (tipo, posición, conexiones) a partir de la semilla y la guarda en `RunState`.
-2. **Escena:** al cargar Map, `MapBuilder` lee `RunState` e instancia los prefabs de `Prefabs/Rooms/`.
+1. **Datos (Core):** al empezar la run y en cada piso, `RunManager` llama a `MapGenerator` con el rng del mapa (`SeedService.Create(RngSystem.Map, piso)`). Devuelve un `FloorMap` (lista de `RoomNode`: tipo, celda, conexiones, visitada/resuelta) que se guarda en `RunState`.
+2. **Escena (Game):** al cargar Map, `MapBuilder` lee `RunState` e instancia en cada celda una forma de sala de `RoomCatalog` y, dentro, el contenido de su tipo.
 
 Continuar una partida solo repite el paso 2.
+
+**Arranque de una run.** Boot carga MainMenu. Al elegir el portátil, `MainMenuController.StartGame` llama a `Bootstrapper.StartRun()`: `RunManager` genera el piso 0, se descarga MainMenu y se carga Map en aditivo. **Bajar de piso:** la sala Exit tiene un `FloorExit`; al pulsar E pide confirmación si quedan salas sin visitar (las secretas sin descubrir no cuentan), `RunManager.GoToNextFloor()` genera el siguiente y `MapBuilder` lo reconstruye con un fundido. En la sala Boss, el duelo contra el jefe está pendiente.
+
+**Interacción.** Todo lo que se usa con E hereda de `Interactable` (trigger = radio de interacción). `PlayerInteractor`, en el jugador, muestra el aviso y bloquea el movimiento mientras hay un `ConfirmDialog` abierto. Los avisos y diálogos se crean por código (`Presentation/Hud/`) hasta que haya diseño de UI.
+
+**Cómo es un piso.** De 6 a 8 salas: una ruta recta con callejones sin salida (tienda y tesoro van al fondo de un callejón). Cada conexión es una puerta North/South/East/West entre dos celdas pegadas. Los parámetros (tamaño, ramas, mínimos, máximos y pesos por tipo) están en el asset `Content/Map/MapGenerationConfig`.
+
+**Sin pasillos.** Al cruzar una puerta, `RoomNavigator` hace un fundido y deja al jugador en la puerta opuesta de la sala vecina, como en Isaac. Solo la sala actual está activa. La cámara es fija por sala (`RoomCamera`): ortográfica, 20° en X y mirando hacia North (el fondo). Oculta la pared South para que no tape al jugador: se vuelve invisible, pero sigue haciendo sombra y chocando.
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `MapGenerator`, `MapValidator`, `FloorMap`, `RoomNode`, `RoomType`, `Direction`, `GridPos` | Core (`Core/Map/`) | Generar y validar el piso. Sin Unity, con tests |
+| `MapGenerationSettings` / `MapGenerationConfig` | Core / Data | Parámetros del generador / asset que los guarda |
+| `RoomCatalog` | Data | Formas de sala, contenido por tipo y tamaño de celda (20 × 12 m) |
+| `MapBuilder` | Game | Instancia el piso; abre, tapia u oculta cada puerta |
+| `RoomController` | Game | Raíz del prefab de una forma de sala |
+| `RoomTransitionTrigger` | Game | Uno de los 4 huecos de puerta: pared, abierta u oculta (sala secreta) |
+| `RoomNavigator`, `RoomCamera` | Game | Cambio de sala por puerta y cámara por sala |
+| `MapDebugTool` | Game | Solo sandbox: genera un piso sin run, flechas para moverse, minimapa |
+
+**Prefabs de sala.** Pivote en el centro del suelo de la celda; mirando hacia +Z, North es la pared del fondo. La pared South se modela normal: la oculta `RoomCamera` (se detecta sola; si algo no debe ocultarse, rellena *Camera Side Renderers* a mano). Un hijo `RoomTransitionTrigger` por cada dirección que admita la forma. La misma forma sirve para cualquier tipo de sala: lo que cambia es el contenido.
+
+**Herramientas.**
+
+- *Balatruc > Mapa > Crear greybox de salas*: crea la sala gris de 4 puertas, el contenido de color por tipo, el catálogo y la configuración.
+- *Balatruc > Mapa > Crear prefab de jugador*: crea `Prefabs/Characters/<modelo>.prefab` con `CharacterController`, `ChibiController` (acciones Move y Sprint) y el Animator, a partir del FBX seleccionado (o del chibi).
+- *Balatruc > Mapa > Preparar escena abierta*: en Map o Sandbox_Map añade y enlaza `MapBuilder`, `RoomNavigator`, `RoomCamera`, el jugador con `PlayerInteractor` (si no hay uno) y, en las escenas `Sandbox_*`, `MapDebugTool`. En **Boot** añade `RunManager` (con la configuración del mapa) y `Bootstrapper`.
+- En Sandbox_Map, `MapDebugTool` crea su propio `RunManager` si no está Boot, así que el flujo es el mismo que en el juego.
+- `Tools/MapConsole/` (fuera de `Assets`): `dotnet run -- --semilla 42 --lineas` pinta los pisos y `dotnet run -- --validar 20000` saca estadísticas. Compila el mismo código de `Core/Map`.
 
 ## Dónde va cada cosa
 
 ```
 Assets/_Balatruc/
 ├── Code/          Scripts (ver capas)
-├── Content/       Assets de datos: CardDefinition, ItemDefinition, NpcDefinition, LootTable, DesignTokens...
+├── Content/       Assets de datos: CardDefinition, ItemDefinition, NpcDefinition, LootTable, DesignTokens, Map/...
 ├── Art/           Modelos .fbx, texturas, materiales, animaciones, shaders, VFX, fuentes
 ├── Audio/         Música y efectos
 ├── Prefabs/       Prefabs montados a partir del arte (FBX + componentes)
@@ -111,11 +142,13 @@ Assets/_Balatruc/
 - Los ScriptableObjects aparecen en *Assets > Create > Balatruc*.
 - Para campos polimórficos (por ejemplo, una lista de `ICardModifier`) usa `[SerializeReference]`.
 - Las acciones de editor sobre un componente van en `[ContextMenu]` (menú ⋮ del componente en el inspector).
+- **Textos visibles = tabla de localización `UI`** (`Language/`, idiomas es, en y ca-ES-valencia). En código, un campo `[SerializeField] LocalizedString` con valor por defecto (`new LocalizedString("UI", "map.exit.prompt")`) y suscripción a `StringChanged` para que cambie solo al cambiar de idioma. Claves con prefijo por zona: `menu.*`, `map.*`, `ui.*`, `interact.*`. Para textos con números, `{0}` y `GetLocalizedString(valor)` (no hace falta marcarlos como Smart).
 
 ## Tests
 
 - Abre *Window > General > Test Runner > EditMode*.
 - Los tests prueban **solo Core**. El asmdef de tests no referencia Data ni Game.
+- `MapGeneratorTests` comprueba el generador: 1000 semillas válidas, determinismo, jefe en el último piso y que se llega a todas las salas por puertas.
 - Escribe primero el test de la regla y después la lógica. Las reglas del Truc que faltan por decidir están al final del GDD.
 
 ## Problemas conocidos
@@ -128,5 +161,5 @@ Assets/_Balatruc/
 1. Haz `git pull` y abre el proyecto con Unity 6000.3.24f1.
 2. Para la lógica del Truc: implementa en `Code/Core/` y comprueba en el Test Runner.
 3. Para la mesa de juego: abre `Scenes/_Sandbox/Sandbox_Combat`.
-4. Para el mapa: abre `Scenes/_Sandbox/Sandbox_Map`.
+4. Para el mapa: abre `Scenes/_Sandbox/Sandbox_Map`, usa *Balatruc > Mapa > Preparar escena abierta* (la primera vez) y dale a Play.
 5. Trabaja en una rama y abre un Pull Request hacia `main`.
