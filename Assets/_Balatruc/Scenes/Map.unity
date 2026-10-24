@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 125752681}
   - component: {fileID: 125752680}
+  - component: {fileID: 125752682}
   m_Layer: 0
   m_Name: MapBuilder
   m_TagString: Untagged
@@ -148,6 +149,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d120438580a969e42b2c5821307348fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.MapBuilder
+  catalog: {fileID: 11400000, guid: 0d14a732838558441857f86d2b8c6b78, type: 2}
+  roomsParent: {fileID: 515800825}
+  navigator: {fileID: 125752682}
+  buildOnStart: 1
 --- !u!4 &125752681
 Transform:
   m_ObjectHideFlags: 0
@@ -163,6 +168,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &125752682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 125752679}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fcdd749bbb3c4a4ea78c12875eed8da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.RoomNavigator
+  builder: {fileID: 125752680}
+  player: {fileID: 666415505}
+  roomCamera: {fileID: 921215394}
+  fade: {fileID: 0}
+  createFadeIfMissing: 1
+  fadeDuration: 0.12
+  doorCooldown: 0.25
 --- !u!1 &515800824
 GameObject:
   m_ObjectHideFlags: 0
@@ -194,6 +218,76 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &666415504
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2566048258545015908, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_Name
+      value: Nino
+      objectReference: {fileID: 0}
+    - target: {fileID: 6313626710678540897, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_Radius
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6313626710678540897, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_Center.y
+      value: 0.76
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+--- !u!4 &666415505 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6891669972686750097, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+  m_PrefabInstance: {fileID: 666415504}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &739223872
 GameObject:
   m_ObjectHideFlags: 0
@@ -333,6 +427,7 @@ GameObject:
   - component: {fileID: 921215391}
   - component: {fileID: 921215390}
   - component: {fileID: 921215393}
+  - component: {fileID: 921215394}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -458,6 +553,25 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &921215394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921215389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b070c6056ab9c4542b8dfe3878e65e14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.RoomCamera
+  pitch: 20
+  distance: 30
+  orthographic: 1
+  visibleWidth: 0
+  margin: 1.1
+  offset: {x: 0, y: 1.5, z: 0}
+  hideCameraSideWall: 1
 --- !u!1 &2122088508
 GameObject:
   m_ObjectHideFlags: 0
@@ -498,3 +612,4 @@ SceneRoots:
   - {fileID: 125752681}
   - {fileID: 515800825}
   - {fileID: 2122088509}
+  - {fileID: 666415504}
