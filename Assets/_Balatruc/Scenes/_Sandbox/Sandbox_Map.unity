@@ -246,7 +246,7 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 29c314540a252ed43961b7e9f6553174, type: 2}
   builder: {fileID: 739223873}
   navigator: {fileID: 739223876}
-  seed: 1234
+  seed: 437740118
   floorsPerRun: 2
   showMinimap: 1
   minimapCell: 22
@@ -269,6 +269,7 @@ MonoBehaviour:
   createFadeIfMissing: 1
   fadeDuration: 0.12
   doorCooldown: 0.25
+  fallLimit: 5
 --- !u!1 &921215389
 GameObject:
   m_ObjectHideFlags: 0
