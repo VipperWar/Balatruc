@@ -120,3 +120,5 @@ InitTestScene*.unity*
 !/Tools/MapConsole/MapConsole.csproj
 /Tools/**/bin/
 /Tools/**/obj/
+.ProfilerCaptures/
+ProfilerCaptures/
