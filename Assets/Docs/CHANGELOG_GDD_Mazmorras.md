@@ -14,7 +14,7 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ## Steven Silva · lunes 26 de octubre de 2026
 
-**Segunda jugabilidad de mapa (salas y pasillos), regla de adyacencia, guardián del piso y mapa seguro nuevo**
+**Segunda jugabilidad de mapa (salas y pasillos), regla de adyacencia, guardián del piso, mapa seguro nuevo, guardar y continuar, menú de pausa, minimapa y opciones**
 
 > Incluye el trabajo del domingo 25/10. Recoge el cambio de enfoque acordado con Daniel el 25/10: pasar del modelo *Isaac* (puerta → sala) a uno tipo *Darkest Dungeon* (sala → pasillo → sala), **conservando las dos versiones**. Todo en `feature/steven`, **aún sin commit**.
 > ⚠️ Con las reglas nuevas activadas en `MapGenerationConfig`, **las semillas dan mapas distintos** a los de las entradas anteriores (también en el modo sala a sala).
@@ -24,7 +24,7 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | Tarea del GDD | Estado |
 |---|---|
 | Creación de movimiento en entorno 3D | ➕ **Segunda jugabilidad: salas y pasillos.** Se elige en el menú de opciones y convive con la de sala a sala |
-| Creación de piso como conjunto de mapas | 🔄 Reglas nuevas del grafo: regla de adyacencia, una sola puerta en entrada y salida, guardián del piso y mapa seguro nuevo |
+| Creación de piso como conjunto de mapas | 🔄 Reglas nuevas del grafo: regla de adyacencia, una sola puerta en entrada y salida, guardián del piso y mapa seguro nuevo. ➕ La expedición se guarda y se puede continuar |
 | Creación de los tipos de "salas" | ➕ Guardián (subjefe) en los pisos sin jefe. 🔴 Sigue faltando el comportamiento de duelo, cofre, tienda y evento; el duelo de pasillo es provisional (diálogo) |
 
 ### 7.1 Estructura general y relación entre niveles
@@ -115,6 +115,25 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 - ➕ **Opciones** en el menú principal (objeto «Opciones» de la habitación): panel `UI_OptionsPanel` con el cambio de jugabilidad del mapa y la **elección de idioma** (Español, English, Valencià; cada uno con su nombre en ese idioma). El idioma se aplica al momento y se recuerda en los siguientes arranques. Se cierra con su botón o con Esc.
 
+- ➕ **Continuar partida:** al elegir el portátil con una expedición guardada, se pregunta *Continuar / Nueva expedición / Cancelar*. Si la partida está dañada o es de otra versión, se avisa y se ofrece empezar otra.
+- ➕ **Pausa (Esc)** en la exploración: *Continuar*, *Opciones*, *Crear otro mapa* (pide confirmación y regenera el piso actual con otra semilla, como R en el sandbox), *Guardar y salir* (guarda y cierra el juego) y *Abandonar* (pide confirmación, borra la partida y vuelve al menú principal), como pide el GDD 10.1. El tiempo se detiene mientras está abierta.
+
+### 10.2 Interfaz en pantalla (HUD/OSD)
+
+- ➕ **Minimapa** arriba a la derecha, dentro de un marco de esquinas rectas. Cambia con el modo de mapa: en *sala a sala*, salas pegadas con puertas cortas; en *salas y pasillos*, salas separadas por pasillos largos y finos, con el pasillo actual resaltado.
+- Colores: **tesoro amarillo**, **jefe rojo** y el resto blanco. La sala actual lleva un marco dorado y las no visitadas se ven apagadas. La sala secreta no aparece hasta entrar en ella.
+- El **marco tiene siempre el mismo tamaño**: la escala solo amplía el mapa de dentro (a escala 1 cabe el piso entero; ampliado, se centra en la posición actual y lo que sobra se recorta). La opacidad afecta al marco y al mapa.
+- Bajo el marco puede verse la **semilla** de la run, sin opacidad. **Oculta por defecto**: se activa en *Opciones* (y el script puede prohibirla del todo).
+- **Opacidad, escala y mostrar la semilla** se ajustan en *Opciones*. Los colores por tipo de sala ya se pueden cambiar en el inspector (⏳ falta el submenú de opciones para cambiarlos en el juego).
+
+#### Guardado de la expedición ➕
+
+- Una sola partida en JSON (`run.json` en la carpeta de datos del juego), con copia de seguridad: un cierre a mitad de escritura no la estropea.
+- **Autoguardado:** al empezar cada piso, al entrar en cada sala y al ganar un duelo de pasillo (GDD 10.1: «al terminar cada sala»). Nunca durante un fundido.
+- **Se conserva:** semilla, piso actual, modo de mapa, el piso entero (salas, puertas, guardián), qué salas están visitadas y resueltas, y los pasillos con su estado. Los pisos siguientes salen de la misma semilla.
+- **No se conserva** la posición exacta: al continuar se aparece en la última sala; si se guardó dentro de un pasillo, en la sala de la que se venía. Tampoco hay todavía baraja, objetos ni garbanzos que guardar.
+- Abandonar borra la partida. Empezar una expedición nueva la sustituye.
+
 ### 10.3 Perspectiva de cámara
 
 | | Antes | Ahora |
@@ -130,7 +149,7 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ### Localización
 
-- ➕ 10 claves nuevas en la tabla `UI` (es, en, ca-ES-valencia): `options.map.*`, `options.language.label`, `ui.close`, `map.corridor.duel.*`.
+- ➕ 30 claves nuevas en la tabla `UI` (es, en, ca-ES-valencia): `options.*`, `pause.*`, `menu.continue*`, `menu.newrun`, `ui.close`, `ui.cancel`, `ui.save.error`, `map.corridor.duel.*`.
 - ➕ El idioma elegido se guarda en `PlayerPrefs` (`GameplaySettings`) y se aplica antes de cargar la primera escena.
 
 ### Arquitectura del código
@@ -140,8 +159,10 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | **Core** (`Core/Map`) | `MapLayoutMode`, `CorridorNode`, `CorridorEncounter`, `CorridorPlanner` (pasillos sin azar; duelo de sala), reglas nuevas en `MapGenerationSettings` (`linkMinNeighbors`, `guardianRoom`, `loopChance`), `RoomNode.guardian`, `MapValidator.RequiredLinks`, `GuardianSlot`, `EveryPathCrossesCombat` |
 | **Data** | `CorridorCatalog` (formas de pasillo y contenido del duelo y del guardián). `RoomCatalog`: contenido del guardián |
 | **Game · Map** | `IMapNavigator`, `CorridorNavigator`, `CorridorController`, `CorridorExitTrigger`, `CorridorCamera`, `ParallaxLayer`, `CorridorDuel`, `PlayerTeleport`. `MapBuilder` monta los pasillos y elige el navegador según el modo |
-| **Game · Run** | `GameplaySettings` (modo elegido) y `RunState.mapLayout` / `currentCorridors` |
-| **Game · MainMenu** | `OptionsPanel` y `MainMenuController.OpenOptions` |
+| **Game · Map** (HUD) | `PauseMenu` (Esc) y `MinimapView`. Si la escena no los trae, `MapBuilder` los añade |
+| **Game · Run** | `SaveSystem` (JSON con copia de seguridad), `GameplaySettings` (modo, idioma y minimapa en `PlayerPrefs`), `RunState.mapLayout` / `currentCorridors`, `RunManager.TryContinue` / `Save` / `Reroll` / `Abandon`, `Bootstrapper.ContinueRun` / `AbandonRun` / `SaveAndQuit` |
+| **Game · MainMenu** | `OptionsPanel` (modo de mapa, idioma y minimapa), `MainMenuController.OpenOptions` y la pregunta de continuar |
+| **Game · Presentation/Hud** | `ConfirmDialog.Choose`: diálogo de 2–3 opciones |
 | **Editor** | *Balatruc > Mapa > Crear greybox de pasillo* y *Crear contenido del guardián*; *Balatruc > Menú > Crear prefab de opciones y enlazar en MainMenu*. *Preparar escena abierta* añade lo del modo pasillos |
 
 - El modo sala a sala no cambia: `RoomNavigator` se mantiene y solo deja de escuchar las puertas cuando la run es de pasillos.
@@ -156,7 +177,8 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 | Punto | Estado |
 |---|---|
-| Plan de pruebas | ➕ 33 tests de Core (pasillos, ciclos, guardián, duelo de sala y mapa seguro con cada combinación de reglas). Pasan con `dotnet test`; ⏳ falta pasarlos en el Test Runner de Unity |
+| Plan de pruebas | ➕ 34 tests de EditMode: 33 de Core (pasillos, ciclos, guardián, duelo de sala y mapa seguro con cada combinación de reglas), que pasan con `dotnet test`, y `SaveRoundTripTests` (el piso y los pasillos sobreviven al JSON), que solo corre en Unity. ⏳ Falta pasarlos en el Test Runner |
+| Criterio «guardar y continuar debe conservar… recursos» (11.4) | 🔄 Se conserva el mapa y su estado. Baraja, objetos y garbanzos aún no existen |
 | Errores corregidos | `MainMenuOptionsSetup` usaba un método de `EditorSceneManager` que no existe en Unity 6.3 (el proyecto entraba en Safe Mode) |
 | ⏳ Verificación en Unity | El código de escena del modo pasillos no se ha compilado fuera de Unity: falta probarlo en Sandbox_Map y en Map |
 
@@ -168,9 +190,12 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | Ajustar el greybox del pasillo | Largo, ancho visible de la cámara y factores de paralaje son provisionales |
 | Sala secreta con varias puertas | Que abra puertas a las salas pegadas al descubrirla. Falta decidir desde dónde se descubre y validar el piso en los dos estados |
 | Duelo real | Sustituir el diálogo de `CorridorDuel` por la mesa de Truc (Ivan y Enrique) y la derrota |
+| Submenú de colores del minimapa | Los colores ya son editables por código (`MinimapView.SetColor`); falta la UI en Opciones y guardarlos |
+| Fin de la run | Al vencer al jefe o perder, borrar la partida guardada y liquidar los garbanzos (GDD 5.8) |
+| Puerta de la sala secreta | Guardar si se ha descubierto (hoy no hay forma de descubrirla) |
 | Recuento de «ramas» en la consola | Con ciclos sale más alto de lo real: redefinirlo |
 | Actualizar el GDD y el Design System | 7.1 (regla de adyacencia, guardián, una puerta en entrada y salida), 9.1, 10.1, 10.3, y color del guardián en §3.5 |
-| Commit y PR | Separar por pasos: navegación, pasillos, reglas del generador, opciones y changelog |
+| PR de `feature/steven` | Commits hechos y separados por partes; falta el push (con Git LFS) y la PR |
 
 ### Anexo A. Decisiones pendientes de validación (nuevas)
 
@@ -182,6 +207,8 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | ➕ Jefe como combate asegurado | Hoy el piso del jefe mantiene un combate obligatorio aparte | Si el jefe basta como combate asegurado de su piso |
 | 🔄 Bifurcaciones | Regla de adyacencia: sin máximo explícito | Si el 29 % de pisos con ciclos en los pisos de 8 salas es razonable |
 | 🔄 Tienda y tesoro | Prefieren callejón, pero pueden ganar puertas (≈ 16 % en pisos de 8) | Si deben ser siempre callejón |
+| ➕ Guardado | Una partida; autoguardado al entrar en cada sala, al ganar un duelo y al cambiar de piso; se reanuda en la última sala | Si basta con estos momentos de guardado (GDD 10.1) |
+| ➕ Crear otro mapa | Regenera el piso actual con otra semilla (pausa) | Si se queda en la versión final o es solo para pruebas |
 
 ---
 
