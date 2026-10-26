@@ -10,13 +10,13 @@ using UnityEngine.UI;
 namespace Balatruc.MainMenu
 {
     /// <summary>
-    /// Flujo del menú principal: «Haz clic en la pantalla» → menú activo (etiqueta al pasar el ratón) → Iniciar partida.
+    /// Flujo del menú principal: «Haz clic en la pantalla» → menú activo (etiqueta al pasar el ratón) → Iniciar partida u Opciones.
     /// Los textos salen de la tabla de localización UI y se actualizan solos si cambia el idioma.
     /// Con Boot cargado, la partida la empieza el Bootstrapper (genera el mapa y carga Map en aditivo).
     /// </summary>
     public sealed class MainMenuController : MonoBehaviour
     {
-        private enum State { Intro, Menu, Starting }
+        private enum State { Intro, Menu, Options, Starting }
 
         [Header("Referencias")]
         [Tooltip("La Main Camera (la que tiene RoomRaycaster).")]
@@ -29,6 +29,10 @@ namespace Balatruc.MainMenu
         [SerializeField] private LocalizedString menuText = new LocalizedString("UI", "menu.hint");
         [SerializeField] private Vector2 labelOffset = new Vector2(24f, -24f);
 
+        [Header("Opciones")]
+        [Tooltip("Prefab UI_OptionsPanel. Vacío = se crea un panel por código. Lo asigna Balatruc > Menú > Crear prefab de opciones.")]
+        [SerializeField] private OptionsPanel optionsPanelPrefab;
+
         [Header("Solo para pruebas sin Boot")]
         [Tooltip("Escena que se carga al iniciar partida si se abre MainMenu sin Boot. Con Boot se ignora.")]
         [FormerlySerializedAs("gameScene")]
@@ -36,6 +40,7 @@ namespace Balatruc.MainMenu
 
         private State state = State.Intro;
         private LocalizedString shownHint;
+        private OptionsPanel optionsPanel;
 
         private void Awake()
         {
@@ -60,6 +65,7 @@ namespace Balatruc.MainMenu
         private void OnDestroy()
         {
             if (raycaster != null) raycaster.HoverChanged -= OnHoverChanged;
+            if (optionsPanel != null) optionsPanel.Closed -= OnOptionsClosed;
             ShowHint(null);
         }
 
@@ -109,6 +115,30 @@ namespace Balatruc.MainMenu
                 return;
             }
             SceneManager.LoadScene(fallbackScene);
+        }
+
+        /// <summary>
+        /// Asignado al On Click del objeto «Opciones» de la habitación (lo enlaza Balatruc > Menú > Crear prefab de opciones).
+        /// No cambiar el nombre: lo referencia la escena.
+        /// </summary>
+        public void OpenOptions()
+        {
+            if (state != State.Menu) return;
+            state = State.Options;
+            raycaster.enabled = false;
+            hoverLabel.gameObject.SetActive(false);
+
+            if (optionsPanel == null)
+            {
+                optionsPanel = optionsPanelPrefab != null ? Instantiate(optionsPanelPrefab) : OptionsPanel.CreateDefault();
+                optionsPanel.Closed += OnOptionsClosed;
+            }
+            optionsPanel.Open();
+        }
+
+        private void OnOptionsClosed()
+        {
+            if (state == State.Options) StartCoroutine(EnterMenu());
         }
 
         // Espera un fotograma para que el mismo clic no seleccione ya un objeto.

@@ -74,6 +74,46 @@ MonoBehaviour:
     m_Localized: "D'acord"
     m_Metadata:
       m_Items: []
+  - m_Id: 10015
+    m_Localized: "Exploraci\u00f3 del mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Localized: "Sala a sala"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Localized: "Sales i corredors"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Localized: "En creuar una porta apareixes en la sala ve\u00efna. Els duels s\u00f3n a les sales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Localized: "Entre sala i sala recorres un corredor. Els duels s\u00f3n als corredors; les sales, per a esdeveniments i tresors."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Localized: "El canvi s'aplica a la pr\u00f2xima partida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Localized: "Tancar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Localized: "Un rival et talla el pas. (Ac\u00ed anir\u00e0 el duel de Truc.)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Localized: "Guanyar el duel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Localized: "Idioma"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

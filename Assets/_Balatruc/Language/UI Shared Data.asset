@@ -71,6 +71,46 @@ MonoBehaviour:
     m_Key: ui.dialog.ok
     m_Metadata:
       m_Items: []
+  - m_Id: 10015
+    m_Key: options.map.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Key: options.map.rooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Key: options.map.corridors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Key: options.map.rooms.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Key: options.map.corridors.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Key: options.map.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Key: ui.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Key: map.corridor.duel.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Key: map.corridor.duel.win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Key: options.language.label
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

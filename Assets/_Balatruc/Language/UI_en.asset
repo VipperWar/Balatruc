@@ -74,6 +74,46 @@ MonoBehaviour:
     m_Localized: "OK"
     m_Metadata:
       m_Items: []
+  - m_Id: 10015
+    m_Localized: "Map exploration"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Localized: "Room to room"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Localized: "Rooms and corridors"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Localized: "Crossing a door takes you straight to the next room. Duels happen in rooms."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Localized: "Between rooms you walk down a corridor. Duels happen in corridors; rooms hold events and treasure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Localized: "The change applies to the next run."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Localized: "Close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Localized: "A rival blocks your way. (The Truc duel will go here.)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Localized: "Win the duel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Localized: "Language"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

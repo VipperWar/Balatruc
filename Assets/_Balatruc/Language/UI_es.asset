@@ -74,6 +74,46 @@ MonoBehaviour:
     m_Localized: "Aceptar"
     m_Metadata:
       m_Items: []
+  - m_Id: 10015
+    m_Localized: "Exploraci\u00f3n del mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Localized: "Sala a sala"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Localized: "Salas y pasillos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Localized: "Al cruzar una puerta apareces en la sala vecina. Los duelos est\u00e1n en las salas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Localized: "Entre sala y sala recorres un pasillo. Los duelos est\u00e1n en los pasillos; las salas, para eventos y tesoros."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Localized: "El cambio se aplica a la pr\u00f3xima partida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Localized: "Cerrar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Localized: "Un rival te corta el paso. (Aqu\u00ed ir\u00e1 el duelo de Truc.)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Localized: "Ganar el duelo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Localized: "Idioma"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
