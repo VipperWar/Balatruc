@@ -71,6 +71,126 @@ MonoBehaviour:
     m_Key: ui.dialog.ok
     m_Metadata:
       m_Items: []
+  - m_Id: 10015
+    m_Key: options.map.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Key: options.map.rooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Key: options.map.corridors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Key: options.map.rooms.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Key: options.map.corridors.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Key: options.map.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Key: ui.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Key: map.corridor.duel.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Key: map.corridor.duel.win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Key: options.language.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10025
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10026
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10027
+    m_Key: pause.newmap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10028
+    m_Key: pause.savequit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10029
+    m_Key: pause.abandon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10030
+    m_Key: pause.abandon.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031
+    m_Key: ui.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032
+    m_Key: ui.save.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033
+    m_Key: menu.continue.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10034
+    m_Key: menu.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10035
+    m_Key: menu.newrun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10036
+    m_Key: menu.continue.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10037
+    m_Key: pause.newmap.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10038
+    m_Key: options.minimap.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10039
+    m_Key: options.minimap.opacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10040
+    m_Key: options.minimap.scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10041
+    m_Key: map.minimap.seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10042
+    m_Key: options.minimap.seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10043
+    m_Key: ui.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10044
+    m_Key: ui.no
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

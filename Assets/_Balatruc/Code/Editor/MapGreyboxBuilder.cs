@@ -14,6 +14,7 @@ namespace Balatruc.EditorTools
     /// Crea el greybox del mapa (sala de 4 puertas, contenido de color por tipo, catálogo y configuración),
     /// el prefab del jugador a partir de un FBX, y prepara la escena abierta
     /// (MapBuilder, RoomNavigator, RoomCamera, jugador y, en sandbox, MapDebugTool). Menú: Balatruc > Mapa.
+    /// Para el modo salas y pasillos: greybox de pasillo, CorridorCatalog, CorridorNavigator y CorridorCamera.
     /// </summary>
     public static class MapGreyboxBuilder
     {
@@ -23,6 +24,12 @@ namespace Balatruc.EditorTools
         private const string DataFolder = "Assets/_Balatruc/Content/Map";
 
         private const string CatalogPath = DataFolder + "/RoomCatalog_Greybox.asset";
+        private const string CorridorCatalogPath = DataFolder + "/CorridorCatalog_Greybox.asset";
+        private const string OptionsPanelPrefabPath = "Assets/_Balatruc/Prefabs/UI/UI_OptionsPanel.prefab";
+
+        // Pasillo (modo salas y pasillos): estrecho y a lo largo de X.
+        private const float CorridorLength = 24f;
+        private const float CorridorWidth = 5f;
         private const string ConfigPath = DataFolder + "/MapGenerationConfig.asset";
 
         private const string CharactersFolder = "Assets/_Balatruc/Prefabs/Characters";
@@ -47,6 +54,11 @@ namespace Balatruc.EditorTools
             { RoomType.Boss,   new Color32(0x03, 0x20, 0x27, 0xFF) },
         };
 
+        // Guardián (subjefe): rojo de combate oscurecido. Provisional hasta que esté en el Design System §3.5.
+        private static readonly Color32 GuardianColor = new Color32(0x8E, 0x1F, 0x0B, 0xFF);
+        private const string GuardianRoomContentPath = ContentFolder + "/Content_Guardian.prefab";
+        private const string GuardianCorridorContentPath = ContentFolder + "/Content_CorridorGuardian.prefab";
+
         // ------------------------------------------------------------------ Greybox
 
         [MenuItem("Balatruc/Mapa/Crear greybox de salas")]
@@ -67,6 +79,8 @@ namespace Balatruc.EditorTools
 
             var catalog = LoadOrCreate<RoomCatalog>(CatalogPath);
             catalog.SetUp(CellSize, new[] { room }, contents);
+            var guardianContent = AssetDatabase.LoadAssetAtPath<GameObject>(GuardianRoomContentPath);
+            if (guardianContent != null) catalog.SetGuardianContent(guardianContent);
             EditorUtility.SetDirty(catalog);
 
             LoadOrCreate<MapGenerationConfig>(ConfigPath);
@@ -170,6 +184,195 @@ namespace Balatruc.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        // ------------------------------------------------------------------ Guardián
+
+        /// <summary>
+        /// Contenido del guardián (subjefe) para los dos modos, sin tocar las salas ni los pasillos:
+        /// Content_Guardian en la sala (sala a sala) y Content_CorridorGuardian en el pasillo que lleva a ella.
+        /// </summary>
+        [MenuItem("Balatruc/Mapa/Crear contenido del guardián")]
+        public static void CreateGuardianContent()
+        {
+            foreach (var folder in new[] { MaterialsFolder, ContentFolder, DataFolder }) EnsureFolder(folder);
+            var material = GetMaterial("Room_Guardian", GuardianColor);
+
+            var root = new GameObject("Content_Guardian");
+            Cube("Marker", root.transform, Vector3.up * 1.25f, new Vector3(1.8f, 2.5f, 1.8f), material);
+            var roomContent = PrefabUtility.SaveAsPrefabAsset(root, GuardianRoomContentPath);
+            Object.DestroyImmediate(root);
+
+            var roomCatalog = AssetDatabase.LoadAssetAtPath<RoomCatalog>(CatalogPath);
+            if (roomCatalog != null)
+            {
+                roomCatalog.SetGuardianContent(roomContent);
+                EditorUtility.SetDirty(roomCatalog);
+            }
+
+            var corridorCatalog = AssetDatabase.LoadAssetAtPath<CorridorCatalog>(CorridorCatalogPath);
+            if (corridorCatalog != null)
+            {
+                var duel = CreateCorridorDuelPrefab("Content_CorridorGuardian", material,
+                                                    GetMaterial("Corridor_Barrier", new Color(0.88f, 0.29f, 0.12f)),
+                                                    new Vector3(1.3f, 2.4f, 1.3f));
+                corridorCatalog.SetUp(corridorCatalog.Shapes, corridorCatalog.CombatContent, duel);
+                EditorUtility.SetDirty(corridorCatalog);
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[MapGreyboxBuilder] Contenido del guardián creado: {GuardianRoomContentPath} y {GuardianCorridorContentPath}.");
+        }
+
+        // ------------------------------------------------------------------ Pasillo
+
+        /// <summary>
+        /// Crea el pasillo gris (24 × 5 m, a lo largo de X), el contenido del duelo de pasillo y el catálogo de pasillos.
+        /// No toca los prefabs de sala ni su catálogo.
+        /// </summary>
+        [MenuItem("Balatruc/Mapa/Crear greybox de pasillo")]
+        public static void CreateCorridorGreybox()
+        {
+            foreach (var folder in new[] { MaterialsFolder, RoomsFolder, ContentFolder, DataFolder }) EnsureFolder(folder);
+
+            var floor = GetMaterial("Floor", new Color(0.55f, 0.55f, 0.58f));
+            var wall = GetMaterial("Wall", new Color(0.78f, 0.78f, 0.80f));
+            var doorMat = GetMaterial("Door", new Color(0.30f, 0.75f, 0.95f));
+            var layers = new[]
+            {
+                GetMaterial("Corridor_Near", new Color(0.62f, 0.66f, 0.74f)),
+                GetMaterial("Corridor_Mid", new Color(0.45f, 0.50f, 0.62f)),
+                GetMaterial("Corridor_Far", new Color(0.30f, 0.35f, 0.50f)),
+            };
+
+            var corridor = CreateCorridorPrefab("Corridor_Greybox", floor, wall, doorMat, layers);
+            var barrier = GetMaterial("Corridor_Barrier", new Color(0.88f, 0.29f, 0.12f));
+            var duel = CreateCorridorDuelPrefab("Content_CorridorDuel", GetMaterial($"Room_{RoomType.Combat}", RoomColors[RoomType.Combat]),
+                                                barrier, new Vector3(0.8f, 1.6f, 0.8f));
+            var guardianDuel = CreateCorridorDuelPrefab("Content_CorridorGuardian", GetMaterial("Room_Guardian", GuardianColor),
+                                                        barrier, new Vector3(1.3f, 2.4f, 1.3f));
+
+            var catalog = LoadOrCreate<CorridorCatalog>(CorridorCatalogPath);
+            catalog.SetUp(new[] { corridor }, duel, guardianDuel);
+            EditorUtility.SetDirty(catalog);
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Selection.activeObject = catalog;
+            Debug.Log($"[MapGreyboxBuilder] Greybox de pasillo creado: {RoomsFolder}/Corridor_Greybox.prefab y {CorridorCatalogPath}.");
+        }
+
+        private static GameObject CreateCorridorPrefab(string name, Material floorMat, Material wallMat, Material doorMat, Material[] layerMats)
+        {
+            const float half = CorridorLength * 0.5f, depth = CorridorWidth * 0.5f;
+
+            var root = new GameObject(name);
+            var corridor = root.AddComponent<CorridorController>();
+
+            Cube("Floor", root.transform, new Vector3(0f, -0.1f, 0f), new Vector3(CorridorLength, 0.2f, CorridorWidth), floorMat).isStatic = true;
+
+            // Fondo (+Z): pared visible, más baja que la vista para que se vean las capas de detrás.
+            Cube("Wall_Back", root.transform, new Vector3(0f, WallHeight * 0.5f, depth + WallThickness * 0.5f),
+                 new Vector3(CorridorLength, WallHeight, WallThickness), wallMat).isStatic = true;
+
+            // Frente (−Z) y extremos: solo colisión; la cámara casi lateral los atravesaría.
+            Blocker("Wall_Front", root.transform, new Vector3(0f, WallHeight * 0.5f, -depth - WallThickness * 0.5f),
+                    new Vector3(CorridorLength, WallHeight, WallThickness));
+            Blocker("Wall_StartEnd", root.transform, new Vector3(-half - WallThickness * 0.5f, WallHeight * 0.5f, 0f),
+                    new Vector3(WallThickness, WallHeight, CorridorWidth));
+            Blocker("Wall_EndEnd", root.transform, new Vector3(half + WallThickness * 0.5f, WallHeight * 0.5f, 0f),
+                    new Vector3(WallThickness, WallHeight, CorridorWidth));
+
+            CreateCorridorExit(root.transform, CorridorEnd.Start, -half, doorMat);
+            CreateCorridorExit(root.transform, CorridorEnd.End, half, doorMat);
+
+            // Capas de fondo con paralaje: cuanto más lejos, más grandes y más se mueven con la cámara.
+            var background = new GameObject("Background").transform;
+            background.SetParent(root.transform, false);
+            CreateParallaxLayer(background, "Layer_Near", depth + 1.5f, 0.25f, CorridorLength * 1.6f, 6f, 3f, layerMats[0], 3f);
+            CreateParallaxLayer(background, "Layer_Mid", depth + 6f, 0.5f, CorridorLength * 2f, 8f, 4f, layerMats[1], 5f);
+            CreateParallaxLayer(background, "Layer_Far", depth + 14f, 0.75f, CorridorLength * 2.5f, 10f, 5f, layerMats[2], 8f);
+
+            var start = Anchor("StartSpawn", root.transform, new Vector3(-half + 2.5f, 0f, 0f));
+            var end = Anchor("EndSpawn", root.transform, new Vector3(half - 2.5f, 0f, 0f));
+            var encounter = Anchor("EncounterAnchor", root.transform, Vector3.zero);
+            var focus = Anchor("CameraFocus", root.transform, Vector3.zero);
+            corridor.SetUp(CorridorLength, start, end, encounter, focus);
+
+            string path = $"{RoomsFolder}/{name}.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static void CreateCorridorExit(Transform root, CorridorEnd end, float x, Material doorMat)
+        {
+            float inward = end == CorridorEnd.Start ? 1f : -1f;
+            var go = new GameObject($"Exit_{end}");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = new Vector3(x + inward * 0.6f, 0f, 0f);
+
+            var trigger = go.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.center = Vector3.up;
+            trigger.size = new Vector3(1f, 2f, CorridorWidth);
+            go.AddComponent<CorridorExitTrigger>().SetUp(end);
+
+            // Señal en el suelo, del color de las puertas abiertas (sin colisión).
+            var mark = Cube("Mark", go.transform, new Vector3(inward * 0.4f, 0.01f, 0f), new Vector3(1.5f, 0.02f, CorridorWidth), doorMat);
+            Object.DestroyImmediate(mark.GetComponent<Collider>());
+        }
+
+        private static void CreateParallaxLayer(Transform parent, string name, float z, float factor, float width, float height,
+                                                float centerY, Material material, float postSpacing)
+        {
+            var layer = new GameObject(name);
+            layer.transform.SetParent(parent, false);
+            layer.transform.localPosition = new Vector3(0f, 0f, z);
+            layer.AddComponent<ParallaxLayer>().SetUp(factor);
+
+            var panel = Cube("Panel", layer.transform, new Vector3(0f, centerY, 0f), new Vector3(width, height, 0.1f), material);
+            Object.DestroyImmediate(panel.GetComponent<Collider>());
+
+            // Postes delante del panel: dan referencia para que se note el paralaje en el greybox.
+            for (float px = -width * 0.5f + postSpacing * 0.5f; px < width * 0.5f; px += postSpacing)
+            {
+                var post = Cube("Post", layer.transform, new Vector3(px, centerY, -0.2f), new Vector3(0.4f, height * 0.9f, 0.1f), material);
+                Object.DestroyImmediate(post.GetComponent<Collider>());
+            }
+        }
+
+        /// <summary>Duelo de pasillo provisional: rival, barrera que corta el paso y trigger que lanza el diálogo.</summary>
+        private static GameObject CreateCorridorDuelPrefab(string name, Material rivalMat, Material barrierMat, Vector3 rivalSize)
+        {
+            var root = new GameObject(name);
+            var area = root.AddComponent<BoxCollider>();
+            area.isTrigger = true;
+            area.center = Vector3.up;
+            area.size = new Vector3(6f, 2f, CorridorWidth);
+
+            // El rival se coloca del lado por el que llega el jugador (CorridorDuel usa el valor absoluto de X).
+            var rival = Cube("Rival", root.transform, new Vector3(0.6f + rivalSize.x * 0.5f, rivalSize.y * 0.5f, 1.2f), rivalSize, rivalMat);
+            Object.DestroyImmediate(rival.GetComponent<Collider>());
+
+            var barrier = Cube("Barrier", root.transform, new Vector3(0f, WallHeight * 0.5f, 0f), new Vector3(0.3f, WallHeight, CorridorWidth), barrierMat);
+
+            root.AddComponent<CorridorDuel>().SetUp(barrier, rival);
+
+            string path = $"{ContentFolder}/{name}.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>Collider sólido sin malla.</summary>
+        private static void Blocker(string name, Transform parent, Vector3 localPos, Vector3 size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.AddComponent<BoxCollider>().size = size;
+            go.isStatic = true;
         }
 
         // ------------------------------------------------------------------ Jugador
@@ -326,6 +529,24 @@ namespace Balatruc.EditorTools
             var roomCamera = camera.GetComponent<RoomCamera>();
             if (roomCamera == null) roomCamera = camera.gameObject.AddComponent<RoomCamera>();
 
+            // Modo salas y pasillos: navegador y cámara de pasillo (solo se activan si la run lo pide).
+            var corridorCatalog = AssetDatabase.LoadAssetAtPath<CorridorCatalog>(CorridorCatalogPath);
+            if (corridorCatalog == null)
+            {
+                CreateCorridorGreybox();
+                corridorCatalog = AssetDatabase.LoadAssetAtPath<CorridorCatalog>(CorridorCatalogPath);
+            }
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(GuardianRoomContentPath) == null ||
+                AssetDatabase.LoadAssetAtPath<GameObject>(GuardianCorridorContentPath) == null)
+                CreateGuardianContent();
+
+            var corridorNavigator = builder.GetComponent<CorridorNavigator>();
+            if (corridorNavigator == null) corridorNavigator = builder.gameObject.AddComponent<CorridorNavigator>();
+            var corridorCamera = camera.GetComponent<CorridorCamera>();
+            if (corridorCamera == null) corridorCamera = camera.gameObject.AddComponent<CorridorCamera>();
+            var corridorsGo = GameObject.Find("Corridors");
+            if (corridorsGo == null) corridorsGo = new GameObject("Corridors");
+
             var chibi = Object.FindFirstObjectByType<ChibiController>(FindObjectsInactive.Include);
             if (chibi == null)
             {
@@ -347,7 +568,21 @@ namespace Balatruc.EditorTools
             }
 
             builder.SetUp(catalog, roomsGo.transform, navigator);
+            builder.SetUpCorridors(corridorCatalog, corridorNavigator, corridorsGo.transform);
+
+            // Menú de pausa (Esc), con el prefab de opciones si existe.
+            var pause = builder.GetComponent<PauseMenu>();
+            if (pause == null) pause = builder.gameObject.AddComponent<PauseMenu>();
+            pause.SetUp(builder, AssetDatabase.LoadAssetAtPath<Balatruc.MainMenu.OptionsPanel>(OptionsPanelPrefabPath));
+            EditorUtility.SetDirty(pause);
+
+            // Minimapa (arriba a la derecha).
+            var minimap = builder.GetComponent<MinimapView>();
+            if (minimap == null) minimap = builder.gameObject.AddComponent<MinimapView>();
+            minimap.SetUp(builder);
+            EditorUtility.SetDirty(minimap);
             navigator.SetUp(builder, roomCamera, chibi != null ? chibi.transform : null);
+            corridorNavigator.SetUp(builder, navigator, corridorCamera);
 
             bool sandbox = scene.name.StartsWith("Sandbox");
             if (sandbox)
@@ -361,6 +596,8 @@ namespace Balatruc.EditorTools
             EditorUtility.SetDirty(builder);
             EditorUtility.SetDirty(navigator);
             EditorUtility.SetDirty(roomCamera);
+            EditorUtility.SetDirty(corridorNavigator);
+            EditorUtility.SetDirty(corridorCamera);
             EditorSceneManager.MarkSceneDirty(scene);
             Selection.activeObject = builder.gameObject;
 

@@ -50,6 +50,49 @@ namespace Balatruc.Core.Map
         /// <summary>Salas pegadas que necesita el hueco de la sala secreta, contando la que le da acceso.</summary>
         public int secretMinNeighbors = 2;
 
+        // ---------------------------------------------------------------- Ciclos
+
+        /// <summary>
+        /// Probabilidad de unir con una puerta dos salas pegadas de ramas distintas (no de la ruta principal).
+        /// 0 = nunca: el piso es un árbol, como siempre. Usa un rng derivado aparte, así que con 0 los pisos
+        /// son idénticos a los de antes y con otro valor solo cambian las uniones, no las salas.
+        /// </summary>
+        public float loopChance = 0f;
+        /// <summary>Máximo de uniones (ciclos) por piso.</summary>
+        public int maxLoops = 1;
+
+        // ---------------------------------------------------------------- Guardián del piso
+
+        /// <summary>
+        /// Guardián (subjefe): en los pisos SIN jefe, el combate asegurado (GDD 7.1) va siempre en la antesala
+        /// de la salida (la única sala conectada a ella), que es obligatoria aunque haya ciclos.
+        /// En el piso del jefe no hay guardián: el combate asegurado se elige como siempre.
+        /// false = como siempre en todos los pisos: el duelo obligatorio va en una sala obligatoria al azar.
+        /// </summary>
+        public bool guardianRoom = false;
+
+        // ---------------------------------------------------------------- Regla de adyacencia
+
+        /// <summary>
+        /// Regla de adyacencia: una sala con al menos este número de salas pegadas (N/S/E/O) abre puerta a todas.
+        /// 0 = desactivada (el piso es un árbol, como siempre). No usa azar.
+        /// Las salas de una sola puerta (SingleDoorTypes) ni abren ni reciben puertas nuevas; la sala secreta tampoco.
+        /// MapValidator exige siempre una sola conexión en entrada y salida/jefe.
+        /// </summary>
+        public int linkMinNeighbors = 0;
+
+        /// <summary>Si está activo, solo las salas de combate abren puertas por la regla de adyacencia.</summary>
+        public bool linkOnlyFromCombat = false;
+
+        /// <summary>
+        /// Tipos con una sola puerta: entrada, salida y jefe. Tienda y tesoro siguen prefiriendo callejón al repartirse,
+        /// pero la regla de adyacencia sí les puede abrir puertas.
+        /// </summary>
+        public static readonly RoomType[] SingleDoorTypes =
+            { RoomType.Start, RoomType.Exit, RoomType.Boss };
+
+        public static bool IsSingleDoor(RoomType type) => Array.IndexOf(SingleDoorTypes, type) >= 0;
+
         // ---------------------------------------------------------------- Tipos de sala
 
         public List<RoomRule> rules = new List<RoomRule>

@@ -10,8 +10,10 @@ namespace Balatruc.Map
     /// <summary>
     /// Mueve al jugador entre salas sin pasillos: al cruzar la puerta East, fundido corto y aparece en la
     /// puerta West de la sala de la derecha. Solo la sala actual está activa.
+    /// En modo salas y pasillos no escucha las puertas (HandlesDoors = false): CorridorNavigator decide
+    /// y le pide entrar o salir de las salas con EnterRoom / LeaveRoom.
     /// </summary>
-    public sealed class RoomNavigator : MonoBehaviour
+    public sealed class RoomNavigator : MonoBehaviour, IMapNavigator
     {
         [SerializeField] private MapBuilder builder;
 
@@ -35,6 +37,9 @@ namespace Balatruc.Map
         public RoomController Current { get; private set; }
         public Transform Player => player;
         public bool IsTransitioning { get; private set; }
+
+        /// <summary>false en modo salas y pasillos: las puertas las gestiona CorridorNavigator. Lo fija MapBuilder.</summary>
+        public bool HandlesDoors { get; set; } = true;
 
         /// <summary>Se dispara al entrar en una sala, después de mover al jugador y la cámara.</summary>
         public event Action<RoomNode> RoomEntered;
@@ -83,12 +88,12 @@ namespace Balatruc.Map
             Debug.LogWarning($"[RoomNavigator] El jugador ha caído en la sala {Current.Node.id} ({Current.Node.type}) " +
                              $"en {player.position}; vuelve al punto de inicio. Si se repite, revisa el suelo de esa forma de sala " +
                              "y el Center del CharacterController.", this);
-            Teleport(player, Current.StartPoint.position, player.rotation);
+            PlayerTeleport.Move(player, Current.StartPoint.position, player.rotation);
         }
 
         private void OnDoorCrossed(RoomController room, RoomTransitionTrigger door, Collider other)
         {
-            if (room != Current) return;
+            if (!HandlesDoors || room != Current) return;
             if (player != null && !other.transform.IsChildOf(player)) return;
             Move(door.Direction);
         }
@@ -100,6 +105,16 @@ namespace Balatruc.Map
             Enter(target, entryDoor);
             yield return Fade(0f);
             IsTransitioning = false;
+        }
+
+        /// <summary>Entra en una sala por una de sus puertas (sin fundido: lo hace quien llama). Lo usa CorridorNavigator.</summary>
+        public void EnterRoom(int roomId, Direction throughDoor) => Enter(roomId, throughDoor);
+
+        /// <summary>Apaga la sala actual sin entrar en otra (el jugador pasa a un pasillo). Lo usa CorridorNavigator.</summary>
+        public void LeaveRoom()
+        {
+            if (Current != null) Current.gameObject.SetActive(false);
+            Current = null;
         }
 
         private void Enter(int roomId, Direction? throughDoor)
@@ -123,7 +138,7 @@ namespace Balatruc.Map
 
                 // Mirando hacia dentro de la sala: lo contrario de la puerta por la que entra.
                 var facing = throughDoor.HasValue ? throughDoor.Value.Opposite().Offset() : new GridPos(0, 1);
-                Teleport(player, spawn.position, Quaternion.LookRotation(new Vector3(facing.x, 0f, facing.y)));
+                PlayerTeleport.Move(player, spawn.position, Quaternion.LookRotation(new Vector3(facing.x, 0f, facing.y)));
             }
 
             if (roomCamera != null) roomCamera.Frame(next, builder.Catalog.CellSize);
@@ -134,6 +149,10 @@ namespace Balatruc.Map
 
             blockedUntil = Time.time + doorCooldown;
             RoomEntered?.Invoke(next.Node);
+
+            // Autoguardado al entrar en cada sala (GDD 10.1: al terminar cada sala). En un pasillo no se guarda:
+            // al continuar se aparece en la última sala.
+            if (run != null && run.currentFloor == builder.Map) RunManager.Instance.Save();
         }
 
         /// <summary>Fundido a negro (1) o desde negro (0). Lo usa MapBuilder al cambiar de piso.</summary>
@@ -163,22 +182,6 @@ namespace Balatruc.Map
             if (fade == null) return;
             fade.alpha = alpha;
             if (fadeCanvas != null) fadeCanvas.enabled = alpha > 0f;
-        }
-
-        private static void Teleport(Transform target, Vector3 position, Quaternion rotation)
-        {
-            var controller = target.GetComponent<CharacterController>();
-            if (controller) controller.enabled = false; // si no, el CharacterController deshace el cambio de posición
-            target.SetPositionAndRotation(position, rotation);
-            if (controller) controller.enabled = true;
-            Physics.SyncTransforms(); // que la física vea ya la posición nueva (y las salas recién activadas)
-
-            var body = target.GetComponent<Rigidbody>();
-            if (body)
-            {
-                body.position = position;
-                body.linearVelocity = Vector3.zero;
-            }
         }
 
         /// <summary>Canvas negro a pantalla completa, por encima de todo y sin bloquear clics.</summary>

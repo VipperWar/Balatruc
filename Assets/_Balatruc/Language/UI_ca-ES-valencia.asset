@@ -19,59 +19,186 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 10001
-    m_Localized: "Interactuar"
+    m_Localized: Interactuar
     m_Metadata:
       m_Items: []
   - m_Id: 10002
-    m_Localized: "Fes clic en la pantalla"
+    m_Localized: Fes clic en la pantalla
     m_Metadata:
       m_Items: []
   - m_Id: 10003
-    m_Localized: "Selecciona el port\u00e0til per a iniciar partida"
+    m_Localized: "Selecciona el port\xE0til per a iniciar partida"
     m_Metadata:
       m_Items: []
   - m_Id: 10004
-    m_Localized: "Iniciar partida"
+    m_Localized: Iniciar partida
     m_Metadata:
       m_Items: []
   - m_Id: 10005
-    m_Localized: "Crear baralla"
+    m_Localized: Crear baralla
     m_Metadata:
       m_Items: []
   - m_Id: 10006
-    m_Localized: "Opcions"
+    m_Localized: Opcions
     m_Metadata:
       m_Items: []
   - m_Id: 10007
-    m_Localized: "Baixar al pis seg\u00fcent"
+    m_Localized: "Baixar al pis seg\xFCent"
     m_Metadata:
       m_Items: []
   - m_Id: 10008
-    m_Localized: "Desafiar el cap"
+    m_Localized: Desafiar el cap
     m_Metadata:
       m_Items: []
   - m_Id: 10009
-    m_Localized: "Ac\u00ed anir\u00e0 el duel contra el cap (pendent de la taula de Truc)."
+    m_Localized: "Ac\xED anir\xE0 el duel contra el cap (pendent de la taula de Truc)."
     m_Metadata:
       m_Items: []
   - m_Id: 10010
-    m_Localized: "Queda 1 sala sense visitar. Si baixes, no podr\u00e0s tornar a este pis."
+    m_Localized: "Queda 1 sala sense visitar. Si baixes, no podr\xE0s tornar a este
+      pis."
     m_Metadata:
       m_Items: []
   - m_Id: 10011
-    m_Localized: "Queden {0} sales sense visitar. Si baixes, no podr\u00e0s tornar a este pis."
+    m_Localized: "Queden {0} sales sense visitar. Si baixes, no podr\xE0s tornar
+      a este pis."
     m_Metadata:
       m_Items: []
   - m_Id: 10012
-    m_Localized: "Baixar"
+    m_Localized: Baixar
     m_Metadata:
       m_Items: []
   - m_Id: 10013
-    m_Localized: "Quedar-me"
+    m_Localized: Quedar-me
     m_Metadata:
       m_Items: []
   - m_Id: 10014
-    m_Localized: "D'acord"
+    m_Localized: D'acord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10015
+    m_Localized: "Exploraci\xF3 del mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Localized: Sala a sala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Localized: Sales i corredors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Localized: "En creuar una porta apareixes en la sala ve\xEFna. Els duels s\xF3n
+      a les sales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Localized: "Entre sala i sala recorres un corredor. Els duels s\xF3n als corredors;
+      les sales, per a esdeveniments i tresors."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Localized: "El canvi s'aplica a la pr\xF2xima partida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Localized: Tancar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Localized: "Un rival et talla el pas. (Ac\xED anir\xE0 el duel de Truc.)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Localized: Guanyar el duel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10025
+    m_Localized: Pausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10026
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10027
+    m_Localized: Crear un altre mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10028
+    m_Localized: Guardar i eixir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10029
+    m_Localized: Abandonar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10030
+    m_Localized: "Vols abandonar l'expedici\xF3? Es perdr\xE0 la partida guardada
+      i tornar\xE0s al men\xFA principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031
+    m_Localized: "Cancel\xB7lar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032
+    m_Localized: No s'ha pogut guardar la partida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033
+    m_Localized: "Tens una expedici\xF3 guardada. Si en comences una nova, es perdr\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10034
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10035
+    m_Localized: "Nova expedici\xF3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10036
+    m_Localized: "La partida guardada est\xE0 danyada o \xE9s d'una altra versi\xF3
+      i no es pot continuar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10037
+    m_Localized: "Vols crear un altre mapa? El pis es genera de nou amb una altra
+      llavor i es perd el seu progr\xE9s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10038
+    m_Localized: Minimapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10039
+    m_Localized: Opacitat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10040
+    m_Localized: Escala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10041
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10042
+    m_Localized: Mostrar llavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10043
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10044
+    m_Localized: No
     m_Metadata:
       m_Items: []
   references:

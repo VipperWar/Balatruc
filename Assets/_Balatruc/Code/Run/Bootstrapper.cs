@@ -7,6 +7,8 @@ namespace Balatruc.Run
     /// <summary>
     /// Arranque: carga MainMenu y después Map en modo aditivo. Vive en Boot, que no se descarga nunca.
     /// StartRun: empieza la run (RunManager genera el piso 0), descarga MainMenu y carga Map encima de Boot.
+    /// ContinueRun: carga la partida guardada y hace lo mismo; MapBuilder reconstruye el piso desde RunState.
+    /// AbandonRun / SaveAndQuit: los botones del menú de pausa.
     /// </summary>
     public sealed class Bootstrapper : MonoBehaviour
     {
@@ -43,6 +45,50 @@ namespace Balatruc.Run
             if (IsBusy) return;
             if (runManager == null) { Debug.LogError("[Bootstrapper] Falta el RunManager.", this); return; }
             StartCoroutine(StartRunRoutine(seed));
+        }
+
+        /// <summary>Continúa la partida guardada. false si no hay o está dañada (no cambia de escena).</summary>
+        public bool ContinueRun()
+        {
+            if (IsBusy || runManager == null) return false;
+            if (!runManager.TryContinue()) return false;
+            StartCoroutine(EnterMapRoutine());
+            return true;
+        }
+
+        /// <summary>Abandona la run (borra la partida guardada) y vuelve al menú.</summary>
+        public void AbandonRun()
+        {
+            if (IsBusy) return;
+            Time.timeScale = 1f;
+            if (runManager != null) runManager.Abandon();
+            ReturnToMenu();
+        }
+
+        /// <summary>Guarda y cierra el juego. false si no se ha podido guardar (no se cierra).</summary>
+        public bool SaveAndQuit()
+        {
+            if (runManager != null && !runManager.Save()) return false;
+            Quit();
+            return true;
+        }
+
+        public static void Quit()
+        {
+            Time.timeScale = 1f;
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private IEnumerator EnterMapRoutine()
+        {
+            IsBusy = true;
+            yield return Unload(mainMenuScene);
+            yield return Load(mapScene);
+            IsBusy = false;
         }
 
         /// <summary>Vuelve al menú: descarga Combat y Map y carga MainMenu.</summary>

@@ -66,8 +66,9 @@ namespace Balatruc.Map
         {
             lockCount = Mathf.Max(0, lockCount + (locked ? 1 : -1));
             ControlsLocked = lockCount > 0;
+            // No se desactiva el controlador: si no, el Animator se queda congelado y corta la animación.
             var movement = GetComponent<ChibiController>();
-            if (movement != null) movement.enabled = !ControlsLocked;
+            if (movement != null) movement.InputLocked = ControlsLocked;
         }
 
         private void Update()

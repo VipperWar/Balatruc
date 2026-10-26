@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Balatruc.Core.Map;
 using Balatruc.Data;
 using UnityEngine;
@@ -19,6 +20,17 @@ namespace Balatruc.Run
         [SerializeField, Min(1)] private int floorsPerRun = 2;
 
         public RunState State { get; private set; }
+
+        /// <summary>
+        /// Guardar la run en disco (autoguardado y «Guardar y salir»). MapDebugTool lo apaga en el sandbox
+        /// para que una run de pruebas no pise la partida guardada.
+        /// </summary>
+        public bool SavingEnabled { get; set; } = true;
+
+        public static bool HasSavedRun => SaveSystem.HasSave;
+
+        /// <summary>Modo de recorrido de la run en curso (sala a sala si no hay run).</summary>
+        public MapLayoutMode MapLayout => State?.mapLayout ?? MapLayoutMode.RoomToRoom;
         public SeedService Seeds { get; private set; }
 
         /// <summary>Se dispara cada vez que se genera un piso nuevo.</summary>
@@ -45,7 +57,9 @@ namespace Balatruc.Run
         {
             int runSeed = seed ?? SeedService.NewRunSeed();
             Seeds = new SeedService(runSeed);
-            State = new RunState { seed = runSeed, floorCount = floorsPerRun };
+            State = new RunState { seed = runSeed, floorCount = floorsPerRun, mapLayout = GameplaySettings.MapLayout };
+            if (State.mapLayout == MapLayoutMode.RoomCorridorRoom)
+                Debug.Log("[RunManager] Run en modo salas y pasillos.", this);
             GenerateFloor(0);
         }
 
@@ -54,6 +68,43 @@ namespace Balatruc.Run
         {
             State = saved;
             Seeds = new SeedService(saved.seed);
+        }
+
+        /// <summary>Carga la partida guardada. false si no hay o está dañada.</summary>
+        public bool TryContinue()
+        {
+            if (!SaveSystem.TryLoad(out var saved)) return false;
+            Restore(saved);
+            Debug.Log($"[RunManager] Partida reanudada: semilla {saved.seed}, piso {saved.floorIndex + 1}/{saved.floorCount}, sala {saved.currentRoomId}.", this);
+            return true;
+        }
+
+        /// <summary>Guarda la run en disco (si hay una y el guardado está activo). false si falla la escritura.</summary>
+        public bool Save()
+        {
+            if (!SavingEnabled || State == null) return true;
+            return SaveSystem.Save(State);
+        }
+
+        /// <summary>
+        /// «Crear otro mapa» (menú de pausa): semilla nueva y se regenera el piso actual (no vuelve al piso 1).
+        /// Los pisos siguientes también saldrán de la semilla nueva. Se pierde el progreso del piso.
+        /// </summary>
+        public void Reroll()
+        {
+            if (State == null) return;
+            int seed = SeedService.NewRunSeed();
+            Seeds = new SeedService(seed);
+            State.seed = seed;
+            Debug.Log($"[RunManager] Otro mapa: semilla {seed}, piso {State.floorIndex + 1}.", this);
+            GenerateFloor(State.floorIndex); // MapBuilder lo reconstruye con fundido; se autoguarda
+        }
+
+        /// <summary>Termina la run sin conservarla (abandonar). Borra la partida guardada.</summary>
+        public void Abandon()
+        {
+            State = null;
+            if (SavingEnabled) SaveSystem.Delete();
         }
 
         /// <summary>Pasa al siguiente piso. false si ya era el último.</summary>
@@ -82,7 +133,13 @@ namespace Balatruc.Run
             State.floorIndex = index;
             State.currentFloor = floor;
             State.currentRoomId = floor.entranceId;
+            // Modo pasillos: lectura del piso sin rng (no cambia las salas). Sala a sala: lista vacía.
+            // Duelo de sala: todo pasillo que entra en una sala de combate puede lanzar su duelo; se juega una vez.
+            State.currentCorridors = State.mapLayout == MapLayoutMode.RoomCorridorRoom
+                ? CorridorPlanner.Plan(floor, roomDuels: true)
+                : new List<CorridorNode>();
             FloorGenerated?.Invoke(floor);
+            Save(); // autoguardado: piso nuevo (incluye el primero, que sustituye a la partida anterior)
         }
     }
 }

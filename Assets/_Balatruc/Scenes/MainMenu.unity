@@ -567,10 +567,75 @@ MonoBehaviour:
   raycaster: {fileID: 1628296035}
   hintText: {fileID: 244552962}
   hoverLabel: {fileID: 562496760}
-  introMessage: Haz clic en la pantalla
-  menuMessage: Selecciona el laptop para iniciar partida
+  introText:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: menu.intro
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  menuText:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: menu.hint
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   labelOffset: {x: 24, y: -24}
-  gameScene: 
+  continuePrompt:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: menu.continue.prompt
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  continueLabel:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: menu.continue
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  newRunLabel:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: menu.newrun
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  cancelLabel:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ui.cancel
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  continueError:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: menu.continue.error
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  optionsPanelPrefab: {fileID: 1292716489531398078, guid: 2dd04cf27c4144d4d9e5ba1d23ecbd35, type: 3}
+  fallbackScene: 
+  references:
+    version: 2
+    RefIds: []
 --- !u!4 &1517702671
 Transform:
   m_ObjectHideFlags: 0
@@ -783,6 +848,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 367346603907662208, guid: ab07b54752f509c4c8ed4038d865c750, type: 3}
+      propertyPath: onClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 367346603907662208, guid: ab07b54752f509c4c8ed4038d865c750, type: 3}
+      propertyPath: onClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1517702670}
+    - target: {fileID: 367346603907662208, guid: ab07b54752f509c4c8ed4038d865c750, type: 3}
+      propertyPath: onClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 367346603907662208, guid: ab07b54752f509c4c8ed4038d865c750, type: 3}
+      propertyPath: onClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: OpenOptions
+      objectReference: {fileID: 0}
+    - target: {fileID: 367346603907662208, guid: ab07b54752f509c4c8ed4038d865c750, type: 3}
+      propertyPath: onClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: Balatruc.MainMenu.MainMenuController, Balatruc.Game
+      objectReference: {fileID: 0}
     - target: {fileID: 5670155481598354686, guid: ab07b54752f509c4c8ed4038d865c750, type: 3}
       propertyPath: onClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 

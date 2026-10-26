@@ -20,6 +20,9 @@ namespace Balatruc.Core.Map
         /// <summary>Sala secreta (2º evento): desde fuera, su puerta está oculta.</summary>
         public bool secret;
 
+        /// <summary>Guardián del piso (subjefe): sala de combate fija y siempre obligatoria (MapGenerationSettings.guardianRoom).</summary>
+        public bool guardian;
+
         // Estado de la expedición: no se reinicia al volver a la sala (GDD 7.1).
         public bool visited;
         public bool resolved; // rival derrotado, cofre abierto, evento consumido...

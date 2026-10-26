@@ -19,59 +19,187 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 10001
-    m_Localized: "Interactuar"
+    m_Localized: Interactuar
     m_Metadata:
       m_Items: []
   - m_Id: 10002
-    m_Localized: "Haz clic en la pantalla"
+    m_Localized: Haz clic en la pantalla
     m_Metadata:
       m_Items: []
   - m_Id: 10003
-    m_Localized: "Selecciona el laptop para iniciar partida"
+    m_Localized: Selecciona el laptop para iniciar partida
     m_Metadata:
       m_Items: []
   - m_Id: 10004
-    m_Localized: "Iniciar partida"
+    m_Localized: Iniciar partida
     m_Metadata:
       m_Items: []
   - m_Id: 10005
-    m_Localized: "Crear mazo"
+    m_Localized: Crear mazo
     m_Metadata:
       m_Items: []
   - m_Id: 10006
-    m_Localized: "Opciones"
+    m_Localized: Opciones
     m_Metadata:
       m_Items: []
   - m_Id: 10007
-    m_Localized: "Bajar al siguiente piso"
+    m_Localized: Bajar al siguiente piso
     m_Metadata:
       m_Items: []
   - m_Id: 10008
-    m_Localized: "Desafiar al jefe"
+    m_Localized: Desafiar al jefe
     m_Metadata:
       m_Items: []
   - m_Id: 10009
-    m_Localized: "Aqu\u00ed ir\u00e1 el duelo contra el jefe (pendiente de la mesa de Truc)."
+    m_Localized: "Aqu\xED ir\xE1 el duelo contra el jefe (pendiente de la mesa de
+      Truc)."
     m_Metadata:
       m_Items: []
   - m_Id: 10010
-    m_Localized: "Queda 1 sala sin visitar. Si bajas, no podr\u00e1s volver a este piso."
+    m_Localized: "Queda 1 sala sin visitar. Si bajas, no podr\xE1s volver a este
+      piso."
     m_Metadata:
       m_Items: []
   - m_Id: 10011
-    m_Localized: "Quedan {0} salas sin visitar. Si bajas, no podr\u00e1s volver a este piso."
+    m_Localized: "Quedan {0} salas sin visitar. Si bajas, no podr\xE1s volver a este
+      piso."
     m_Metadata:
       m_Items: []
   - m_Id: 10012
-    m_Localized: "Bajar"
+    m_Localized: Bajar
     m_Metadata:
       m_Items: []
   - m_Id: 10013
-    m_Localized: "Quedarme"
+    m_Localized: Quedarme
     m_Metadata:
       m_Items: []
   - m_Id: 10014
-    m_Localized: "Aceptar"
+    m_Localized: Aceptar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10015
+    m_Localized: "Exploraci\xF3n del mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Localized: Sala a sala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Localized: Salas y pasillos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Localized: "Al cruzar una puerta apareces en la sala vecina. Los duelos est\xE1n
+      en las salas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Localized: "Entre sala y sala recorres un pasillo. Los duelos est\xE1n en los
+      pasillos; las salas, para eventos y tesoros."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Localized: "El cambio se aplica a la pr\xF3xima partida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Localized: "Un rival te corta el paso. (Aqu\xED ir\xE1 el duelo de Truc.)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Localized: Ganar el duelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10025
+    m_Localized: Pausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10026
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10027
+    m_Localized: Crear otro mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10028
+    m_Localized: Guardar y salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10029
+    m_Localized: Abandonar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10030
+    m_Localized: "\xBFAbandonar la expedici\xF3n? Se perder\xE1 la partida guardada
+      y volver\xE1s al men\xFA principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032
+    m_Localized: No se ha podido guardar la partida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033
+    m_Localized: "Tienes una expedici\xF3n guardada. Si empiezas una nueva, se perder\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10034
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10035
+    m_Localized: "Nueva expedici\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10036
+    m_Localized: "La partida guardada est\xE1 da\xF1ada o es de otra versi\xF3n y
+      no se puede continuar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10037
+    m_Localized: "\xBFCrear otro mapa? El piso se genera de nuevo con otra semilla
+      y se pierde su progreso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10038
+    m_Localized: Minimapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10039
+    m_Localized: Opacidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10040
+    m_Localized: Escala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10041
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10042
+    m_Localized: Mostrar semilla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10043
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10044
+    m_Localized: No
     m_Metadata:
       m_Items: []
   references:
