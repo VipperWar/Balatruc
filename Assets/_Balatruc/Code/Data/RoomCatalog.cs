@@ -26,6 +26,9 @@ namespace Balatruc.Data
         [Tooltip("Contenido que se coloca en la sala según su tipo (mesa de duelo, cofre, puesto...).")]
         [SerializeField] private List<TypedContent> contents = new List<TypedContent>();
 
+        [Tooltip("Opcional: contenido de la sala del guardián (subjefe). Si está vacío, el de combate.")]
+        [SerializeField] private GameObject guardianContent;
+
         public Vector2 CellSize => cellSize;
         public IReadOnlyList<GameObject> Shapes => shapes;
 
@@ -33,6 +36,13 @@ namespace Balatruc.Data
             shapesByType.Where(s => s.type == type && s.shapes != null).SelectMany(s => s.shapes);
 
         public GameObject ContentFor(RoomType type) => contents.FirstOrDefault(c => c.type == type).prefab;
+
+        /// <summary>Contenido de una sala concreta: el del guardián si lo es y hay uno; si no, el de su tipo.</summary>
+        public GameObject ContentFor(RoomNode node) =>
+            node.guardian && guardianContent != null ? guardianContent : ContentFor(node.type);
+
+        /// <summary>Lo usan las herramientas de editor.</summary>
+        public void SetGuardianContent(GameObject prefab) => guardianContent = prefab;
 
         /// <summary>Lo usan las herramientas de editor para rellenar el catálogo.</summary>
         public void SetUp(Vector2 cell, IEnumerable<GameObject> genericShapes, IEnumerable<TypedContent> typedContents)

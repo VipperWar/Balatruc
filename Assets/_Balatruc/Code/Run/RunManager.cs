@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Balatruc.Core.Map;
 using Balatruc.Data;
 using UnityEngine;
@@ -19,6 +20,9 @@ namespace Balatruc.Run
         [SerializeField, Min(1)] private int floorsPerRun = 2;
 
         public RunState State { get; private set; }
+
+        /// <summary>Modo de recorrido de la run en curso (sala a sala si no hay run).</summary>
+        public MapLayoutMode MapLayout => State?.mapLayout ?? MapLayoutMode.RoomToRoom;
         public SeedService Seeds { get; private set; }
 
         /// <summary>Se dispara cada vez que se genera un piso nuevo.</summary>
@@ -45,7 +49,9 @@ namespace Balatruc.Run
         {
             int runSeed = seed ?? SeedService.NewRunSeed();
             Seeds = new SeedService(runSeed);
-            State = new RunState { seed = runSeed, floorCount = floorsPerRun };
+            State = new RunState { seed = runSeed, floorCount = floorsPerRun, mapLayout = GameplaySettings.MapLayout };
+            if (State.mapLayout == MapLayoutMode.RoomCorridorRoom)
+                Debug.Log("[RunManager] Run en modo salas y pasillos.", this);
             GenerateFloor(0);
         }
 
@@ -82,6 +88,11 @@ namespace Balatruc.Run
             State.floorIndex = index;
             State.currentFloor = floor;
             State.currentRoomId = floor.entranceId;
+            // Modo pasillos: lectura del piso sin rng (no cambia las salas). Sala a sala: lista vacía.
+            // Duelo de sala: todo pasillo que entra en una sala de combate puede lanzar su duelo; se juega una vez.
+            State.currentCorridors = State.mapLayout == MapLayoutMode.RoomCorridorRoom
+                ? CorridorPlanner.Plan(floor, roomDuels: true)
+                : new List<CorridorNode>();
             FloorGenerated?.Invoke(floor);
         }
     }

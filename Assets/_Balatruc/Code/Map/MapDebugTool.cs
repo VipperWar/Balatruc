@@ -9,7 +9,8 @@ namespace Balatruc.Map
     /// <summary>
     /// Herramienta de pruebas para Sandbox_Map. Si no hay run (Boot no está cargado), crea su propio RunManager
     /// y empieza una con su semilla: así el sandbox sigue el mismo flujo que el juego (salida → siguiente piso).
-    /// Teclas: flechas → cruzar puertas (solo sin jugador) · N → siguiente piso · R → run nueva con otra semilla.
+    /// Teclas: flechas → cruzar puertas (solo sin jugador) · N → siguiente piso · R → run nueva con otra semilla ·
+    /// P → cambiar entre sala a sala y salas y pasillos (GameplaySettings) y empezar la run otra vez.
     /// Dibuja un minimapa con OnGUI; la sala secreta no sale hasta entrar en ella.
     /// Se ejecuta antes que MapBuilder para que la run exista cuando este la busque.
     /// </summary>
@@ -63,10 +64,12 @@ namespace Balatruc.Map
 
             if (navigator.Player == null)
             {
-                if (keyboard.upArrowKey.wasPressedThisFrame)    navigator.Move(Direction.North);
-                if (keyboard.downArrowKey.wasPressedThisFrame)  navigator.Move(Direction.South);
-                if (keyboard.rightArrowKey.wasPressedThisFrame) navigator.Move(Direction.East);
-                if (keyboard.leftArrowKey.wasPressedThisFrame)  navigator.Move(Direction.West);
+                // El navegador del modo de la run: con pasillos, cada flecha entra o sale de un pasillo.
+                IMapNavigator nav = builder != null && builder.Navigator != null ? builder.Navigator : navigator;
+                if (keyboard.upArrowKey.wasPressedThisFrame)    nav.Move(Direction.North);
+                if (keyboard.downArrowKey.wasPressedThisFrame)  nav.Move(Direction.South);
+                if (keyboard.rightArrowKey.wasPressedThisFrame) nav.Move(Direction.East);
+                if (keyboard.leftArrowKey.wasPressedThisFrame)  nav.Move(Direction.West);
             }
 
             if (keyboard.nKey.wasPressedThisFrame)
@@ -78,6 +81,13 @@ namespace Balatruc.Map
             {
                 seed = SeedService.NewRunSeed();
                 Restart();
+            }
+            if (keyboard.pKey.wasPressedThisFrame)
+            {
+                GameplaySettings.MapLayout = GameplaySettings.MapLayout == MapLayoutMode.RoomToRoom
+                    ? MapLayoutMode.RoomCorridorRoom
+                    : MapLayoutMode.RoomToRoom;
+                Restart(); // el modo se copia al empezar la run
             }
         }
 
@@ -119,7 +129,7 @@ namespace Balatruc.Map
                                     30 + (maxY - room.pos.y) * (minimapCell + 4),
                                     minimapCell, minimapCell);
                 GUI.color = current ? Color.white : room.visited ? new Color(0.75f, 0.75f, 0.75f) : new Color(0.4f, 0.4f, 0.4f);
-                GUI.Box(rect, Label(room.type), minimapStyle);
+                GUI.Box(rect, room.guardian ? "G" : Label(room.type), minimapStyle);
             }
 
             GUI.color = Color.white;
@@ -133,12 +143,14 @@ namespace Balatruc.Map
             int runSeed = run != null && run.State != null ? run.State.seed : seed;
             int floors = run != null && run.State != null ? run.State.floorCount : floorsPerRun;
             var node = navigator.Current.Node;
-            int key = unchecked((((runSeed * 31 + map.floorIndex) * 31 + node.id) * 31 + floors) * 31 + (navigator.Player == null ? 1 : 0));
+            int layout = run != null ? (int)run.MapLayout : 0;
+            int key = unchecked(((((runSeed * 31 + map.floorIndex) * 31 + node.id) * 31 + floors) * 31 + (navigator.Player == null ? 1 : 0)) * 31 + layout);
             if (header == null || key != headerKey)
             {
                 headerKey = key;
                 header = $"Semilla {runSeed} · piso {map.floorIndex + 1}/{floors} · sala {node.id} ({node.type})" +
-                         (navigator.Player == null ? " · flechas: mover" : "") + " · N: piso · R: semilla";
+                         (navigator.Player == null ? " · flechas: mover" : "") + " · N: piso · R: semilla" +
+                         $" · P: modo ({(run != null ? run.MapLayout : GameplaySettings.MapLayout)})";
             }
             return header;
         }

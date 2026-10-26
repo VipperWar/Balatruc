@@ -6,6 +6,9 @@ namespace Balatruc.Map
     /// <summary>
     /// Movimiento del personaje en el plano; rotación solo en el eje Y.
     /// Andar con Move, correr manteniendo Sprint (Shift). La dirección es relativa a la cámara.
+    /// InputLocked (diálogos, cambios de piso): ignora las teclas pero sigue frenando y animando, así que
+    /// el personaje se detiene con suavidad en lugar de cortar la animación.
+    /// En los pasillos norte/sur, SetVerticalKeysAlongX hace que W/S recorran el pasillo (eje X).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class ChibiController : MonoBehaviour
@@ -40,7 +43,25 @@ namespace Balatruc.Map
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
 
+        private int verticalKeysAlongX;
+
         public float CurrentSpeed => horizontalVelocity.magnitude;
+
+        /// <summary>true = ignora las teclas (frena y pasa a idle con la animación mezclada). Lo usa PlayerInteractor.</summary>
+        public bool InputLocked { get; set; }
+
+        /// <summary>
+        /// Pasillos norte/sur: +1 = W avanza hacia +X y S hacia −X; −1 = al revés; 0 = normal.
+        /// A/D siguen moviendo en X. Mientras está activo, W/S no mueven en profundidad.
+        /// </summary>
+        public void SetVerticalKeysAlongX(int sign) => verticalKeysAlongX = System.Math.Sign(sign);
+
+        /// <summary>Para tras un teletransporte: sin inercia ni caída acumulada (la animación se mezcla sola).</summary>
+        public void ResetMotion()
+        {
+            horizontalVelocity = Vector3.zero;
+            verticalVelocity = 0f;
+        }
 
         private void Awake()
         {
@@ -63,9 +84,10 @@ namespace Balatruc.Map
 
         private void Update()
         {
-            Vector2 input = moveAction != null ? moveAction.action.ReadValue<Vector2>() : Vector2.zero;
+            Vector2 input = moveAction != null && !InputLocked ? moveAction.action.ReadValue<Vector2>() : Vector2.zero;
+            if (verticalKeysAlongX != 0) input = new Vector2(Mathf.Clamp(input.x + verticalKeysAlongX * input.y, -1f, 1f), 0f);
             input = Vector2.ClampMagnitude(input, 1f);
-            bool sprinting = sprintAction != null && sprintAction.action.IsPressed();
+            bool sprinting = !InputLocked && sprintAction != null && sprintAction.action.IsPressed();
 
             Vector3 direction = ToWorldDirection(input);
             float targetSpeed = (sprinting ? runSpeed : walkSpeed) * input.magnitude;

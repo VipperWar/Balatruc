@@ -193,6 +193,7 @@ GameObject:
   - component: {fileID: 739223873}
   - component: {fileID: 739223876}
   - component: {fileID: 739223875}
+  - component: {fileID: 739223877}
   m_Layer: 0
   m_Name: MapBuilder
   m_TagString: Untagged
@@ -216,6 +217,11 @@ MonoBehaviour:
   roomsParent: {fileID: 125752680}
   navigator: {fileID: 739223876}
   buildOnStart: 1
+  corridorCatalog: {fileID: 11400000, guid: 7cd97c43861c0b64db5ba3911a1324de, type: 2}
+  corridorNavigator: {fileID: 739223877}
+  corridorsParent: {fileID: 876660326}
+  corridorsOrigin: {x: 0, y: 0, z: -200}
+  corridorSpacing: 20
 --- !u!4 &739223874
 Transform:
   m_ObjectHideFlags: 0
@@ -270,6 +276,54 @@ MonoBehaviour:
   fadeDuration: 0.12
   doorCooldown: 0.25
   fallLimit: 5
+--- !u!114 &739223877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 739223872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e7d7a1a905b4374b9b4df1c457bd418, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.CorridorNavigator
+  builder: {fileID: 739223873}
+  rooms: {fileID: 739223876}
+  corridorCamera: {fileID: 1531727884}
+  exitCooldown: 0.3
+  fallLimit: 5
+--- !u!1 &876660325
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 876660326}
+  m_Layer: 0
+  m_Name: Corridors
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &876660326
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876660325}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &921215389
 GameObject:
   m_ObjectHideFlags: 0
@@ -410,6 +464,7 @@ GameObject:
   - component: {fileID: 1531727879}
   - component: {fileID: 1531727882}
   - component: {fileID: 1531727883}
+  - component: {fileID: 1531727884}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -554,6 +609,24 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1531727884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531727878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c0196dfd9b5830459a1d2e516680877, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.CorridorCamera
+  pitch: 5
+  distance: 30
+  orthographic: 1
+  visibleWidth: 16
+  offset: {x: 0, y: 1.5, z: 0}
+  smoothing: 8
 --- !u!1001 &1866209402
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -706,3 +779,4 @@ SceneRoots:
   - {fileID: 515800825}
   - {fileID: 2122088511}
   - {fileID: 1866209402}
+  - {fileID: 876660326}
