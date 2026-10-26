@@ -1,14 +1,195 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 24/10/2026 (tarde) · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 26/10/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
+**Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
 ---
 
-## Entrada 24/10/2026 (tarde) · Integración en el proyecto de Unity
+---
+
+## Steven Silva · lunes 26 de octubre de 2026
+
+**Segunda jugabilidad de mapa (salas y pasillos), regla de adyacencia, guardián del piso y mapa seguro nuevo**
+
+> Incluye el trabajo del domingo 25/10. Recoge el cambio de enfoque acordado con Daniel el 25/10: pasar del modelo *Isaac* (puerta → sala) a uno tipo *Darkest Dungeon* (sala → pasillo → sala), **conservando las dos versiones**. Todo en `feature/steven`, **aún sin commit**.
+> ⚠️ Con las reglas nuevas activadas en `MapGenerationConfig`, **las semillas dan mapas distintos** a los de las entradas anteriores (también en el modo sala a sala).
+
+### 2.2 Fases y tareas — Creación de mazmorras
+
+| Tarea del GDD | Estado |
+|---|---|
+| Creación de movimiento en entorno 3D | ➕ **Segunda jugabilidad: salas y pasillos.** Se elige en el menú de opciones y convive con la de sala a sala |
+| Creación de piso como conjunto de mapas | 🔄 Reglas nuevas del grafo: regla de adyacencia, una sola puerta en entrada y salida, guardián del piso y mapa seguro nuevo |
+| Creación de los tipos de "salas" | ➕ Guardián (subjefe) en los pisos sin jefe. 🔴 Sigue faltando el comportamiento de duelo, cofre, tienda y evento; el duelo de pasillo es provisional (diálogo) |
+
+### 7.1 Estructura general y relación entre niveles
+
+#### Dos modos de mapa ➕
+
+| Modo | Duelos | Salas | Estado |
+|---|---|---|---|
+| **Sala a sala** (*Isaac*) | En las salas de combate | Todas con contenido | ✅ El de siempre |
+| **Salas y pasillos** (*Darkest Dungeon*) | En los pasillos | Eventos, tesoros y tienda. Las salas de combate quedan como **salas de paso** | ➕ Greybox jugable en Sandbox_Map |
+
+- Los dos modos usan **el mismo piso** (`FloorMap`): misma semilla, mismas salas. Cada conexión del grafo es un pasillo en el modo nuevo.
+- El modo se elige en **Opciones** (menú principal) y se guarda en `PlayerPrefs`. La run lo copia al empezar (`RunState.mapLayout`): cambiarlo a mitad de partida solo afecta a la siguiente.
+- Se puede **volver atrás** por un pasillo.
+
+#### Una sola puerta en entrada, salida y jefe ➕
+
+- La entrada, la salida y la sala del jefe tienen **siempre una sola puerta**. `MapValidator` lo exige en todos los pisos (los pisos anteriores ya lo cumplían).
+- 🔄 La **tienda y el tesoro** siguen colocándose al fondo de un callejón, pero **pueden ganar puertas** por la regla de adyacencia.
+
+#### Regla de adyacencia ➕ (sustituye a «como máximo una bifurcación por piso»)
+
+- **Una sala con 3 o más salas pegadas abre puerta a todas.** No usa azar.
+- No abren ni reciben puertas nuevas la entrada, la salida, el jefe ni la sala secreta.
+- Crea **ciclos**: el piso deja de ser un árbol. En pisos de 8 salas, el 29 % tiene algún ciclo; en el piso 1 (6–7 salas, una rama) no hay ninguno.
+- Se descartó una primera versión en la que tienda y tesoro también tenían una sola puerta: el piso 1 solo garantiza 1 callejón y el 60 % de las semillas acababan en el mapa seguro.
+
+#### Guardián del piso ➕ (subjefe)
+
+- En los **pisos sin jefe**, el combate asegurado (GDD 7.1) es el **guardián**, siempre en la **antesala de la salida**. Como la salida tiene una sola puerta, esa sala es obligatoria aunque haya ciclos.
+- En el **piso del jefe no hay guardián**: el combate asegurado se elige como antes, en una sala obligatoria al azar.
+- El guardián cuenta para el mínimo de 2 combates. Tiene contenido propio (`Content_Guardian`, `Content_CorridorGuardian`), más grande y en rojo oscuro.
+
+#### Duelo de sala en el modo pasillos ➕
+
+- El duelo **pertenece a la sala de combate**, no a un pasillo. Cualquier pasillo que entre en ella puede lanzarlo; se juega **en el primero que se cruce hacia ella** y, al ganarlo, la sala queda resuelta (`RoomNode.resolved`) y los demás pasillos quedan libres.
+- En un pasillo entre dos salas de combate, el duelo depende del sentido: se disputa la sala hacia la que se avanza.
+- Así los dos modos tienen **los mismos duelos y la misma garantía**: todo camino de la entrada a la salida cruza una sala de combate.
+
+#### Garantías y restricciones (estado actualizado)
+
+| Regla | Estado |
+|---|---|
+| Duelo garantizado en la ruta obligatoria | 🔄 Pisos sin jefe: el guardián. Piso del jefe: una sala obligatoria al azar |
+| No se llega al jefe sin pasar por un duelo | ✅ Se mantiene en los dos modos |
+| ➕ Nueva | Entrada, salida y jefe con una sola puerta |
+| ➕ Nueva | La regla de adyacencia se cumple en todo el piso (también en el mapa seguro) |
+| 🔄 Bifurcaciones | Ya no hay máximo: lo deciden la forma de las ramas y la regla de adyacencia |
+
+#### Mapa seguro 🔄
+
+```
+       [T]
+        |
+  [E]--[C]--[G]--[S]        (piso del jefe: [C] en lugar de [G] y [J] en lugar de [S])
+             |
+            [TS]
+```
+
+- Antes era una línea de 6 salas con la tienda y el tesoro en la ruta, y no cumplía las reglas nuevas.
+- Ahora tiene 6 salas y una ruta de 4 (los mínimos), la tienda y el tesoro en callejones a lados opuestos, dos combates obligatorios (el de la antesala es el guardián) y cumple la regla de adyacencia. Vale para los dos modos.
+- En 20 000 expediciones no se usa ni una vez.
+
+#### Resultados de la validación (20 000 expediciones, reglas del juego)
+
+| | Piso 1 | Piso 2 (jefe) |
+|---|---|---|
+| Inválidos / mapas seguros | 0 / 0 | 0 / 0 |
+| Guardián | 100 % | 0 % |
+| Pisos con ciclos | 0 % | 29 % (1 ciclo: 24 % · 2: 5 %) |
+| Combates | 2 (72 %) · 3 (28 %) | 3 (67 %) · 4 (29 %) |
+| Duelos en el camino más corto | 2 (72 %) · 3 (28 %) | 1 (3 %) · 2 (28 %) · 3 (54 %) · 4 (15 %) |
+| Tienda / tesoro en callejón | 100 % / 0 % | 84 % / 84 % |
+| Pasillos | 5–6 | 7–9 |
+
+### 9.1 Elementos del escenario
+
+| Elemento | Estado |
+|---|---|
+| 🔄 Puertas y pasillos | Sala a sala: **sin pasillos**, como antes. Salas y pasillos: cada puerta lleva a un **pasillo de unas 5 unidades de ancho** (greybox de 24 × 5 m) |
+| ➕ Pasillo | Todos se recorren **en horizontal** en pantalla. Los que van al oeste se montan al revés, para que la sala del oeste quede a la izquierda. Se montan en una zona aparte del mundo; las salas siguen donde estaban |
+| ➕ Capas de fondo | Tres capas con paralaje simulado (`ParallaxLayer`) al estilo *Hollow Knight*, para disimular lo estrecho del pasillo |
+| ➕ Duelo de pasillo | Rival y barrera que corta el paso. Provisional: un diálogo y, al cerrarlo, el duelo cuenta como ganado |
+| ➕ Sala de paso | En el modo pasillos, las salas de combate quedan vacías |
+| ➕ Guardián | Rival más grande en la antesala de la salida (o en su pasillo) |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- ➕ **Opciones** en el menú principal (objeto «Opciones» de la habitación): panel `UI_OptionsPanel` con el cambio de jugabilidad del mapa y la **elección de idioma** (Español, English, Valencià; cada uno con su nombre en ese idioma). El idioma se aplica al momento y se recuerda en los siguientes arranques. Se cierra con su botón o con Esc.
+
+### 10.3 Perspectiva de cámara
+
+| | Antes | Ahora |
+|---|---|---|
+| Salas | Ortográfica, 20° en X | ✅ Igual en los dos modos (`RoomCamera`) |
+| ➕ Pasillos | — | **5° en X**, casi lateral, sigue al jugador en X sin salirse del pasillo (`CorridorCamera`). Misma cámara, sin girarla en Y, así que los controles no cambian |
+
+### 10.4 Modo de control y asignación de entradas
+
+- ➕ **Pasillos norte/sur:** W/S recorren el pasillo (además de A/D). Si se sale de una sala por la puerta sur, se sigue pulsando S en el pasillo y en la sala siguiente, y el personaje aparece mirando en el mismo sentido que en el mapa.
+- 🔄 **Diálogos y cambios de piso:** el personaje ya no corta la animación al bloquearse. Deja de leer las teclas, frena y pasa a idle con la animación mezclada.
+- ➕ Sandbox_Map: **P** cambia de modo y empieza la run otra vez. Con las flechas (sin jugador) se entra y se sale de los pasillos.
+
+### Localización
+
+- ➕ 10 claves nuevas en la tabla `UI` (es, en, ca-ES-valencia): `options.map.*`, `options.language.label`, `ui.close`, `map.corridor.duel.*`.
+- ➕ El idioma elegido se guarda en `PlayerPrefs` (`GameplaySettings`) y se aplica antes de cargar la primera escena.
+
+### Arquitectura del código
+
+| Capa | Piezas nuevas |
+|---|---|
+| **Core** (`Core/Map`) | `MapLayoutMode`, `CorridorNode`, `CorridorEncounter`, `CorridorPlanner` (pasillos sin azar; duelo de sala), reglas nuevas en `MapGenerationSettings` (`linkMinNeighbors`, `guardianRoom`, `loopChance`), `RoomNode.guardian`, `MapValidator.RequiredLinks`, `GuardianSlot`, `EveryPathCrossesCombat` |
+| **Data** | `CorridorCatalog` (formas de pasillo y contenido del duelo y del guardián). `RoomCatalog`: contenido del guardián |
+| **Game · Map** | `IMapNavigator`, `CorridorNavigator`, `CorridorController`, `CorridorExitTrigger`, `CorridorCamera`, `ParallaxLayer`, `CorridorDuel`, `PlayerTeleport`. `MapBuilder` monta los pasillos y elige el navegador según el modo |
+| **Game · Run** | `GameplaySettings` (modo elegido) y `RunState.mapLayout` / `currentCorridors` |
+| **Game · MainMenu** | `OptionsPanel` y `MainMenuController.OpenOptions` |
+| **Editor** | *Balatruc > Mapa > Crear greybox de pasillo* y *Crear contenido del guardián*; *Balatruc > Menú > Crear prefab de opciones y enlazar en MainMenu*. *Preparar escena abierta* añade lo del modo pasillos |
+
+- El modo sala a sala no cambia: `RoomNavigator` se mantiene y solo deja de escuchar las puertas cuando la run es de pasillos.
+
+### 11.3 Plug-ins y herramientas utilizados
+
+| Herramienta | Cambio |
+|---|---|
+| 🔄 `Tools/MapConsole` | Opciones nuevas: `--type sala/pasillo`, `--adyacencia`, `--adyacencia-combate`, `--guardian`, `--duelo-sala`, `--ciclos`, `--max-ciclos`, `--callejones`, `--mapa-seguro`. Estadísticas nuevas: ciclos, pasillos, guardián y duelos en el camino más corto. Sin opciones, la salida es idéntica a la anterior |
+
+### 11.4 Complejidad general y nivel de acabado
+
+| Punto | Estado |
+|---|---|
+| Plan de pruebas | ➕ 33 tests de Core (pasillos, ciclos, guardián, duelo de sala y mapa seguro con cada combinación de reglas). Pasan con `dotnet test`; ⏳ falta pasarlos en el Test Runner de Unity |
+| Errores corregidos | `MainMenuOptionsSetup` usaba un método de `EditorSceneManager` que no existe en Unity 6.3 (el proyecto entraba en Safe Mode) |
+| ⏳ Verificación en Unity | El código de escena del modo pasillos no se ha compilado fuera de Unity: falta probarlo en Sandbox_Map y en Map |
+
+### Pendiente
+
+| Tarea | Notas |
+|---|---|
+| Probar en Sandbox_Map | *Balatruc > Mapa > Preparar escena abierta*, Play y **P** para cambiar de modo. Repetir en `Map` |
+| Ajustar el greybox del pasillo | Largo, ancho visible de la cámara y factores de paralaje son provisionales |
+| Sala secreta con varias puertas | Que abra puertas a las salas pegadas al descubrirla. Falta decidir desde dónde se descubre y validar el piso en los dos estados |
+| Duelo real | Sustituir el diálogo de `CorridorDuel` por la mesa de Truc (Ivan y Enrique) y la derrota |
+| Recuento de «ramas» en la consola | Con ciclos sale más alto de lo real: redefinirlo |
+| Actualizar el GDD y el Design System | 7.1 (regla de adyacencia, guardián, una puerta en entrada y salida), 9.1, 10.1, 10.3, y color del guardián en §3.5 |
+| Commit y PR | Separar por pasos: navegación, pasillos, reglas del generador, opciones y changelog |
+
+### Anexo A. Decisiones pendientes de validación (nuevas)
+
+| Decisión | Propuesta realizada | Qué debe validar el grupo |
+|---|---|---|
+| ➕ Dos jugabilidades de mapa | Se mantienen las dos, elegibles en Opciones | Cuál se queda tras probarlas |
+| ➕ Duelos en pasillos | El duelo pertenece a la sala y se juega en el primer pasillo hacia ella | Si se quiere un duelo propio por pasillo |
+| ➕ Guardián | Subjefe en la antesala de la salida de los pisos sin jefe | Rival, recompensa y si también debe haber algo especial antes del jefe |
+| ➕ Jefe como combate asegurado | Hoy el piso del jefe mantiene un combate obligatorio aparte | Si el jefe basta como combate asegurado de su piso |
+| 🔄 Bifurcaciones | Regla de adyacencia: sin máximo explícito | Si el 29 % de pisos con ciclos en los pisos de 8 salas es razonable |
+| 🔄 Tienda y tesoro | Prefieren callejón, pero pueden ganar puertas (≈ 16 % en pisos de 8) | Si deben ser siempre callejón |
+
+---
+
+---
+
+## Steven Silva · sábado 24 de octubre de 2026
+
+**Integración en el proyecto de Unity (tarde)**
 
 > Hasta aquí el código vivía en una carpeta aparte (`BalatrucMazmorras`). Desde esta entrada está en el repositorio, en la rama `feature/steven` (**aún sin commit**), siguiendo las capas de `ARCHITECTURE.md`. La carpeta aparte queda obsoleta.
 > Esta entrada **actualiza el estado** de los apartados siguientes; lo que no se menciona sigue igual.
@@ -101,9 +282,17 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ---
 
-## 2. Planificación del desarrollo
+---
 
-### 2.2 Fases y tareas — Creación de mazmorras
+## Steven Silva · viernes 23 de octubre de 2026
+
+**Generador de pisos y salas: primera versión (carpeta aparte `BalatrucMazmorras`)**
+
+> Trabajo del 23/10 y de la mañana del 24/10. Los nombres de código de esta entrada (`GeneradorPiso`, `ConfigGeneradorPiso`, `NavegadorSalas`…) son los de la carpeta aparte; la entrada del 24/10 los sustituye por los del repositorio.
+
+### 2. Planificación del desarrollo
+
+#### 2.2 Fases y tareas — Creación de mazmorras
 
 | Tarea del GDD | Estado |
 |---|---|
@@ -114,11 +303,11 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ---
 
-## 7. Diseño de niveles
+### 7. Diseño de niveles
 
-### 7.1 Estructura general y relación entre niveles
+#### 7.1 Estructura general y relación entre niveles
 
-#### Tamaño del piso
+##### Tamaño del piso
 
 | | GDD v1.1 | Ahora |
 |---|---|---|
@@ -127,7 +316,7 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | Posición de la salida o jefe | 🔄 «la quinta sala» | La última sala de la ruta principal |
 | Primera sala | ✅ Entrada | Entrada |
 
-#### Bifurcaciones y conexiones
+##### Bifurcaciones y conexiones
 
 | | GDD v1.1 | Ahora |
 |---|---|---|
@@ -138,7 +327,7 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | Callejones garantizados | ➕ — | Al menos 1 en pisos de 6–7 salas y al menos 2 en pisos de 8 |
 | Longitud de la ruta principal | ➕ — | Al menos la mitad del piso y nunca menos de 4 salas |
 
-#### Tipos de sala
+##### Tipos de sala
 
 Se sustituye la tabla de pesos del GDD (Duelo 45 · Evento 20 · Tesoro 20 · Tienda 15) por **reglas por tipo**, editables en el asset `ConfigGeneradorPiso`:
 
@@ -156,7 +345,7 @@ Cómo se asignan:
 4. Tienda y tesoro se colocan primero en callejones sin salida, como en *The Binding of Isaac*.
 5. El resto de huecos se sortea por pesos, sin superar los máximos.
 
-#### Sala secreta ➕
+##### Sala secreta ➕
 
 - Es el **2º evento** del piso y se marca con el campo `candidataSecreta` (en la consola sale como `{EV}`).
 - Solo puede existir en pisos de **8 salas**, con una probabilidad del **5 %** (`probSalaSecreta`, `salasMinSecreta = 8`).
@@ -165,7 +354,7 @@ Cómo se asignan:
 - Si hay sala secreta, el piso también tiene un 1er evento normal.
 - Si no cabe en ningún hueco rodeado de salas, esa sala pasa a ser un callejón normal.
 
-#### Garantías y restricciones
+##### Garantías y restricciones
 
 | Regla del GDD 7.1 | Estado |
 |---|---|
@@ -179,7 +368,7 @@ Cómo se asignan:
 | ➕ Nueva | Mínimos y máximos de cada tipo según el tamaño del piso |
 | ➕ Nueva | Sala secreta solo en un callejón rodeado de salas y solo con un 1er evento |
 
-#### Semilla, estado y mapa seguro
+##### Semilla, estado y mapa seguro
 
 | | GDD v1.1 | Ahora |
 |---|---|---|
@@ -191,7 +380,7 @@ Cómo se asignan:
 
 > ⏳ La **Figura 2** (estructura de niveles) del GDD ya no refleja la topología actual.
 
-### 7.3 Nivel 2: El colegio
+#### 7.3 Nivel 2: El colegio
 
 | | GDD v1.1 | Ahora |
 |---|---|---|
@@ -200,9 +389,9 @@ Cómo se asignan:
 
 ---
 
-## 9. Elementos y recursos
+### 9. Elementos y recursos
 
-### 9.1 Elementos del escenario
+#### 9.1 Elementos del escenario
 
 | Elemento | Estado |
 |---|---|
@@ -213,15 +402,15 @@ Cómo se asignan:
 
 ---
 
-## 10. Interacción y navegación
+### 10. Interacción y navegación
 
-### 10.2 Interfaz en pantalla (HUD/OSD)
+#### 10.2 Interfaz en pantalla (HUD/OSD)
 
 | | Estado |
 |---|---|
 | Minimapa | 🔄 Más sencillo: ruta recta con callejones, sin desvíos. Debe ocultar la sala secreta hasta descubrirla. Hay un minimapa de depuración en `PruebaExpedicion` |
 
-### 10.3 Perspectiva de cámara
+#### 10.3 Perspectiva de cámara
 
 | | GDD v1.1 | Ahora |
 |---|---|---|
@@ -231,15 +420,15 @@ Cómo se asignan:
 
 ---
 
-## 11. Otras consideraciones
+### 11. Otras consideraciones
 
-### 11.2 Aspectos experimentales
+#### 11.2 Aspectos experimentales
 
 | Punto del GDD | Estado |
 |---|---|
 | «Si caminar entre salas no aporta, habrá que acortar distancias» | 🔄 Aplicado desde el principio: sin pasillos y con tope de 8 salas, para validar antes si el duelo es divertido |
 
-### 11.3 Plug-ins y herramientas utilizados
+#### 11.3 Plug-ins y herramientas utilizados
 
 | Herramienta | Cambio |
 |---|---|
@@ -248,7 +437,7 @@ Cómo se asignan:
 | ➕ ScriptableObject `CatalogoSalas` | Formas de sala y contenido por tipo, uno por sector. Tamaño de celda de la retícula |
 | 🔄 Odin Inspector | **Descartado.** No aparecía en el GDD, pero sí en el ejemplo del Design System §12.2 |
 
-### 11.4 Complejidad general y nivel de acabado
+#### 11.4 Complejidad general y nivel de acabado
 
 | Punto | Estado |
 |---|---|
@@ -272,7 +461,7 @@ Resultados de la validación (20 000 expediciones de 4 pisos):
 
 ---
 
-## Anexo A. Decisiones pendientes de validación
+### Anexo A. Decisiones pendientes de validación
 
 | Decisión | Propuesta realizada | Qué debe validar el grupo |
 |---|---|---|
@@ -286,7 +475,7 @@ Resultados de la validación (20 000 expediciones de 4 pisos):
 
 ---
 
-## Otros documentos afectados
+### Otros documentos afectados
 
 | Documento | Apartado | Cambio necesario |
 |---|---|---|
