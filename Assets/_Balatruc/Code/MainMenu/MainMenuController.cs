@@ -1,4 +1,5 @@
 using System.Collections;
+using Balatruc.Presentation.Hud;
 using Balatruc.Run;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,6 +14,7 @@ namespace Balatruc.MainMenu
     /// Flujo del menú principal: «Haz clic en la pantalla» → menú activo (etiqueta al pasar el ratón) → Iniciar partida u Opciones.
     /// Los textos salen de la tabla de localización UI y se actualizan solos si cambia el idioma.
     /// Con Boot cargado, la partida la empieza el Bootstrapper (genera el mapa y carga Map en aditivo).
+    /// Si hay una expedición guardada, el portátil pregunta antes: continuar, nueva expedición o cancelar.
     /// </summary>
     public sealed class MainMenuController : MonoBehaviour
     {
@@ -28,6 +30,13 @@ namespace Balatruc.MainMenu
         [SerializeField] private LocalizedString introText = new LocalizedString("UI", "menu.intro");
         [SerializeField] private LocalizedString menuText = new LocalizedString("UI", "menu.hint");
         [SerializeField] private Vector2 labelOffset = new Vector2(24f, -24f);
+
+        [Header("Partida guardada (tabla UI)")]
+        [SerializeField] private LocalizedString continuePrompt = new LocalizedString("UI", "menu.continue.prompt");
+        [SerializeField] private LocalizedString continueLabel = new LocalizedString("UI", "menu.continue");
+        [SerializeField] private LocalizedString newRunLabel = new LocalizedString("UI", "menu.newrun");
+        [SerializeField] private LocalizedString cancelLabel = new LocalizedString("UI", "ui.cancel");
+        [SerializeField] private LocalizedString continueError = new LocalizedString("UI", "menu.continue.error");
 
         [Header("Opciones")]
         [Tooltip("Prefab UI_OptionsPanel. Vacío = se crea un panel por código. Lo asigna Balatruc > Menú > Crear prefab de opciones.")]
@@ -101,7 +110,8 @@ namespace Balatruc.MainMenu
             var boot = Bootstrapper.Instance;
             if (boot != null)
             {
-                boot.StartRun();
+                if (RunManager.HasSavedRun) AskContinue(boot);
+                else boot.StartRun();
                 return;
             }
 
@@ -139,6 +149,34 @@ namespace Balatruc.MainMenu
         private void OnOptionsClosed()
         {
             if (state == State.Options) StartCoroutine(EnterMenu());
+        }
+
+        /// <summary>Hay partida guardada: continuar (0), nueva expedición (1) o cancelar (2, también Esc).</summary>
+        private void AskContinue(Bootstrapper boot)
+        {
+            ConfirmDialog.Choose(continuePrompt.GetLocalizedString(),
+                new[] { continueLabel.GetLocalizedString(), newRunLabel.GetLocalizedString(), cancelLabel.GetLocalizedString() },
+                choice =>
+                {
+                    if (choice == 0 && boot.ContinueRun()) return;
+                    if (choice == 0) { AskAfterBrokenSave(boot); return; }
+                    if (choice == 1) { boot.StartRun(); return; }
+                    StartCoroutine(EnterMenu());
+                },
+                cancelIndex: 2);
+        }
+
+        // La partida no se puede cargar: se ofrece empezar otra (que la sustituye) sin borrarla antes.
+        private void AskAfterBrokenSave(Bootstrapper boot)
+        {
+            ConfirmDialog.Choose(continueError.GetLocalizedString(),
+                new[] { newRunLabel.GetLocalizedString(), cancelLabel.GetLocalizedString() },
+                choice =>
+                {
+                    if (choice == 0) boot.StartRun();
+                    else StartCoroutine(EnterMenu());
+                },
+                cancelIndex: 1);
         }
 
         // Espera un fotograma para que el mismo clic no seleccione ya un objeto.

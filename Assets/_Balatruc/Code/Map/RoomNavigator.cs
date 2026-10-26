@@ -149,6 +149,10 @@ namespace Balatruc.Map
 
             blockedUntil = Time.time + doorCooldown;
             RoomEntered?.Invoke(next.Node);
+
+            // Autoguardado al entrar en cada sala (GDD 10.1: al terminar cada sala). En un pasillo no se guarda:
+            // al continuar se aparece en la última sala.
+            if (run != null && run.currentFloor == builder.Map) RunManager.Instance.Save();
         }
 
         /// <summary>Fundido a negro (1) o desde negro (0). Lo usa MapBuilder al cambiar de piso.</summary>

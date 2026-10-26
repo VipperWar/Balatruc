@@ -40,7 +40,11 @@ namespace Balatruc.Map
             if (config == null) { Debug.LogError("[MapDebugTool] Falta MapGenerationConfig.", this); return; }
 
             var run = RunManager.Instance;
-            if (run == null) run = gameObject.AddComponent<RunManager>();
+            if (run == null)
+            {
+                run = gameObject.AddComponent<RunManager>();
+                run.SavingEnabled = false; // run de pruebas: no pisa la partida guardada
+            }
             run.SetUp(config, floorsPerRun);
             run.StartNewRun(seed);
             Log(run);
@@ -61,6 +65,7 @@ namespace Balatruc.Map
             var keyboard = Keyboard.current;
             var run = RunManager.Instance;
             if (keyboard == null || navigator == null || run == null) return;
+            if (Time.timeScale == 0f) return; // en pausa no se aceptan atajos de depuración
 
             if (navigator.Player == null)
             {

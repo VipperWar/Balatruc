@@ -5,7 +5,8 @@ namespace Balatruc.Run
 {
     /// <summary>
     /// Estado de la partida: semilla, baraja del jugador, objetos, progreso en el mapa.
-    /// Se guarda en JSON; por eso solo tiene campos públicos serializables.
+    /// Se guarda en JSON (SaveSystem); por eso solo tiene campos públicos serializables.
+    /// Al cambiar o quitar un campo de forma incompatible, sube SaveSystem.FormatVersion.
     /// </summary>
     [System.Serializable]
     public sealed class RunState

@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace Balatruc.Presentation.Hud
 {
     /// <summary>
-    /// Diálogo modal sencillo: mensaje con dos botones (Ask) o uno (Show). Recibe los textos ya localizados.
-    /// Ratón, o teclado: E / Intro = sí, Esc = no. Se crea por código; más adelante, prefab de UI.
+    /// Diálogo modal sencillo: mensaje con dos botones (Ask), uno (Show) o varios (Choose). Recibe los textos ya localizados.
+    /// Ratón, o teclado: E / Intro = primera opción, Esc = no / cancelar. Se crea por código; más adelante, prefab de UI.
     /// </summary>
     public sealed class ConfirmDialog : MonoBehaviour
     {
@@ -16,6 +16,8 @@ namespace Balatruc.Presentation.Hud
 
         private Action onYes;
         private Action onClosed;
+        private Action<int> onChosen;
+        private int cancelIndex = -1;
         private int openedFrame;
 
         private static int closedFrame = -1;
@@ -30,6 +32,35 @@ namespace Balatruc.Presentation.Hud
 
         public static void Show(string message, string ok, Action onClosed = null) =>
             Open(message, ok, null, null, onClosed);
+
+        /// <summary>
+        /// Varias opciones en fila. onChosen recibe el índice pulsado. E / Intro = la primera; Esc = cancelIndex
+        /// (o nada, si es -1). Pensado para 2–3 opciones.
+        /// </summary>
+        public static void Choose(string message, string[] options, Action<int> onChosen, int cancelIndex = -1)
+        {
+            Open(message, null, null, null, null);
+            var dialog = current;
+            dialog.onChosen = onChosen;
+            dialog.cancelIndex = cancelIndex;
+
+            var panel = dialog.transform.Find("Panel");
+            ((RectTransform)panel).sizeDelta = new Vector2(Mathf.Max(820f, options.Length * 280f + 60f), 320f);
+            float start = -(options.Length - 1) * 280f * 0.5f;
+            for (int i = 0; i < options.Length; i++)
+            {
+                int index = i;
+                dialog.Button(panel, options[i], start + i * 280f, () => dialog.Choose(index));
+            }
+        }
+
+        // Enter Play Mode sin domain reload: los estáticos sobreviven entre Play y Play.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            current = null;
+            closedFrame = -1;
+        }
 
         private static void Open(string message, string yes, string no, Action onYes, Action onClosed)
         {
@@ -64,7 +95,7 @@ namespace Balatruc.Presentation.Hud
             dialog.openedFrame = Time.frameCount;
 
             bool twoButtons = !string.IsNullOrEmpty(no);
-            dialog.Button(panel, yes, twoButtons ? -150f : 0f, () => dialog.Close(true));
+            if (yes != null) dialog.Button(panel, yes, twoButtons ? -150f : 0f, () => dialog.Close(true));
             if (twoButtons) dialog.Button(panel, no, 150f, () => dialog.Close(false));
 
             current = dialog;
@@ -75,8 +106,23 @@ namespace Balatruc.Presentation.Hud
             var keyboard = Keyboard.current;
             if (keyboard == null || Time.frameCount == openedFrame) return; // la misma E que lo abrió no lo confirma
 
+            if (onChosen != null)
+            {
+                if (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame) Choose(0);
+                else if (keyboard.escapeKey.wasPressedThisFrame && cancelIndex >= 0) Choose(cancelIndex);
+                return;
+            }
+
             if (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame) Close(true);
             else if (keyboard.escapeKey.wasPressedThisFrame) Close(false);
+        }
+
+        private void Choose(int index)
+        {
+            var chosen = onChosen;
+            onChosen = null;
+            Close(false);
+            chosen?.Invoke(index);
         }
 
         private void Close(bool accepted)

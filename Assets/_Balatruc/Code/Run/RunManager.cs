@@ -21,6 +21,14 @@ namespace Balatruc.Run
 
         public RunState State { get; private set; }
 
+        /// <summary>
+        /// Guardar la run en disco (autoguardado y «Guardar y salir»). MapDebugTool lo apaga en el sandbox
+        /// para que una run de pruebas no pise la partida guardada.
+        /// </summary>
+        public bool SavingEnabled { get; set; } = true;
+
+        public static bool HasSavedRun => SaveSystem.HasSave;
+
         /// <summary>Modo de recorrido de la run en curso (sala a sala si no hay run).</summary>
         public MapLayoutMode MapLayout => State?.mapLayout ?? MapLayoutMode.RoomToRoom;
         public SeedService Seeds { get; private set; }
@@ -62,6 +70,43 @@ namespace Balatruc.Run
             Seeds = new SeedService(saved.seed);
         }
 
+        /// <summary>Carga la partida guardada. false si no hay o está dañada.</summary>
+        public bool TryContinue()
+        {
+            if (!SaveSystem.TryLoad(out var saved)) return false;
+            Restore(saved);
+            Debug.Log($"[RunManager] Partida reanudada: semilla {saved.seed}, piso {saved.floorIndex + 1}/{saved.floorCount}, sala {saved.currentRoomId}.", this);
+            return true;
+        }
+
+        /// <summary>Guarda la run en disco (si hay una y el guardado está activo). false si falla la escritura.</summary>
+        public bool Save()
+        {
+            if (!SavingEnabled || State == null) return true;
+            return SaveSystem.Save(State);
+        }
+
+        /// <summary>
+        /// «Crear otro mapa» (menú de pausa): semilla nueva y se regenera el piso actual (no vuelve al piso 1).
+        /// Los pisos siguientes también saldrán de la semilla nueva. Se pierde el progreso del piso.
+        /// </summary>
+        public void Reroll()
+        {
+            if (State == null) return;
+            int seed = SeedService.NewRunSeed();
+            Seeds = new SeedService(seed);
+            State.seed = seed;
+            Debug.Log($"[RunManager] Otro mapa: semilla {seed}, piso {State.floorIndex + 1}.", this);
+            GenerateFloor(State.floorIndex); // MapBuilder lo reconstruye con fundido; se autoguarda
+        }
+
+        /// <summary>Termina la run sin conservarla (abandonar). Borra la partida guardada.</summary>
+        public void Abandon()
+        {
+            State = null;
+            if (SavingEnabled) SaveSystem.Delete();
+        }
+
         /// <summary>Pasa al siguiente piso. false si ya era el último.</summary>
         public bool GoToNextFloor()
         {
@@ -94,6 +139,7 @@ namespace Balatruc.Run
                 ? CorridorPlanner.Plan(floor, roomDuels: true)
                 : new List<CorridorNode>();
             FloorGenerated?.Invoke(floor);
+            Save(); // autoguardado: piso nuevo (incluye el primero, que sustituye a la partida anterior)
         }
     }
 }

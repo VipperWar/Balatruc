@@ -100,6 +100,7 @@ namespace Balatruc.Map
             map.Get(roomId).resolved = true;
             if (corridor != null && corridor.Node != null) corridor.Node.resolved = true; // informativo: aquí se jugó
             Refresh();
+            if (Balatruc.Run.RunManager.Instance != null) Balatruc.Run.RunManager.Instance.Save(); // autoguardado tras el duelo
         }
 
         /// <summary>Lo usan las herramientas de editor al montar el contenido.</summary>
