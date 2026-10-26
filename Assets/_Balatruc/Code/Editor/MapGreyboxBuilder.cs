@@ -25,6 +25,7 @@ namespace Balatruc.EditorTools
 
         private const string CatalogPath = DataFolder + "/RoomCatalog_Greybox.asset";
         private const string CorridorCatalogPath = DataFolder + "/CorridorCatalog_Greybox.asset";
+        private const string OptionsPanelPrefabPath = "Assets/_Balatruc/Prefabs/UI/UI_OptionsPanel.prefab";
 
         // Pasillo (modo salas y pasillos): estrecho y a lo largo de X.
         private const float CorridorLength = 24f;
@@ -568,6 +569,18 @@ namespace Balatruc.EditorTools
 
             builder.SetUp(catalog, roomsGo.transform, navigator);
             builder.SetUpCorridors(corridorCatalog, corridorNavigator, corridorsGo.transform);
+
+            // Menú de pausa (Esc), con el prefab de opciones si existe.
+            var pause = builder.GetComponent<PauseMenu>();
+            if (pause == null) pause = builder.gameObject.AddComponent<PauseMenu>();
+            pause.SetUp(builder, AssetDatabase.LoadAssetAtPath<Balatruc.MainMenu.OptionsPanel>(OptionsPanelPrefabPath));
+            EditorUtility.SetDirty(pause);
+
+            // Minimapa (arriba a la derecha).
+            var minimap = builder.GetComponent<MinimapView>();
+            if (minimap == null) minimap = builder.gameObject.AddComponent<MinimapView>();
+            minimap.SetUp(builder);
+            EditorUtility.SetDirty(minimap);
             navigator.SetUp(builder, roomCamera, chibi != null ? chibi.transform : null);
             corridorNavigator.SetUp(builder, navigator, corridorCamera);
 

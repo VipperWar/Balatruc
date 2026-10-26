@@ -66,6 +66,9 @@ namespace Balatruc.Map
             }
         }
 
+        public RoomNavigator RoomNavigator => navigator;
+        public CorridorNavigator CorridorNavigator => corridorNavigator;
+
         /// <summary>Se dispara cuando el jugador (u otro collider) entra en el trigger de una puerta abierta.</summary>
         public event Action<RoomController, RoomTransitionTrigger, Collider> DoorCrossed;
 
@@ -91,6 +94,9 @@ namespace Balatruc.Map
         {
             run = RunManager.Instance;
             if (run == null) return; // sin run no hay nada que construir
+
+            PauseMenu.Ensure(this);   // Esc: pausa (si la escena no lo trae ya montado)
+            MinimapView.Ensure(this); // minimapa arriba a la derecha
 
             run.FloorGenerated += OnFloorGenerated;
             var state = run.State;
