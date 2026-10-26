@@ -27,6 +27,11 @@ MonoBehaviour:
     secretChance: 0.05
     secretMinRooms: 8
     secretMinNeighbors: 2
+    loopChance: 0
+    maxLoops: 1
+    guardianRoom: 1
+    linkMinNeighbors: 3
+    linkOnlyFromCombat: 0
     rules:
     - type: 1
       min: 2

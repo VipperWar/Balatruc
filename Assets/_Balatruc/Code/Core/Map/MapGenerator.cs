@@ -14,13 +14,18 @@ namespace Balatruc.Core.Map
     ///      Todas las conexiones son ortogonales: cada una es una puerta Norte/Sur/Este/Oeste.
     ///   3. Tipos: entrada y salida fijas → un duelo en la ruta obligatoria → mínimos (tienda/tesoro en callejones)
     ///      → resto por sorteo ponderado respetando máximos y pesos de repetición.
-    ///   4. Validación; si falla se reintenta y, al final, se usa un mapa seguro.
+    ///   4. Ciclos (opcional, loopChance): une salas pegadas de ramas distintas, con su propio rng.
+    ///   5. Validación; si falla se reintenta y, al final, se usa un mapa seguro.
+    /// La entrada y la salida/jefe tienen siempre una sola conexión.
     /// </summary>
     public sealed class MapGenerator
     {
         private enum BranchShape { DeadEnd, LongDeadEnd, Secret }
 
         private readonly MapGenerationSettings settings;
+
+        /// <summary>Sal del rng de los ciclos ("LOOP"): no consume el rng del piso.</summary>
+        private const int LoopSalt = 0x4C4F4F50;
 
         public MapGenerator(MapGenerationSettings settings)
         {
@@ -36,6 +41,13 @@ namespace Balatruc.Core.Map
                 var map = BuildLayout(roomCount, rng);
                 if (map == null || !AssignTypes(map, isFinalFloor, rng)) continue;
 
+                // Regla de adyacencia (sin azar). Con linkMinNeighbors = 0 no se toca nada.
+                if (settings.linkMinNeighbors > 0) LinkCrowdedRooms(map);
+
+                // Con loopChance = 0 no se toca nada (ni se crea el rng): los pisos son los de siempre.
+                if (settings.loopChance > 0f && settings.maxLoops > 0)
+                    AddLoops(map, new SeededRng(SeededRng.Derive(rng.Seed, LoopSalt, floorIndex, attempt)));
+
                 if (MapValidator.IsValid(map, settings, out _))
                 {
                     map.floorIndex = floorIndex;
@@ -44,7 +56,7 @@ namespace Balatruc.Core.Map
                 }
             }
 
-            var fallback = FallbackMap(isFinalFloor);
+            var fallback = FallbackMap(isFinalFloor, settings.guardianRoom);
             fallback.floorIndex = floorIndex;
             fallback.visualSeed = rng.Next(int.MaxValue);
             fallback.usedFallback = true;
@@ -230,9 +242,20 @@ namespace Balatruc.Core.Map
             }
 
             // Garantía GDD 7.1: un duelo en la ruta obligatoria (cuenta para el mínimo de duelos).
-            var mandatory = MapValidator.MandatoryRooms(map).Where(pending.Contains).ToList();
-            if (mandatory.Count == 0) return false;
-            Assign(rng.Pick(mandatory), RoomType.Combat);
+            if (settings.guardianRoom && !isFinalFloor)
+            {
+                // Guardián: antesala de la salida, sin sorteo. La salida tiene una sola conexión, así que es obligatoria.
+                int guardian = MapValidator.GuardianSlot(map);
+                if (guardian < 0 || !pending.Contains(guardian)) return false;
+                Assign(guardian, RoomType.Combat);
+                map.Get(guardian).guardian = true;
+            }
+            else
+            {
+                var mandatory = MapValidator.MandatoryRooms(map).Where(pending.Contains).ToList();
+                if (mandatory.Count == 0) return false;
+                Assign(rng.Pick(mandatory), RoomType.Combat);
+            }
 
             // Presencia controlada: se tira el dado UNA vez por piso.
             //   acierto → su mínimo pasa a ser al menos 1 · fallo → «mala suerte»: no habrá ninguna.
@@ -289,23 +312,133 @@ namespace Balatruc.Core.Map
             return candidates[candidates.Count - 1].type;
         }
 
+        // ---------------------------------------------------------------- Regla de adyacencia
+
+        /// <summary>
+        /// Una sala con linkMinNeighbors o más salas pegadas abre puerta a todas ellas (cuentan todas las vecinas,
+        /// también las que no reciben puerta). Nunca abren ni reciben puerta nueva las salas de una sola puerta
+        /// ni la sala secreta. Si la puerta deja la salida sin duelo obligatorio, el piso no valida y se reintenta.
+        /// </summary>
+        private void LinkCrowdedRooms(FloorMap map)
+        {
+            foreach (var (a, b) in MapValidator.RequiredLinks(map, settings)) map.Connect(a, b);
+        }
+
+        // ---------------------------------------------------------------- Ciclos
+
+        /// <summary>
+        /// Une salas pegadas de ramas distintas (nunca de la ruta principal). Quedan fuera la entrada, la salida/jefe,
+        /// la sala secreta y las salas que quieren callejón (tienda, tesoro) si están en uno. Una unión que deja
+        /// la salida al alcance sin duelo obligatorio (en salas o en pasillos) se deshace.
+        /// </summary>
+        private void AddLoops(FloorMap map, SeededRng rng)
+        {
+            var branchOf = BranchIds(map);
+            var deadEnds = new HashSet<int>(MapValidator.DeadEnds(map));
+            bool Excluded(RoomNode r) =>
+                r.id == map.entranceId || r.id == map.exitId || r.secret ||
+                (deadEnds.Contains(r.id) && settings.RuleFor(r.type).preferDeadEnd);
+
+            var byPos = map.rooms.ToDictionary(r => r.pos, r => r.id);
+            var candidates = new List<(int a, int b)>();
+            foreach (var room in map.rooms)
+            {
+                foreach (var direction in new[] { Direction.North, Direction.East }) // cada pareja una sola vez
+                {
+                    if (!byPos.TryGetValue(room.pos.Step(direction), out int other)) continue;
+                    if (room.connections.Contains(other)) continue;
+                    if (branchOf[room.id] < 0 || branchOf[other] < 0 || branchOf[room.id] == branchOf[other]) continue;
+                    if (Excluded(room) || Excluded(map.Get(other))) continue;
+                    candidates.Add((room.id, other));
+                }
+            }
+
+            rng.Shuffle(candidates);
+            int added = 0;
+            foreach (var (a, b) in candidates)
+            {
+                if (added >= settings.maxLoops) break;
+                if (!rng.Chance(settings.loopChance)) continue;
+
+                map.Connect(a, b);
+                if (KeepsMandatoryDuel(map)) added++;
+                else
+                {
+                    map.Get(a).connections.Remove(b);
+                    map.Get(b).connections.Remove(a);
+                }
+            }
+        }
+
+        /// <summary>Rama de cada sala: -1 si está en la ruta principal (fila 0); si no, el id de su callejón.</summary>
+        private static Dictionary<int, int> BranchIds(FloorMap map)
+        {
+            var branchOf = map.rooms.ToDictionary(r => r.id, r => r.pos.y == 0 ? -1 : int.MinValue);
+            int next = 0;
+            foreach (var start in map.rooms.Where(r => branchOf[r.id] == int.MinValue))
+            {
+                if (branchOf[start.id] != int.MinValue) continue;
+                var queue = new Queue<int>();
+                queue.Enqueue(start.id);
+                branchOf[start.id] = next;
+                while (queue.Count > 0)
+                {
+                    foreach (int n in map.Get(queue.Dequeue()).connections)
+                    {
+                        if (branchOf[n] != int.MinValue) continue; // ruta (-1) o ya visitada
+                        branchOf[n] = next;
+                        queue.Enqueue(n);
+                    }
+                }
+                next++;
+            }
+            return branchOf;
+        }
+
+        /// <summary>Sigue habiendo un duelo obligatorio en los dos modos: sala de combate y pasillo con duelo.</summary>
+        private static bool KeepsMandatoryDuel(FloorMap map)
+        {
+            if (!MapValidator.MandatoryRooms(map).Any(id => map.Get(id).type == RoomType.Combat)) return false;
+            return CorridorPlanner.Plan(map).Any(c => c.encounter == CorridorEncounter.Combat && CorridorPlanner.IsMandatory(map, c));
+        }
+
         // ---------------------------------------------------------------- Mapa seguro
 
-        /// <summary>Mapa lineal predefinido que cumple las reglas por defecto.</summary>
-        private static FloorMap FallbackMap(bool isFinalFloor)
+        /// <summary>
+        /// Mapa seguro: el mismo con cualquier combinación de reglas (guardián, adyacencia, ciclos, pasillos).
+        ///
+        ///          [T]
+        ///           |
+        ///   [E]----[C]----[C/G]----[S/J]
+        ///                   |
+        ///                  [TS]
+        ///
+        /// · Ruta de 4 salas y 6 en total (los mínimos). Entrada y salida/jefe con una sola puerta.
+        /// · Tienda y tesoro al fondo de un callejón, en lados opuestos para que no se toquen.
+        /// · Dos combates, los dos obligatorios. La antesala de la salida es el guardián en pisos sin jefe.
+        /// · Ninguna sala con 3 vecinas tiene una puerta pendiente: la regla de adyacencia no cambia nada.
+        /// · Ids como los del generador: ruta 0..2, callejones 3..4, salida 5.
+        /// </summary>
+        private static FloorMap FallbackMap(bool isFinalFloor, bool guardianRoom)
         {
-            var types = new[]
-            {
-                RoomType.Start, RoomType.Combat, RoomType.Shop, RoomType.Combat, RoomType.Chest,
-                isFinalFloor ? RoomType.Boss : RoomType.Exit
-            };
+            var map = new FloorMap { entranceId = 0, exitId = 5 };
+            void Add(int id, RoomType type, int x, int y) =>
+                map.rooms.Add(new RoomNode { id = id, type = type, pos = new GridPos(x, y) });
 
-            var map = new FloorMap { entranceId = 0, exitId = types.Length - 1 };
-            for (int i = 0; i < types.Length; i++)
-            {
-                map.rooms.Add(new RoomNode { id = i, type = types[i], pos = new GridPos(i, 0) });
-                if (i > 0) map.Connect(i - 1, i);
-            }
+            Add(0, RoomType.Start, 0, 0);
+            Add(1, RoomType.Combat, 1, 0);
+            Add(2, RoomType.Combat, 2, 0);
+            Add(3, RoomType.Shop, 1, 1);
+            Add(4, RoomType.Chest, 2, -1);
+            Add(5, isFinalFloor ? RoomType.Boss : RoomType.Exit, 3, 0);
+
+            map.Connect(0, 1);
+            map.Connect(1, 2);
+            map.Connect(2, 5);
+            map.Connect(1, 3);
+            map.Connect(2, 4);
+
+            if (guardianRoom && !isFinalFloor) map.Get(2).guardian = true;
             return map;
         }
     }
