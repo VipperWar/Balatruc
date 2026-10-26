@@ -1,0 +1,23 @@
+{
+    "name": "Balatruc.Game",
+    "rootNamespace": "Balatruc",
+    "references": [
+        "Balatruc.Core",
+        "Balatruc.Data",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "CraftCards.Runtime",
+        "Unity.Localization",
+        "Unity.ResourceManager"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 9e2a37426ec07fb46ba9368e51cc44bf
+  m_Entries:
+  - m_Id: 10001
+    m_Key: interact.default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10002
+    m_Key: menu.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10003
+    m_Key: menu.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10004
+    m_Key: menu.item.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10005
+    m_Key: menu.item.deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10006
+    m_Key: menu.item.options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10007
+    m_Key: map.exit.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10008
+    m_Key: map.boss.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10009
+    m_Key: map.boss.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10010
+    m_Key: map.exit.pending.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10011
+    m_Key: map.exit.pending.many
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10012
+    m_Key: map.exit.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10013
+    m_Key: map.exit.stay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10014
+    m_Key: ui.dialog.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10015
+    m_Key: options.map.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Key: options.map.rooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Key: options.map.corridors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Key: options.map.rooms.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Key: options.map.corridors.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Key: options.map.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Key: ui.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Key: map.corridor.duel.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Key: map.corridor.duel.win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Key: options.language.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10025
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10026
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10027
+    m_Key: pause.newmap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10028
+    m_Key: pause.savequit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10029
+    m_Key: pause.abandon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10030
+    m_Key: pause.abandon.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031
+    m_Key: ui.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032
+    m_Key: ui.save.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033
+    m_Key: menu.continue.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10034
+    m_Key: menu.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10035
+    m_Key: menu.newrun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10036
+    m_Key: menu.continue.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10037
+    m_Key: pause.newmap.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10038
+    m_Key: options.minimap.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10039
+    m_Key: options.minimap.opacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10040
+    m_Key: options.minimap.scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10041
+    m_Key: map.minimap.seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10042
+    m_Key: options.minimap.seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10043
+    m_Key: ui.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10044
+    m_Key: ui.no
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 1007179414138519768
+  references:
+    version: 2
+    RefIds:
+    - rid: 1007179414138519768
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1792156445723

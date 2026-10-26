@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1483" height="688" viewBox="0 0 1483 688">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 Z" fill="#032027"/></marker></defs>
+<rect width="1483" height="688" fill="#FFFFFF"/>
+<text x="60" y="84" font-family="Lilita One, Nunito, Arial, sans-serif" font-size="32" fill="#032027">Ejemplo de topología de cinco salas</text>
+<rect x="60" y="286" width="390" height="104" rx="14" fill="#032027"/>
+<rect x="55" y="280" width="390" height="104" rx="14" fill="#FFF4DC" stroke="#032027" stroke-width="2.6"/>
+<rect x="69.0" y="281.3" width="362.0" height="11" fill="#D9C6A0"/>
+<path d="M56.3 294 Q56.3 281.3 69 281.3 L69 292.3 L56.3 292.3Z" fill="#D9C6A0"/>
+<path d="M443.7 294 Q443.7 281.3 431 281.3 L431 292.3 L443.7 292.3Z" fill="#D9C6A0"/>
+<line x1="55" y1="292.3" x2="445" y2="292.3" stroke="#032027" stroke-width="2"/>
+<text x="250.0" y="346.8" text-anchor="middle" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="600" font-size="25" fill="#032027">1 Entrada</text>
+<rect x="538" y="286" width="390" height="104" rx="14" fill="#032027"/>
+<rect x="533" y="280" width="390" height="104" rx="14" fill="#FCE0D6" stroke="#032027" stroke-width="2.6"/>
+<rect x="547.0" y="281.3" width="362.0" height="11" fill="#E04A1F"/>
+<path d="M534.3 294 Q534.3 281.3 547 281.3 L547 292.3 L534.3 292.3Z" fill="#E04A1F"/>
+<path d="M921.7 294 Q921.7 281.3 909 281.3 L909 292.3 L921.7 292.3Z" fill="#E04A1F"/>
+<line x1="533" y1="292.3" x2="923" y2="292.3" stroke="#032027" stroke-width="2"/>
+<text x="728.0" y="331.1" text-anchor="middle" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="600" font-size="25" fill="#032027">2 Duelo</text>
+<text x="728.0" y="362.4" text-anchor="middle" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="600" font-size="25" fill="#032027">obligatorio</text>
+<rect x="538" y="526" width="390" height="104" rx="14" fill="#032027"/>
+<rect x="533" y="520" width="390" height="104" rx="14" fill="#FFF0C7" stroke="#032027" stroke-width="2.6"/>
+<rect x="547.0" y="521.3" width="362.0" height="11" fill="#F9AC13"/>
+<path d="M534.3 534 Q534.3 521.3 547 521.3 L547 532.3 L534.3 532.3Z" fill="#F9AC13"/>
+<path d="M921.7 534 Q921.7 521.3 909 521.3 L909 532.3 L921.7 532.3Z" fill="#F9AC13"/>
+<line x1="533" y1="532.3" x2="923" y2="532.3" stroke="#032027" stroke-width="2"/>
+<text x="728.0" y="571.1" text-anchor="middle" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="600" font-size="25" fill="#032027">3 Tesoro</text>
+<text x="728.0" y="602.4" text-anchor="middle" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="600" font-size="25" fill="#032027">opcional</text>
+<rect x="1031" y="286" width="390" height="104" rx="14" fill="#032027"/>
+<rect x="1026" y="280" width="390" height="104" rx="14" fill="#EFE6F8" stroke="#032027" stroke-width="2.6"/>
+<rect x="1040.0" y="281.3" width="181.0" height="11" fill="#8A5BC4"/>
+<rect x="1221.0" y="281.3" width="181.0" height="11" fill="#4E8A3A"/>
+<path d="M1027.3 294 Q1027.3 281.3 1040 281.3 L1040 292.3 L1027.3 292.3Z" fill="#8A5BC4"/>
+<path d="M1414.7 294 Q1414.7 281.3 1402 281.3 L1402 292.3 L1414.7 292.3Z" fill="#4E8A3A"/>
+<line x1="1026" y1="292.3" x2="1416" y2="292.3" stroke="#032027" stroke-width="2"/>
+<text x="1221.0" y="331.1" text-anchor="middle" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="600" font-size="25" fill="#032027">4 Evento</text>
+<text x="1221.0" y="362.4" text-anchor="middle" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="600" font-size="25" fill="#032027">o tienda</text>
+<rect x="1031" y="68" width="390" height="104" rx="14" fill="#032027"/>
+<rect x="1026" y="62" width="390" height="104" rx="14" fill="#032027" stroke="#032027" stroke-width="2.6"/>
+<text x="1221.0" y="107.1" text-anchor="middle" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="800" font-size="25" fill="#F9AC13">5 Salida</text>
+<text x="1221.0" y="138.4" text-anchor="middle" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="800" font-size="25" fill="#F9AC13">o jefe final</text>
+<polygon points="1068.0,127.0 1068.0,107.0 1078.0,117.0 1088.0,102.0 1098.0,117.0 1108.0,107.0 1108.0,127.0" fill="#F9AC13" stroke="#032027" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M445 332 L527 332" fill="none" stroke="#032027" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M923 332 L1020 332" fill="none" stroke="#032027" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M728 384 L728 514" fill="none" stroke="#032027" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M923 572 L1214 390" fill="none" stroke="#032027" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1221 280 L1221 172" fill="none" stroke="#032027" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="60" y="470" font-family="Lilita One, Nunito, Arial, sans-serif" font-size="22" fill="#032027">Tipos de sala</text>
+<rect x="60" y="492" width="26" height="26" rx="6" fill="#D9C6A0" stroke="#032027" stroke-width="2"/>
+<text x="98" y="512" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="700" font-size="21" fill="#032027">Entrada</text>
+<rect x="60" y="532" width="26" height="26" rx="6" fill="#E04A1F" stroke="#032027" stroke-width="2"/>
+<text x="98" y="552" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="700" font-size="21" fill="#032027">Duelo</text>
+<rect x="60" y="572" width="26" height="26" rx="6" fill="#F9AC13" stroke="#032027" stroke-width="2"/>
+<text x="98" y="592" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="700" font-size="21" fill="#032027">Tesoro</text>
+<rect x="260" y="492" width="26" height="26" rx="6" fill="#8A5BC4" stroke="#032027" stroke-width="2"/>
+<text x="298" y="512" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="700" font-size="21" fill="#032027">Evento</text>
+<rect x="260" y="532" width="26" height="26" rx="6" fill="#4E8A3A" stroke="#032027" stroke-width="2"/>
+<text x="298" y="552" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="700" font-size="21" fill="#032027">Tienda</text>
+<rect x="260" y="572" width="26" height="26" rx="6" fill="#032027" stroke="#032027" stroke-width="2"/>
+<text x="298" y="592" font-family="Nunito, Calibri, Arial, sans-serif" font-weight="700" font-size="21" fill="#032027">Jefe</text>
+</svg>

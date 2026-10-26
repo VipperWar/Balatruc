@@ -1,0 +1,336 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Balatruc.Core.Common;
+using Balatruc.Core.Map;
+using Balatruc.Data;
+using Balatruc.Run;
+using UnityEngine;
+
+namespace Balatruc.Map
+{
+    /// <summary>
+    /// Lee el layout de salas guardado en RunState e instancia los prefabs de sala en la escena Map.
+    /// No genera nada: la generación la hace MapGenerator antes, como datos.
+    /// Sala a sala: cada sala va en su celda y RoomNavigator salta de una a otra.
+    /// Salas y pasillos (RunState.mapLayout): además monta un pasillo por conexión en una zona aparte
+    /// (todos a lo largo de X) y navega CorridorNavigator. Las salas se colocan igual en los dos modos.
+    /// Cuando RunManager genera otro piso (salida, o nueva run), lo reconstruye con un fundido.
+    /// </summary>
+    public sealed class MapBuilder : MonoBehaviour
+    {
+        [SerializeField] private RoomCatalog catalog;
+
+        [Tooltip("Padre de las salas instanciadas. Si está vacío, este objeto.")]
+        [SerializeField] private Transform roomsParent;
+
+        [Tooltip("Si está asignado, al construir coloca al jugador en la sala actual de la run.")]
+        [SerializeField] private RoomNavigator navigator;
+
+        [Tooltip("Construir al empezar si hay una run en marcha (RunManager en Boot).")]
+        [SerializeField] private bool buildOnStart = true;
+
+        [Header("Modo salas y pasillos (vacío = solo sala a sala)")]
+        [SerializeField] private CorridorCatalog corridorCatalog;
+        [SerializeField] private CorridorNavigator corridorNavigator;
+
+        [Tooltip("Padre de los pasillos instanciados. Si está vacío, el mismo que las salas.")]
+        [SerializeField] private Transform corridorsParent;
+
+        [Tooltip("Dónde empieza la zona de pasillos, lejos de la rejilla de salas.")]
+        [SerializeField] private Vector3 corridorsOrigin = new Vector3(0f, 0f, -200f);
+
+        [Tooltip("Separación en Z entre pasillos (solo hay uno activo cada vez).")]
+        [SerializeField, Min(10f)] private float corridorSpacing = 20f;
+
+        private readonly Dictionary<int, RoomController> rooms = new Dictionary<int, RoomController>();
+        private readonly Dictionary<int, CorridorController> corridors = new Dictionary<int, CorridorController>();
+        private RunManager run;
+
+        public RoomCatalog Catalog => catalog;
+        public FloorMap Map { get; private set; }
+        public IEnumerable<RoomController> Rooms => rooms.Values;
+        public IEnumerable<CorridorController> Corridors => corridors.Values;
+
+        /// <summary>El piso actual se juega con pasillos. Solo si la run lo pide y hay catálogo y navegador de pasillos.</summary>
+        public bool CorridorMode { get; private set; }
+
+        /// <summary>Navegador del modo actual: CorridorNavigator con pasillos, RoomNavigator sala a sala.</summary>
+        public IMapNavigator Navigator
+        {
+            get
+            {
+                if (CorridorMode && corridorNavigator != null) return corridorNavigator;
+                return navigator != null ? navigator : null;
+            }
+        }
+
+        public RoomNavigator RoomNavigator => navigator;
+        public CorridorNavigator CorridorNavigator => corridorNavigator;
+
+        /// <summary>Se dispara cuando el jugador (u otro collider) entra en el trigger de una puerta abierta.</summary>
+        public event Action<RoomController, RoomTransitionTrigger, Collider> DoorCrossed;
+
+        /// <summary>Se dispara cuando el jugador (u otro collider) llega a una salida de un pasillo.</summary>
+        public event Action<CorridorController, CorridorEnd, Collider> CorridorExitReached;
+
+        /// <summary>Pasillo que une dos salas, o null.</summary>
+        public CorridorController Corridor(int roomA, int roomB)
+        {
+            foreach (var corridor in corridors.Values)
+                if (corridor != null && corridor.Node.Connects(roomA, roomB)) return corridor;
+            return null;
+        }
+
+        private Transform Parent => roomsParent ? roomsParent : transform;
+
+        public RoomController Room(int id) => rooms.TryGetValue(id, out var room) ? room : null;
+
+        public Vector3 PositionOf(GridPos pos) =>
+            Parent.position + new Vector3(pos.x * catalog.CellSize.x, 0f, pos.y * catalog.CellSize.y);
+
+        private void Start()
+        {
+            run = RunManager.Instance;
+            if (run == null) return; // sin run no hay nada que construir
+
+            PauseMenu.Ensure(this);   // Esc: pausa (si la escena no lo trae ya montado)
+            MinimapView.Ensure(this); // minimapa arriba a la derecha
+
+            run.FloorGenerated += OnFloorGenerated;
+            var state = run.State;
+            if (buildOnStart && state != null && state.currentFloor != null)
+            {
+                Build(state.currentFloor);
+                Navigator?.Begin(state.currentRoomId);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (run != null) run.FloorGenerated -= OnFloorGenerated;
+        }
+
+        private void OnFloorGenerated(FloorMap floor) => StartCoroutine(SwitchFloor(floor));
+
+        /// <summary>
+        /// Cambio de piso: jugador congelado durante todo el cambio, fundido a negro, piso nuevo,
+        /// jugador en la entrada y un fotograma de margen (para que desaparezcan las salas viejas) antes de soltarlo.
+        /// </summary>
+        private IEnumerator SwitchFloor(FloorMap floor)
+        {
+            // El navegador del piso anterior hace el fundido de salida; el del nuevo, el de entrada (el modo no cambia en una run).
+            var nav = Navigator;
+            var interactor = nav != null && nav.Player ? nav.Player.GetComponent<PlayerInteractor>() : null;
+            if (interactor) interactor.LockControls(true);
+
+            if (nav != null) yield return nav.FadeTo(1f);
+
+            // Si construir falla, el jugador se coloca igualmente: si no, se quedaría sobre el vacío.
+            try { Build(floor); }
+            catch (Exception e) { Debug.LogException(e, this); }
+
+            nav = Navigator;
+            if (nav != null) nav.Begin(floor.entranceId);
+            else Debug.LogError("[MapBuilder] Falta el RoomNavigator: nadie coloca al jugador en el piso nuevo.", this);
+
+            yield return null;
+            if (interactor) interactor.LockControls(false);
+            if (nav != null) yield return nav.FadeTo(0f);
+
+            Debug.Log($"[MapBuilder] Piso {floor.floorIndex + 1}: {floor.rooms.Count} salas.", this);
+        }
+
+        public void Build(FloorMap map)
+        {
+            if (catalog == null) { Debug.LogError("[MapBuilder] Falta el catálogo de salas.", this); return; }
+
+            Clear();
+            Map = map;
+            ApplyMode();
+            var rng = new SeededRng(map.visualSeed);
+
+            foreach (var node in map.rooms.OrderBy(r => r.id))
+            {
+                var directions = DirectionExtensions.All.Where(d => map.TryGetNeighbor(node.id, d, out _)).ToList();
+                var prefab = PickShape(node.type, directions, rng);
+                if (prefab == null)
+                {
+                    Debug.LogError($"[MapBuilder] Ninguna forma de sala admite las puertas {string.Join(", ", directions)} " +
+                                   $"(sala {node.id}, {node.type}). Añade una al catálogo.", this);
+                    continue;
+                }
+
+                var room = Instantiate(prefab, PositionOf(node.pos), Quaternion.identity, Parent);
+                room.name = $"Room {node.id} · {node.type} {node.pos}";
+                room.Bind(node);
+
+                foreach (var direction in DirectionExtensions.All)
+                {
+                    var door = room.Door(direction);
+                    if (door == null) continue;
+
+                    var state = DoorState.Wall;
+                    if (map.TryGetNeighbor(node.id, direction, out int neighbor))
+                        state = map.IsHiddenDoor(node.id, neighbor) ? DoorState.Hidden : DoorState.Open;
+                    door.Configure(state);
+                }
+
+                // Con pasillos, el duelo de una sala de combate está en el pasillo: la sala queda vacía (sala de paso).
+                var content = CorridorMode && CorridorPlanner.IsTransitRoom(node) ? null : catalog.ContentFor(node);
+                if (content != null)
+                {
+                    room.Content = Instantiate(content, room.ContentAnchor.position, room.ContentAnchor.rotation, room.ContentAnchor);
+                    foreach (var interactable in room.Content.GetComponentsInChildren<Interactable>(true))
+                    {
+                        interactable.Room = room;
+                        interactable.Builder = this;
+                    }
+                }
+
+                room.DoorCrossed += ForwardDoorCrossed;
+                room.gameObject.SetActive(false); // RoomNavigator activa la sala actual
+                rooms[node.id] = room;
+            }
+
+            if (CorridorMode) BuildCorridors(map);
+        }
+
+        /// <summary>
+        /// Decide el modo del piso. Sala a sala si la run no pide pasillos o si falta algo para montarlos
+        /// (así una escena sin preparar sigue funcionando como siempre).
+        /// </summary>
+        private void ApplyMode()
+        {
+            var layout = RunManager.Instance != null ? RunManager.Instance.MapLayout : MapLayoutMode.RoomToRoom;
+            CorridorMode = layout == MapLayoutMode.RoomCorridorRoom;
+            if (CorridorMode && (corridorCatalog == null || corridorNavigator == null || corridorCatalog.Shapes.Count == 0))
+            {
+                Debug.LogWarning("[MapBuilder] La run es de salas y pasillos, pero faltan el catálogo de pasillos o el " +
+                                 "CorridorNavigator: se juega sala a sala. Usa Balatruc > Mapa > Preparar escena abierta.", this);
+                CorridorMode = false;
+            }
+
+            if (navigator) navigator.HandlesDoors = !CorridorMode;
+            if (corridorNavigator) corridorNavigator.enabled = CorridorMode;
+        }
+
+        /// <summary>Un pasillo por conexión, en fila en la zona de pasillos. Cada uno con su propio rng visual.</summary>
+        private void BuildCorridors(FloorMap map)
+        {
+            var state = RunManager.Instance != null ? RunManager.Instance.State : null;
+            var nodes = state != null && state.currentFloor == map && state.currentCorridors != null && state.currentCorridors.Count > 0
+                ? state.currentCorridors
+                : CorridorPlanner.Plan(map); // sin run (pruebas): se calculan aquí y no se guardan
+
+            var parent = corridorsParent ? corridorsParent : Parent;
+            foreach (var node in nodes)
+            {
+                // Rng propio por pasillo: no consume el de las salas, así que sus formas no cambian.
+                var rng = new SeededRng(SeededRng.Derive(map.visualSeed, 1, node.id));
+                var prefab = PickCorridorShape(rng);
+                if (prefab == null)
+                {
+                    Debug.LogError("[MapBuilder] El catálogo de pasillos no tiene formas válidas (con CorridorController).", this);
+                    return;
+                }
+
+                var position = parent.position + corridorsOrigin + Vector3.back * corridorSpacing * node.id;
+                var corridor = Instantiate(prefab, position, Quaternion.identity, parent);
+                bool toGuardian = map.Get(node.fromId).guardian || map.Get(node.toId).guardian;
+                corridor.name = $"Corridor {node.id} · {node.fromId}→{node.toId}" +
+                                (node.encounter == CorridorEncounter.Combat ? (toGuardian ? " · guardián" : " · duelo") : "");
+                corridor.Bind(node);
+
+                // Duelo de sala: lo lleva todo pasillo que entra en una sala de combate. CorridorDuel decide al entrar
+                // si se juega (sala de destino de combate y sin resolver) y lo resuelve en la sala.
+                var duelPrefab = toGuardian ? corridorCatalog.GuardianContent : corridorCatalog.CombatContent;
+                if (node.encounter == CorridorEncounter.Combat && duelPrefab != null)
+                {
+                    var anchor = corridor.EncounterAnchor;
+                    corridor.Content = Instantiate(duelPrefab, anchor.position, anchor.rotation, anchor);
+                    foreach (var duel in corridor.Content.GetComponentsInChildren<CorridorDuel>(true)) duel.Bind(corridor, map);
+                }
+
+                corridor.ExitReached += ForwardCorridorExit;
+                corridor.gameObject.SetActive(false); // CorridorNavigator activa el pasillo actual
+                corridors[node.id] = corridor;
+            }
+        }
+
+        private CorridorController PickCorridorShape(SeededRng rng)
+        {
+            var valid = corridorCatalog.Shapes
+                .Where(go => go != null)
+                .Select(go => go.GetComponent<CorridorController>())
+                .Where(c => c != null)
+                .ToList();
+            return valid.Count > 0 ? rng.Pick(valid) : null;
+        }
+
+        public void Clear()
+        {
+            foreach (var room in rooms.Values)
+                if (room != null) room.DoorCrossed -= ForwardDoorCrossed;
+
+            foreach (var room in rooms.Values)
+            {
+                if (room == null) continue;
+                // Destroy no actúa hasta el final del fotograma: se apaga ya para que sus colliders no estorben.
+                room.gameObject.SetActive(false);
+                if (Application.isPlaying) Destroy(room.gameObject);
+                else DestroyImmediate(room.gameObject);
+            }
+            rooms.Clear();
+
+            foreach (var corridor in corridors.Values)
+            {
+                if (corridor == null) continue;
+                corridor.ExitReached -= ForwardCorridorExit;
+                corridor.gameObject.SetActive(false);
+                if (Application.isPlaying) Destroy(corridor.gameObject);
+                else DestroyImmediate(corridor.gameObject);
+            }
+            corridors.Clear();
+            Map = null;
+        }
+
+        /// <summary>Forma con hueco en todas las direcciones pedidas: primero las exclusivas del tipo, luego las genéricas.</summary>
+        private RoomController PickShape(RoomType type, IReadOnlyCollection<Direction> directions, SeededRng rng)
+        {
+            foreach (var group in new[] { catalog.ExclusiveShapesFor(type), catalog.Shapes })
+            {
+                var valid = group
+                    .Where(go => go != null)
+                    .Select(go => go.GetComponent<RoomController>())
+                    .Where(rc => rc != null && rc.Supports(directions))
+                    .ToList();
+                if (valid.Count > 0) return rng.Pick(valid);
+            }
+            return null;
+        }
+
+        private void ForwardDoorCrossed(RoomController room, RoomTransitionTrigger door, Collider other) =>
+            DoorCrossed?.Invoke(room, door, other);
+
+        private void ForwardCorridorExit(CorridorController corridor, CorridorEnd end, Collider other) =>
+            CorridorExitReached?.Invoke(corridor, end, other);
+
+        /// <summary>Lo usan las herramientas de editor al preparar la escena (modo salas y pasillos).</summary>
+        public void SetUpCorridors(CorridorCatalog catalogOfCorridors, CorridorNavigator navigatorOfCorridors, Transform parent)
+        {
+            corridorCatalog = catalogOfCorridors;
+            corridorNavigator = navigatorOfCorridors;
+            corridorsParent = parent;
+        }
+
+        /// <summary>Lo usan las herramientas de editor al preparar la escena.</summary>
+        public void SetUp(RoomCatalog roomCatalog, Transform parent, RoomNavigator roomNavigator)
+        {
+            catalog = roomCatalog;
+            roomsParent = parent;
+            navigator = roomNavigator;
+        }
+    }
+}
