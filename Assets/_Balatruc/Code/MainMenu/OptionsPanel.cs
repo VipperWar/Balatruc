@@ -16,8 +16,9 @@ namespace Balatruc.MainMenu
     /// Panel de opciones del menú principal (prefab UI_OptionsPanel):
     ///   · Jugabilidad del mapa: sala a sala o salas y pasillos. Se aplica a la siguiente run.
     ///   · Idioma: un botón por idioma disponible en Localization, con su nombre en ese idioma. Se aplica al momento.
+    ///   · Minimapa: opacidad y escala (deslizadores) y mostrar la semilla (Sí/No, oculta por defecto). Al momento.
     /// Todo se guarda en GameplaySettings. Si al prefab le faltan referencias, crea su UI por código
-    /// (como el resto de paneles hasta que haya diseño); un prefab antiguo sin idioma se amplía solo.
+    /// (como el resto de paneles hasta que haya diseño); un prefab antiguo sin idioma o sin minimapa se amplía solo.
     /// Se cierra con el botón o con Esc.
     /// </summary>
     public sealed class OptionsPanel : MonoBehaviour
@@ -44,6 +45,16 @@ namespace Balatruc.MainMenu
         [SerializeField] private Text languageLabelText;
         [Tooltip("Contenedor de los botones de idioma: se rellenan al abrir, uno por idioma disponible.")]
         [SerializeField] private RectTransform languageRow;
+        [SerializeField] private Text minimapLabelText;
+        [SerializeField] private Slider opacitySlider;
+        [SerializeField] private Text opacityLabelText;
+        [SerializeField] private Text opacityValueText;
+        [SerializeField] private Slider scaleSlider;
+        [SerializeField] private Text scaleLabelText;
+        [SerializeField] private Text scaleValueText;
+        [SerializeField] private Text seedLabelText;
+        [SerializeField] private Button seedToggleButton;
+        [SerializeField] private Text seedToggleText;
 
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString title = new LocalizedString("UI", "menu.item.options");
@@ -55,6 +66,12 @@ namespace Balatruc.MainMenu
         [SerializeField] private LocalizedString note = new LocalizedString("UI", "options.map.note");
         [SerializeField] private LocalizedString closeLabel = new LocalizedString("UI", "ui.close");
         [SerializeField] private LocalizedString languageLabel = new LocalizedString("UI", "options.language.label");
+        [SerializeField] private LocalizedString minimapLabel = new LocalizedString("UI", "options.minimap.label");
+        [SerializeField] private LocalizedString opacityLabel = new LocalizedString("UI", "options.minimap.opacity");
+        [SerializeField] private LocalizedString scaleLabel = new LocalizedString("UI", "options.minimap.scale");
+        [SerializeField] private LocalizedString seedLabel = new LocalizedString("UI", "options.minimap.seed");
+        [SerializeField] private LocalizedString yesLabel = new LocalizedString("UI", "ui.yes");
+        [SerializeField] private LocalizedString noLabel = new LocalizedString("UI", "ui.no");
 
         /// <summary>Se dispara al cerrar el panel.</summary>
         public event Action Closed;
@@ -63,6 +80,8 @@ namespace Balatruc.MainMenu
             new List<(LocalizedString, LocalizedString.ChangeHandler)>();
         private string roomsDescriptionValue = "";
         private string corridorsDescriptionValue = "";
+        private string yesValue = "Sí";
+        private string noValue = "No";
         private readonly List<(Locale locale, Button button, Text label)> languageButtons = new List<(Locale, Button, Text)>();
 
         // Nombre de cada idioma en ese mismo idioma (lo habitual en un selector de idioma).
@@ -83,11 +102,19 @@ namespace Balatruc.MainMenu
         private void Awake()
         {
             if (titleText == null || roomsButton == null || corridorsButton == null || closeButton == null) BuildDefaultUI();
-            else if (languageRow == null) AddLanguageSection(); // prefab de antes del selector de idioma
+            else if (languageRow == null || opacitySlider == null || seedToggleButton == null) EnsureSections(); // prefab de antes del idioma o del minimapa
 
             roomsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomToRoom);
             corridorsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomCorridorRoom);
             closeButton.onClick.AddListener(Close);
+
+            opacitySlider.minValue = GameplaySettings.MinimapOpacityMin;
+            opacitySlider.maxValue = GameplaySettings.MinimapOpacityMax;
+            scaleSlider.minValue = GameplaySettings.MinimapScaleMin;
+            scaleSlider.maxValue = GameplaySettings.MinimapScaleMax;
+            opacitySlider.onValueChanged.AddListener(v => GameplaySettings.MinimapOpacity = v);
+            scaleSlider.onValueChanged.AddListener(v => GameplaySettings.MinimapScale = v);
+            seedToggleButton.onClick.AddListener(() => GameplaySettings.MinimapShowSeed = !GameplaySettings.MinimapShowSeed);
         }
 
         private void OnEnable()
@@ -101,6 +128,12 @@ namespace Balatruc.MainMenu
             Bind(note, v => Set(noteText, v));
             Bind(closeLabel, v => Set(closeText, v));
             Bind(languageLabel, v => Set(languageLabelText, v));
+            Bind(minimapLabel, v => Set(minimapLabelText, v));
+            Bind(opacityLabel, v => Set(opacityLabelText, v));
+            Bind(scaleLabel, v => Set(scaleLabelText, v));
+            Bind(seedLabel, v => Set(seedLabelText, v));
+            Bind(yesLabel, v => { yesValue = v; Refresh(); });
+            Bind(noLabel, v => { noValue = v; Refresh(); });
 
             GameplaySettings.Changed += Refresh;
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
@@ -145,6 +178,24 @@ namespace Balatruc.MainMenu
             Paint(roomsButton, roomsText, selected: !corridors);
             Paint(corridorsButton, corridorsText, selected: corridors);
             Set(descriptionText, corridors ? corridorsDescriptionValue : roomsDescriptionValue);
+
+            if (opacitySlider != null)
+            {
+                opacitySlider.SetValueWithoutNotify(GameplaySettings.MinimapOpacity);
+                Set(opacityValueText, $"{Mathf.RoundToInt(GameplaySettings.MinimapOpacity * 100f)} %");
+            }
+            if (scaleSlider != null)
+            {
+                scaleSlider.SetValueWithoutNotify(GameplaySettings.MinimapScale);
+                Set(scaleValueText, $"{GameplaySettings.MinimapScale:0.0}×");
+            }
+
+            if (seedToggleButton != null)
+            {
+                bool showSeed = GameplaySettings.MinimapShowSeed;
+                Paint(seedToggleButton, seedToggleText, selected: showSeed);
+                Set(seedToggleText, showSeed ? yesValue : noValue);
+            }
 
             var selected = LocalizationSettings.SelectedLocale;
             foreach (var (locale, button, label) in languageButtons)
@@ -249,17 +300,17 @@ namespace Balatruc.MainMenu
 
             closeButton = CreateButton(window.transform, "CloseButton", Vector2.zero, new Vector2(260f, 70f), Tinta, Crema, 30, out closeText);
 
-            AddLanguageSection();
+            EnsureSections();
         }
 
         /// <summary>
-        /// Título y fila de botones de idioma, y coloca toda la ventana. También amplía un prefab antiguo
-        /// (de antes del selector de idioma), por eso recoloca los elementos que ya existen.
+        /// Crea las secciones que falten (idioma y minimapa) y coloca toda la ventana. También amplía un prefab
+        /// antiguo, por eso recoloca los elementos que ya existen.
         /// </summary>
-        public void AddLanguageSection()
+        public void EnsureSections()
         {
             var window = (RectTransform)titleText.transform.parent;
-            window.sizeDelta = new Vector2(900f, 760f);
+            window.sizeDelta = new Vector2(900f, 960f);
 
             if (languageLabelText == null)
                 languageLabelText = CreateText(window, "LanguageLabel", 30, Madera, Vector2.zero, new Vector2(820f, 50f));
@@ -271,15 +322,68 @@ namespace Balatruc.MainMenu
                 languageRow.sizeDelta = new Vector2(820f, 70f);
             }
 
-            Place(titleText, 305f);
-            Place(mapLabelText, 220f);
-            Place(roomsButton, 140f, -200f);
-            Place(corridorsButton, 140f, 200f);
-            Place(descriptionText, 25f);
-            Place(noteText, -55f);
-            Place(languageLabelText, -130f);
-            Place(languageRow, -195f);
-            Place(closeButton, -300f);
+            if (minimapLabelText == null)
+                minimapLabelText = CreateText(window, "MinimapLabel", 30, Madera, Vector2.zero, new Vector2(820f, 50f));
+            if (opacitySlider == null)
+                opacitySlider = CreateSliderRow(window, "Opacity", -160f, out opacityLabelText, out opacityValueText);
+            if (scaleSlider == null)
+                scaleSlider = CreateSliderRow(window, "Scale", -220f, out scaleLabelText, out scaleValueText);
+            if (seedToggleButton == null)
+            {
+                seedLabelText = CreateText(window, "SeedLabel", 26, Tinta, new Vector2(-280f, -285f), new Vector2(220f, 40f));
+                seedLabelText.alignment = TextAnchor.MiddleRight;
+                seedToggleButton = CreateButton(window, "SeedToggle", new Vector2(-90f, -285f), new Vector2(120f, 50f),
+                                                Crema, Tinta, 26, out seedToggleText);
+            }
+
+            Place(titleText, 420f);
+            Place(mapLabelText, 345f);
+            Place(roomsButton, 270f, -200f);
+            Place(corridorsButton, 270f, 200f);
+            Place(descriptionText, 170f);
+            Place(noteText, 100f);
+            Place(languageLabelText, 40f);
+            Place(languageRow, -25f);
+            Place(minimapLabelText, -100f);
+            Place(closeButton, -400f);
+        }
+
+        /// <summary>Fila «etiqueta · deslizador · valor». Devuelve el deslizador.</summary>
+        private static Slider CreateSliderRow(RectTransform window, string name, float y, out Text label, out Text value)
+        {
+            label = CreateText(window, $"{name}Label", 26, Tinta, new Vector2(-280f, y), new Vector2(220f, 40f));
+            label.alignment = TextAnchor.MiddleRight;
+            value = CreateText(window, $"{name}Value", 26, TintaSuave, new Vector2(330f, y), new Vector2(120f, 40f));
+            value.alignment = TextAnchor.MiddleLeft;
+
+            var root = new GameObject($"{name}Slider", typeof(RectTransform));
+            root.transform.SetParent(window, false);
+            var rect = (RectTransform)root.transform;
+            rect.anchoredPosition = new Vector2(40f, y);
+            rect.sizeDelta = new Vector2(380f, 24f);
+
+            var track = CreateImage(root.transform, "Background", Crema);
+            Stretch((RectTransform)track.transform);
+            AddOutline(track.gameObject, 2f);
+
+            var fillArea = new GameObject("Fill Area", typeof(RectTransform));
+            fillArea.transform.SetParent(root.transform, false);
+            Stretch((RectTransform)fillArea.transform);
+            var fill = CreateImage(fillArea.transform, "Fill", Oro);
+            Stretch((RectTransform)fill.transform);
+
+            var handleArea = new GameObject("Handle Slide Area", typeof(RectTransform));
+            handleArea.transform.SetParent(root.transform, false);
+            Stretch((RectTransform)handleArea.transform);
+            var handle = CreateImage(handleArea.transform, "Handle", Tinta);
+            ((RectTransform)handle.transform).sizeDelta = new Vector2(18f, 0f);
+
+            var slider = root.AddComponent<Slider>();
+            slider.fillRect = (RectTransform)fill.transform;
+            slider.handleRect = (RectTransform)handle.transform;
+            slider.targetGraphic = handle;
+            slider.direction = Slider.Direction.LeftToRight;
+            return slider;
         }
 
         private static void Place(Component c, float y, float x = 0f)

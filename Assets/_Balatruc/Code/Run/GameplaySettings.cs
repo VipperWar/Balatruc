@@ -11,11 +11,18 @@ namespace Balatruc.Run
     ///   · Modo de mapa: la run lo copia al empezar (RunState.mapLayout), así que cambiarlo a mitad de partida
     ///     solo afecta a la siguiente.
     ///   · Idioma: se aplica al momento y se recupera al arrancar el juego (antes de cargar la primera escena).
+    ///   · Minimapa: opacidad, escala y mostrar la semilla (oculta por defecto), al momento.
     /// </summary>
     public static class GameplaySettings
     {
         private const string MapLayoutKey = "Balatruc.MapLayout";
         private const string LanguageKey = "Balatruc.Language";
+        private const string MinimapOpacityKey = "Balatruc.Minimap.Opacity";
+        private const string MinimapScaleKey = "Balatruc.Minimap.Scale";
+        private const string MinimapShowSeedKey = "Balatruc.Minimap.ShowSeed";
+
+        public const float MinimapOpacityMin = 0.2f, MinimapOpacityMax = 1f, MinimapOpacityDefault = 0.85f;
+        public const float MinimapScaleMin = 0.5f, MinimapScaleMax = 1.5f, MinimapScaleDefault = 1f;
 
         /// <summary>Se dispara al cambiar cualquier ajuste.</summary>
         public static event Action Changed;
@@ -35,6 +42,41 @@ namespace Balatruc.Run
                 PlayerPrefs.Save();
                 Changed?.Invoke();
             }
+        }
+
+        /// <summary>Opacidad del minimapa (0,2–1).</summary>
+        public static float MinimapOpacity
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetFloat(MinimapOpacityKey, MinimapOpacityDefault), MinimapOpacityMin, MinimapOpacityMax);
+            set => SetFloat(MinimapOpacityKey, Mathf.Clamp(value, MinimapOpacityMin, MinimapOpacityMax));
+        }
+
+        /// <summary>Escala del minimapa (0,5–1,5).</summary>
+        public static float MinimapScale
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetFloat(MinimapScaleKey, MinimapScaleDefault), MinimapScaleMin, MinimapScaleMax);
+            set => SetFloat(MinimapScaleKey, Mathf.Clamp(value, MinimapScaleMin, MinimapScaleMax));
+        }
+
+        /// <summary>Mostrar la semilla bajo el minimapa. Por defecto, oculta.</summary>
+        public static bool MinimapShowSeed
+        {
+            get => PlayerPrefs.GetInt(MinimapShowSeedKey, 0) == 1;
+            set
+            {
+                if (value == MinimapShowSeed) return;
+                PlayerPrefs.SetInt(MinimapShowSeedKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+                Changed?.Invoke();
+            }
+        }
+
+        private static void SetFloat(string key, float value)
+        {
+            if (Mathf.Approximately(PlayerPrefs.GetFloat(key, float.NaN), value)) return;
+            PlayerPrefs.SetFloat(key, value);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
         }
 
         /// <summary>Código del idioma guardado (es, en, ca-ES-valencia), o vacío si nunca se ha elegido.</summary>
