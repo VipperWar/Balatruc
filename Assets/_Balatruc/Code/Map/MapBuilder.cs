@@ -96,7 +96,7 @@ namespace Balatruc.Map
             if (run == null) return; // sin run no hay nada que construir
 
             PauseMenu.Ensure(this);   // Esc: pausa (si la escena no lo trae ya montado)
-            MinimapView.Ensure(this); // minimapa arriba a la derecha
+            ExplorationHud.Ensure(this); // HUD: semilla y piso, ESC, TAB, M, mapa y brújula
 
             run.FloorGenerated += OnFloorGenerated;
             var state = run.State;

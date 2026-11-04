@@ -173,7 +173,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10038
-    m_Localized: Minimap
+    m_Localized: "Map (M)"
     m_Metadata:
       m_Items: []
   - m_Id: 10039
@@ -182,10 +182,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10040
     m_Localized: Scale
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10041
-    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 10042
@@ -198,6 +194,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10044
     m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10047
+    m_Localized: "Compass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10048
+    m_Localized: "Entrance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10049
+    m_Localized: "Fight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10050
+    m_Localized: "Guardian"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10051
+    m_Localized: "Event"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10052
+    m_Localized: "Treasure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10053
+    m_Localized: "Shop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10054
+    m_Localized: "Exit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10055
+    m_Localized: "Boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10056
+    m_Localized: "Corridor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10057
+    m_Localized: "The expedition deck is not available yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10058
+    m_Localized: "Interface scale"
     m_Metadata:
       m_Items: []
   references:

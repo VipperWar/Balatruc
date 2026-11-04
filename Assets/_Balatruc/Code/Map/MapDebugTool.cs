@@ -24,7 +24,8 @@ namespace Balatruc.Map
         [SerializeField] private int seed = 1234;
         [SerializeField, Min(1)] private int floorsPerRun = 2;
 
-        [SerializeField] private bool showMinimap = true;
+        [Tooltip("Minimapa y cabecera de depuración (arriba a la izquierda, encima del HUD). Apagado por defecto.")]
+        [SerializeField] private bool showDebugMinimap;
         [SerializeField, Min(8)] private int minimapCell = 22;
 
         // Caché para que OnGUI no genere basura en cada fotograma.
@@ -110,7 +111,7 @@ namespace Balatruc.Map
             if (Event.current.type != EventType.Repaint) return;
 
             var map = builder != null ? builder.Map : null;
-            if (!showMinimap || map == null || navigator == null || navigator.Current == null) return;
+            if (!showDebugMinimap || map == null || navigator == null || navigator.Current == null) return;
 
             int minX = int.MaxValue, maxY = int.MinValue;
             foreach (var room in map.rooms)

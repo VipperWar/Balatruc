@@ -175,10 +175,6 @@ MonoBehaviour:
     m_Key: options.minimap.scale
     m_Metadata:
       m_Items: []
-  - m_Id: 10041
-    m_Key: map.minimap.seed
-    m_Metadata:
-      m_Items: []
   - m_Id: 10042
     m_Key: options.minimap.seed
     m_Metadata:
@@ -189,6 +185,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10044
     m_Key: ui.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10047
+    m_Key: options.compass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10048
+    m_Key: map.room.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10049
+    m_Key: map.room.combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10050
+    m_Key: map.room.guardian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10051
+    m_Key: map.room.event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10052
+    m_Key: map.room.chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10053
+    m_Key: map.room.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10054
+    m_Key: map.room.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10055
+    m_Key: map.room.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10056
+    m_Key: map.corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10057
+    m_Key: hud.deck.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10058
+    m_Key: options.hud.scale
     m_Metadata:
       m_Items: []
   m_Metadata:

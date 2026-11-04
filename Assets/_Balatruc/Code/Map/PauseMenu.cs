@@ -54,6 +54,7 @@ namespace Balatruc.Map
         private OptionsPanel optionsPanel;
         private PlayerInteractor lockedPlayer;
         private int optionsClosedFrame = -1;
+        private MinimapView map;
         private readonly List<(LocalizedString text, LocalizedString.ChangeHandler handler)> bindings =
             new List<(LocalizedString, LocalizedString.ChangeHandler)>();
 
@@ -85,8 +86,11 @@ namespace Balatruc.Map
             var keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame) return;
 
-            // Esc ya lo usan el diálogo y el panel de opciones para cerrarse: no se encadena con la pausa.
+            // Esc ya lo usan el diálogo, el mapa (M) y el panel de opciones para cerrarse: no se encadena con la pausa.
             if (ConfirmDialog.IsOpen || ConfirmDialog.ClosedThisFrame) return;
+            if (map == null) map = FindFirstObjectByType<MinimapView>();
+            if (map != null && map.CloseWithEsc()) return;
+            if (MinimapView.EscClosedFrame == Time.frameCount) return;
             if (optionsPanel != null && optionsPanel.gameObject.activeSelf) return;
             if (optionsClosedFrame == Time.frameCount) return;
 
