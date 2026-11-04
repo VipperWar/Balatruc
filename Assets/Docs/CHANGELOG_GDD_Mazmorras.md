@@ -120,11 +120,15 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ### 10.2 Interfaz en pantalla (HUD/OSD)
 
-- ➕ **Minimapa** arriba a la derecha, dentro de un marco de esquinas rectas. Cambia con el modo de mapa: en *sala a sala*, salas pegadas con puertas cortas; en *salas y pasillos*, salas separadas por pasillos largos y finos, con el pasillo actual resaltado.
-- Colores: **tesoro amarillo**, **jefe rojo** y el resto blanco. La sala actual lleva un marco dorado y las no visitadas se ven apagadas. La sala secreta no aparece hasta entrar en ella.
-- El **marco tiene siempre el mismo tamaño**: la escala solo amplía el mapa de dentro (a escala 1 cabe el piso entero; ampliado, se centra en la posición actual y lo que sobra se recorta). La opacidad afecta al marco y al mapa.
-- Bajo el marco puede verse la **semilla** de la run, sin opacidad. **Oculta por defecto**: se activa en *Opciones* (y el script puede prohibirla del todo).
-- **Opacidad, escala y mostrar la semilla** se ajustan en *Opciones*. Los colores por tipo de sala ya se pueden cambiar en el inspector (⏳ falta el submenú de opciones para cambiarlos en el juego).
+- ➕ **Arriba a la izquierda:** `{semilla} - {piso}/{total}`, solo números (la semilla solo si se activa en *Opciones*; oculta por defecto). Debajo, el botón **ESC**, que abre la pausa.
+- ➕ **Brújula arriba en el centro** (oculta por defecto; se activa en *Opciones*):
+  - *Sala a sala:* `anterior — ACTUAL — siguiente`.
+  - *Salas y pasillos:* `anterior — pasillo — ACTUAL — pasillo — siguiente`; dentro de un pasillo, `anterior — PASILLO — siguiente`.
+  - «Anterior» es la sala de la que se viene; «siguiente», la próxima sala del camino más corto hacia la salida o el jefe. Cada sala lleva su color y el nombre de su tipo; la actual, un marco dorado.
+  - Salas y pasillos unidos sin huecos, dentro de un marco solo de borde (interior transparente).
+- ➕ **Escala de la interfaz** en *Opciones* (0,75–1,5×): agranda el HUD (semilla y piso, ESC, TAB/M y brújula) sin moverlo de su esquina.
+- ➕ **Abajo a la derecha:** **TAB** (mazo de la expedición; ⏳ de momento solo avisa de que no existe) y **M** (mapa). Se pueden pulsar con el ratón o con la tecla (GDD 10.4).
+- 🔄 **Mapa (M):** el minimapa deja el HUD y se abre centrado con M; se cierra con M o Esc y no pausa. Cambia con el modo de mapa (salas pegadas con puertas cortas, o separadas por pasillos largos con el actual resaltado). **Tesoro amarillo, jefe rojo** y el resto blanco; la actual con marco dorado y las no visitadas apagadas; la secreta aparece al entrar. Marco de tamaño fijo y esquinas rectas: la **escala** de *Opciones* solo amplía el contenido y la **opacidad** afecta a todo el mapa. Los colores por tipo se pueden cambiar en el inspector (⏳ falta el submenú de opciones).
 
 #### Guardado de la expedición ➕
 
@@ -149,7 +153,7 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ### Localización
 
-- ➕ 30 claves nuevas en la tabla `UI` (es, en, ca-ES-valencia): `options.*`, `pause.*`, `menu.continue*`, `menu.newrun`, `ui.close`, `ui.cancel`, `ui.save.error`, `map.corridor.duel.*`.
+- ➕ 41 claves nuevas en la tabla `UI` (es, en, ca-ES-valencia): `options.*`, `pause.*`, `menu.continue*`, `menu.newrun`, `ui.close`, `ui.cancel`, `ui.save.error`, `map.corridor.duel.*`.
 - ➕ El idioma elegido se guarda en `PlayerPrefs` (`GameplaySettings`) y se aplica antes de cargar la primera escena.
 
 ### Arquitectura del código
@@ -159,7 +163,7 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | **Core** (`Core/Map`) | `MapLayoutMode`, `CorridorNode`, `CorridorEncounter`, `CorridorPlanner` (pasillos sin azar; duelo de sala), reglas nuevas en `MapGenerationSettings` (`linkMinNeighbors`, `guardianRoom`, `loopChance`), `RoomNode.guardian`, `MapValidator.RequiredLinks`, `GuardianSlot`, `EveryPathCrossesCombat` |
 | **Data** | `CorridorCatalog` (formas de pasillo y contenido del duelo y del guardián). `RoomCatalog`: contenido del guardián |
 | **Game · Map** | `IMapNavigator`, `CorridorNavigator`, `CorridorController`, `CorridorExitTrigger`, `CorridorCamera`, `ParallaxLayer`, `CorridorDuel`, `PlayerTeleport`. `MapBuilder` monta los pasillos y elige el navegador según el modo |
-| **Game · Map** (HUD) | `PauseMenu` (Esc) y `MinimapView`. Si la escena no los trae, `MapBuilder` los añade |
+| **Game · Map** (HUD) | `ExplorationHud` (semilla y piso, ESC, TAB, M), `CompassView` (brújula), `MinimapView` (mapa con M) y `PauseMenu` (Esc). Si la escena no los trae, `MapBuilder` los añade |
 | **Game · Run** | `SaveSystem` (JSON con copia de seguridad), `GameplaySettings` (modo, idioma y minimapa en `PlayerPrefs`), `RunState.mapLayout` / `currentCorridors`, `RunManager.TryContinue` / `Save` / `Reroll` / `Abandon`, `Bootstrapper.ContinueRun` / `AbandonRun` / `SaveAndQuit` |
 | **Game · MainMenu** | `OptionsPanel` (modo de mapa, idioma y minimapa), `MainMenuController.OpenOptions` y la pregunta de continuar |
 | **Game · Presentation/Hud** | `ConfirmDialog.Choose`: diálogo de 2–3 opciones |
@@ -190,7 +194,8 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | Ajustar el greybox del pasillo | Largo, ancho visible de la cámara y factores de paralaje son provisionales |
 | Sala secreta con varias puertas | Que abra puertas a las salas pegadas al descubrirla. Falta decidir desde dónde se descubre y validar el piso en los dos estados |
 | Duelo real | Sustituir el diálogo de `CorridorDuel` por la mesa de Truc (Ivan y Enrique) y la derrota |
-| Submenú de colores del minimapa | Los colores ya son editables por código (`MinimapView.SetColor`); falta la UI en Opciones y guardarlos |
+| Submenú de colores del mapa | Los colores ya son editables por código (`MinimapView.SetColor`); falta la UI en Opciones y guardarlos |
+| Mazo de la expedición (TAB) | El botón y la tecla existen; falta el panel del mazo |
 | Fin de la run | Al vencer al jefe o perder, borrar la partida guardada y liquidar los garbanzos (GDD 5.8) |
 | Puerta de la sala secreta | Guardar si se ha descubierto (hoy no hay forma de descubrirla) |
 | Recuento de «ramas» en la consola | Con ciclos sale más alto de lo real: redefinirlo |
