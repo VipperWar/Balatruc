@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using Balatruc.Core.Map;
 using Balatruc.Run;
 using UnityEngine;
-using UnityEngine.Localization;
 using UnityEngine.UI;
 
 namespace Balatruc.Map
 {
     /// <summary>
-    /// Minimapa de la exploración (GDD 10.2), arriba a la derecha, dentro de un marco de esquinas rectas.
+    /// Mapa del piso (GDD 10.4: tecla M). Se abre centrado sobre la exploración, sin pausar, y se cierra con M o Esc.
+    /// También lo abre el botón M del HUD (ExplorationHud).
     ///
     /// Cambia según el modo de mapa:
     ///   · Sala a sala: salas pegadas, unidas por una puerta corta y gruesa.
@@ -17,13 +17,11 @@ namespace Balatruc.Map
     /// Se ven todas las salas salvo la secreta, que aparece al entrar en ella (y su puerta o pasillo, al cruzarlo).
     /// Las salas sin visitar se ven más apagadas; la actual lleva un marco. Color por tipo de sala (por defecto:
     /// tesoro amarillo, jefe rojo, el resto blanco), editable en el inspector y por código (SetColor), pensado para
-    /// un futuro submenú de opciones.
+    /// un futuro submenú de opciones; la brújula usa los mismos colores.
     ///
     /// El marco tiene siempre el mismo tamaño. La escala de opciones solo amplía lo de dentro: a escala 1 el piso
     /// entero cabe en el marco y, si al ampliar no cabe, se centra en la sala o el pasillo actual (lo que sobra se
-    /// recorta). La opacidad de opciones afecta al marco y al mapa, no a la semilla.
-    /// Debajo del marco puede verse la semilla de la run: se activa en Opciones (oculta por defecto);
-    /// seedAllowed la desactiva del todo desde el script.
+    /// recorta). La opacidad de opciones afecta al marco y al mapa.
     ///
     /// Solo se redibuja cuando cambia algo (piso, sala o pasillo actual, salas visitadas, colores o ajustes).
     /// </summary>
@@ -50,55 +48,60 @@ namespace Balatruc.Map
         [SerializeField, Range(0.1f, 1f)] private float unvisitedAlpha = 0.4f;
 
         [Header("Marco (px a 1920×1080; no cambia con la escala de opciones)")]
-        [SerializeField] private Vector2 frameSize = new Vector2(280f, 220f);
-
-        [Header("Semilla")]
-        [Tooltip("Permite mostrar la semilla. Si está desactivado, no se ve aunque se active en Opciones.")]
-        [SerializeField] private bool seedAllowed = true;
-        [SerializeField] private LocalizedString seedText = new LocalizedString("UI", "map.minimap.seed");
-        [SerializeField] private Color seedColor = new Color32(0xFB, 0xEB, 0xC9, 0xFF);
+        [SerializeField] private Vector2 panelSize = new Vector2(720f, 520f);
 
         [Header("Mapa (px a 1920×1080, antes de la escala de opciones)")]
-        [SerializeField, Min(8f)] private float roomSize = 26f;
-        [SerializeField, Min(2f)] private float doorGap = 6f;        // sala a sala
-        [SerializeField, Min(2f)] private float doorThickness = 10f;
-        [SerializeField, Min(6f)] private float corridorGap = 22f;   // salas y pasillos
-        [SerializeField, Min(1f)] private float corridorThickness = 4f;
-        [SerializeField, Min(0f)] private float padding = 12f;
-        [SerializeField, Min(1f)] private float border = 3f;
-        [SerializeField] private Vector2 margin = new Vector2(24f, 24f);
+        [SerializeField, Min(8f)] private float panelRoomSize = 56f;
+        [SerializeField, Min(2f)] private float panelDoorGap = 12f;       // sala a sala
+        [SerializeField, Min(2f)] private float panelDoorThickness = 18f;
+        [SerializeField, Min(6f)] private float panelCorridorGap = 44f;   // salas y pasillos
+        [SerializeField, Min(1f)] private float panelCorridorThickness = 8f;
+        [SerializeField, Min(0f)] private float panelPadding = 24f;
+        [SerializeField, Min(1f)] private float panelBorder = 4f;
 
         private RectTransform root;
         private CanvasGroup group;
         private RectTransform content;
         private RectTransform frame;
         private RectTransform background;
-        private Text seedLabel;
         private readonly List<GameObject> drawn = new List<GameObject>();
         private int drawnKey;
         private int colorsVersion;
-        private int shownSeed = int.MinValue;
         private Vector2 naturalSize;     // tamaño del piso dibujado a escala 1
         private Vector2 focus;           // centro de la sala o pasillo actual, en coordenadas del contenido
 
-        /// <summary>Permitir la semilla bajo el marco (además del ajuste de Opciones).</summary>
-        public bool SeedAllowed
+        /// <summary>El mapa está abierto.</summary>
+        public bool IsOpen { get; private set; }
+
+        /// <summary>Fotograma en que se cerró con Esc: la pausa no debe abrirse con la misma pulsación.</summary>
+        public static int EscClosedFrame { get; private set; } = -1;
+
+        public void Toggle()
         {
-            get => seedAllowed;
-            set => seedAllowed = value;
+            if (IsOpen) Close();
+            else Open();
         }
 
-        private bool SeedVisible => seedAllowed && GameplaySettings.MinimapShowSeed;
-
-        /// <summary>Lo usa MapBuilder si la escena no trae minimapa.</summary>
-        public static MinimapView Ensure(MapBuilder mapBuilder)
+        public void Open()
         {
-            var existing = FindFirstObjectByType<MinimapView>(FindObjectsInactive.Include);
-            if (existing != null) return existing;
-            var view = mapBuilder.gameObject.AddComponent<MinimapView>();
-            view.builder = mapBuilder;
-            return view;
+            if (builder == null || builder.Map == null) return;
+            IsOpen = true;
+            drawnKey = 0; // redibujar al abrir
         }
+
+        public void Close() => IsOpen = false;
+
+        /// <summary>Cerrar con Esc (lo llama ExplorationHud antes que la pausa).</summary>
+        public bool CloseWithEsc()
+        {
+            if (!IsOpen) return false;
+            Close();
+            EscClosedFrame = Time.frameCount;
+            return true;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => EscClosedFrame = -1;
 
         /// <summary>Color de un tipo de sala (para el futuro submenú de opciones).</summary>
         public Color GetColor(RoomType type)
@@ -137,19 +140,14 @@ namespace Balatruc.Map
             set { guardianColor = value; colorsVersion++; }
         }
 
-        private Color ColorFor(RoomNode room) => room.guardian ? guardianColor : GetColor(room.type);
+        /// <summary>Color de una sala concreta (el guardián tiene el suyo). Lo usa también la brújula.</summary>
+        public Color ColorFor(RoomNode room) => room.guardian ? guardianColor : GetColor(room.type);
 
-        private void OnEnable()
-        {
-            GameplaySettings.Changed += ApplySettings;
-            if (seedText != null && !seedText.IsEmpty) seedText.StringChanged += OnSeedTextChanged;
-        }
+        /// <summary>Para la brújula: versión de los colores, para saber cuándo redibujar.</summary>
+        public int ColorsVersion => colorsVersion;
 
-        private void OnDisable()
-        {
-            GameplaySettings.Changed -= ApplySettings;
-            if (seedText != null) seedText.StringChanged -= OnSeedTextChanged;
-        }
+        private void OnEnable() => GameplaySettings.Changed += ApplySettings;
+        private void OnDisable() => GameplaySettings.Changed -= ApplySettings;
 
         private void OnDestroy()
         {
@@ -163,10 +161,9 @@ namespace Balatruc.Map
             if (builder == null) return;
             var map = builder.Map;
             if (root == null) Build();
-            root.gameObject.SetActive(map != null);
-            if (map == null) return;
-
-            UpdateSeed();
+            if (map == null) IsOpen = false;
+            root.gameObject.SetActive(IsOpen);
+            if (!IsOpen) return;
 
             int key = StateKey(map);
             if (key == drawnKey) return;
@@ -208,8 +205,8 @@ namespace Balatruc.Map
             drawn.Clear();
 
             bool corridors = builder.CorridorMode;
-            float gap = corridors ? corridorGap : doorGap;
-            float step = roomSize + gap;
+            float gap = corridors ? panelCorridorGap : panelDoorGap;
+            float step = panelRoomSize + gap;
 
             var visible = new List<RoomNode>();
             foreach (var r in map.rooms) if (!r.secret || r.visited) visible.Add(r);
@@ -222,11 +219,11 @@ namespace Balatruc.Map
                 minY = Mathf.Min(minY, r.pos.y); maxY = Mathf.Max(maxY, r.pos.y);
             }
 
-            naturalSize = new Vector2((maxX - minX) * step + roomSize, (maxY - minY) * step + roomSize);
+            naturalSize = new Vector2((maxX - minX) * step + panelRoomSize, (maxY - minY) * step + panelRoomSize);
             content.sizeDelta = naturalSize;
 
             // Centro de una celda, con el origen arriba a la izquierda del contenido (Norte arriba).
-            Vector2 Center(GridPos p) => new Vector2((p.x - minX) * step + roomSize * 0.5f, -((maxY - p.y) * step + roomSize * 0.5f));
+            Vector2 Center(GridPos p) => new Vector2((p.x - minX) * step + panelRoomSize * 0.5f, -((maxY - p.y) * step + panelRoomSize * 0.5f));
 
             // Conexiones primero, para que las salas queden encima.
             var current = CurrentCorridor;
@@ -243,7 +240,7 @@ namespace Balatruc.Map
                     var b = map.Get(c.Node.toId);
                     if ((a.secret && !a.visited) || (b.secret && !b.visited)) continue;
                     bool isCurrent = current != null && current.id == c.Node.id;
-                    DrawLink(Center(a.pos), Center(b.pos), isCurrent ? corridorThickness * 2f : corridorThickness,
+                    DrawLink(Center(a.pos), Center(b.pos), isCurrent ? panelCorridorThickness * 2f : panelCorridorThickness,
                              isCurrent ? currentFrameColor : Dim(connectionColor, c.Node.visited));
                 }
             }
@@ -256,7 +253,7 @@ namespace Balatruc.Map
                         if (otherId < room.id) continue;
                         var other = map.Get(otherId);
                         if (other.secret && !other.visited) continue;
-                        DrawLink(Center(room.pos), Center(other.pos), doorThickness, connectionColor);
+                        DrawLink(Center(room.pos), Center(other.pos), panelDoorThickness, connectionColor);
                     }
                 }
             }
@@ -265,8 +262,8 @@ namespace Balatruc.Map
             {
                 var center = Center(room.pos);
                 if (room.id == currentRoom)
-                    DrawRect("Current", center, Vector2.one * (roomSize + 6f), currentFrameColor);
-                DrawRect($"Room {room.id}", center, Vector2.one * roomSize, Dim(ColorFor(room), room.visited));
+                    DrawRect("Current", center, Vector2.one * (panelRoomSize + 6f), currentFrameColor);
+                DrawRect($"Room {room.id}", center, Vector2.one * panelRoomSize, Dim(ColorFor(room), room.visited));
             }
 
             ApplySettings();
@@ -280,7 +277,7 @@ namespace Balatruc.Map
         {
             if (content == null || naturalSize == Vector2.zero) return;
 
-            var area = frameSize - Vector2.one * (border + padding) * 2f;
+            var area = panelSize - Vector2.one * (panelBorder + panelPadding) * 2f;
             float fit = Mathf.Min(1f, area.x / naturalSize.x, area.y / naturalSize.y);
             float scale = fit * GameplaySettings.MinimapScale;
             content.localScale = Vector3.one * scale;
@@ -296,27 +293,6 @@ namespace Balatruc.Map
             var focusFromCenter = new Vector2(focus.x - naturalSize.x * 0.5f, focus.y + naturalSize.y * 0.5f) * scale;
             content.anchoredPosition = new Vector2(Offset(scaled.x, area.x, focusFromCenter.x),
                                                    Offset(scaled.y, area.y, focusFromCenter.y));
-        }
-
-        // ------------------------------------------------------------------ Semilla
-
-        private string seedFormat;
-
-        private void OnSeedTextChanged(string value)
-        {
-            seedFormat = value;
-            shownSeed = int.MinValue; // se reescribe en el siguiente fotograma
-        }
-
-        private void UpdateSeed()
-        {
-            if (seedLabel == null) return;
-            bool visible = SeedVisible && root.gameObject.activeSelf;
-            seedLabel.gameObject.SetActive(visible);
-            var run = RunManager.Instance != null ? RunManager.Instance.State : null;
-            if (!visible || run == null || run.seed == shownSeed) return;
-            shownSeed = run.seed;
-            seedLabel.text = string.IsNullOrEmpty(seedFormat) ? $"#{run.seed}" : string.Format(seedFormat, run.seed);
         }
 
         private Color Dim(Color color, bool visited) => visited ? color : new Color(color.r, color.g, color.b, color.a * unvisitedAlpha);
@@ -352,42 +328,27 @@ namespace Balatruc.Map
             var canvasGo = new GameObject("Minimap", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             var canvas = canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 50; // HUD: por debajo de la pausa (300), los diálogos (400) y el fundido (500)
+            canvas.sortingOrder = 250; // sobre el HUD (50); por debajo de la pausa (300), los diálogos (400) y el fundido (500)
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            // Raíz anclada arriba a la derecha: la escala crece hacia abajo y a la izquierda.
-            root = NewRect("Root", canvasGo.transform, new Vector2(1f, 1f));
-            root.anchoredPosition = new Vector2(-margin.x, -margin.y);
+            // Raíz centrada en pantalla.
+            root = NewRect("Root", canvasGo.transform, new Vector2(0.5f, 0.5f));
             group = root.gameObject.AddComponent<CanvasGroup>();
             group.interactable = false;
             group.blocksRaycasts = false;
 
             // Marco de tamaño fijo (esquinas rectas: imágenes sin sprite) → fondo que recorta → contenido.
-            frame = NewRect("Frame", root, new Vector2(1f, 1f));
-            frame.sizeDelta = frameSize;
+            frame = NewRect("Frame", root, new Vector2(0.5f, 0.5f));
+            frame.sizeDelta = panelSize;
             AddImage(frame, frameColor);
             background = NewRect("Background", frame, new Vector2(0.5f, 0.5f));
-            background.sizeDelta = frameSize - Vector2.one * border * 2f;
+            background.sizeDelta = panelSize - Vector2.one * panelBorder * 2f;
             AddImage(background, backgroundColor);
             background.gameObject.AddComponent<RectMask2D>(); // al ampliar, lo que no cabe se recorta
             content = NewRect("Content", background, new Vector2(0.5f, 0.5f));
-
-            // Semilla bajo el marco, alineada a la derecha. Fuera de la raíz: no le afecta la opacidad.
-            var seedRect = NewRect("Seed", canvasGo.transform, new Vector2(1f, 1f));
-            seedRect.anchoredPosition = new Vector2(-margin.x, -margin.y - frameSize.y - 4f);
-            seedRect.sizeDelta = new Vector2(frameSize.x, 28f);
-            seedLabel = seedRect.gameObject.AddComponent<Text>();
-            seedLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            seedLabel.fontSize = 20;
-            seedLabel.color = seedColor;
-            seedLabel.alignment = TextAnchor.UpperRight;
-            seedLabel.raycastTarget = false;
-            var outline = seedRect.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
-            outline.effectDistance = new Vector2(1.5f, -1.5f);
 
             ApplySettings();
         }

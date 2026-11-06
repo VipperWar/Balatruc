@@ -240,6 +240,26 @@ MonoBehaviour:
   backgroundColor: {r: 0.012, g: 0.125, b: 0.153, a: 0.9}
   unvisitedAlpha: 0.4
   frameSize: {x: 280, y: 220}
+  showFloor: 1
+  floorText:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: map.minimap.floor
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  bossFloorText:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: map.minimap.floor.boss
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  floorColor: {r: 1, g: 1, b: 1, a: 1}
   seedAllowed: 1
   seedText:
     m_TableReference:

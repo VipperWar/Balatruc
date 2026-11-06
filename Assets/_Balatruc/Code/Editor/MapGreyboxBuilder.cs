@@ -576,11 +576,19 @@ namespace Balatruc.EditorTools
             pause.SetUp(builder, AssetDatabase.LoadAssetAtPath<Balatruc.MainMenu.OptionsPanel>(OptionsPanelPrefabPath));
             EditorUtility.SetDirty(pause);
 
-            // Minimapa (arriba a la derecha).
+            // HUD de exploración: semilla y piso, ESC, TAB, M, mapa (M) y brújula.
             var minimap = builder.GetComponent<MinimapView>();
             if (minimap == null) minimap = builder.gameObject.AddComponent<MinimapView>();
             minimap.SetUp(builder);
+            var compass = builder.GetComponent<CompassView>();
+            if (compass == null) compass = builder.gameObject.AddComponent<CompassView>();
+            compass.SetUp(builder, minimap);
+            var hud = builder.GetComponent<ExplorationHud>();
+            if (hud == null) hud = builder.gameObject.AddComponent<ExplorationHud>();
+            hud.SetUp(builder, minimap, compass);
             EditorUtility.SetDirty(minimap);
+            EditorUtility.SetDirty(compass);
+            EditorUtility.SetDirty(hud);
             navigator.SetUp(builder, roomCamera, chibi != null ? chibi.transform : null);
             corridorNavigator.SetUp(builder, navigator, corridorCamera);
 

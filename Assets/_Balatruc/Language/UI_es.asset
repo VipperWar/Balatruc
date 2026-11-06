@@ -175,7 +175,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10038
-    m_Localized: Minimapa
+    m_Localized: "Mapa (M)"
     m_Metadata:
       m_Items: []
   - m_Id: 10039
@@ -184,10 +184,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10040
     m_Localized: Escala
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10041
-    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 10042
@@ -200,6 +196,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10044
     m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10047
+    m_Localized: "Br\u00fajula"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10048
+    m_Localized: "Entrada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10049
+    m_Localized: "Combate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10050
+    m_Localized: "Guardi\u00e1n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10051
+    m_Localized: "Evento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10052
+    m_Localized: "Tesoro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10053
+    m_Localized: "Tienda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10054
+    m_Localized: "Salida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10055
+    m_Localized: "Jefe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10056
+    m_Localized: "Pasillo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10057
+    m_Localized: "El mazo de la expedici\u00f3n a\u00fan no est\u00e1 disponible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10058
+    m_Localized: "Escala de la interfaz"
     m_Metadata:
       m_Items: []
   references:

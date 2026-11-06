@@ -174,7 +174,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10038
-    m_Localized: Minimapa
+    m_Localized: "Mapa (M)"
     m_Metadata:
       m_Items: []
   - m_Id: 10039
@@ -183,10 +183,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10040
     m_Localized: Escala
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10041
-    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 10042
@@ -199,6 +195,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10044
     m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10047
+    m_Localized: "Br\u00faixola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10048
+    m_Localized: "Entrada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10049
+    m_Localized: "Combat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10050
+    m_Localized: "Guardi\u00e0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10051
+    m_Localized: "Esdeveniment"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10052
+    m_Localized: "Tresor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10053
+    m_Localized: "Botiga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10054
+    m_Localized: "Eixida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10055
+    m_Localized: "Cap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10056
+    m_Localized: "Corredor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10057
+    m_Localized: "La baralla de l'expedici\u00f3 encara no est\u00e0 disponible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10058
+    m_Localized: "Escala de la interf\u00edcie"
     m_Metadata:
       m_Items: []
   references:

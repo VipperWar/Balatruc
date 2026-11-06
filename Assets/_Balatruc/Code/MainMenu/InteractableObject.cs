@@ -39,7 +39,36 @@ namespace Balatruc.MainMenu
             rend = GetComponent<Renderer>();
             block = new MaterialPropertyBlock();
 
-            if (!TryGetComponent<Collider>(out _)) gameObject.AddComponent<MeshCollider>();
+            if (!TryGetComponent<Collider>(out _)) AddFallbackCollider();
+        }
+
+        // Lo correcto es que el collider venga guardado en el prefab (Unity lo prepara al compilar).
+        // Crearlo aquí solo funciona en el editor: en la build la malla no es legible (Read/Write desactivado en el FBX)
+        // y, con static batching, ni siquiera es la original. En ese caso se usa una caja con el tamaño del objeto.
+        private void AddFallbackCollider()
+        {
+            var filter = GetComponent<MeshFilter>();
+            var mesh = filter != null ? filter.sharedMesh : null;
+            bool canUseMesh = mesh != null && mesh.isReadable && !(rend != null && rend.isPartOfStaticBatch);
+            if (canUseMesh)
+            {
+                gameObject.AddComponent<MeshCollider>();
+                return;
+            }
+
+            Debug.LogWarning($"[InteractableObject] '{name}' no tiene collider guardado en el prefab y su malla no se puede leer " +
+                             "en la build: se usa una caja aproximada. Añade un Mesh Collider al objeto en el prefab.", this);
+
+            // Caja a partir de los límites en el mundo del renderer (válidos aunque la malla esté fusionada).
+            var box = gameObject.AddComponent<BoxCollider>();
+            if (rend == null) return;
+            var bounds = rend.bounds;
+            var scale = transform.lossyScale;
+            box.center = transform.InverseTransformPoint(bounds.center);
+            box.size = new Vector3(
+                bounds.size.x / Mathf.Max(Mathf.Abs(scale.x), 0.0001f),
+                bounds.size.y / Mathf.Max(Mathf.Abs(scale.y), 0.0001f),
+                bounds.size.z / Mathf.Max(Mathf.Abs(scale.z), 0.0001f));
         }
 
         void OnEnable()
