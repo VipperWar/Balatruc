@@ -105,6 +105,7 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 ### Documentación
 
 - ➕ `Assets/Docs/Niebla_Guia.md`: guía para el equipo con dónde se ajusta la niebla (materiales, inspector de `FogLayers`, herramienta del sueño y opciones del jugador) y cómo ponerla en otro sitio.
+- ➕ `.claude/skills/change-documentation/SKILL.md`: skill del proyecto para Claude Code que obliga a registrar cada cambio en un `.md` (este changelog) antes de hacer commit.
 
 ### Otros documentos afectados
 
