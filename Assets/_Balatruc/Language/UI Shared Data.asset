@@ -379,6 +379,126 @@ MonoBehaviour:
     m_Key: options.zoom
     m_Metadata:
       m_Items: []
+  - m_Id: 10095
+    m_Key: options.tab.general
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10096
+    m_Key: options.tab.gameplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10097
+    m_Key: options.tab.sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10098
+    m_Key: options.tab.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10099
+    m_Key: options.tab.accessibility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10100
+    m_Key: options.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10101
+    m_Key: options.tab.graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10102
+    m_Key: options.gfx.window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10103
+    m_Key: options.gfx.window.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10104
+    m_Key: options.gfx.window.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10105
+    m_Key: options.gfx.window.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10106
+    m_Key: options.gfx.resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10107
+    m_Key: options.gfx.vsync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10108
+    m_Key: options.gfx.fps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10109
+    m_Key: options.gfx.fps.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10110
+    m_Key: options.gfx.fps.vsync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10111
+    m_Key: options.gfx.quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10112
+    m_Key: options.gfx.quality.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10113
+    m_Key: options.gfx.quality.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10114
+    m_Key: options.gfx.quality.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10115
+    m_Key: options.gfx.quality.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10116
+    m_Key: options.gfx.quality.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10117
+    m_Key: options.gfx.quality.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10118
+    m_Key: options.gfx.quality.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10119
+    m_Key: options.gfx.fog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10120
+    m_Key: options.gfx.fog.density
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10121
+    m_Key: options.gfx.keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10122
+    m_Key: options.gfx.keep.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10123
+    m_Key: options.gfx.keep.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10124
+    m_Key: options.accessibility.motion
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

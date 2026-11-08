@@ -1,4 +1,6 @@
 using UnityEngine;
+using Balatruc.Presentation.Hud;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Balatruc.MainMenu
@@ -56,15 +58,19 @@ namespace Balatruc.MainMenu
         void Update()
         {
             if (Mouse.current == null) return;
+            // Con Opciones abierto, el ratón es solo para el panel.
+            bool blocked = UiLayers.OptionsOpen;
 
-            if (Mouse.current.rightButton.isPressed)
+            if (!blocked && Mouse.current.rightButton.isPressed)
                 targetAngle += Mouse.current.delta.ReadValue().x * sensitivity;
             else if (returnOnRelease)
                 targetAngle = 0f;
 
             targetAngle = Mathf.Clamp(targetAngle, minAngle, maxAngle);
             // Rueda hacia atras = alejar. Se usa solo el signo para que cada paso mueva lo mismo en cualquier raton.
-            float scroll = Mouse.current.scroll.ReadValue().y;
+            // Con el ratón sobre la interfaz (p. ej., el scroll de Opciones), la rueda es para ella.
+            bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            float scroll = overUi || blocked ? 0f : Mouse.current.scroll.ReadValue().y;
             if (scroll != 0f) targetZoom -= Mathf.Sign(scroll) * zoomStep;
             targetZoom = Mathf.Clamp(targetZoom, 0f, maxZoomOut);
 

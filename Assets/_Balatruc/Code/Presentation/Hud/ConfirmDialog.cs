@@ -55,6 +55,12 @@ namespace Balatruc.Presentation.Hud
             }
         }
 
+        /// <summary>Cierra el diálogo abierto como si se pulsara «no» (p. ej., al agotarse una cuenta atrás).</summary>
+        public static void CloseCurrent()
+        {
+            if (current != null) current.Close(false);
+        }
+
         // Enter Play Mode sin domain reload: los estáticos sobreviven entre Play y Play.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -73,7 +79,8 @@ namespace Balatruc.Presentation.Hud
             var canvasGo = new GameObject("ConfirmDialog", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 400;
+            // Por encima de Opciones si se abre desde ella (Opciones va por encima de todo lo demás).
+            canvas.sortingOrder = UiLayers.OptionsOpen ? UiLayers.OptionsDialog : UiLayers.Dialog;
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);

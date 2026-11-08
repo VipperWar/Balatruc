@@ -388,6 +388,126 @@ MonoBehaviour:
     m_Localized: "Mouse wheel zoom"
     m_Metadata:
       m_Items: []
+  - m_Id: 10095
+    m_Localized: "General"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10096
+    m_Localized: "Gameplay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10097
+    m_Localized: "Sound"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10098
+    m_Localized: "Controls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10099
+    m_Localized: "Accessibility"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10100
+    m_Localized: "No options here yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10101
+    m_Localized: "Graphics"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10102
+    m_Localized: "Display mode"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10103
+    m_Localized: "Fullscreen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10104
+    m_Localized: "Borderless window"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10105
+    m_Localized: "Windowed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10106
+    m_Localized: "Resolution"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10107
+    m_Localized: "VSync"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10108
+    m_Localized: "FPS limit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10109
+    m_Localized: "Unlimited"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10110
+    m_Localized: "Set by VSync"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10111
+    m_Localized: "Quality"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10112
+    m_Localized: "Very low"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10113
+    m_Localized: "Low"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10114
+    m_Localized: "Medium"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10115
+    m_Localized: "High"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10116
+    m_Localized: "Very high"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10117
+    m_Localized: "Ultra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10118
+    m_Localized: "Quality levels don't change the image yet: they will be tuned later."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10119
+    m_Localized: "Fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10120
+    m_Localized: "Fog density"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10121
+    m_Localized: "Keep these display settings? Otherwise they revert in 10 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10122
+    m_Localized: "Keep"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10123
+    m_Localized: "Revert"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10124
+    m_Localized: "Reduce motion"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

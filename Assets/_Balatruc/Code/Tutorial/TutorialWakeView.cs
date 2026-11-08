@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using TMPro;
+using Balatruc.Presentation.Hud;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -27,6 +28,7 @@ namespace Balatruc.Tutorial
         private CanvasGroup letter;
         private Action onDone;
         private bool done;
+        private bool inSequence;
 
         /// <summary>Amanecer, carta y botón. onDone se llama una sola vez al cerrar la carta.</summary>
         public static TutorialWakeView Play(string title, string letterText, string buttonLabel, Action onDone)
@@ -44,10 +46,21 @@ namespace Balatruc.Tutorial
             scaler.matchWidthOrHeight = 0.5f;
 
             var view = go.AddComponent<TutorialWakeView>();
+            UiLayers.BeginSequence(); // ni pausa ni Opciones durante el despertar
+            view.inSequence = true;
             view.onDone = onDone;
             view.Build(title, letterText, buttonLabel);
             view.StartCoroutine(view.Run());
             return view;
+        }
+
+        private void OnDestroy() => EndSequence();
+
+        private void EndSequence()
+        {
+            if (!inSequence) return;
+            inSequence = false;
+            UiLayers.EndSequence();
         }
 
         private void Build(string title, string letterText, string buttonLabel)
@@ -129,6 +142,7 @@ namespace Balatruc.Tutorial
         {
             if (done) return;
             done = true;
+            EndSequence();
             letter.interactable = false;
             onDone?.Invoke();
         }

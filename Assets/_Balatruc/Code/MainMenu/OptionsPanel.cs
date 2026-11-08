@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Balatruc.Core.Map;
+using Balatruc.Presentation.Hud;
 using Balatruc.Run;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -13,11 +15,17 @@ using UnityEngine.UI;
 namespace Balatruc.MainMenu
 {
     /// <summary>
-    /// Panel de opciones del menú principal (prefab UI_OptionsPanel):
-    ///   · Jugabilidad del mapa: sala a sala o salas y pasillos. Se aplica a la siguiente run.
-    ///   · Idioma: un botón por idioma disponible en Localization, con su nombre en ese idioma. Se aplica al momento.
-    ///   · Mapa (M): opacidad y escala (deslizadores). HUD: mostrar la semilla y la brújula (Sí/No, ocultas por defecto).
-    ///     Al momento.
+    /// Panel de opciones (prefab UI_OptionsPanel), en el menú principal y en la pausa. Va por pestañas, cada una con
+    /// scroll vertical por si crece:
+    ///   · General: idioma (un botón por idioma, con su nombre en ese idioma) y ver el tutorial.
+    ///   · Gráficos: modo de pantalla y resolución (con «¿Mantener?» y vuelta atrás a los 10 s), VSync, límite de FPS,
+    ///     calidad y niebla (DisplayOptions).
+    ///   · Jugabilidad: modo de mapa (sala a sala o salas y pasillos, para la siguiente run), brújula y semilla.
+    ///   · Sonido: vacía por ahora.
+    ///   · Controles: zoom con la rueda del ratón.
+    ///   · Accesibilidad: escala de la interfaz, reducir animaciones y opacidad y escala del mapa (M).
+    /// Va por encima de todo el juego (UiLayers.Options), incluida la pausa y los fundidos; sus diálogos, por encima
+    /// de él. Solo hay uno abierto a la vez y, mientras lo está, Esc solo lo cierra a él (o a su diálogo).
     /// Todo se guarda en GameplaySettings. Si al prefab le faltan referencias, crea su UI por código
     /// (como el resto de paneles hasta que haya diseño); un prefab antiguo sin idioma o sin minimapa se amplía solo.
     /// Se cierra con el botón o con Esc.
@@ -69,6 +77,56 @@ namespace Balatruc.MainMenu
         [SerializeField] private Button zoomToggleButton;
         [SerializeField] private Text zoomToggleText;
 
+        [Header("Pestañas (se crean solas si faltan)")]
+        [Tooltip("Una página por pestaña, en orden: General, Jugabilidad, Sonido, Controles, Accesibilidad.")]
+        [SerializeField] private RectTransform[] pages;
+        [SerializeField] private Button[] tabButtons;
+        [SerializeField] private Text[] tabTexts;
+        [SerializeField] private ScrollRect scroll;
+        [SerializeField] private Text soundEmptyText;
+
+        [Header("Gráficos y accesibilidad (se crean solas si faltan)")]
+        [SerializeField] private SelectorRow windowModeRow = new SelectorRow();
+        [SerializeField] private SelectorRow resolutionRow = new SelectorRow();
+        [SerializeField] private ToggleRow vsyncRow = new ToggleRow();
+        [SerializeField] private SelectorRow fpsRow = new SelectorRow();
+        [SerializeField] private SelectorRow qualityRow = new SelectorRow();
+        [SerializeField] private Text qualityNoteText;
+        [SerializeField] private ToggleRow fogRow = new ToggleRow();
+        [SerializeField] private SliderRow fogDensityRow = new SliderRow();
+        [SerializeField] private ToggleRow reduceMotionRow = new ToggleRow();
+
+        /// <summary>Fila «etiqueta · ‹ valor ›».</summary>
+        [Serializable]
+        private sealed class SelectorRow
+        {
+            public Text label;
+            public Button prev;
+            public Text value;
+            public Button next;
+            public bool IsMissing => label == null || prev == null || value == null || next == null;
+        }
+
+        /// <summary>Fila «etiqueta · botón Sí/No».</summary>
+        [Serializable]
+        private sealed class ToggleRow
+        {
+            public Text label;
+            public Button button;
+            public Text value;
+            public bool IsMissing => label == null || button == null || value == null;
+        }
+
+        /// <summary>Fila «etiqueta · deslizador · valor».</summary>
+        [Serializable]
+        private sealed class SliderRow
+        {
+            public Text label;
+            public Slider slider;
+            public Text value;
+            public bool IsMissing => label == null || slider == null || value == null;
+        }
+
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString title = new LocalizedString("UI", "menu.item.options");
         [SerializeField] private LocalizedString mapLabel = new LocalizedString("UI", "options.map.label");
@@ -89,8 +147,31 @@ namespace Balatruc.MainMenu
         [SerializeField] private LocalizedString tutorialLabel = new LocalizedString("UI", "options.tutorial");
         [Tooltip("Sí = la rueda del ratón acerca y aleja la cámara de exploración.")]
         [SerializeField] private LocalizedString zoomLabel = new LocalizedString("UI", "options.zoom");
+        [SerializeField] private LocalizedString emptyLabel = new LocalizedString("UI", "options.empty");
         [SerializeField] private LocalizedString yesLabel = new LocalizedString("UI", "ui.yes");
         [SerializeField] private LocalizedString noLabel = new LocalizedString("UI", "ui.no");
+
+        /// <summary>Orden del Canvas: por encima de cualquier otra interfaz del juego (pausa 300, diálogos 400, fundido 500).</summary>
+        public const int SortingOrder = UiLayers.Options;
+
+        private enum Tab { General, Graphics, Gameplay, Sound, Controls, Accessibility }
+        private const int TabCount = 6;
+
+        // Claves de la tabla UI de cada pestaña, en el orden de Tab.
+        private static readonly string[] TabKeys =
+        {
+            "options.tab.general", "options.tab.graphics", "options.tab.gameplay",
+            "options.tab.sound", "options.tab.controls", "options.tab.accessibility",
+        };
+
+        // Nombres de los niveles de calidad estándar (Very Low … Ultra), en el orden de Project Settings > Quality.
+        private const int StandardQualityLevels = 6;
+
+        // Segundos para confirmar un cambio de pantalla antes de volver al anterior.
+        private const float KeepScreenSeconds = 10f;
+
+        // Última pestaña abierta (en esta sesión del juego).
+        private static int currentTab;
 
         /// <summary>Se dispara al cerrar el panel.</summary>
         public event Action Closed;
@@ -102,6 +183,11 @@ namespace Balatruc.MainMenu
         private string yesValue = "Sí";
         private string noValue = "No";
         private readonly List<(Locale locale, Button button, Text label)> languageButtons = new List<(Locale, Button, Text)>();
+
+        // Textos de la tabla UI que no se editan en el inspector (se piden por clave en OnEnable).
+        private readonly Dictionary<string, string> texts = new Dictionary<string, string>();
+        private bool keepScreenPending;
+        private Coroutine keepScreenRoutine;
 
         // Nombre de cada idioma en ese mismo idioma (lo habitual en un selector de idioma).
         private static readonly Dictionary<string, string> NativeNames = new Dictionary<string, string>
@@ -122,6 +208,28 @@ namespace Balatruc.MainMenu
         {
             if (titleText == null || roomsButton == null || corridorsButton == null || closeButton == null) BuildDefaultUI();
             else if (languageRow == null || opacitySlider == null || seedToggleButton == null || compassToggleButton == null || hudScaleSlider == null || tutorialToggleButton == null || zoomToggleButton == null) EnsureSections(); // prefab de antes del idioma o del minimapa
+            Layout(); // reparte todo en pestañas (también un prefab de antes de las pestañas)
+            if (TryGetComponent<Canvas>(out var canvas)) canvas.sortingOrder = SortingOrder;
+            for (int i = 0; i < TabCount; i++)
+            {
+                int tab = i;
+                tabButtons[i].onClick.AddListener(() => ShowTab(tab));
+            }
+
+            windowModeRow.prev.onClick.AddListener(() => ChangeWindowMode(-1));
+            windowModeRow.next.onClick.AddListener(() => ChangeWindowMode(+1));
+            resolutionRow.prev.onClick.AddListener(() => ChangeResolution(+1)); // la lista va de mayor a menor
+            resolutionRow.next.onClick.AddListener(() => ChangeResolution(-1));
+            vsyncRow.button.onClick.AddListener(() => DisplayOptions.VSync = !DisplayOptions.VSync);
+            fpsRow.prev.onClick.AddListener(() => ChangeFpsCap(-1));
+            fpsRow.next.onClick.AddListener(() => ChangeFpsCap(+1));
+            qualityRow.prev.onClick.AddListener(() => ChangeQuality(-1));
+            qualityRow.next.onClick.AddListener(() => ChangeQuality(+1));
+            fogRow.button.onClick.AddListener(() => DisplayOptions.FogEnabled = !DisplayOptions.FogEnabled);
+            fogDensityRow.slider.minValue = DisplayOptions.FogDensityMin;
+            fogDensityRow.slider.maxValue = DisplayOptions.FogDensityMax;
+            fogDensityRow.slider.onValueChanged.AddListener(v => DisplayOptions.FogDensity = v);
+            reduceMotionRow.button.onClick.AddListener(() => GameplaySettings.ReduceMotion = !GameplaySettings.ReduceMotion);
 
             roomsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomToRoom);
             corridorsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomCorridorRoom);
@@ -162,10 +270,33 @@ namespace Balatruc.MainMenu
             Bind(hudScaleLabel, v => Set(hudScaleLabelText, v));
             Bind(tutorialLabel, v => Set(tutorialLabelText, v));
             Bind(zoomLabel, v => Set(zoomLabelText, v));
+            for (int i = 0; i < TabCount; i++)
+            {
+                var label = tabTexts[i];
+                BindKey(TabKeys[i], v => Set(label, v));
+            }
+            Bind(emptyLabel, v => Set(soundEmptyText, v));
+
+            BindKey("options.gfx.window", v => Set(windowModeRow.label, v));
+            BindKey("options.gfx.resolution", v => Set(resolutionRow.label, v));
+            BindKey("options.gfx.vsync", v => Set(vsyncRow.label, v));
+            BindKey("options.gfx.fps", v => Set(fpsRow.label, v));
+            BindKey("options.gfx.quality", v => Set(qualityRow.label, v));
+            BindKey("options.gfx.quality.note", v => Set(qualityNoteText, v));
+            BindKey("options.gfx.fog", v => Set(fogRow.label, v));
+            BindKey("options.gfx.fog.density", v => Set(fogDensityRow.label, v));
+            BindKey("options.accessibility.motion", v => Set(reduceMotionRow.label, v));
+            // Valores que se pintan en Refresh.
+            foreach (var key in new[] { "options.gfx.window.0", "options.gfx.window.1", "options.gfx.window.2",
+                                        "options.gfx.fps.none", "options.gfx.fps.vsync",
+                                        "options.gfx.keep", "options.gfx.keep.yes", "options.gfx.keep.no" })
+                BindKey(key, null);
+            for (int i = 0; i < StandardQualityLevels; i++) BindKey($"options.gfx.quality.{i}", null);
             Bind(yesLabel, v => { yesValue = v; Refresh(); });
             Bind(noLabel, v => { noValue = v; Refresh(); });
 
             GameplaySettings.Changed += Refresh;
+            DisplayOptions.Changed += Refresh;
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             BuildLanguageButtons();
             Refresh();
@@ -176,26 +307,39 @@ namespace Balatruc.MainMenu
             foreach (var (text, handler) in bindings) text.StringChanged -= handler;
             bindings.Clear();
             GameplaySettings.Changed -= Refresh;
+            DisplayOptions.Changed -= Refresh;
             LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+            UiLayers.OptionsOpen = false;
+        }
+
+        private void OnDestroy()
+        {
+            if (gameObject.activeSelf) UiLayers.OptionsOpen = false;
         }
 
         private void Update()
         {
+            // Con un diálogo de Opciones abierto (p. ej., «¿Mantener esta pantalla?»), Esc es para el diálogo.
+            if (ConfirmDialog.IsOpen || ConfirmDialog.ClosedThisFrame) return;
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Close();
         }
 
+        /// <summary>Abre el panel. Si ya hay otro panel de Opciones abierto, no hace nada (solo uno a la vez).</summary>
         public void Open()
         {
+            if (UiLayers.OptionsOpen && !gameObject.activeSelf) return;
             EnsureEventSystem();
+            UiLayers.OptionsOpen = true;
             gameObject.SetActive(true);
+            ShowTab(currentTab);
             Refresh();
         }
 
         public void Close()
         {
-            if (!gameObject.activeSelf) return;
-            gameObject.SetActive(false);
+            if (!gameObject.activeSelf || keepScreenPending) return;
+            gameObject.SetActive(false); // OnDisable libera UiLayers.OptionsOpen
             Closed?.Invoke();
         }
 
@@ -251,6 +395,18 @@ namespace Balatruc.MainMenu
                 Paint(zoomToggleButton, zoomToggleText, selected: zoom);
                 Set(zoomToggleText, zoom ? yesValue : noValue);
             }
+
+            RefreshGraphics();
+            if (!reduceMotionRow.IsMissing)
+            {
+                bool reduce = GameplaySettings.ReduceMotion;
+                Paint(reduceMotionRow.button, reduceMotionRow.value, selected: reduce);
+                Set(reduceMotionRow.value, reduce ? yesValue : noValue);
+            }
+
+            if (tabButtons != null)
+                for (int i = 0; i < tabButtons.Length; i++)
+                    if (tabButtons[i] != null) Paint(tabButtons[i], tabTexts[i], selected: i == currentTab);
 
             var selected = LocalizationSettings.SelectedLocale;
             foreach (var (locale, button, label) in languageButtons)
@@ -328,7 +484,7 @@ namespace Balatruc.MainMenu
         {
             var canvas = GetOrAdd<Canvas>(gameObject);
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 100;
+            canvas.sortingOrder = SortingOrder;
             var scaler = GetOrAdd<CanvasScaler>(gameObject);
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -356,6 +512,7 @@ namespace Balatruc.MainMenu
             closeButton = CreateButton(window.transform, "CloseButton", Vector2.zero, new Vector2(260f, 70f), Tinta, Crema, 30, out closeText);
 
             EnsureSections();
+            Layout();
         }
 
         /// <summary>
@@ -412,6 +569,364 @@ namespace Balatruc.MainMenu
             PlaceRow(tutorialLabelText, tutorialToggleButton, null, -395f);
             PlaceRow(zoomLabelText, zoomToggleButton, null, -450f);
             Place(closeButton, -500f);
+        }
+
+        // ------------------------------------------------------------------ Pestañas
+
+        private const float LabelX = -280f, ToggleX = -90f, SliderX = 40f, ValueX = 330f;
+
+        /// <summary>
+        /// Coloca la ventana con pestañas: título, barra de pestañas, zona con scroll (una página por pestaña) y cerrar.
+        /// Crea lo que falte y mete cada opción en su fila de su pestaña. Se puede repetir sin duplicar nada, así que
+        /// también convierte un prefab de antes de las pestañas.
+        /// </summary>
+        private void Layout()
+        {
+            var window = (RectTransform)titleText.transform.parent;
+            window.sizeDelta = new Vector2(1040f, 900f);
+            Place(titleText, 390f);
+
+            if (tabButtons == null || tabButtons.Length != TabCount || tabButtons.Any(b => b == null))
+            {
+                if (tabButtons != null) foreach (var old in tabButtons) if (old != null) Discard(old.gameObject);
+                tabButtons = new Button[TabCount];
+                tabTexts = new Text[TabCount];
+                for (int i = 0; i < TabCount; i++)
+                    tabButtons[i] = CreateButton(window, $"Tab_{(Tab)i}", Vector2.zero, new Vector2(158f, 60f), Crema, Tinta, 22, out tabTexts[i]);
+            }
+            for (int i = 0; i < TabCount; i++) Place(tabButtons[i], 305f, (i - 2.5f) * 166f);
+
+            if (scroll == null) scroll = CreateScroll(window);
+            var area = (RectTransform)scroll.transform;
+            area.anchoredPosition = new Vector2(0f, -40f);
+            area.sizeDelta = new Vector2(940f, 590f);
+
+            if (pages == null || pages.Length != TabCount || pages.Any(p => p == null))
+            {
+                // Las filas viejas se recolocan abajo en las páginas nuevas; las páginas viejas sobran.
+                var oldPages = pages;
+                pages = new RectTransform[TabCount];
+                for (int i = 0; i < TabCount; i++) pages[i] = CreatePage(scroll.viewport, ((Tab)i).ToString());
+                pendingOldPages = oldPages;
+            }
+
+            EnsureGraphics(window);
+
+            if (soundEmptyText == null)
+            {
+                soundEmptyText = CreateText(window, "SoundEmpty", 26, Madera, Vector2.zero, new Vector2(820f, 60f));
+                soundEmptyText.fontStyle = FontStyle.Italic;
+            }
+
+            // El orden de las llamadas es el orden en pantalla.
+            Row(Tab.General, "LanguageLabel", 50f, (languageLabelText, 0f));
+            Row(Tab.General, "Languages", 90f, (languageRow, 0f));
+            Row(Tab.General, "Tutorial", 64f, (tutorialLabelText, LabelX), (tutorialToggleButton, ToggleX));
+
+            Row(Tab.Graphics, "WindowMode", 64f, (windowModeRow.label, LabelX), (windowModeRow.prev, PrevX), (windowModeRow.value, SelectorValueX), (windowModeRow.next, NextX));
+            Row(Tab.Graphics, "Resolution", 64f, (resolutionRow.label, LabelX), (resolutionRow.prev, PrevX), (resolutionRow.value, SelectorValueX), (resolutionRow.next, NextX));
+            Row(Tab.Graphics, "VSync", 64f, (vsyncRow.label, LabelX), (vsyncRow.button, ToggleX));
+            Row(Tab.Graphics, "FpsCap", 64f, (fpsRow.label, LabelX), (fpsRow.prev, PrevX), (fpsRow.value, SelectorValueX), (fpsRow.next, NextX));
+            Row(Tab.Graphics, "Quality", 64f, (qualityRow.label, LabelX), (qualityRow.prev, PrevX), (qualityRow.value, SelectorValueX), (qualityRow.next, NextX));
+            Row(Tab.Graphics, "QualityNote", 50f, (qualityNoteText, 0f));
+            Row(Tab.Graphics, "Fog", 64f, (fogRow.label, LabelX), (fogRow.button, ToggleX));
+            Row(Tab.Graphics, "FogDensity", 64f, (fogDensityRow.label, LabelX), (fogDensityRow.slider, SliderX), (fogDensityRow.value, ValueX));
+
+            Row(Tab.Gameplay, "MapLabel", 50f, (mapLabelText, 0f));
+            Row(Tab.Gameplay, "MapButtons", 104f, (roomsButton, -200f), (corridorsButton, 200f));
+            Row(Tab.Gameplay, "Description", 120f, (descriptionText, 0f));
+            Row(Tab.Gameplay, "Note", 50f, (noteText, 0f));
+            Row(Tab.Gameplay, "Compass", 64f, (compassLabelText, LabelX), (compassToggleButton, ToggleX));
+            Row(Tab.Gameplay, "Seed", 64f, (seedLabelText, LabelX), (seedToggleButton, ToggleX));
+
+            Row(Tab.Sound, "Empty", 80f, (soundEmptyText, 0f));
+
+            Row(Tab.Controls, "Zoom", 64f, (zoomLabelText, LabelX), (zoomToggleButton, ToggleX));
+
+            Row(Tab.Accessibility, "HudScale", 64f, (hudScaleLabelText, LabelX), (hudScaleSlider, SliderX), (hudScaleValueText, ValueX));
+            Row(Tab.Accessibility, "ReduceMotion", 64f, (reduceMotionRow.label, LabelX), (reduceMotionRow.button, ToggleX));
+            Row(Tab.Accessibility, "MinimapLabel", 50f, (minimapLabelText, 0f));
+            Row(Tab.Accessibility, "Opacity", 64f, (opacityLabelText, LabelX), (opacitySlider, SliderX), (opacityValueText, ValueX));
+            Row(Tab.Accessibility, "Scale", 64f, (scaleLabelText, LabelX), (scaleSlider, SliderX), (scaleValueText, ValueX));
+
+            Place(closeButton, -395f);
+
+            if (pendingOldPages != null)
+            {
+                foreach (var old in pendingOldPages) if (old != null) Discard(old.gameObject);
+                pendingOldPages = null;
+            }
+            ShowTab(currentTab);
+        }
+
+        private RectTransform[] pendingOldPages;
+
+        private const float PrevX = -120f, SelectorValueX = 70f, NextX = 260f;
+
+        /// <summary>Crea las filas de Gráficos y de Reducir animaciones que falten (también en un prefab antiguo).</summary>
+        private void EnsureGraphics(RectTransform window)
+        {
+            if (windowModeRow.IsMissing) windowModeRow = CreateSelectorRow(window, "WindowMode");
+            if (resolutionRow.IsMissing) resolutionRow = CreateSelectorRow(window, "Resolution");
+            if (vsyncRow.IsMissing) vsyncRow = NewToggleRow(window, "VSync");
+            if (fpsRow.IsMissing) fpsRow = CreateSelectorRow(window, "FpsCap");
+            if (qualityRow.IsMissing) qualityRow = CreateSelectorRow(window, "Quality");
+            if (qualityNoteText == null)
+            {
+                qualityNoteText = CreateText(window, "QualityNote", 22, Madera, Vector2.zero, new Vector2(820f, 40f));
+                qualityNoteText.fontStyle = FontStyle.Italic;
+            }
+            if (fogRow.IsMissing) fogRow = NewToggleRow(window, "Fog");
+            if (fogDensityRow.IsMissing)
+            {
+                var slider = CreateSliderRow(window, "FogDensity", 0f, out var label, out var value);
+                fogDensityRow = new SliderRow { label = label, slider = slider, value = value };
+            }
+            if (reduceMotionRow.IsMissing) reduceMotionRow = NewToggleRow(window, "ReduceMotion");
+        }
+
+        private static ToggleRow NewToggleRow(RectTransform window, string name)
+        {
+            var button = CreateToggleRow(window, name, 0f, out var label, out var value);
+            return new ToggleRow { label = label, button = button, value = value };
+        }
+
+        /// <summary>Fila «etiqueta · ‹ valor ›» para elegir entre varios valores.</summary>
+        private static SelectorRow CreateSelectorRow(RectTransform window, string name)
+        {
+            var row = new SelectorRow();
+            row.label = CreateText(window, $"{name}Label", 26, Tinta, Vector2.zero, new Vector2(220f, 40f));
+            row.label.alignment = TextAnchor.MiddleRight;
+            row.label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            row.prev = CreateButton(window, $"{name}Prev", Vector2.zero, new Vector2(56f, 50f), Crema, Tinta, 26, out var prevText);
+            prevText.text = "‹";
+            row.value = CreateText(window, $"{name}Value", 26, Tinta, Vector2.zero, new Vector2(300f, 40f));
+            row.next = CreateButton(window, $"{name}Next", Vector2.zero, new Vector2(56f, 50f), Crema, Tinta, 26, out var nextText);
+            nextText.text = "›";
+            return row;
+        }
+
+        // En juego, Destroy; en el editor (al crear el prefab), DestroyImmediate.
+        private static void Discard(GameObject go)
+        {
+            if (Application.isPlaying) Destroy(go);
+            else DestroyImmediate(go);
+        }
+
+        // ------------------------------------------------------------------ Gráficos
+
+        private void RefreshGraphics()
+        {
+            if (windowModeRow.IsMissing || resolutionRow.IsMissing || vsyncRow.IsMissing || fpsRow.IsMissing ||
+                qualityRow.IsMissing || fogRow.IsMissing || fogDensityRow.IsMissing) return;
+
+            Set(windowModeRow.value, Localized($"options.gfx.window.{(int)DisplayOptions.WindowMode}"));
+            var size = DisplayOptions.Resolution;
+            Set(resolutionRow.value, $"{size.x} × {size.y}");
+
+            bool vsync = DisplayOptions.VSync;
+            Paint(vsyncRow.button, vsyncRow.value, selected: vsync);
+            Set(vsyncRow.value, vsync ? yesValue : noValue);
+
+            // Con VSync manda el monitor: el límite no cuenta y no se puede cambiar.
+            int cap = DisplayOptions.FpsCap;
+            Set(fpsRow.value, vsync ? Localized("options.gfx.fps.vsync") : cap <= 0 ? Localized("options.gfx.fps.none") : cap.ToString());
+            fpsRow.prev.interactable = fpsRow.next.interactable = !vsync;
+
+            int level = DisplayOptions.QualityLevel;
+            var names = QualitySettings.names;
+            string quality = names.Length == StandardQualityLevels ? Localized($"options.gfx.quality.{level}") : "";
+            Set(qualityRow.value, string.IsNullOrEmpty(quality) && level < names.Length ? names[level] : quality);
+
+            bool fog = DisplayOptions.FogEnabled;
+            Paint(fogRow.button, fogRow.value, selected: fog);
+            Set(fogRow.value, fog ? yesValue : noValue);
+            fogDensityRow.slider.interactable = fog;
+            fogDensityRow.slider.SetValueWithoutNotify(DisplayOptions.FogDensity);
+            Set(fogDensityRow.value, $"{DisplayOptions.FogDensity:0.00}×");
+        }
+
+        private void ChangeWindowMode(int step)
+        {
+            var state = DisplayOptions.CurrentScreen;
+            state.mode = (WindowMode)(((int)state.mode + step + 3) % 3);
+            ChangeScreen(state);
+        }
+
+        private void ChangeResolution(int step)
+        {
+            var list = DisplayOptions.AvailableResolutions();
+            var state = DisplayOptions.CurrentScreen;
+            int index = list.IndexOf(state.size);
+            int next = Mathf.Clamp(index + step, 0, list.Count - 1);
+            if (next == index) return;
+            state.size = list[next];
+            ChangeScreen(state);
+        }
+
+        /// <summary>
+        /// Aplica un cambio de pantalla y pregunta si se mantiene. Si no se confirma en 10 s (o se pulsa «Revertir»
+        /// o Esc), vuelve a la pantalla de antes: así una resolución que el monitor no admite no deja el juego a ciegas.
+        /// </summary>
+        private void ChangeScreen(DisplayOptions.ScreenState next)
+        {
+            if (keepScreenPending) return;
+            var before = DisplayOptions.CurrentScreen;
+            DisplayOptions.SetScreen(next);
+
+            bool kept = false;
+            keepScreenPending = true;
+            ConfirmDialog.Ask(Localized("options.gfx.keep"), Localized("options.gfx.keep.yes"), Localized("options.gfx.keep.no"),
+                onYes: () => kept = true,
+                onClosed: () =>
+                {
+                    keepScreenPending = false;
+                    if (keepScreenRoutine != null) StopCoroutine(keepScreenRoutine);
+                    keepScreenRoutine = null;
+                    if (!kept) DisplayOptions.SetScreen(before);
+                });
+            keepScreenRoutine = StartCoroutine(RevertScreenAfter(KeepScreenSeconds));
+        }
+
+        private System.Collections.IEnumerator RevertScreenAfter(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds); // también con el juego en pausa
+            keepScreenRoutine = null;
+            if (keepScreenPending) ConfirmDialog.CloseCurrent(); // como «Revertir»
+        }
+
+        private void ChangeFpsCap(int step)
+        {
+            var caps = DisplayOptions.FpsCaps;
+            int index = Mathf.Max(0, Array.IndexOf(caps, DisplayOptions.FpsCap));
+            DisplayOptions.FpsCap = caps[(index + step + caps.Length) % caps.Length];
+        }
+
+        private void ChangeQuality(int step)
+        {
+            int count = QualitySettings.names.Length;
+            if (count == 0) return;
+            DisplayOptions.QualityLevel = Mathf.Clamp(DisplayOptions.QualityLevel + step, 0, count - 1);
+        }
+
+        /// <summary>Texto de la tabla UI pedido por clave (vacío hasta que carga).</summary>
+        private string Localized(string key) => texts.TryGetValue(key, out var value) ? value : "";
+
+        /// <summary>Suscribe un texto de la tabla UI por clave; lo guarda para Localized() y, si se da, lo aplica.</summary>
+        private void BindKey(string key, Action<string> apply)
+        {
+            var text = new LocalizedString("UI", key);
+            Bind(text, value =>
+            {
+                texts[key] = value;
+                apply?.Invoke(value);
+                Refresh();
+            });
+        }
+
+        /// <summary>Muestra una pestaña: su página pasa a ser el contenido del scroll, desde arriba.</summary>
+        private void ShowTab(int index)
+        {
+            if (pages == null || pages.Length != TabCount) return;
+            currentTab = Mathf.Clamp(index, 0, TabCount - 1);
+            for (int i = 0; i < TabCount; i++)
+                if (pages[i] != null) pages[i].gameObject.SetActive(i == currentTab);
+
+            var page = pages[currentTab];
+            scroll.content = page;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(page);
+            scroll.verticalNormalizedPosition = 1f;
+            if (Application.isPlaying) Refresh(); // en el editor (crear el prefab) solo se coloca
+        }
+
+        /// <summary>Fila de una pestaña (la crea si falta) con sus elementos centrados en vertical, cada uno en su X.</summary>
+        private void Row(Tab tab, string name, float height, params (Component item, float x)[] items)
+        {
+            var page = pages[(int)tab];
+            var row = page.Find(name) as RectTransform;
+            if (row == null)
+            {
+                var go = new GameObject(name, typeof(RectTransform));
+                go.transform.SetParent(page, false);
+                row = (RectTransform)go.transform;
+            }
+            row.SetAsLastSibling();
+            var element = GetOrAdd<LayoutElement>(row.gameObject);
+            element.minHeight = element.preferredHeight = height;
+
+            foreach (var (item, x) in items)
+            {
+                if (item == null) continue;
+                var rect = (RectTransform)item.transform;
+                rect.SetParent(row, false);
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2(x, 0f);
+            }
+        }
+
+        /// <summary>Zona con scroll vertical: viewport con máscara y barra a la derecha (solo aparece si hace falta).</summary>
+        private static ScrollRect CreateScroll(RectTransform window)
+        {
+            var go = new GameObject("Scroll", typeof(RectTransform));
+            go.transform.SetParent(window, false);
+            var scroll = go.AddComponent<ScrollRect>();
+
+            // Transparente, pero recoge la rueda y el arrastre.
+            var viewport = CreateImage(go.transform, "Viewport", new Color(1f, 1f, 1f, 0f));
+            Stretch(viewport.rectTransform);
+            viewport.rectTransform.offsetMax = new Vector2(-24f, 0f); // hueco para la barra
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            var bar = CreateImage(go.transform, "Scrollbar", Crema);
+            var barRect = bar.rectTransform;
+            barRect.anchorMin = new Vector2(1f, 0f);
+            barRect.anchorMax = Vector2.one;
+            barRect.pivot = new Vector2(1f, 0.5f);
+            barRect.sizeDelta = new Vector2(14f, 0f);
+            barRect.anchoredPosition = Vector2.zero;
+            AddOutline(bar.gameObject, 2f);
+            var slidingArea = new GameObject("Sliding Area", typeof(RectTransform));
+            slidingArea.transform.SetParent(bar.transform, false);
+            Stretch((RectTransform)slidingArea.transform);
+            var handle = CreateImage(slidingArea.transform, "Handle", Oro);
+            Stretch(handle.rectTransform);
+            var scrollbar = bar.gameObject.AddComponent<Scrollbar>();
+            scrollbar.handleRect = handle.rectTransform;
+            scrollbar.targetGraphic = handle;
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+
+            scroll.viewport = viewport.rectTransform;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40f;
+            scroll.verticalScrollbar = scrollbar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            return scroll;
+        }
+
+        /// <summary>Página de una pestaña: filas en columna, pegadas arriba, que crece con su contenido.</summary>
+        private static RectTransform CreatePage(RectTransform viewport, string name)
+        {
+            var go = new GameObject($"Page_{name}", typeof(RectTransform));
+            go.transform.SetParent(viewport, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = Vector2.zero;
+
+            var layout = go.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 10, 10);
+            layout.spacing = 6f;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            go.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return rect;
         }
 
         /// <summary>Fila «etiqueta · botón Sí/No». Devuelve el botón.</summary>

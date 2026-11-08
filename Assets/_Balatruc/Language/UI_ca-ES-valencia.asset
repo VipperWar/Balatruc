@@ -389,6 +389,126 @@ MonoBehaviour:
     m_Localized: "Zoom amb la roda"
     m_Metadata:
       m_Items: []
+  - m_Id: 10095
+    m_Localized: "General"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10096
+    m_Localized: "Jugabilitat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10097
+    m_Localized: "So"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10098
+    m_Localized: "Controls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10099
+    m_Localized: "Accessibilitat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10100
+    m_Localized: "Encara no hi ha opcions en este apartat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10101
+    m_Localized: "Gr\u00e0fics"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10102
+    m_Localized: "Mode de pantalla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10103
+    m_Localized: "Pantalla completa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10104
+    m_Localized: "Finestra sense vores"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10105
+    m_Localized: "Finestra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10106
+    m_Localized: "Resoluci\u00f3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10107
+    m_Localized: "VSync"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10108
+    m_Localized: "L\u00edmit d'FPS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10109
+    m_Localized: "Sense l\u00edmit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10110
+    m_Localized: "El marca el VSync"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10111
+    m_Localized: "Qualitat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10112
+    m_Localized: "Molt baixa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10113
+    m_Localized: "Baixa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10114
+    m_Localized: "Mitjana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10115
+    m_Localized: "Alta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10116
+    m_Localized: "Molt alta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10117
+    m_Localized: "Ultra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10118
+    m_Localized: "Els nivells de qualitat encara no canvien la imatge: s'ajustaran m\u00e9s avant."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10119
+    m_Localized: "Boira"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10120
+    m_Localized: "Densitat de la boira"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10121
+    m_Localized: "Mantindre esta pantalla? Si no, torna a l'anterior en 10 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10122
+    m_Localized: "Mantindre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10123
+    m_Localized: "Revertir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10124
+    m_Localized: "Reduir animacions"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

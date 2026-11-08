@@ -130,6 +130,7 @@ namespace Balatruc.Map
         private bool CanPause()
         {
             if (ConfirmDialog.IsOpen) return false;
+            if (UiLayers.InSequence) return false; // despertar del tutorial, resolución de una baza…
             if (builder != null && builder.Navigator != null && builder.Navigator.IsTransitioning) return false;
             if (Bootstrapper.Instance != null && Bootstrapper.Instance.IsBusy) return false;
             return true;
@@ -148,7 +149,8 @@ namespace Balatruc.Map
                     if (IsOpen && root != null) root.SetActive(true);
                 };
             }
-            root.SetActive(false); // el panel de opciones va por debajo de la pausa
+            // La pausa se queda debajo: el panel de opciones va por encima de todo (OptionsPanel.SortingOrder)
+            // y su fondo oscuro recoge los clics.
             optionsPanel.Open();
         }
 

@@ -390,6 +390,126 @@ MonoBehaviour:
     m_Localized: "Zoom con la rueda"
     m_Metadata:
       m_Items: []
+  - m_Id: 10095
+    m_Localized: "General"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10096
+    m_Localized: "Jugabilidad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10097
+    m_Localized: "Sonido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10098
+    m_Localized: "Controles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10099
+    m_Localized: "Accesibilidad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10100
+    m_Localized: "A\u00fan no hay opciones en este apartado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10101
+    m_Localized: "Gr\u00e1ficos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10102
+    m_Localized: "Modo de pantalla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10103
+    m_Localized: "Pantalla completa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10104
+    m_Localized: "Ventana sin bordes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10105
+    m_Localized: "Ventana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10106
+    m_Localized: "Resoluci\u00f3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10107
+    m_Localized: "VSync"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10108
+    m_Localized: "L\u00edmite de FPS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10109
+    m_Localized: "Sin l\u00edmite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10110
+    m_Localized: "Lo marca el VSync"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10111
+    m_Localized: "Calidad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10112
+    m_Localized: "Muy baja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10113
+    m_Localized: "Baja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10114
+    m_Localized: "Media"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10115
+    m_Localized: "Alta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10116
+    m_Localized: "Muy alta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10117
+    m_Localized: "Ultra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10118
+    m_Localized: "Los niveles de calidad a\u00fan no cambian la imagen: se ajustar\u00e1n m\u00e1s adelante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10119
+    m_Localized: "Niebla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10120
+    m_Localized: "Densidad de la niebla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10121
+    m_Localized: "\u00bfMantener esta pantalla? Si no, vuelve a la anterior en 10 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10122
+    m_Localized: "Mantener"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10123
+    m_Localized: "Revertir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10124
+    m_Localized: "Reducir animaciones"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
