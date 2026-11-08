@@ -85,14 +85,38 @@ Esta tarea resuelve únicamente una baza de dos cartas. Todavía no implementa:
 - La puntuación final de la mano.
 - La conexión con la escena `Combat`.
 
+## Implementación de `TrucHand`
+
+Se ha implementado la máquina de estados de una mano en `Code/Core/Truc/TrucHand.cs`.
+
+La mano recibe tres cartas iniciales por jugador y coordina:
+
+- Turno inicial y alternancia de turnos.
+- Cálculo del envit de ambos jugadores.
+- Apuestas de Truc, aceptación, rechazo, subida y abandono.
+- Juego de cartas hasta tres bazas.
+- Resolución de bazas mediante `TrickResolver`.
+- Repetición del turno de salida después de una parda.
+- Victoria inmediata al conseguir dos bazas.
+- Resolución de la mano después de tres bazas.
+- Asignación de tantos según la apuesta aceptada o la decisión de rechazo/abandono.
+
+La acción se aplica mediante `TryApply(PlayerAction action)`, manteniendo las reglas fuera de Unity y permitiendo que la futura interfaz y la IA utilicen los mismos comandos.
+
+Se ha añadido `TrucHandTests.cs` con pruebas para:
+
+- Victoria por dos bazas.
+- Retorno del turno tras una parda.
+- Rechazo de Truc y asignación de un tanto.
+- Cálculo y comparación del envit inicial.
+
 ## Siguiente paso
 
-Implementar `TrucHand` para coordinar:
+Completar la integración de `TrucHand` con la baraja y la escena de combate:
 
-1. Reparto.
-2. Envit.
-3. Apuestas mediante `BetState`.
-4. Juego de cartas.
-5. Resolución de bazas mediante `TrickResolver`.
-6. Victoria de la mano y asignación de tantos.
+1. Implementar `DeckFactory` para crear y barajar las barajas.
+2. Sustituir las manos recibidas manualmente por el reparto de una run.
+3. Integrar `TrucHand` con `CombatController`.
+4. Conectar las acciones con los botones y las cartas visuales.
+5. Añadir la apuesta separada de envit (`Envit`/`Torne`).
 
