@@ -1,12 +1,138 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 26/10/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 07/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 **Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Steven Silva · domingo 8 de noviembre de 2026
+
+**Niebla estilizada del sueño: shader propio, capas que se mueven por separado y colocación automática en islas y pasillos**
+
+> En `feature/steven`, **aún sin commit**. Hay que volver a ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño* para que aparezca.
+
+### 11.5 Experiencia de juego global — Dirección artística
+
+| Elemento | Estado |
+|---|---|
+| ➕ Shader `SG_Niebla` (`Art/VFX/Niebla/`) | Planos transparentes con dos capas de ruido en movimiento, bordes suaves y fundido con la geometría por profundidad (válido con cámara ortográfica). Requiere *Depth Texture* en `Settings/UniversalRP` (ya activada) |
+| ➕ Materiales por zona | `M_Niebla_Sueno` (lavanda `#CFB7DB`), `M_Niebla_Pasillo` (azul noche `#516796`) y `M_Niebla_Colegio` (arena `#E7C284`), paletas del Design System §3.7 |
+| ➕ `FogLayers` (`Code/Presentation/Vfx/`) | Varía velocidad, tamaño del ruido y densidad por capa con `MaterialPropertyBlock`: un solo material por zona |
+| ➕ Prefab `Prefabs/VFX/VFX_Niebla` | Tres capas tumbadas (0,15, 0,5 y 0,9 m) para las salas |
+| ➕ Tutorial | La niebla cubre un 10 % más que la isla o el pasillo (`FogCoverage`). Cada isla lleva la niebla del sueño y cada pasillo tres capas de pie (una baja delante del suelo y dos entre las capas de fondo), en lavanda para que se distinga del cielo nocturno |
+| 🔄 Haz de luz de las puertas | El plano cruzado del haz medía lo mismo que la puerta y asomaba en horizontal fuera del marco; ahora solo ocupa el grosor del marco |
+
+### 10.3 Perspectiva de cámara · 10.4 Modo de control
+
+| Elemento | Estado |
+|---|---|
+| ➕ Zoom con la rueda del ratón (`CameraZoom`) | Acerca o aleja la cámara de salas y pasillos sumando al Size de cada una; Size entre 3 y **6,5 como máximo**. No funciona con el juego en pausa. Se añade solo a la cámara. Vale para el tutorial y las expediciones normales, en los dos modos de mapa |
+| ➕ Opción «Zoom con la rueda» | En Opciones (`GameplaySettings.WheelZoom`), **desactivada por defecto**. Desactivada, la cámara usa su Size de siempre |
+
+### Otros documentos afectados
+
+| Documento | Apartado | Cambio necesario |
+|---|---|---|
+| Design System | §5 Forma y profundidad / §9 Movimiento | Añadir la niebla como recurso de ambiente y que «Reducir animaciones» ponga su velocidad a 0 |
+
+---
+
+---
+
+## Steven Silva · sábado 7 de noviembre de 2026
+
+**Tutorial «El sueño del Truc»: piso fijo para los dos modos de mapa, plano onírico con bordes invisibles, puertas de luz, guion provisional y flujo menú → tutorial → expedición**
+
+> Todo en `feature/steven`, **aún sin commit**. La escena, los prefabs y los materiales no van en el repositorio todavía: se generan con *Balatruc > Tutorial > Crear o actualizar el sueño* (hay que ejecutarlo una vez en Unity). Los duelos, el Rey y el acompañante son **provisionales** (diálogos) hasta tener la mesa de Truc.
+
+### 2.2 Fases y tareas — Creación de mazmorras
+
+| Tarea del GDD | Estado |
+|---|---|
+| Creación de piso como conjunto de mapas | ➕ **Piso fijo del tutorial** (`TutorialLayout`): no usa el generador ni la semilla |
+| Creación de movimiento en entorno 3D | ➕ Cámara de sala con **seguimiento** opcional y red contra caídas al **último punto seguro** |
+| Creación de los tipos de "salas" | ➕ Contenido del tutorial: carta, duelo de sala, corona (Rey) y avión de papel (acompañante). 🔴 Siguen faltando duelo, cofre, tienda y evento del juego normal |
+
+### 6.1 Prólogo
+
+- 🔄 El sueño **se adapta al modo de mapa** de las opciones: el mismo piso se juega sala a sala o con pasillos.
+- ✅ Al despertar aparece la **carta de la abuela** con el texto propuesto del GDD y se empieza la expedición real. Nada de lo conseguido en el sueño pasa a la run (`RunState.tutorial`, sin guardado).
+
+### 7.2 Nivel 1: El sueño del Truc 🔄
+
+El GDD describe tres salas. Para enseñar a usar las puertas y que funcione en los dos modos, el piso tiene **cuatro**, en línea y con puertas en las dos orientaciones (Este y Norte):
+
+| Sala (id) | Tipo | Sala a sala | Salas y pasillos |
+|---|---|---|---|
+| 0 · El sueño | Start | Moverse, leer la carta que brilla (E) | Igual |
+| 1 · Primer duelo | Combat | Duelo guiado en la sala | El duelo se juega **en el pasillo** 0→1; la sala queda como sala de paso (mesa vacía) |
+| 2 · La corona | Chest | Elegir y equipar un Rey | Igual |
+| 3 · Práctica | Boss | Coger el avión de papel (amiga estratega) y jugar el duelo de práctica | Igual; el pasillo 2→3 es **más largo**, sin duelo y sin obstáculos |
+
+- **Puertas hacia delante cerradas** hasta resolver la sala (leer la carta, ganar el duelo, elegir Rey). Las de vuelta, siempre abiertas.
+- **Las derrotas no penalizan** (GDD 7.2): el duelo se repite. En el pasillo, el jugador vuelve a la entrada.
+- **Obligatorio la primera vez, con opción de saltarlo** (primer aviso y menú de pausa). En Opciones, *Ver el tutorial* lo vuelve a activar.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el sueño |
+|---|---|
+| Suelo | Islas flotantes con forma de **naipe gigante**: cara crema, canto oro viejo y contorno tinta |
+| Paredes | ➕ **Invisibles**: solo colliders. Un **velo lavanda** aparece al acercarse al borde (`BoundaryHint`) |
+| Puertas | ➕ **Marco con un haz de luz blanca tenue solo en la parte de abajo** (`DoorBeam`). Una puerta cerrada no tiene luz y frena como el borde |
+| Atrezo | Naipes, nubes y garbanzos flotando (`DreamFloat`), motas de luz oro y crema |
+| Pasillos | Naipes en fila como suelo, **sin obstáculos** (cortaban el paso al entrar desde una sala); naipes de pie solo de decorado, detrás del borde, y fondo con paralaje (naipes, nubes y una luna oro viejo) |
+
+Paleta del Design System §3.7 (sueño): noche `#2E3560`, azul noche `#516796`, lavanda `#CFB7DB` y oro viejo `#C6A363`, con tinta, crema y oro del núcleo. El cielo es un degradado detrás de la cámara.
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- 🔄 **Menú → portátil →** si el tutorial no está hecho, **Tutorial**; al despertar o saltarlo, **expedición nueva** (Map). Si hay partida guardada, se sigue preguntando *Continuar / Nueva expedición* como antes, sin pasar por el tutorial.
+- En el tutorial, la pausa solo ofrece *Continuar, Opciones y Saltar tutorial* (no se guarda ni se regenera).
+
+### 10.2 Interfaz en pantalla (HUD/OSD)
+
+- ➕ **Aviso del tutorial** (`TutorialHintView`): banda tinta con texto crema y filete oro, encima del aviso de interacción.
+- 🔄 En el tutorial, el HUD muestra *El sueño del Truc* en lugar de la semilla y el piso.
+- 🔄 Los diálogos **crecen en alto** con textos largos en vez de cortarlos (Design System §4.3).
+
+### 10.3 Perspectiva de cámara
+
+- ➕ En el tutorial, la cámara de sala va a **35°** (más cenital que los 20° del juego), con 18 m de ancho visible y **sigue al jugador** sin salirse de la isla. En los pasillos se mantiene `CorridorCamera` (5°). El juego normal no cambia.
+
+### Localización
+
+- ➕ 35 claves nuevas en la tabla `UI` (`tutorial.*` y `options.tutorial`), en castellano, inglés y valenciano.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `TutorialLayout` | Core | Piso fijo del tutorial. Con tests (`TutorialLayoutTests`, 6) |
+| `RoomCatalog.FixedRoom`, `CorridorCatalog.FixedCorridor` | Data | Forma y contenido fijos por id (pisos hechos a mano). Vacíos en los catálogos normales |
+| `RunManager.StartTutorial`, `RunState.tutorial` | Game | Run del tutorial: un piso, sin guardado ni «Crear otro mapa» |
+| `TutorialDirector` y `Tutorial/*` | Game | Guion, puertas, avisos, saltar y despertar |
+| `DuelEvents` | Game | Aviso de duelo ganado o perdido (sala o pasillo) |
+| `CorridorDuel` | Game | 🔄 Derrota opcional y repetible (solo si se le dan textos de derrota) |
+| `RoomCamera` | Game | 🔄 Seguimiento opcional; `Release` al pasar a un pasillo |
+| `LastSafeGround` | Game | Último punto firme del jugador para la red contra caídas |
+| `TutorialDreamBuilder` | Editor | *Balatruc > Tutorial > Crear o actualizar el sueño* |
+
+`MapGenerator` no se ha tocado: los pisos generados son los mismos.
+
+### Pendiente
+
+- ⏳ Ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño* y revisar el aspecto en Unity (materiales transparentes de URP, haz de luz, velos).
+- ⏳ Conectar los duelos del tutorial con la mesa de Truc (Ivan y Enrique): duelo guiado con manos preparadas (GDD 5.3).
+- ⏳ Reyes y acompañante reales: hoy son texto y estado del guion.
+- ⏳ Actualizar el GDD 7.2 con las cuatro salas y la tabla por modo.
 
 ---
 
@@ -184,23 +310,35 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | Plan de pruebas | ➕ 34 tests de EditMode: 33 de Core (pasillos, ciclos, guardián, duelo de sala y mapa seguro con cada combinación de reglas), que pasan con `dotnet test`, y `SaveRoundTripTests` (el piso y los pasillos sobreviven al JSON), que solo corre en Unity. ⏳ Falta pasarlos en el Test Runner |
 | Criterio «guardar y continuar debe conservar… recursos» (11.4) | 🔄 Se conserva el mapa y su estado. Baraja, objetos y garbanzos aún no existen |
 | Errores corregidos | `MainMenuOptionsSetup` usaba un método de `EditorSceneManager` que no existe en Unity 6.3 (el proyecto entraba en Safe Mode) |
-| ⏳ Verificación en Unity | El código de escena del modo pasillos no se ha compilado fuera de Unity: falta probarlo en Sandbox_Map y en Map |
+| ✅ Verificación en Unity | Probado y funciona: Sandbox_Map y el recorrido Boot → MainMenu → Map, con los dos modos de mapa, puertas, pasillos, cambio de piso, pausa, minimapa y guardar/continuar |
 
 ### Pendiente
 
+La fase de creación de mazmorras **no está cerrada**: falta el comportamiento de duelo, cofre, tienda y evento, y el duelo del pasillo aún se resuelve con un diálogo provisional. Tareas por prioridad:
+
+| # | Tarea | Qué hay que hacer | Depende de |
+|---|---|---|---|
+| ✅ 1 | Comprobarlo en Unity | **Hecho.** Sandbox_Map y Boot → MainMenu → Map: los dos modos, puertas, pasillos, cambio de piso, pausa, minimapa y guardar/continuar | — |
+| 2 | Cerrar las interacciones del mapa | Decidir cómo se descubre la sala secreta (y desde dónde, abriendo puertas a las salas pegadas) y que siga descubierta al guardar y cargar. Revisar que cada sala pase bien a `visited` y `resolved`, también al volver atrás | La forma de descubrir el secreto la decidimos nosotros o el equipo |
+| 3 | Preparar los tipos de sala | Flujo de **cofre, evento y tienda**: entrar, interactuar, mostrar opciones, registrar que se resolvió y conservar ese estado | Acordar con Ivan y Enrique qué datos representan recompensa, mazo y garbanzos antes de los efectos definitivos |
+| 4 | Contrato mapa ↔ combate | Definir qué entrega el mapa al iniciar un duelo y qué recibe: victoria, derrota, recompensa y sala resuelta. Preparar el punto de entrada con un resultado provisional para probar el mapa | Coordinación con Ivan y Enrique; el contrato se puede diseñar ya |
+| 5 | Poner al día la documentación | Pasar al GDD las decisiones tomadas: 7.1 (regla de adyacencia, guardián, una puerta en entrada y salida), 9.1, 10.1, 10.3 y el color del guardián en el Design System §3.5. Corregir en este changelog las entradas que dicen «aún sin commit» (24/10 y 26/10) | — |
+
+**Para la integración con el otro grupo (no hacerlo por nuestra cuenta):** el duelo real de Truc (sustituir el diálogo de `CorridorDuel` por la mesa y la derrota), las apuestas, la economía definitiva y las recompensas que modifican cartas. Implementarlo nosotros obligaría a rehacer trabajo.
+
+**Otras tareas:**
+
 | Tarea | Notas |
 |---|---|
-| Probar en Sandbox_Map | *Balatruc > Mapa > Preparar escena abierta*, Play y **P** para cambiar de modo. Repetir en `Map` |
 | Ajustar el greybox del pasillo | Largo, ancho visible de la cámara y factores de paralaje son provisionales |
-| Sala secreta con varias puertas | Que abra puertas a las salas pegadas al descubrirla. Falta decidir desde dónde se descubre y validar el piso en los dos estados |
-| Duelo real | Sustituir el diálogo de `CorridorDuel` por la mesa de Truc (Ivan y Enrique) y la derrota |
 | Submenú de colores del mapa | Los colores ya son editables por código (`MinimapView.SetColor`); falta la UI en Opciones y guardarlos |
 | Mazo de la expedición (TAB) | El botón y la tecla existen; falta el panel del mazo |
 | Fin de la run | Al vencer al jefe o perder, borrar la partida guardada y liquidar los garbanzos (GDD 5.8) |
-| Puerta de la sala secreta | Guardar si se ha descubierto (hoy no hay forma de descubrirla) |
 | Recuento de «ramas» en la consola | Con ciclos sale más alto de lo real: redefinirlo |
-| Actualizar el GDD y el Design System | 7.1 (regla de adyacencia, guardián, una puerta en entrada y salida), 9.1, 10.1, 10.3, y color del guardián en §3.5 |
-| PR de `feature/steven` | Commits hechos y separados por partes; falta el push (con Git LFS) y la PR |
+| Tests en el Test Runner | Pasar los 34 tests de EditMode en Unity (`SaveRoundTripTests` solo corre allí) |
+| PR de `feature/steven` | Commits hechos y subidos; falta abrir la PR |
+
+**Criterio para dar la fase por terminada:** una expedición se puede recorrer de principio a fin en Unity, las salas conservan su estado al volver y al cargar una partida, no hay errores de escena, y lo que espera al combate tiene una interfaz acordada.
 
 ### Anexo A. Decisiones pendientes de validación (nuevas)
 
@@ -214,6 +352,11 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 | 🔄 Tienda y tesoro | Prefieren callejón, pero pueden ganar puertas (≈ 16 % en pisos de 8) | Si deben ser siempre callejón |
 | ➕ Guardado | Una partida; autoguardado al entrar en cada sala, al ganar un duelo y al cambiar de piso; se reanuda en la última sala | Si basta con estos momentos de guardado (GDD 10.1) |
 | ➕ Crear otro mapa | Regenera el piso actual con otra semilla (pausa) | Si se queda en la versión final o es solo para pruebas |
+| ➕ Sala secreta | Existe en el generador, pero no hay forma de descubrirla | Qué ofrece y cómo se descubre |
+| ➕ Tutorial fijo | — | Cómo encaja con el mapa generado |
+| ➕ Tamaño de los pisos | El GDD propone un colegio de 2 pisos de 5 salas; el asset de generación está en 6–8 salas | Cuál se queda, como decisión consciente y escrita en el GDD |
+
+Conviene resolver estas decisiones entre los cuatro antes de pulir demasiado.
 
 ---
 

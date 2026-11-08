@@ -70,6 +70,7 @@ Todas están en `Assets/_Balatruc/Scenes/`.
 | `MainMenu` | 1 | Habitación 3D interactiva | Aditiva sobre Boot |
 | `Map` | 2 | `MapBuilder`, salas, chibi | Aditiva; sustituye a MainMenu |
 | `Combat` | 3 | Mesa de Truc en Canvas, con su cámara | **Aditiva encima de Map** |
+| `Tutorial` | Al final (la añade la herramienta) | El sueño del Truc: `MapBuilder` con los catálogos del sueño y `TutorialDirector` | Aditiva; sustituye a MainMenu la primera vez y da paso a Map. También se abre sola |
 | `_Sandbox/Sandbox_Map` | — | Map con su propio EventSystem | Se abre sola, para pruebas |
 | `_Sandbox/Sandbox_Combat` | — | Combat con EventSystem y AudioListener | Se abre sola, para pruebas |
 
@@ -137,6 +138,7 @@ Continuar una partida solo repite el paso 2.
 - En Sandbox_Map, `MapDebugTool` crea su propio `RunManager` si no está Boot, así que el flujo es el mismo que en el juego.
 - `Tools/MapConsole/` (fuera de `Assets`): `dotnet run -- --semilla 42 --lineas` pinta los pisos y `dotnet run -- --validar 20000` saca estadísticas. Compila el mismo código de `Core/Map`. Con `--type pasillo` pinta y valida la capa de pasillos (`--type sala`, el modo de siempre, es el valor por defecto). Con `--ciclos 0.5 --max-ciclos 2` prueba la regla de ciclos (abajo).
 - *Balatruc > Mapa > Crear greybox de pasillo*: `Prefabs/Rooms/Greybox/Corridor_Greybox.prefab` (24 × 5 m, tres capas de fondo), `Content_CorridorDuel` y `Content/Map/CorridorCatalog_Greybox`. No toca las salas. *Preparar escena abierta* lo crea si falta y añade `CorridorNavigator` y `CorridorCamera`.
+- *Balatruc > Tutorial > Crear o actualizar el sueño*: todo el tutorial (ver «El tutorial» más abajo).
 - *Balatruc > Menú > Crear prefab de opciones y enlazar en MainMenu*: crea `Prefabs/UI/UI_OptionsPanel.prefab`, lo asigna a `MainMenuController` y enlaza `OpenOptions` al objeto «Opciones» de la habitación.
 
 ### Dos modos de mapa
@@ -154,10 +156,26 @@ Los dos modos usan **el mismo `FloorMap`**: misma semilla, mismas salas. `Corrid
 - `MapBuilder` coloca las salas igual que siempre y, además, un pasillo por conexión en una zona aparte (`corridorsOrigin`, en fila hacia −Z), todos **a lo largo de X**: Start (−X) da a `fromId` y End (+X) a `toId`, salvo en los pasillos hacia el oeste, que se montan al revés para que la sala del oeste quede a la izquierda (`CorridorController.RoomAt` / `EndFor`). En los pasillos norte/sur, W/S recorren el pasillo (`ChibiController.SetVerticalKeysAlongX`), así la tecla que se lleva pulsada coincide con el mapa al entrar y al salir. Cada pasillo usa su propio rng visual (`Derive(visualSeed, 1, id)`) para no cambiar las formas de las salas. Las salas de combate se quedan sin contenido.
 - `MapBuilder.Navigator` devuelve `CorridorNavigator` en este modo y `RoomNavigator` en el otro. `RoomNavigator` sigue moviendo las salas (`EnterRoom` / `LeaveRoom`) pero deja de escuchar las puertas (`HandlesDoors = false`).
 - Cámara: en las salas sigue `RoomCamera` (20°); en el pasillo manda `CorridorCamera` (5°, sigue al jugador en X sin salirse). Las dos van en la misma cámara y con yaw 0, así que las teclas no cambian.
+- Zoom: `CameraZoom` (en la misma cámara; lo añade `RoomCamera` o `CorridorCamera` si falta) suma la rueda del ratón al Size que calcula cada una, entre `minSize` (3) y `maxSize` (6,5). Solo con la opción *Zoom con la rueda* activada (`GameplaySettings.WheelZoom`, desactivada por defecto).
 - `ParallaxLayer` simula el paralaje de las capas de fondo (la cámara es ortográfica).
 - `CorridorDuel` es provisional: corta el paso con una barrera, abre un diálogo y resuelve la sala de combate a la que lleva el pasillo.
 - Si falta el catálogo de pasillos o el `CorridorNavigator`, `MapBuilder` avisa y juega sala a sala.
 - En Sandbox_Map, **P** cambia de modo y empieza la run otra vez.
+
+### El tutorial («El sueño del Truc»)
+
+Es un piso **hecho a mano** que monta el mismo `MapBuilder`, así que funciona en los dos modos de mapa (el de Opciones):
+
+- **Piso:** `Core/Map/TutorialLayout` (4 salas en línea: Sueño → Primer duelo → Corona → Práctica, con puertas Este y Norte). No usa `MapGenerator` ni semilla. Tests: `TutorialLayoutTests`.
+- **Salas y pasillos fijos:** `RoomCatalog.FixedRoom` (forma y contenido por id de sala, y contenido de paso para el modo pasillos) y `CorridorCatalog.FixedCorridor` (forma por id de pasillo). Tienen prioridad sobre el azar y están vacíos en los catálogos normales.
+- **Run:** `TutorialDirector.Awake` llama a `RunManager.StartTutorial(TutorialLayout.Build())` antes de que construya `MapBuilder`. `RunState.tutorial`: no se guarda, no hay «Crear otro mapa» y abandonarlo no borra la partida guardada.
+- **Guion (`Code/Tutorial/`):** `TutorialDirector` cierra las puertas hacia delante hasta resolver la sala (`RoomNode.resolved`), muestra avisos (`TutorialHintView`) y escucha `DuelEvents.Won`. Contenido: `TutorialSign` (carta, enseña la E), `TutorialDuel` (duelo de sala provisional; derrota repetible), `KingPedestal` (Rey), `CompanionPickup` (avión de papel) y, en el pasillo 0→1, `CorridorDuel` con textos del tutorial y derrota. Al ganar la práctica: `TutorialWakeView` (amanecer y carta de la abuela).
+- **Flujo:** `GameplaySettings.TutorialCompleted` (PlayerPrefs). Portátil sin partida guardada y sin tutorial hecho → `Bootstrapper.StartTutorial`. Al despertar o saltar → `Bootstrapper.FinishTutorial`: descarga Tutorial, `StartNewRun` y carga Map. Saltar: primer aviso y pausa (`PauseMenu.TutorialSkip`). Volver a verlo: Opciones > *Ver el tutorial*.
+- **Plano onírico:** sin paredes visibles. Bordes = colliders sin malla + velo lavanda por proximidad (`BoundaryHint`). Puertas abiertas = marco con haz de luz blanca tenue abajo (`DoorBeam`); cerradas = borde. `DreamFloat` mueve el atrezo. `LastSafeGround` en el jugador: la red contra caídas lo devuelve a su último punto firme.
+- **Niebla:** shader `Art/VFX/Niebla/SG_Niebla` (ruido en el plano del quad, bordes suaves y fundido por profundidad; necesita *Depth Texture* en el URP Asset). Cada isla lleva el prefab `Prefabs/VFX/VFX_Niebla` (tres capas tumbadas) y cada pasillo dos capas de pie. `FogLayers` (`Presentation/Vfx/`) cambia velocidad, tamaño y densidad por capa con `MaterialPropertyBlock`, así basta un material por zona.
+- **Cámara:** `RoomCamera` con *Follow Player* (35°, 18 m de ancho; apagado por defecto en el juego) y `CorridorCamera` en los pasillos.
+- **Generarlo:** *Balatruc > Tutorial > Crear o actualizar el sueño* crea texturas y materiales de la paleta del sueño (Design System §3.7), prefabs (`Prefabs/Rooms/Dream`), catálogos (`Content/Map/Tutorial`) y `Scenes/Tutorial.unity`, y la añade al build. Se puede repetir.
+- **Probar:** abre `Scenes/Tutorial` y dale a Play (crea su propio `RunManager` sin guardado). **P** cambia de modo de mapa y repite el tutorial (editor y builds de desarrollo). Sin Boot, al despertar se repite.
 
 **No toques `MapGenerator` para el modo pasillos:** cualquier cambio en cómo consume el rng cambia los pisos del modo sala a sala (`CorridorPlannerTests.Plan_DoesNotChangeTheMap` lo vigila).
 
