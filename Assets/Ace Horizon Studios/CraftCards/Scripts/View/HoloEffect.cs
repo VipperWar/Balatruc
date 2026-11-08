@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace CraftCards
@@ -302,11 +302,13 @@ namespace CraftCards
 
         private void ApplyMouseParallax()
         {
+#if ENABLE_LEGACY_INPUT_MANAGER
             Vector2 mousePos = Input.mousePosition;
             Vector2 normalized = new Vector2(
                 mousePos.x / Screen.width - 0.5f,
                 mousePos.y / Screen.height - 0.5f);
             _currentOffset += normalized * 0.1f;
+#endif
         }
 
         private float GetAnimationSpeedMultiplier()

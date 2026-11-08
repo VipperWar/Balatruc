@@ -5,8 +5,10 @@
         "Balatruc.Core",
         "Balatruc.Data",
         "Balatruc.Game",
+        "Unity.TextMeshPro",
         "Unity.Localization",
-        "Unity.ResourceManager"
+        "Unity.ResourceManager",
+        "CraftCards.Runtime"
     ],
     "includePlatforms": [
         "Editor"

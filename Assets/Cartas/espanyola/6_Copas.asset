@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: 6_Copas
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: 019
+  cardName: 6_Copas
+  rarity: {fileID: 0}
+  description: 'Espanyola
+
+    6
+
+    Copas'
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 4262531114757402248, guid: e668a30c55d62e943b13e1ce077f5526, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+  gemColor: {r: 0, g: 1, b: 1, a: 1}
+  gemIcon: {fileID: 0}
+  stats: []
+  tags:
+  - Espanyola
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 
