@@ -29,6 +29,7 @@ namespace Balatruc.Map
         private static readonly Color Crema = new Color32(0xFB, 0xEB, 0xC9, 0xFF);
         private static readonly Color Marfil = new Color32(0xFF, 0xF8, 0xEC, 0xFF);
         private static readonly Color Rojo = new Color32(0xE0, 0x4A, 0x1F, 0xFF);
+        private static readonly Color Oro = new Color32(0xF9, 0xAC, 0x13, 0xFF);
 
         [SerializeField] private MapBuilder builder;
 
@@ -47,6 +48,8 @@ namespace Balatruc.Map
         [SerializeField] private LocalizedString cancelLabel = new LocalizedString("UI", "ui.cancel");
         [SerializeField] private LocalizedString saveError = new LocalizedString("UI", "ui.save.error");
         [SerializeField] private LocalizedString okLabel = new LocalizedString("UI", "ui.dialog.ok");
+        [Tooltip("Solo en el tutorial: sustituye a Crear otro mapa, Guardar y salir y Abandonar.")]
+        [SerializeField] private LocalizedString skipTutorialLabel = new LocalizedString("UI", "tutorial.skip");
 
         public bool IsOpen { get; private set; }
 
@@ -175,6 +178,23 @@ namespace Balatruc.Map
                               });
         }
 
+        /// <summary>Tutorial: cierra la pausa y pide confirmación para saltarlo.</summary>
+        private void SkipTutorial()
+        {
+            Close();
+            if (TutorialSkip != null) TutorialSkip();
+            else Debug.LogWarning("[PauseMenu] No hay guion de tutorial en la escena que atienda «Saltar tutorial».", this);
+        }
+
+        /// <summary>
+        /// Lo asigna TutorialDirector (Map no conoce el guion del tutorial). Se limpia al salir del tutorial.
+        /// </summary>
+        public static Action TutorialSkip { get; set; }
+
+        // Enter Play Mode sin domain reload: los estáticos sobreviven entre Play y Play.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => TutorialSkip = null;
+
         private void AskAbandon()
         {
             ConfirmDialog.Ask(abandonConfirm.GetLocalizedString(), abandonLabel.GetLocalizedString(), cancelLabel.GetLocalizedString(),
@@ -226,9 +246,17 @@ namespace Balatruc.Map
             float y = 140f;
             AddButton(window.transform, "Resume", resumeLabel, Crema, Tinta, ref y, Close);
             AddButton(window.transform, "Options", optionsLabel, Crema, Tinta, ref y, OpenOptions);
-            AddButton(window.transform, "NewMap", newMapLabel, Crema, Tinta, ref y, AskNewMap);
-            AddButton(window.transform, "SaveQuit", saveQuitLabel, Crema, Tinta, ref y, SaveAndQuit);
-            AddButton(window.transform, "Abandon", abandonLabel, Rojo, Marfil, ref y, AskAbandon);
+            if (RunManager.Instance != null && RunManager.Instance.IsTutorial)
+            {
+                // El tutorial no se guarda ni se regenera: solo se puede seguir o saltarlo.
+                AddButton(window.transform, "SkipTutorial", skipTutorialLabel, Oro, Tinta, ref y, SkipTutorial);
+            }
+            else
+            {
+                AddButton(window.transform, "NewMap", newMapLabel, Crema, Tinta, ref y, AskNewMap);
+                AddButton(window.transform, "SaveQuit", saveQuitLabel, Crema, Tinta, ref y, SaveAndQuit);
+                AddButton(window.transform, "Abandon", abandonLabel, Rojo, Marfil, ref y, AskAbandon);
+            }
 
             root.SetActive(false);
         }

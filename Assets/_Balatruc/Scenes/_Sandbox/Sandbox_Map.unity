@@ -934,6 +934,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Nino
       objectReference: {fileID: 0}
+    - target: {fileID: 2934551759463937801, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: runSpeed
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934551759463937801, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
+      propertyPath: walkSpeed
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 6313626710678540897, guid: dbc1268dd0683334a93d09eefd980595, type: 3}
       propertyPath: m_Center.y
       value: 0.75

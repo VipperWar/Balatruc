@@ -154,7 +154,12 @@ namespace Balatruc.Map
             foreach (var node in map.rooms.OrderBy(r => r.id))
             {
                 var directions = DirectionExtensions.All.Where(d => map.TryGetNeighbor(node.id, d, out _)).ToList();
-                var prefab = PickShape(node.type, directions, rng);
+                // Piso hecho a mano (tutorial): la sala tiene su propia forma y su contenido.
+                bool isFixed = catalog.TryGetFixed(node.id, out var fixedRoom);
+                var prefab = isFixed ? fixedRoom.shape.GetComponent<RoomController>() : PickShape(node.type, directions, rng);
+                if (isFixed && prefab != null && !prefab.Supports(directions))
+                    Debug.LogWarning($"[MapBuilder] La forma fija de la sala {node.id} no tiene todas las puertas " +
+                                     $"({string.Join(", ", directions)}).", this);
                 if (prefab == null)
                 {
                     Debug.LogError($"[MapBuilder] Ninguna forma de sala admite las puertas {string.Join(", ", directions)} " +
@@ -178,7 +183,10 @@ namespace Balatruc.Map
                 }
 
                 // Con pasillos, el duelo de una sala de combate está en el pasillo: la sala queda vacía (sala de paso).
-                var content = CorridorMode && CorridorPlanner.IsTransitRoom(node) ? null : catalog.ContentFor(node);
+                bool transit = CorridorMode && CorridorPlanner.IsTransitRoom(node);
+                var content = isFixed
+                    ? (transit ? fixedRoom.transitContent : fixedRoom.content)
+                    : (transit ? null : catalog.ContentFor(node));
                 if (content != null)
                 {
                     room.Content = Instantiate(content, room.ContentAnchor.position, room.ContentAnchor.rotation, room.ContentAnchor);
@@ -229,7 +237,8 @@ namespace Balatruc.Map
             {
                 // Rng propio por pasillo: no consume el de las salas, así que sus formas no cambian.
                 var rng = new SeededRng(SeededRng.Derive(map.visualSeed, 1, node.id));
-                var prefab = PickCorridorShape(rng);
+                var fixedShape = corridorCatalog.FixedShapeFor(node.id);
+                var prefab = fixedShape != null ? fixedShape.GetComponent<CorridorController>() : PickCorridorShape(rng);
                 if (prefab == null)
                 {
                     Debug.LogError("[MapBuilder] El catálogo de pasillos no tiene formas válidas (con CorridorController).", this);

@@ -29,6 +29,9 @@ namespace Balatruc.Run
 
         public static bool HasSavedRun => SaveSystem.HasSave;
 
+        /// <summary>La run en curso es la del tutorial (no se guarda).</summary>
+        public bool IsTutorial => State != null && State.tutorial;
+
         /// <summary>Modo de recorrido de la run en curso (sala a sala si no hay run).</summary>
         public MapLayoutMode MapLayout => State?.mapLayout ?? MapLayoutMode.RoomToRoom;
         public SeedService Seeds { get; private set; }
@@ -63,6 +66,32 @@ namespace Balatruc.Run
             GenerateFloor(0);
         }
 
+        /// <summary>
+        /// Empieza la run del tutorial con un piso hecho a mano (TutorialLayout.Build). Un solo piso, sin semilla
+        /// ni guardado, y con el modo de mapa de las opciones, así que se juega sala a sala o con pasillos.
+        /// Si Map o Tutorial ya están cargadas (repetir con P en pruebas), MapBuilder lo reconstruye con un fundido.
+        /// </summary>
+        public void StartTutorial(FloorMap floor)
+        {
+            if (floor == null) { Debug.LogError("[RunManager] El tutorial necesita un piso.", this); return; }
+            Seeds = new SeedService(0);
+            State = new RunState
+            {
+                seed = 0,
+                tutorial = true,
+                floorCount = 1,
+                floorIndex = 0,
+                mapLayout = GameplaySettings.MapLayout,
+                currentFloor = floor,
+                currentRoomId = floor.entranceId
+            };
+            State.currentCorridors = State.mapLayout == MapLayoutMode.RoomCorridorRoom
+                ? CorridorPlanner.Plan(floor, roomDuels: true)
+                : new List<CorridorNode>();
+            Debug.Log($"[RunManager] Tutorial ({State.mapLayout}).", this);
+            FloorGenerated?.Invoke(floor);
+        }
+
         /// <summary>Continuar una partida guardada: el mapa ya está en el estado, no se regenera.</summary>
         public void Restore(RunState saved)
         {
@@ -82,7 +111,7 @@ namespace Balatruc.Run
         /// <summary>Guarda la run en disco (si hay una y el guardado está activo). false si falla la escritura.</summary>
         public bool Save()
         {
-            if (!SavingEnabled || State == null) return true;
+            if (!SavingEnabled || State == null || State.tutorial) return true; // el tutorial no se guarda
             return SaveSystem.Save(State);
         }
 
@@ -92,7 +121,7 @@ namespace Balatruc.Run
         /// </summary>
         public void Reroll()
         {
-            if (State == null) return;
+            if (State == null || State.tutorial) return; // el piso del tutorial es fijo
             int seed = SeedService.NewRunSeed();
             Seeds = new SeedService(seed);
             State.seed = seed;
@@ -103,8 +132,9 @@ namespace Balatruc.Run
         /// <summary>Termina la run sin conservarla (abandonar). Borra la partida guardada.</summary>
         public void Abandon()
         {
+            bool tutorial = IsTutorial;
             State = null;
-            if (SavingEnabled) SaveSystem.Delete();
+            if (SavingEnabled && !tutorial) SaveSystem.Delete(); // salir del tutorial no borra la expedición guardada
         }
 
         /// <summary>Pasa al siguiente piso. false si ya era el último.</summary>

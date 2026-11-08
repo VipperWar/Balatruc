@@ -8,6 +8,7 @@ namespace Balatruc.Run
     /// Arranque: carga MainMenu y después Map en modo aditivo. Vive en Boot, que no se descarga nunca.
     /// StartRun: empieza la run (RunManager genera el piso 0), descarga MainMenu y carga Map encima de Boot.
     /// ContinueRun: carga la partida guardada y hace lo mismo; MapBuilder reconstruye el piso desde RunState.
+    /// StartTutorial / FinishTutorial: del menú al tutorial y, al despertar o saltarlo, a una run nueva.
     /// AbandonRun / SaveAndQuit: los botones del menú de pausa.
     /// </summary>
     public sealed class Bootstrapper : MonoBehaviour
@@ -18,6 +19,7 @@ namespace Balatruc.Run
         [SerializeField] private string mainMenuScene = "MainMenu";
         [SerializeField] private string mapScene = "Map";
         [SerializeField] private string combatScene = "Combat";
+        [SerializeField] private string tutorialScene = "Tutorial";
 
         public bool IsBusy { get; private set; }
 
@@ -36,7 +38,7 @@ namespace Balatruc.Run
         private void Start()
         {
             // Si se abrió Boot solo, carga el menú. Si ya hay otra escena abierta (pruebas en el editor), no toca nada.
-            if (!IsLoaded(mainMenuScene) && !IsLoaded(mapScene)) StartCoroutine(Load(mainMenuScene));
+            if (!IsLoaded(mainMenuScene) && !IsLoaded(mapScene) && !IsLoaded(tutorialScene)) StartCoroutine(Load(mainMenuScene));
         }
 
         /// <summary>Empieza una run nueva y pasa del menú al mapa. Sin semilla, se crea una nueva.</summary>
@@ -45,6 +47,44 @@ namespace Balatruc.Run
             if (IsBusy) return;
             if (runManager == null) { Debug.LogError("[Bootstrapper] Falta el RunManager.", this); return; }
             StartCoroutine(StartRunRoutine(seed));
+        }
+
+        /// <summary>
+        /// Del menú al tutorial (escena Tutorial en aditivo). La run del tutorial la empieza TutorialDirector al
+        /// cargar la escena, así que la escena también se puede abrir sola para probarla.
+        /// </summary>
+        public void StartTutorial()
+        {
+            if (IsBusy) return;
+            StartCoroutine(StartTutorialRoutine());
+        }
+
+        /// <summary>
+        /// Fin del tutorial (despertar o saltar): descarga Tutorial, empieza una run nueva y carga Map.
+        /// Primero se descarga el tutorial para que su MapBuilder no reconstruya el piso nuevo.
+        /// </summary>
+        public void FinishTutorial()
+        {
+            if (IsBusy || runManager == null) return;
+            StartCoroutine(FinishTutorialRoutine());
+        }
+
+        private IEnumerator StartTutorialRoutine()
+        {
+            IsBusy = true;
+            yield return Unload(mainMenuScene);
+            yield return Load(tutorialScene);
+            IsBusy = false;
+        }
+
+        private IEnumerator FinishTutorialRoutine()
+        {
+            IsBusy = true;
+            Time.timeScale = 1f;
+            yield return Unload(tutorialScene);
+            runManager.StartNewRun();
+            yield return Load(mapScene);
+            IsBusy = false;
         }
 
         /// <summary>Continúa la partida guardada. false si no hay o está dañada (no cambia de escena).</summary>
@@ -111,6 +151,7 @@ namespace Balatruc.Run
             IsBusy = true;
             yield return Unload(combatScene);
             yield return Unload(mapScene);
+            yield return Unload(tutorialScene);
             yield return Load(mainMenuScene);
             IsBusy = false;
         }

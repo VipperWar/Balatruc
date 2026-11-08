@@ -62,6 +62,12 @@ namespace Balatruc.MainMenu
         [SerializeField] private Slider hudScaleSlider;
         [SerializeField] private Text hudScaleLabelText;
         [SerializeField] private Text hudScaleValueText;
+        [SerializeField] private Text tutorialLabelText;
+        [SerializeField] private Button tutorialToggleButton;
+        [SerializeField] private Text tutorialToggleText;
+        [SerializeField] private Text zoomLabelText;
+        [SerializeField] private Button zoomToggleButton;
+        [SerializeField] private Text zoomToggleText;
 
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString title = new LocalizedString("UI", "menu.item.options");
@@ -79,6 +85,10 @@ namespace Balatruc.MainMenu
         [SerializeField] private LocalizedString seedLabel = new LocalizedString("UI", "options.minimap.seed");
         [SerializeField] private LocalizedString compassLabel = new LocalizedString("UI", "options.compass");
         [SerializeField] private LocalizedString hudScaleLabel = new LocalizedString("UI", "options.hud.scale");
+        [Tooltip("Sí = el tutorial se muestra al empezar la próxima expedición (Repetir tutorial).")]
+        [SerializeField] private LocalizedString tutorialLabel = new LocalizedString("UI", "options.tutorial");
+        [Tooltip("Sí = la rueda del ratón acerca y aleja la cámara de exploración.")]
+        [SerializeField] private LocalizedString zoomLabel = new LocalizedString("UI", "options.zoom");
         [SerializeField] private LocalizedString yesLabel = new LocalizedString("UI", "ui.yes");
         [SerializeField] private LocalizedString noLabel = new LocalizedString("UI", "ui.no");
 
@@ -111,7 +121,7 @@ namespace Balatruc.MainMenu
         private void Awake()
         {
             if (titleText == null || roomsButton == null || corridorsButton == null || closeButton == null) BuildDefaultUI();
-            else if (languageRow == null || opacitySlider == null || seedToggleButton == null || compassToggleButton == null || hudScaleSlider == null) EnsureSections(); // prefab de antes del idioma o del minimapa
+            else if (languageRow == null || opacitySlider == null || seedToggleButton == null || compassToggleButton == null || hudScaleSlider == null || tutorialToggleButton == null || zoomToggleButton == null) EnsureSections(); // prefab de antes del idioma o del minimapa
 
             roomsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomToRoom);
             corridorsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomCorridorRoom);
@@ -128,6 +138,9 @@ namespace Balatruc.MainMenu
             hudScaleSlider.minValue = GameplaySettings.HudScaleMin;
             hudScaleSlider.maxValue = GameplaySettings.HudScaleMax;
             hudScaleSlider.onValueChanged.AddListener(v => GameplaySettings.HudScale = v);
+            // Sí = verlo otra vez: el portátil lleva al tutorial en la próxima expedición nueva.
+            tutorialToggleButton.onClick.AddListener(() => GameplaySettings.TutorialCompleted = !GameplaySettings.TutorialCompleted);
+            zoomToggleButton.onClick.AddListener(() => GameplaySettings.WheelZoom = !GameplaySettings.WheelZoom);
         }
 
         private void OnEnable()
@@ -147,6 +160,8 @@ namespace Balatruc.MainMenu
             Bind(seedLabel, v => Set(seedLabelText, v));
             Bind(compassLabel, v => Set(compassLabelText, v));
             Bind(hudScaleLabel, v => Set(hudScaleLabelText, v));
+            Bind(tutorialLabel, v => Set(tutorialLabelText, v));
+            Bind(zoomLabel, v => Set(zoomLabelText, v));
             Bind(yesLabel, v => { yesValue = v; Refresh(); });
             Bind(noLabel, v => { noValue = v; Refresh(); });
 
@@ -221,6 +236,20 @@ namespace Balatruc.MainMenu
                 bool showCompass = GameplaySettings.CompassVisible;
                 Paint(compassToggleButton, compassToggleText, selected: showCompass);
                 Set(compassToggleText, showCompass ? yesValue : noValue);
+            }
+
+            if (tutorialToggleButton != null)
+            {
+                bool showTutorial = !GameplaySettings.TutorialCompleted;
+                Paint(tutorialToggleButton, tutorialToggleText, selected: showTutorial);
+                Set(tutorialToggleText, showTutorial ? yesValue : noValue);
+            }
+
+            if (zoomToggleButton != null)
+            {
+                bool zoom = GameplaySettings.WheelZoom;
+                Paint(zoomToggleButton, zoomToggleText, selected: zoom);
+                Set(zoomToggleText, zoom ? yesValue : noValue);
             }
 
             var selected = LocalizationSettings.SelectedLocale;
@@ -336,7 +365,7 @@ namespace Balatruc.MainMenu
         public void EnsureSections()
         {
             var window = (RectTransform)titleText.transform.parent;
-            window.sizeDelta = new Vector2(900f, 1000f);
+            window.sizeDelta = new Vector2(900f, 1080f);
 
             if (languageLabelText == null)
                 languageLabelText = CreateText(window, "LanguageLabel", 30, Madera, Vector2.zero, new Vector2(820f, 50f));
@@ -360,8 +389,12 @@ namespace Balatruc.MainMenu
                 compassToggleButton = CreateToggleRow(window, "Compass", -300f, out compassLabelText, out compassToggleText);
             if (hudScaleSlider == null)
                 hudScaleSlider = CreateSliderRow(window, "HudScale", -360f, out hudScaleLabelText, out hudScaleValueText);
+            if (tutorialToggleButton == null)
+                tutorialToggleButton = CreateToggleRow(window, "Tutorial", -395f, out tutorialLabelText, out tutorialToggleText);
+            if (zoomToggleButton == null)
+                zoomToggleButton = CreateToggleRow(window, "Zoom", -450f, out zoomLabelText, out zoomToggleText);
 
-            Place(titleText, 450f);
+            Place(titleText, 480f);
             Place(mapLabelText, 375f);
             Place(roomsButton, 300f, -200f);
             Place(corridorsButton, 300f, 200f);
@@ -371,12 +404,14 @@ namespace Balatruc.MainMenu
             Place(languageRow, 5f);
             Place(minimapLabelText, -70f);
             // Filas de deslizadores y Sí/No (recolocadas por si vienen de un prefab antiguo).
-            PlaceRow(opacityLabelText, opacitySlider, opacityValueText, -125f);
-            PlaceRow(scaleLabelText, scaleSlider, scaleValueText, -180f);
-            PlaceRow(seedLabelText, seedToggleButton, null, -240f);
-            PlaceRow(compassLabelText, compassToggleButton, null, -300f);
-            PlaceRow(hudScaleLabelText, hudScaleSlider, hudScaleValueText, -360f);
-            Place(closeButton, -440f);
+            PlaceRow(opacityLabelText, opacitySlider, opacityValueText, -120f);
+            PlaceRow(scaleLabelText, scaleSlider, scaleValueText, -175f);
+            PlaceRow(seedLabelText, seedToggleButton, null, -230f);
+            PlaceRow(compassLabelText, compassToggleButton, null, -285f);
+            PlaceRow(hudScaleLabelText, hudScaleSlider, hudScaleValueText, -340f);
+            PlaceRow(tutorialLabelText, tutorialToggleButton, null, -395f);
+            PlaceRow(zoomLabelText, zoomToggleButton, null, -450f);
+            Place(closeButton, -500f);
         }
 
         /// <summary>Fila «etiqueta · botón Sí/No». Devuelve el botón.</summary>

@@ -235,6 +235,150 @@ MonoBehaviour:
     m_Key: options.hud.scale
     m_Metadata:
       m_Items: []
+  - m_Id: 10059
+    m_Key: tutorial.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10060
+    m_Key: tutorial.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10061
+    m_Key: tutorial.intro.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10062
+    m_Key: tutorial.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10063
+    m_Key: tutorial.skip.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10064
+    m_Key: tutorial.hint.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10065
+    m_Key: tutorial.hint.door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10066
+    m_Key: tutorial.hint.duel.room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10067
+    m_Key: tutorial.hint.duel.corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10068
+    m_Key: tutorial.hint.corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10069
+    m_Key: tutorial.sign.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10070
+    m_Key: tutorial.sign.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10071
+    m_Key: tutorial.duel1.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10072
+    m_Key: tutorial.duel1.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10073
+    m_Key: tutorial.duel.win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10074
+    m_Key: tutorial.duel.lose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10075
+    m_Key: tutorial.duel.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10076
+    m_Key: tutorial.duel.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10077
+    m_Key: tutorial.hint.crown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10078
+    m_Key: tutorial.king.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10079
+    m_Key: tutorial.king.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10080
+    m_Key: tutorial.king.a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10081
+    m_Key: tutorial.king.b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10082
+    m_Key: tutorial.king.chosen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10083
+    m_Key: tutorial.hint.practice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10084
+    m_Key: tutorial.hint.practice.duel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10085
+    m_Key: tutorial.companion.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10086
+    m_Key: tutorial.companion.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10087
+    m_Key: tutorial.duel2.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10088
+    m_Key: tutorial.duel2.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10089
+    m_Key: tutorial.duel2.needcompanion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10090
+    m_Key: tutorial.wake.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10091
+    m_Key: tutorial.wake.letter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10092
+    m_Key: tutorial.wake.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10093
+    m_Key: options.tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10094
+    m_Key: options.zoom
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

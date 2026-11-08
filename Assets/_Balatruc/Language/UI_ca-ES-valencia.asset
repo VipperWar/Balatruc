@@ -245,6 +245,150 @@ MonoBehaviour:
     m_Localized: "Escala de la interf\u00edcie"
     m_Metadata:
       m_Items: []
+  - m_Id: 10059
+    m_Localized: "El somni del Truc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10060
+    m_Localized: "T'has quedat adormit... En este somni les taules s\u00f3n arenes de torneig i les cartes, tresors. Segueix les portes de llum i apr\u00e9n a jugar al Truc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10061
+    m_Localized: "Comen\u00e7ar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10062
+    m_Localized: "Botar el tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10063
+    m_Localized: "Vols botar el tutorial i comen\u00e7ar l'expedici\u00f3? El pots tornar a veure des d'Opcions."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10064
+    m_Localized: "Mou-te amb WASD (Shift per a c\u00f3rrer). Acosta't a la carta que brilla i prem E."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10065
+    m_Localized: "S'ha obert una porta de llum: porta a la seg\u00fcent part del somni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10066
+    m_Localized: "Un rival t'espera. Acosta't i prem E per a jugar el teu primer duel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10067
+    m_Localized: "Als corredors es juguen els duels. Avan\u00e7a fins al rival."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10068
+    m_Localized: "Explora el corredor i continua fins a l'altre extrem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10069
+    m_Localized: "Llegir la carta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10070
+    m_Localized: "\u00abCada duelista vol arribar a 15 cigrons. S'aconseguixen guanyant mans i apostant.\u00bb"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10071
+    m_Localized: "Jugar al Truc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10072
+    m_Localized: "Primer duel (provisional). Cadasc\u00fa rep 3 cartes. Guanya la m\u00e0 qui guanya 2 de les 3 bases. Una m\u00e0 val 1 cigr\u00f3, o m\u00e9s si es canta Truc. Qui arriba abans a 15 guanya el duel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10073
+    m_Localized: "Guanyar el duel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10074
+    m_Localized: "Perdre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10075
+    m_Localized: "Has perdut, per\u00f2 en el somni no passa res. Torna-ho a intentar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10076
+    m_Localized: "Duel guanyat! Segueix la llum fins a la sala seg\u00fcent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10077
+    m_Localized: "Ac\u00ed es tria un Rei: un efecte passiu per a tota l'expedici\u00f3. Acosta't a la corona."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10078
+    m_Localized: "Triar un Rei"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10079
+    m_Localized: "Tria el teu Rei (provisional). Funciona com un comod\u00ed: un efecte passiu que dura tota l'expedici\u00f3. En pots portar fins a dos de distints."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10080
+    m_Localized: "Rei d'Ors"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10081
+    m_Localized: "Rei de Copes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10082
+    m_Localized: "Rei equipat: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10083
+    m_Localized: "Abans del duel de pr\u00e0ctica, alg\u00fa et vol ajudar: busca l'avi\u00f3 de paper."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10084
+    m_Localized: "Amb el teu acompanyant al costat, repta el rival de pr\u00e0ctica."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10085
+    m_Localized: "Agafar l'avi\u00f3 de paper"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10086
+    m_Localized: "\u00c9s l'amiga estratega! T'acompanyar\u00e0 en els duels: una vegada per duel podr\u00e0 canviar una de les teues cartes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10087
+    m_Localized: "Duel de pr\u00e0ctica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10088
+    m_Localized: "Duel de pr\u00e0ctica (provisional). Ara pots demanar ajuda al teu acompanyant i cantar Truc o Envit. Si rebutges una aposta, el rival s'emporta els cigrons de l'escal\u00f3 anterior."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10089
+    m_Localized: "Encara et falta alguna cosa... Busca l'avi\u00f3 de paper abans del duel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10090
+    m_Localized: "T'has despertat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10091
+    m_Localized: "\u00abEstes cartes han passat per moltes mans. Ara els toca con\u00e9ixer les teues. Cuida-les, apr\u00e9n de qui s'asseu amb tu i recorda que sempre queda una altra partida.\u00bb\n\u2014 L'\u00e0via"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10092
+    m_Localized: "Comen\u00e7ar l'expedici\u00f3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10093
+    m_Localized: "Veure el tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10094
+    m_Localized: "Zoom amb la roda"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -31,6 +31,8 @@ namespace Balatruc.Map
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString deckPending = new LocalizedString("UI", "hud.deck.pending");
         [SerializeField] private LocalizedString okLabel = new LocalizedString("UI", "ui.dialog.ok");
+        [Tooltip("En el tutorial, en lugar de la semilla y el piso.")]
+        [SerializeField] private LocalizedString tutorialLabel = new LocalizedString("UI", "tutorial.title");
 
         private Text info;
         private RectTransform topLeft;
@@ -130,7 +132,16 @@ namespace Balatruc.Map
             if (info == null) return;
             var run = RunManager.Instance != null ? RunManager.Instance.State : null;
             bool showSeed = GameplaySettings.MinimapShowSeed;
-            int key = run == null ? -1 : unchecked((run.seed * 31 + run.floorIndex) * 31 + run.floorCount) * 2 + (showSeed ? 1 : 0);
+            if (run != null && run.tutorial)
+            {
+                // Sin caché: así sigue al idioma y a la carga de la tabla. Solo se reasigna si cambia.
+                string label = tutorialLabel.GetLocalizedString();
+                if (info.text != label) info.text = label;
+                shownInfoKey = int.MinValue;
+                return;
+            }
+            int key = run == null ? -1
+                : unchecked((run.seed * 31 + run.floorIndex) * 31 + run.floorCount) * 2 + (showSeed ? 1 : 0);
             if (key == shownInfoKey) return;
             shownInfoKey = key;
 

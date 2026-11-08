@@ -27,6 +27,13 @@ namespace Balatruc.Map
         [SerializeField] private LocalizedString pendingMessage = new LocalizedString("UI", "map.corridor.duel.pending");
         [SerializeField] private LocalizedString winLabel = new LocalizedString("UI", "map.corridor.duel.win");
 
+        [Header("Derrota (opcional; vacío = solo se puede ganar, como hasta ahora)")]
+        [Tooltip("Botón de perder. Si tiene texto, el diálogo ofrece ganar o perder (tutorial: la derrota se repite sin penalización).")]
+        [SerializeField] private LocalizedString loseLabel = new LocalizedString();
+        [Tooltip("Mensaje tras perder. El jugador vuelve a la entrada del pasillo y puede intentarlo otra vez.")]
+        [SerializeField] private LocalizedString lostMessage = new LocalizedString();
+        [SerializeField] private LocalizedString okLabel = new LocalizedString("UI", "ui.dialog.ok");
+
         private CorridorController corridor;
         private FloorMap map;
         private bool busy;
@@ -78,12 +85,32 @@ namespace Balatruc.Map
             player.LockControls(true);
             try
             {
-                ConfirmDialog.Show(pendingMessage.GetLocalizedString(), winLabel.GetLocalizedString(), onClosed: () =>
+                if (loseLabel == null || loseLabel.IsEmpty)
                 {
-                    Resolve(roomId);
-                    player.LockControls(false);
-                    busy = false;
-                });
+                    ConfirmDialog.Show(pendingMessage.GetLocalizedString(), winLabel.GetLocalizedString(), onClosed: () =>
+                    {
+                        Resolve(roomId);
+                        player.LockControls(false);
+                        busy = false;
+                    });
+                }
+                else
+                {
+                    // Esc (cancelar) cuenta como perder: nunca se gana sin elegirlo.
+                    ConfirmDialog.Choose(pendingMessage.GetLocalizedString(),
+                        new[] { winLabel.GetLocalizedString(), loseLabel.GetLocalizedString() },
+                        choice =>
+                        {
+                            if (choice == 0)
+                            {
+                                Resolve(roomId);
+                                player.LockControls(false);
+                                busy = false;
+                            }
+                            else Lose(roomId, player);
+                        },
+                        cancelIndex: 1);
+                }
             }
             catch (Exception e)
             {
@@ -101,6 +128,21 @@ namespace Balatruc.Map
             if (corridor != null && corridor.Node != null) corridor.Node.resolved = true; // informativo: aquí se jugó
             Refresh();
             if (Balatruc.Run.RunManager.Instance != null) Balatruc.Run.RunManager.Instance.Save(); // autoguardado tras el duelo
+            DuelEvents.RaiseWon(roomId);
+        }
+
+        /// <summary>Derrota repetible: mensaje, el jugador vuelve a la entrada del pasillo y el duelo sigue pendiente.</summary>
+        private void Lose(int roomId, PlayerInteractor player)
+        {
+            DuelEvents.RaiseLost(roomId);
+            ConfirmDialog.Show(lostMessage.GetLocalizedString(), okLabel.GetLocalizedString(), onClosed: () =>
+            {
+                if (corridor != null && corridor.EnteredFromRoomId >= 0)
+                    PlayerTeleport.Move(player.transform, corridor.SpawnAt(corridor.EndFor(corridor.EnteredFromRoomId)).position,
+                                        player.transform.rotation);
+                player.LockControls(false);
+                busy = false;
+            });
         }
 
         /// <summary>Lo usan las herramientas de editor al montar el contenido.</summary>
@@ -108,6 +150,15 @@ namespace Balatruc.Map
         {
             barrier = blockingBarrier;
             rival = rivalVisual;
+        }
+
+        /// <summary>Lo usan las herramientas de editor: textos propios (tutorial) y derrota repetible.</summary>
+        public void SetTexts(LocalizedString pending, LocalizedString win, LocalizedString lose, LocalizedString lost)
+        {
+            pendingMessage = pending;
+            winLabel = win;
+            loseLabel = lose ?? new LocalizedString();
+            lostMessage = lost ?? new LocalizedString();
         }
     }
 }

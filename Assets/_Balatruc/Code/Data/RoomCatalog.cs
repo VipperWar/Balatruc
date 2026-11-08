@@ -29,7 +29,24 @@ namespace Balatruc.Data
         [Tooltip("Opcional: contenido de la sala del guardián (subjefe). Si está vacío, el de combate.")]
         [SerializeField] private GameObject guardianContent;
 
+        [Tooltip("Opcional, para pisos hechos a mano (tutorial): forma y contenido fijos por id de sala. Tienen prioridad " +
+                 "sobre las formas y contenidos de arriba. Vacío en los catálogos de pisos generados.")]
+        [SerializeField] private List<FixedRoom> fixedRooms = new List<FixedRoom>();
+
         public Vector2 CellSize => cellSize;
+
+        /// <summary>Sala fija con ese id (piso hecho a mano). false si el catálogo no la tiene.</summary>
+        public bool TryGetFixed(int roomId, out FixedRoom room)
+        {
+            foreach (var r in fixedRooms)
+            {
+                if (r.roomId != roomId || r.shape == null) continue;
+                room = r;
+                return true;
+            }
+            room = default;
+            return false;
+        }
         public IReadOnlyList<GameObject> Shapes => shapes;
 
         public IEnumerable<GameObject> ExclusiveShapesFor(RoomType type) =>
@@ -50,6 +67,30 @@ namespace Balatruc.Data
             cellSize = cell;
             shapes = genericShapes.ToList();
             contents = typedContents.ToList();
+        }
+
+        /// <summary>Lo usan las herramientas de editor para los pisos hechos a mano.</summary>
+        public void SetFixedRooms(IEnumerable<FixedRoom> rooms) => fixedRooms = rooms.ToList();
+
+        /// <summary>
+        /// Sala de un piso hecho a mano. content va en la sala; transitContent la sustituye en modo pasillos
+        /// cuando la sala es de paso (su duelo se juega en el pasillo). Los dos pueden ir vacíos.
+        /// </summary>
+        [Serializable]
+        public struct FixedRoom
+        {
+            public int roomId;
+            public GameObject shape;
+            public GameObject content;
+            public GameObject transitContent;
+
+            public FixedRoom(int roomId, GameObject shape, GameObject content, GameObject transitContent = null)
+            {
+                this.roomId = roomId;
+                this.shape = shape;
+                this.content = content;
+                this.transitContent = transitContent;
+            }
         }
 
         [Serializable]

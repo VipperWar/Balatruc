@@ -11,7 +11,9 @@ namespace Balatruc.Run
     ///   · Modo de mapa: la run lo copia al empezar (RunState.mapLayout), así que cambiarlo a mitad de partida
     ///     solo afecta a la siguiente.
     ///   · Idioma: se aplica al momento y se recupera al arrancar el juego (antes de cargar la primera escena).
+    ///   · Tutorial: si ya se ha hecho (o saltado).
     ///   · Mapa (M): opacidad y escala. HUD: escala, mostrar la semilla y la brújula (las dos ocultas por defecto). Al momento.
+    ///   · Cámara: zoom con la rueda del ratón (desactivado por defecto). Al momento.
     /// </summary>
     public static class GameplaySettings
     {
@@ -22,6 +24,8 @@ namespace Balatruc.Run
         private const string MinimapShowSeedKey = "Balatruc.Minimap.ShowSeed";
         private const string CompassVisibleKey = "Balatruc.Hud.Compass";
         private const string HudScaleKey = "Balatruc.Hud.Scale";
+        private const string WheelZoomKey = "Balatruc.Camera.WheelZoom";
+        private const string TutorialCompletedKey = "Balatruc.Tutorial.Completed";
         public const float HudScaleMin = 0.75f, HudScaleMax = 1.5f, HudScaleDefault = 1f;
 
         public const float MinimapOpacityMin = 0.2f, MinimapOpacityMax = 1f, MinimapOpacityDefault = 0.85f;
@@ -42,6 +46,22 @@ namespace Balatruc.Run
             {
                 if (value == MapLayout) return;
                 PlayerPrefs.SetInt(MapLayoutKey, (int)value);
+                PlayerPrefs.Save();
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// El tutorial ya se ha terminado o saltado. Mientras sea false, el portátil del menú lleva al tutorial
+        /// (obligatorio la primera vez, con opción de saltarlo). «Repetir tutorial» en Opciones lo vuelve a false.
+        /// </summary>
+        public static bool TutorialCompleted
+        {
+            get => PlayerPrefs.GetInt(TutorialCompletedKey, 0) == 1;
+            set
+            {
+                if (value == TutorialCompleted) return;
+                PlayerPrefs.SetInt(TutorialCompletedKey, value ? 1 : 0);
                 PlayerPrefs.Save();
                 Changed?.Invoke();
             }
@@ -89,6 +109,19 @@ namespace Balatruc.Run
             {
                 if (value == CompassVisible) return;
                 PlayerPrefs.SetInt(CompassVisibleKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Acercar y alejar la cámara de exploración con la rueda del ratón (CameraZoom). Por defecto, desactivado.</summary>
+        public static bool WheelZoom
+        {
+            get => PlayerPrefs.GetInt(WheelZoomKey, 0) == 1;
+            set
+            {
+                if (value == WheelZoom) return;
+                PlayerPrefs.SetInt(WheelZoomKey, value ? 1 : 0);
                 PlayerPrefs.Save();
                 Changed?.Invoke();
             }
