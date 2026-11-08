@@ -317,6 +317,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e77b965218b8b94d97cb6908da29a2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.FogLayers
+  density: 2
+  speed: 1
+  overrideColor: 0
+  color: {r: 0.8117647, g: 0.7176471, b: 0.85882354, a: 1}
   layers:
   - speed: 1
     noiseScale: 1

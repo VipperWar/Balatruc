@@ -14,9 +14,9 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ## Steven Silva · domingo 8 de noviembre de 2026
 
-**Niebla estilizada en el sueño, zoom opcional con la rueda del ratón y arreglo del haz de luz de las puertas**
+**Niebla estilizada en el sueño, zoom opcional con la rueda del ratón, Opciones por pestañas (con Gráficos), límites al abrir Opciones y arreglo del haz de luz de las puertas**
 
-> Todo en `feature/steven`, **aún sin commit**. Para ver la niebla y el haz corregido hay que volver a ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño*. El zoom no necesita nada: se activa en Opciones.
+> Todo en `feature/steven`, **aún sin commit**. Para ver la niebla y el haz corregido hay que volver a ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño*. El zoom y las pestañas no necesitan nada. **Sin compilar aquí** (no hay SDK de C# en el entorno de trabajo): pendiente de validar en Unity.
 
 ### 9.1 Elementos del escenario
 
@@ -24,6 +24,28 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 |---|---|
 | Puertas | 🔄 El haz de luz son dos planos en cruz. El segundo medía lo mismo que la puerta (3 m) y en las puertas Este y Oeste, y en las salidas de los pasillos, **asomaba en horizontal fuera del marco**. Ahora solo ocupa el grosor del marco (0,36 m) |
 | Niebla | ➕ Cada isla lleva tres capas tumbadas (0,15, 0,5 y 0,9 m) y cada pasillo **tres capas de pie**: una baja delante del suelo y dos entre las capas de fondo. En el pasillo van de pie porque la cámara va casi lateral (5°) y una capa tumbada no se vería. Cubre un **10 % más** que la isla o el pasillo |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- 🔄 **Opciones va por encima de todo**, también de la pausa (Esc), los diálogos y los fundidos (`OptionsPanel.SortingOrder` = 30000). Desde la pausa ya no se oculta el menú: queda debajo y el fondo oscuro de Opciones recoge los clics.
+- 🔄 **Opciones por pestañas**, cada una con scroll vertical por si crece:
+
+| Pestaña | Opciones |
+|---|---|
+| General | Idioma · Ver el tutorial |
+| ➕ Gráficos | Modo de pantalla (completa, ventana sin bordes, ventana) · Resolución · VSync · Límite de FPS (sin límite, 30, 60, 120, 144; solo sin VSync) · Calidad (los 6 niveles del proyecto) · Niebla (sí/no) · Densidad de la niebla (0,25–1,5×) |
+| Jugabilidad | Modo de mapa (con su descripción) · Brújula · Semilla |
+| Sonido | Vacía por ahora («Aún no hay opciones en este apartado») |
+| Controles | Zoom con la rueda |
+| Accesibilidad | Escala de la interfaz · ➕ Reducir animaciones (por ahora deja quieta la niebla) · Opacidad y escala del mapa (M) |
+
+- ➕ **Cambiar el modo de pantalla o la resolución pide confirmación:** «¿Mantener esta pantalla?». Si no se confirma en 10 s, o se pulsa *Revertir* o Esc, vuelve a la anterior. En el editor la pantalla no cambia (manda la ventana de Game).
+- ⏳ **Calidad:** el selector ya existe, pero los 6 niveles usan el mismo URP Asset, así que todavía no cambian la imagen. Opciones lo avisa con una nota.
+- ➕ **Límites al abrir Opciones:** solo desde el menú y la pausa, así que hereda sus reglas (ni en un fundido, ni con un diálogo abierto, ni mientras se carga una escena). Además, ni la pausa ni Opciones se abren durante una **secuencia que no se puede interrumpir** (hoy, el despertar del tutorial). Solo puede haber un panel de Opciones abierto. Mientras está abierto, el juego sigue congelado y no actúan ni la tecla P del tutorial ni la cámara de la habitación del menú. Con un diálogo de Opciones abierto, Esc cierra el diálogo y no Opciones.
+- ➕ **Los diálogos que se abren desde Opciones van por encima de Opciones.**
+
+- ✅ Se recuerda la última pestaña abierta durante la sesión. Un prefab `UI_OptionsPanel` antiguo se convierte solo al abrirse.
+- 🔄 En el menú principal, la rueda ya no aleja la cámara de la habitación si el ratón está sobre la interfaz (scroll de Opciones).
 
 ### 10.3 Perspectiva de cámara
 
@@ -47,29 +69,49 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ### Localización
 
-- ➕ 1 clave nueva en la tabla `UI` (`options.zoom`), en castellano, inglés y valenciano.
+- ➕ 31 claves nuevas en la tabla `UI` (`options.zoom`, `options.tab.*`, `options.empty`, `options.gfx.*` y `options.accessibility.motion`), en castellano, inglés y valenciano.
 
 ### Arquitectura del código
 
 | Pieza | Capa | Qué hace |
 |---|---|---|
-| `FogLayers` | Game (`Presentation/Vfx/`) | Varía velocidad, tamaño del ruido y densidad por capa con `MaterialPropertyBlock`: basta un material por zona |
+| `FogLayers` | Game (`Presentation/Vfx/`) | Varía velocidad, tamaño del ruido y densidad por capa con `MaterialPropertyBlock`: basta un material por zona. Encima, densidad, velocidad y color propio para toda la niebla del objeto |
+| `FogLayersEditor` | Editor | ➕ Inspector de la niebla: ajustes de toda la niebla, una ficha por capa (encendida, altura, velocidad, tamaño del ruido y densidad), añadir o quitar capas, el material dentro del inspector y *Restablecer*. Todo con Deshacer |
 | Prefab `VFX_Niebla` | — (`Prefabs/VFX/`) | Las tres capas de niebla de las salas, con `FogLayers` |
 | `CameraZoom` | Game (`Map/`) | Zoom con la rueda. Lo añaden solos `RoomCamera` y `CorridorCamera` a la cámara |
 | `RoomCamera`, `CorridorCamera` | Game | 🔄 Pasan su Size por `CameraZoom.Resolve` |
 | `GameplaySettings.WheelZoom`, `OptionsPanel` | Game | ➕ Opción «Zoom con la rueda» (PlayerPrefs), con su fila Sí/No |
+| `OptionsPanel` | Game | 🔄 Pestañas, páginas con `ScrollRect` y filas con `LayoutElement` (`Layout`, `ShowTab`); por encima de todo |
+| `PauseMenu` | Game | 🔄 Deja la pausa visible debajo de Opciones; no se abre durante una secuencia |
+| `UiLayers` | Game (`Presentation/Hud/`) | ➕ Orden de las capas de interfaz, Opciones abierto y secuencias que no se pueden interrumpir (`BeginSequence` / `EndSequence`) |
+| `DisplayOptions` | Game (`Run/`) | ➕ Ajustes de Gráficos en PlayerPrefs; se aplican al arrancar |
+| `ConfirmDialog` | Game | 🔄 Por encima de Opciones si se abre desde ella; `CloseCurrent` para la cuenta atrás |
+| `TutorialWakeView` | Game | 🔄 El despertar es una secuencia: ni pausa ni Opciones |
+| `FogLayers` | Game | 🔄 Aplica Niebla, Densidad y Reducir animaciones en juego |
+| `GameplaySettings.ReduceMotion` | Game | ➕ Opción «Reducir animaciones» |
+| `CameraOrbit` | Game | 🔄 Ignora la rueda con el ratón sobre la interfaz |
 | `TutorialDreamBuilder` | Editor | 🔄 Pone la niebla en islas y pasillos (`FogCoverage` = 1,1) y corrige el haz de las puertas |
 
 ### Pendiente
 
+- ⏳ Surco del personaje en la niebla: planificado en el documento [Balatruc · Surco del personaje en la niebla](https://claude.ai/artifact/3LU84njcyjYPd3QeUsnsLd) (unas 19–26 h, en 6 fases).
+- ⏳ Contenido de la pestaña Sonido (volúmenes de música, efectos y voces, Design System §10).
+- ⏳ Un URP Asset por nivel de calidad (sombras, anti-aliasing, escala de render) para que el selector de Calidad cambie la imagen.
+- ⏳ Para Ivan y Enrique: marcar la resolución de una baza con `UiLayers.BeginSequence()` / `EndSequence()` en la `AnimationQueue`, para que no se abra la pausa a mitad.
+- ⏳ Que «Reducir animaciones» afecte también al atrezo flotante (`DreamFloat`), a las sacudidas y a las partículas.
 - ⏳ Poner la niebla en el mapa normal: que `MapBuilder` meta `VFX_Niebla` con `M_Niebla_Colegio` en cada sala.
 - ⏳ Que la opción «Reducir animaciones» (Design System §9), cuando exista, ponga la velocidad de la niebla a 0.
+
+### Documentación
+
+- ➕ `Assets/Docs/Niebla_Guia.md`: guía para el equipo con dónde se ajusta la niebla (materiales, inspector de `FogLayers`, herramienta del sueño y opciones del jugador) y cómo ponerla en otro sitio.
 
 ### Otros documentos afectados
 
 | Documento | Apartado | Cambio necesario |
 |---|---|---|
 | GDD | 10.4 | Añadir la rueda del ratón a la tabla de controles |
+| GDD | 10.1 | Opciones por pestañas (General, Gráficos, Jugabilidad, Sonido, Controles, Accesibilidad) y sus límites de apertura |
 | Design System | §5 Forma y profundidad / §9 Movimiento | Añadir la niebla como recurso de ambiente y su comportamiento con «Reducir animaciones» |
 
 ---
