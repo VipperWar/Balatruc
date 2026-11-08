@@ -1,12 +1,62 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 26/10/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 08/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 **Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Daniel Carracedo · domingo 08/11/2026
+
+**Primeros modelos 3D del aula: pizarra, pupitre y silla, materiales y prueba de integración en el mapa procedural**
+
+> Modelos creados en Blender e incorporados a Unity en `feature/Daniel`. Primera versión del entorno escolar, tomando **Toon Classroom – School scenario** como referente visual principal. La integración utiliza los prefabs, catálogos y componentes existentes del mapa.
+
+### 2.2 Fases y tareas — Creación del entorno visual
+
+| Tarea del GDD | Estado |
+|---|---|
+| Creación de entorno visual de las salas y pasillos | ➕ Primer conjunto de mobiliario de aula: pizarra, pupitre y silla, con materiales básicos y prefabs reutilizables |
+| Aplicación de estándares visuales | ➕ Primera prueba de formas, proporciones y colores en Unity; texturas detalladas y acabado visual pendientes |
+
+### 7.3 Nivel 2: El colegio
+
+- ➕ `Room_Classroom_Test`: variante de `Room_Greybox_4Doors` que hereda la estructura de la sala y sus puertas e incorpora los tres objetos de decoración.
+- La pizarra se coloca en la pared norte, a un lado de la puerta, en `(-4, 2, 5.5)` y girada 180° en Y hacia el interior. El pupitre y la silla se sitúan delante, en `(-4, 0, 3.5)` y `(-4, 0, 3)`, respectivamente.
+- Pupitre y silla tienen una **escala uniforme de 1,5 en la variante de sala**; sus prefabs de entorno mantienen escala raíz 1. Es un ajuste de composición de esta prueba.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Modelo importado | Prefab reutilizable |
+|---|---|---|
+| Pizarra con marco, repisa, borrador y tiza | `Art/Environment/Chalkboard/Chalkboard.fbx` | `Prefabs/Environment/ENV_Chalkboard.prefab` |
+| Pupitre de aula | `Art/Environment/Table/Pupitre_Aula_02.fbx` | `Prefabs/Environment/ENV_Table.prefab` |
+| Silla de aula | `Art/Environment/Chair/Silla_Aula_01.fbx` | `Prefabs/Environment/ENV_Chair.prefab` |
+
+Todas las rutas anteriores parten de `Assets/_Balatruc/`.
+
+- ➕ Materiales extraídos a las carpetas `Materials` de cada modelo: madera escolar, verde de pizarra, fieltro, tiza blanca y metal pintado azul grisáceo. Mesa y silla tienen sus propios archivos de material, aunque compartan nombres y criterio visual.
+- ➕ Prefabs con un objeto raíz para colocar el conjunto y el modelo FBX como hijo, conservando su orientación de importación.
+- El conjunto constituye una primera versión con colores básicos; las texturas pintadas, marcas de uso y detalles de acabado quedan para una segunda pasada.
+
+### 11.3 Plug-ins y herramientas utilizados — Integración Blender → Unity
+
+- ➕ Exportación de los modelos de Blender a FBX e incorporación de modelos, materiales, prefabs y sus archivos `.meta` al proyecto.
+- ➕ `Content/Map/RoomCatalog_Classroom_Test.asset`: catálogo de prueba con `Room_Classroom_Test` como única forma genérica. Conserva el tamaño de celda de **20 × 12 m**, los contenidos por tipo de sala y el contenido del guardián del catálogo original.
+- 🔄 `Scenes/_Sandbox/Sandbox_Map.unity`: el campo `Catalog` de `MapBuilder` pasa a referenciar el catálogo de aula. El generador instancia la variante decorada usando el código existente; no se han modificado scripts C# en esta integración.
+- ✅ La sala y el catálogo greybox originales se conservan. El cambio de catálogo se aplica al sandbox; la escena `Map` mantiene su configuración anterior.
+
+### 11.4 Complejidad general y nivel de acabado
+
+- ✅ Pizarra probada manualmente por Daniel en el juego: orientación, tamaño respecto al personaje y presencia en las salas generadas. Su silueta se reconoce desde la cámara; la tiza y el borrador tienen poca presencia a esa distancia.
+- ➕ Pupitre y silla incorporados a la variante de aula para continuar las comparaciones de proporciones y lectura desde la cámara del juego.
+- ⏳ Completar el conjunto con estantería y objetos pequeños, y revisar el acabado del aula como conjunto. Esta entrada documenta la integración de assets y la prueba visual indicada; no supone una nueva validación mediante tests de EditMode ni una comprobación de build.
 
 ---
 

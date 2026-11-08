@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91978e48aaf1ac8459217c769a190255, type: 3}
+  m_Name: RoomCatalog_Classroom_Test
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.RoomCatalog
+  cellSize: {x: 20, y: 12}
+  shapes:
+  - {fileID: 3106558496109714487, guid: a36804dc42bcd1d4289bc6fd7c77bbbb, type: 3}
+  shapesByType: []
+  contents:
+  - type: 0
+    prefab: {fileID: 1243018634160009489, guid: 80b64aff027acc544b1f1178dd0e159e, type: 3}
+  - type: 1
+    prefab: {fileID: 6448032429792581354, guid: e4d6161826d6dd64fba046d5af46cf20, type: 3}
+  - type: 2
+    prefab: {fileID: 4320879227596588720, guid: 28dd4813652d9834b8be38e555075e89, type: 3}
+  - type: 3
+    prefab: {fileID: 5795507908235712592, guid: d3f875fdad70fa742b98d6227adb3e86, type: 3}
+  - type: 4
+    prefab: {fileID: 2063020605962787082, guid: 347673d0d8c2671459f6b814b632ba00, type: 3}
+  - type: 5
+    prefab: {fileID: 7755864512666302296, guid: 959b10645dbf6544aaf30e040d2be3d2, type: 3}
+  - type: 6
+    prefab: {fileID: 6057043113634985339, guid: a940356551124b944a26331c4509f976, type: 3}
+  guardianContent: {fileID: 7553438919672810709, guid: 79662c2ef6a77a04d858d1b9f46b7f42, type: 3}
