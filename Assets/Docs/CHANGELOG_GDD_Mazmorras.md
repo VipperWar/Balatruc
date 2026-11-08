@@ -1,7 +1,7 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 07/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 08/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
@@ -14,33 +14,63 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ## Steven Silva · domingo 8 de noviembre de 2026
 
-**Niebla estilizada del sueño: shader propio, capas que se mueven por separado y colocación automática en islas y pasillos**
+**Niebla estilizada en el sueño, zoom opcional con la rueda del ratón y arreglo del haz de luz de las puertas**
 
-> En `feature/steven`, **aún sin commit**. Hay que volver a ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño* para que aparezca.
+> Todo en `feature/steven`, **aún sin commit**. Para ver la niebla y el haz corregido hay que volver a ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño*. El zoom no necesita nada: se activa en Opciones.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el sueño |
+|---|---|
+| Puertas | 🔄 El haz de luz son dos planos en cruz. El segundo medía lo mismo que la puerta (3 m) y en las puertas Este y Oeste, y en las salidas de los pasillos, **asomaba en horizontal fuera del marco**. Ahora solo ocupa el grosor del marco (0,36 m) |
+| Niebla | ➕ Cada isla lleva tres capas tumbadas (0,15, 0,5 y 0,9 m) y cada pasillo **tres capas de pie**: una baja delante del suelo y dos entre las capas de fondo. En el pasillo van de pie porque la cámara va casi lateral (5°) y una capa tumbada no se vería. Cubre un **10 % más** que la isla o el pasillo |
+
+### 10.3 Perspectiva de cámara
+
+- ➕ **Zoom con la rueda del ratón** (`CameraZoom`): acerca o aleja la cámara de salas y pasillos sumando al Size que calcula cada una. Size entre **3 y 6,5 como máximo**, en pasos de 0,4 y con suavizado.
+- ✅ Vale para el tutorial y las expediciones normales, en los dos modos de mapa. Con el juego en pausa no hace nada.
+- 🔄 `CorridorCamera` limita el seguimiento con el ancho que se ve de verdad: al acercarse, el jugador ya no se sale de pantalla en los extremos del pasillo.
+
+### 10.4 Modo de control y asignación de entradas
+
+| Acción | Teclado y ratón |
+|---|---|
+| ➕ Acercar o alejar la cámara | Rueda del ratón, solo con la opción **«Zoom con la rueda»** activada (Opciones, **desactivada por defecto**). Desactivada, la cámara usa su Size de siempre |
 
 ### 11.5 Experiencia de juego global — Dirección artística
 
 | Elemento | Estado |
 |---|---|
-| ➕ Shader `SG_Niebla` (`Art/VFX/Niebla/`) | Planos transparentes con dos capas de ruido en movimiento, bordes suaves y fundido con la geometría por profundidad (válido con cámara ortográfica). Requiere *Depth Texture* en `Settings/UniversalRP` (ya activada) |
-| ➕ Materiales por zona | `M_Niebla_Sueno` (lavanda `#CFB7DB`), `M_Niebla_Pasillo` (azul noche `#516796`) y `M_Niebla_Colegio` (arena `#E7C284`), paletas del Design System §3.7 |
-| ➕ `FogLayers` (`Code/Presentation/Vfx/`) | Varía velocidad, tamaño del ruido y densidad por capa con `MaterialPropertyBlock`: un solo material por zona |
-| ➕ Prefab `Prefabs/VFX/VFX_Niebla` | Tres capas tumbadas (0,15, 0,5 y 0,9 m) para las salas |
-| ➕ Tutorial | La niebla cubre un 10 % más que la isla o el pasillo (`FogCoverage`). Cada isla lleva la niebla del sueño y cada pasillo tres capas de pie (una baja delante del suelo y dos entre las capas de fondo), en lavanda para que se distinga del cielo nocturno |
-| 🔄 Haz de luz de las puertas | El plano cruzado del haz medía lo mismo que la puerta y asomaba en horizontal fuera del marco; ahora solo ocupa el grosor del marco |
+| ➕ Shader `SG_Niebla` (`Art/VFX/Niebla/`) | Planos transparentes con dos capas de ruido en movimiento, bordes suaves y fundido con la geometría por profundidad, válido con cámara ortográfica. El ruido va en el plano del quad (`NieblaPlaneCoords`), así sirve tumbado y de pie. Requiere *Depth Texture* en `Settings/UniversalRP` (activada) |
+| ➕ Materiales por zona | `M_Niebla_Sueno` y `M_Niebla_Pasillo` en lavanda `#CFB7DB` (el pasillo, más denso: en azul noche no se distinguía del cielo) y `M_Niebla_Colegio` en arena `#E7C284`, de las paletas del Design System §3.7 |
+| ➕ Coste | Bajo: solo está activa la sala o el pasillo actual, así que ponerla en todo el mapa cuesta lo mismo que en una sala. Lo que cuenta es cuántas capas transparentes cubren la pantalla (hoy, 3) |
 
-### 10.3 Perspectiva de cámara · 10.4 Modo de control
+### Localización
 
-| Elemento | Estado |
-|---|---|
-| ➕ Zoom con la rueda del ratón (`CameraZoom`) | Acerca o aleja la cámara de salas y pasillos sumando al Size de cada una; Size entre 3 y **6,5 como máximo**. No funciona con el juego en pausa. Se añade solo a la cámara. Vale para el tutorial y las expediciones normales, en los dos modos de mapa |
-| ➕ Opción «Zoom con la rueda» | En Opciones (`GameplaySettings.WheelZoom`), **desactivada por defecto**. Desactivada, la cámara usa su Size de siempre |
+- ➕ 1 clave nueva en la tabla `UI` (`options.zoom`), en castellano, inglés y valenciano.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `FogLayers` | Game (`Presentation/Vfx/`) | Varía velocidad, tamaño del ruido y densidad por capa con `MaterialPropertyBlock`: basta un material por zona |
+| Prefab `VFX_Niebla` | — (`Prefabs/VFX/`) | Las tres capas de niebla de las salas, con `FogLayers` |
+| `CameraZoom` | Game (`Map/`) | Zoom con la rueda. Lo añaden solos `RoomCamera` y `CorridorCamera` a la cámara |
+| `RoomCamera`, `CorridorCamera` | Game | 🔄 Pasan su Size por `CameraZoom.Resolve` |
+| `GameplaySettings.WheelZoom`, `OptionsPanel` | Game | ➕ Opción «Zoom con la rueda» (PlayerPrefs), con su fila Sí/No |
+| `TutorialDreamBuilder` | Editor | 🔄 Pone la niebla en islas y pasillos (`FogCoverage` = 1,1) y corrige el haz de las puertas |
+
+### Pendiente
+
+- ⏳ Poner la niebla en el mapa normal: que `MapBuilder` meta `VFX_Niebla` con `M_Niebla_Colegio` en cada sala.
+- ⏳ Que la opción «Reducir animaciones» (Design System §9), cuando exista, ponga la velocidad de la niebla a 0.
 
 ### Otros documentos afectados
 
 | Documento | Apartado | Cambio necesario |
 |---|---|---|
-| Design System | §5 Forma y profundidad / §9 Movimiento | Añadir la niebla como recurso de ambiente y que «Reducir animaciones» ponga su velocidad a 0 |
+| GDD | 10.4 | Añadir la rueda del ratón a la tabla de controles |
+| Design System | §5 Forma y profundidad / §9 Movimiento | Añadir la niebla como recurso de ambiente y su comportamiento con «Reducir animaciones» |
 
 ---
 
