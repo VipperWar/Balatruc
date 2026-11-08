@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: 003
   cardName: 7_Espadas
-  rarity: {fileID: 11400000, guid: 94f04f9dfddf9d443ac30b3f2c01d026, type: 2}
+  rarity: {fileID: 0}
   description: 'Espanyola
 
     7

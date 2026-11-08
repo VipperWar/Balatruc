@@ -81,6 +81,51 @@ namespace CraftCards
         public bool IsLocked { get; private set; }
         public bool IsPlaced { get; private set; }
         public bool SkipSpawnAnimation { get; set; }
+        public bool UseHandLayoutPosition { get; set; } = true;
+        public bool IsHoverable { get; set; } = true;
+        public bool IsInDropZoneStack { get; private set; }
+        public bool IsUpsideDownInZone { get; set; }
+        public float MovementDelay { get; set; }
+
+        public Vector3 TargetZoneLocalPosition { get; set; }
+        public Quaternion TargetZoneLocalRotation { get; set; } = Quaternion.identity;
+        public Vector3 TargetZoneLocalScale { get; set; } = Vector3.one;
+
+        public bool IsDraggable
+        {
+            get => _isDraggable;
+            set => _isDraggable = value;
+        }
+
+        public bool IsClickable
+        {
+            get => _isClickable;
+            set => _isClickable = value;
+        }
+
+        public int BaseSortingOrder
+        {
+            get => _baseSortingOrder;
+            set
+            {
+                _baseSortingOrder = value;
+                if (_myCanvas == null) _myCanvas = GetComponent<Canvas>();
+                if (_myCanvas != null && !IsDragging && !IsHovering)
+                    _myCanvas.sortingOrder = _baseSortingOrder;
+            }
+        }
+
+        public int HoverSortingOrder
+        {
+            get => _hoverSortingOrder;
+            set
+            {
+                _hoverSortingOrder = value;
+                if (_myCanvas == null) _myCanvas = GetComponent<Canvas>();
+                if (_myCanvas != null && !IsDragging && IsHovering)
+                    _myCanvas.sortingOrder = _hoverSortingOrder;
+            }
+        }
 
         public Vector3 TargetHandPosition { get; set; }
         public Quaternion TargetHandRotation { get; set; }
@@ -95,7 +140,9 @@ namespace CraftCards
 
         protected Transform _moveTarget;
         protected Vector3 _baseScale;
-        private int _baseSortingOrder = 5;
+        private int _baseSortingOrder = 20;
+        private int _hoverSortingOrder = 30;
+        private float _currentVisualZAngle = 0f;
 
         private bool _isAnimatingSelection = false;
         private bool _isInDropZone = false;
@@ -105,6 +152,7 @@ namespace CraftCards
         protected Vector3 _dragOffset;
         protected Plane _dragPlane;
         protected Vector2 _currentPointerPosition;
+        protected float _pointerDeltaX;
 
         /// <summary>
         /// Called by Unity when the script instance is being loaded.
@@ -167,6 +215,12 @@ namespace CraftCards
             if (_isAnimatingSelection) return;
             if (IsPlaced) return;
 
+            if (MovementDelay > 0f)
+            {
+                MovementDelay -= Mathf.Min(Time.deltaTime, 0.033f);
+                return;
+            }
+
             ProcessMovement();
             ProcessRotation();
             ProcessScale();
@@ -202,8 +256,11 @@ namespace CraftCards
             
             if (_targetingArrow != null) _targetingArrow.HideArrow();
 
-            _canvasGroup.blocksRaycasts = false;
+            if (_canvasGroup == null) _canvasGroup = GetComponent<CanvasGroup>();
+            if (_canvasGroup != null)
+                _canvasGroup.blocksRaycasts = false;
 
+            if (_myCanvas == null) _myCanvas = GetComponent<Canvas>();
             if (_myCanvas != null)
                 _myCanvas.overrideSorting = false;
 
@@ -213,7 +270,7 @@ namespace CraftCards
                 _exitRoutine = null;
             }
 
-            if (_moveTarget != transform)
+            if (_moveTarget != null && _moveTarget != transform)
             {
                 _moveTarget.localPosition = Vector3.zero;
                 _moveTarget.localRotation = Quaternion.identity;
@@ -226,19 +283,229 @@ namespace CraftCards
             _handManager = null;
         }
 
+        /// <summary>
+        /// Configures the card so it stays fixed in its UI layout container (no hand layout movement,
+        /// no dragging, no click action), while keeping the hover elevation/scale animation active.
+        /// </summary>
+        public void ConfigureAsPassiveHoverCard()
+        {
+            IsPlaced = false;
+            IsLocked = false;
+            IsDragging = false;
+            IsHovering = false;
+            UseHandLayoutPosition = false;
+            IsInDropZoneStack = false;
+            IsHoverable = true;
+            SkipSpawnAnimation = true;
+            _handManager = null;
+
+            _isDraggable = false;
+            _isClickable = false;
+
+            if (_targetingArrow != null) _targetingArrow.HideArrow();
+
+            if (_canvasGroup == null) _canvasGroup = GetComponent<CanvasGroup>();
+            if (_canvasGroup != null)
+            {
+                _canvasGroup.alpha = 1f;
+                _canvasGroup.blocksRaycasts = true;
+            }
+
+            if (_myCanvas == null) _myCanvas = GetComponent<Canvas>();
+            if (_myCanvas != null)
+            {
+                _myCanvas.overrideSorting = true;
+                _myCanvas.sortingOrder = _baseSortingOrder;
+            }
+
+            if (_visualTarget != null)
+            {
+                _moveTarget = _visualTarget;
+                if (_baseScale == Vector3.zero)
+                    _baseScale = Vector3.one;
+                _visualTarget.localPosition = Vector3.zero;
+                _visualTarget.localRotation = Quaternion.identity;
+                _visualTarget.localScale = _baseScale;
+            }
+        }
+
+        /// <summary>
+        /// Places the card into a DropZone stack so it smoothly falls into its target local transform,
+        /// disables dragging and clicking, and enables hover only if it is the top-most card in the zone.
+        /// </summary>
+        public void PlaceInDropZoneStack(
+            Vector3 localPos,
+            Quaternion localRot,
+            Vector3 localScale,
+            bool isTopCard,
+            int sortingOrder,
+            bool upsideDown = false)
+        {
+            if (_handManager != null)
+            {
+                _handManager.IsAnyCardDragging = false;
+                _handManager = null;
+            }
+
+            IsPlaced = false;
+            IsLocked = false;
+            IsDragging = false;
+            IsHovering = false;
+            _isInDropZone = false;
+            UseHandLayoutPosition = false;
+            IsInDropZoneStack = true;
+            IsUpsideDownInZone = upsideDown;
+            SkipSpawnAnimation = true;
+
+            _isDraggable = false;
+            _isClickable = false;
+
+            TargetZoneLocalPosition = localPos;
+            TargetZoneLocalRotation = localRot;
+            TargetZoneLocalScale = localScale;
+
+            _currentVisualZAngle = upsideDown ? 180f : 0f;
+            if (_visualTarget == null) _visualTarget = transform.Find("Visuals");
+            if (_visualTarget != null)
+            {
+                _moveTarget = _visualTarget;
+                if (_baseScale == Vector3.zero) _baseScale = Vector3.one;
+                _visualTarget.localPosition = Vector3.zero;
+                _visualTarget.localRotation = Quaternion.Euler(0f, 0f, _currentVisualZAngle);
+                _visualTarget.localScale = _baseScale;
+            }
+
+            if (_targetingArrow != null) _targetingArrow.HideArrow();
+
+            if (_exitRoutine != null)
+            {
+                StopCoroutine(_exitRoutine);
+                _exitRoutine = null;
+            }
+
+            Transform shadow = _visualTarget != null
+                ? _visualTarget.Find("Shadow")
+                : transform.Find("Visuals/Shadow");
+            if (shadow != null)
+            {
+                if (shadow.TryGetComponent<RectTransform>(out var shadowRect))
+                    shadowRect.anchoredPosition = new Vector2(2f, -2f);
+                if (shadow.TryGetComponent<Image>(out var shadowImg))
+                    shadowImg.color = new Color(0f, 0f, 0f, 0.85f);
+            }
+
+            SetZoneStackState(isTopCard, sortingOrder);
+        }
+
+        /// <summary>
+        /// Updates whether this card is the top-most card in a DropZone stack (only the top card can hover).
+        /// </summary>
+        public void SetZoneStackState(bool isTopCard, int sortingOrder)
+        {
+            IsHoverable = isTopCard;
+            _baseSortingOrder = sortingOrder;
+            _hoverSortingOrder = sortingOrder;
+
+            if (!isTopCard)
+            {
+                if (_exitRoutine != null)
+                {
+                    StopCoroutine(_exitRoutine);
+                    _exitRoutine = null;
+                }
+
+                IsHovering = false;
+                _currentVisualZAngle = IsUpsideDownInZone ? 180f : 0f;
+                if (_visualTarget != null)
+                {
+                    _visualTarget.localPosition = Vector3.zero;
+                    _visualTarget.localRotation = Quaternion.Euler(0f, 0f, _currentVisualZAngle);
+                    _visualTarget.localScale = _baseScale != Vector3.zero ? _baseScale : Vector3.one;
+                }
+            }
+
+            if (_myCanvas == null) _myCanvas = GetComponent<Canvas>();
+            if (_myCanvas != null)
+            {
+                _myCanvas.overrideSorting = true;
+                _myCanvas.sortingOrder = sortingOrder;
+            }
+
+            if (_canvasGroup == null) _canvasGroup = GetComponent<CanvasGroup>();
+            if (_canvasGroup != null)
+            {
+                _canvasGroup.alpha = 1f;
+                _canvasGroup.blocksRaycasts = isTopCard;
+            }
+
+            var raycaster = GetComponent<GraphicRaycaster>();
+            if (raycaster != null)
+            {
+                raycaster.enabled = isTopCard;
+            }
+        }
+
+        /// <summary>
+        /// Immediately snaps the card and its visual target to the calculated hand position and rotation.
+        /// </summary>
+        public void SnapToHandTarget()
+        {
+            MovementDelay = 0f;
+            transform.position = TargetHandPosition;
+            transform.rotation = TargetHandRotation;
+
+            if (_visualTarget != null)
+            {
+                _visualTarget.localPosition = Vector3.zero;
+                _visualTarget.localRotation = Quaternion.identity;
+                if (_baseScale != Vector3.zero)
+                    _visualTarget.localScale = _baseScale;
+            }
+        }
+
         // ---------------------------------------------------------------
         // PHYSICS
         // ---------------------------------------------------------------
 
         private void ProcessMovement()
         {
+            float dt = Mathf.Min(Time.deltaTime, 0.033f);
+
+            if (!UseHandLayoutPosition)
+            {
+                if (IsInDropZoneStack)
+                {
+                    if (Vector3.Distance(transform.localPosition, TargetZoneLocalPosition) > 0.01f)
+                        transform.localPosition = Vector3.Lerp(
+                            transform.localPosition,
+                            TargetZoneLocalPosition,
+                            dt * _moveSettings.moveSpeed);
+                    else
+                        transform.localPosition = TargetZoneLocalPosition;
+                }
+
+                if (_visualTarget != null)
+                {
+                    if (_moveTarget == null) _moveTarget = _visualTarget;
+                    Vector3 hoverLocalPos = (IsHovering && IsHoverable)
+                        ? Vector3.up * _moveSettings.hoverYOffset
+                        : Vector3.zero;
+
+                    _moveTarget.localPosition = Vector3.Lerp(
+                        _moveTarget.localPosition,
+                        hoverLocalPos,
+                        dt * _moveSettings.moveSpeed);
+                }
+                return;
+            }
+
             if (_visualTarget != null && !IsDragging)
             {
                 if (Vector3.Distance(transform.position, TargetHandPosition) > 0.01f)
                     transform.position = Vector3.Lerp(
                         transform.position,
                         TargetHandPosition,
-                        Time.deltaTime * _moveSettings.moveSpeed);
+                        dt * _moveSettings.moveSpeed);
                 else
                     transform.position = TargetHandPosition;
             }
@@ -266,12 +533,12 @@ namespace CraftCards
                     _moveTarget.localPosition = Vector3.Lerp(
                         _moveTarget.localPosition,
                         Vector3.zero,
-                        Time.deltaTime * 10f);
+                        dt * 10f);
 
                     transform.position = Vector3.Lerp(
                         transform.position,
                         finalTargetPos,
-                        Time.deltaTime * _moveSettings.moveSpeed * 2f);
+                        dt * _moveSettings.moveSpeed * 2f);
                     return;
                 }
             }
@@ -290,7 +557,7 @@ namespace CraftCards
                 _moveTarget.localPosition = Vector3.Lerp(
                     _moveTarget.localPosition,
                     targetLocalPos,
-                    Time.deltaTime * _moveSettings.moveSpeed);
+                    dt * _moveSettings.moveSpeed);
             }
             else
             {
@@ -298,7 +565,7 @@ namespace CraftCards
                     transform.position = Vector3.Lerp(
                         transform.position,
                         finalTargetPos,
-                        Time.deltaTime * _moveSettings.moveSpeed);
+                        dt * _moveSettings.moveSpeed);
                 else
                     transform.position = finalTargetPos;
             }
@@ -306,6 +573,32 @@ namespace CraftCards
 
         private void ProcessRotation()
         {
+            float dt = Mathf.Min(Time.deltaTime, 0.033f);
+
+            if (!UseHandLayoutPosition)
+            {
+                if (IsInDropZoneStack)
+                {
+                    transform.localRotation = Quaternion.Slerp(
+                        transform.localRotation,
+                        TargetZoneLocalRotation,
+                        dt * _moveSettings.rotationSpeed);
+                }
+
+                if (_moveTarget != null)
+                {
+                    float targetZAngle = (IsUpsideDownInZone && !(IsHovering && IsHoverable))
+                        ? 180f
+                        : 0f;
+                    _currentVisualZAngle = Mathf.Lerp(
+                        _currentVisualZAngle,
+                        targetZAngle,
+                        dt * _moveSettings.rotationSpeed);
+                    _moveTarget.localRotation = Quaternion.Euler(0f, 0f, _currentVisualZAngle);
+                }
+                return;
+            }
+
             Quaternion targetRot = TargetHandRotation;
 
             if (IsDragging)
@@ -315,7 +608,7 @@ namespace CraftCards
                 else
                 {
                     float tilt = Mathf.Clamp(
-                        Input.GetAxis("Mouse X") * _moveSettings.tiltIntensity,
+                        (_pointerDeltaX * 0.1f) * _moveSettings.tiltIntensity,
                         -45f, 45f);
                     targetRot = Quaternion.AngleAxis(-tilt, Vector3.forward);
                 }
@@ -328,14 +621,14 @@ namespace CraftCards
             _moveTarget.rotation = Quaternion.Slerp(
                 _moveTarget.rotation,
                 targetRot,
-                Time.deltaTime * _moveSettings.rotationSpeed);
+                dt * _moveSettings.rotationSpeed);
 
             if (_visualTarget != null && !IsDragging && !IsHovering)
             {
                 transform.rotation = Quaternion.Slerp(
                     transform.rotation,
                     targetRot,
-                    Time.deltaTime * _moveSettings.rotationSpeed);
+                    dt * _moveSettings.rotationSpeed);
 
                 _moveTarget.localRotation = Quaternion.identity;
             }
@@ -343,6 +636,16 @@ namespace CraftCards
 
         private void ProcessScale()
         {
+            float dt = Mathf.Min(Time.deltaTime, 0.033f);
+
+            if (IsInDropZoneStack)
+            {
+                transform.localScale = Vector3.Lerp(
+                    transform.localScale,
+                    TargetZoneLocalScale,
+                    dt * _moveSettings.moveSpeed);
+            }
+
             Vector3 targetScale = _baseScale;
 
             if (IsDragging)
@@ -358,7 +661,7 @@ namespace CraftCards
                     targetScale = _baseScale * _moveSettings.hoverScale;
                 }
             }
-            else if (IsHovering)
+            else if (IsHovering && IsHoverable)
             {
                 targetScale = _baseScale * _moveSettings.hoverScale;
             }
@@ -366,7 +669,7 @@ namespace CraftCards
             _moveTarget.localScale = Vector3.Lerp(
                 _moveTarget.localScale,
                 targetScale,
-                Time.deltaTime * 10f);
+                dt * 10f);
         }
 
         protected Vector3 GetWorldPointerPosition()
@@ -399,10 +702,11 @@ namespace CraftCards
 
         public virtual void OnPointerEnter(PointerEventData eventData)
         {
-            if (IsDragging || IsLocked || IsPlaced) return;
+            if (!IsHoverable || IsDragging || IsLocked || IsPlaced) return;
+            if (eventData != null && eventData.dragging) return;
             if (_exitRoutine != null) StopCoroutine(_exitRoutine);
 
-            if (_handManager == null)
+            if (_handManager == null && UseHandLayoutPosition)
                 _handManager = GetComponentInParent<HandManager>();
 
             if (_handManager != null && _handManager.IsAnyCardDragging) return;
@@ -479,6 +783,7 @@ namespace CraftCards
         public virtual void OnDrag(PointerEventData eventData)
         {
             _currentPointerPosition = eventData.position;
+            _pointerDeltaX = eventData.delta.x;
             if (_isDraggable && !IsLocked && !IsPlaced)
                 CheckDropZoneHover();
         
@@ -492,8 +797,6 @@ namespace CraftCards
 
         public virtual void OnEndDrag(PointerEventData eventData)
         {
-            if (!_isDraggable) return;
-
             bool wasInDropZone = _isInDropZone;
 
             IsDragging = false;
@@ -504,12 +807,19 @@ namespace CraftCards
             if (_handManager != null)
                 _handManager.IsAnyCardDragging = false;
 
+            if (!_isDraggable || IsInDropZoneStack || IsPlaced)
+            {
+                HandleDragEnd(eventData);
+                return;
+            }
+
             if (!wasInDropZone && !IsPlaced)
             {
                 if (_myCanvas) _myCanvas.sortingOrder = _baseSortingOrder;
             }
 
-            _canvasGroup.blocksRaycasts = true;
+            if (_canvasGroup != null)
+                _canvasGroup.blocksRaycasts = true;
         
             HandleDragEnd(eventData);
         }
@@ -538,11 +848,11 @@ namespace CraftCards
 
         public void SetHoverState(bool active)
         {
-            IsHovering = active;
+            IsHovering = active && IsHoverable;
 
             if (_myCanvas != null && !IsDragging)
             {
-                _myCanvas.sortingOrder = active ? 10 : _baseSortingOrder;
+                _myCanvas.sortingOrder = IsHovering ? _hoverSortingOrder : _baseSortingOrder;
             }
         }
 
@@ -562,10 +872,11 @@ namespace CraftCards
         private void CheckDropZoneHover()
         {
             _isInDropZone = false;
+            if (EventSystem.current == null) return;
 
             var pointerData = new PointerEventData(EventSystem.current)
             {
-                position = Input.mousePosition
+                position = _currentPointerPosition
             };
 
             var results = new List<RaycastResult>();
@@ -574,7 +885,7 @@ namespace CraftCards
             foreach (var result in results)
             {
                 if (result.gameObject == gameObject) continue;
-                if (result.gameObject.GetComponent<DropZone>() != null)
+                if (result.gameObject.GetComponentInParent<DropZone>() != null)
                 {
                     _isInDropZone = true;
                     break;

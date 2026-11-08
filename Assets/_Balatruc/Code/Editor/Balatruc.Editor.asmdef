@@ -4,7 +4,9 @@
     "references": [
         "Balatruc.Core",
         "Balatruc.Data",
-        "Balatruc.Game"
+        "Balatruc.Game",
+        "Unity.TextMeshPro",
+        "CraftCards.Runtime"
     ],
     "includePlatforms": [
         "Editor"

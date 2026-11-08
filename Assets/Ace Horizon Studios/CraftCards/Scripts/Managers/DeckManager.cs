@@ -48,6 +48,14 @@ namespace CraftCards
 
         #region Properties
         public int RemainingCards => _runtimeDeck.Count;
+        public GameObject CardPrefab => _cardPrefab;
+        public HandManager HandManager
+        {
+            get => _handManager;
+            set => _handManager = value;
+        }
+        public CardInteraction LastDrawnCard { get; protected set; }
+        public CardData LastDrawnData { get; protected set; }
         #endregion
 
         // ---------------------------------------------------------------
@@ -61,7 +69,10 @@ namespace CraftCards
         /// </summary>
         protected virtual void Start()
         {
-            InitializeDeck();
+            if (_runtimeDeck.Count == 0)
+            {
+                InitializeDeck();
+            }
 
             if (_runtimeDeck.Count == 0)
             {
@@ -139,12 +150,42 @@ namespace CraftCards
             if (renderer) renderer.Initialize(data);
             if (interaction) _handManager.RegisterCard(interaction);
 
+            LastDrawnCard = interaction;
+            LastDrawnData = data;
+
             OnDeckCountChanged?.Invoke(_runtimeDeck.Count);
 
             if (_runtimeDeck.Count == 0)
                 OnDeckEmpty?.Invoke();
         
             HandleCardDrawn();
+        }
+
+        /// <summary>
+        /// Draws the top CardData from the deck without spawning a visual GameObject.
+        /// Useful for hidden hands (such as an AI/Rival hand) where cards only spawn when played.
+        /// </summary>
+        public virtual CardData DrawCardData()
+        {
+            HandleDrawStart();
+            if (_runtimeDeck.Count == 0)
+            {
+                Debug.LogWarning("[DeckManager] Cannot draw data: The Deck is empty.");
+                OnDeckEmpty?.Invoke();
+                return null;
+            }
+
+            CardData data = _runtimeDeck.Dequeue();
+            LastDrawnCard = null;
+            LastDrawnData = data;
+
+            OnDeckCountChanged?.Invoke(_runtimeDeck.Count);
+
+            if (_runtimeDeck.Count == 0)
+                OnDeckEmpty?.Invoke();
+
+            HandleCardDrawn();
+            return data;
         }
 
         /// <summary>
