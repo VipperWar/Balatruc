@@ -173,7 +173,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10038
-    m_Localized: Minimap
+    m_Localized: "Map (M)"
     m_Metadata:
       m_Items: []
   - m_Id: 10039
@@ -182,10 +182,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10040
     m_Localized: Scale
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10041
-    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 10042
@@ -198,6 +194,198 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10044
     m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10047
+    m_Localized: "Compass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10048
+    m_Localized: "Entrance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10049
+    m_Localized: "Fight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10050
+    m_Localized: "Guardian"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10051
+    m_Localized: "Event"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10052
+    m_Localized: "Treasure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10053
+    m_Localized: "Shop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10054
+    m_Localized: "Exit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10055
+    m_Localized: "Boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10056
+    m_Localized: "Corridor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10057
+    m_Localized: "The expedition deck is not available yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10058
+    m_Localized: "Interface scale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10059
+    m_Localized: "The Truc Dream"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10060
+    m_Localized: "You have fallen asleep... In this dream, tables are tournament arenas and cards are treasures. Follow the doors of light and learn to play Truc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10061
+    m_Localized: "Start"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10062
+    m_Localized: "Skip tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10063
+    m_Localized: "Skip the tutorial and start the expedition? You can watch it again from Options."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10064
+    m_Localized: "Move with WASD (Shift to run). Walk up to the glowing card and press E."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10065
+    m_Localized: "A door of light has opened: it leads to the next part of the dream."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10066
+    m_Localized: "A rival is waiting. Walk up and press E to play your first duel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10067
+    m_Localized: "Duels are played in the corridors. Walk on to the rival."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10068
+    m_Localized: "Explore the corridor and carry on to the other end."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10069
+    m_Localized: "Read the card"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10070
+    m_Localized: "\"Each duellist wants to reach 15 chickpeas. You earn them by winning hands and betting.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10071
+    m_Localized: "Play Truc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10072
+    m_Localized: "First duel (placeholder). Each player gets 3 cards. Whoever wins 2 of the 3 tricks wins the hand. A hand is worth 1 chickpea, or more if someone calls Truc. The first to reach 15 wins the duel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10073
+    m_Localized: "Win the duel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10074
+    m_Localized: "Lose"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10075
+    m_Localized: "You lost, but nothing bad happens in the dream. Try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10076
+    m_Localized: "Duel won! Follow the light to the next room."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10077
+    m_Localized: "Here you choose a King: a passive effect for the whole expedition. Walk up to the crown."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10078
+    m_Localized: "Choose a King"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10079
+    m_Localized: "Choose your King (placeholder). It works like a joker: a passive effect that lasts the whole expedition. You can carry up to two different ones."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10080
+    m_Localized: "King of Coins"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10081
+    m_Localized: "King of Cups"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10082
+    m_Localized: "King equipped: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10083
+    m_Localized: "Before the practice duel, someone wants to help you: look for the paper plane."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10084
+    m_Localized: "With your companion beside you, challenge the practice rival."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10085
+    m_Localized: "Pick up the paper plane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10086
+    m_Localized: "It's the strategist friend! She will join you in duels: once per duel she can swap one of your cards."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10087
+    m_Localized: "Practice duel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10088
+    m_Localized: "Practice duel (placeholder). Now you can ask your companion for help and call Truc or Envit. If you turn down a bet, the rival takes the chickpeas of the previous step."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10089
+    m_Localized: "You are still missing something... Find the paper plane before the duel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10090
+    m_Localized: "You woke up"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10091
+    m_Localized: "\"These cards have passed through many hands. Now it's time for them to meet yours. Look after them, learn from whoever sits with you and remember there is always another game.\"\n\u2014 Grandma"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10092
+    m_Localized: "Start the expedition"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10093
+    m_Localized: "Show the tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10094
+    m_Localized: "Mouse wheel zoom"
     m_Metadata:
       m_Items: []
   references:

@@ -88,7 +88,7 @@ namespace Balatruc.Map
             Debug.LogWarning($"[RoomNavigator] El jugador ha caído en la sala {Current.Node.id} ({Current.Node.type}) " +
                              $"en {player.position}; vuelve al punto de inicio. Si se repite, revisa el suelo de esa forma de sala " +
                              "y el Center del CharacterController.", this);
-            PlayerTeleport.Move(player, Current.StartPoint.position, player.rotation);
+            PlayerTeleport.Move(player, LastSafeGround.Resolve(player, Current.StartPoint.position), player.rotation);
         }
 
         private void OnDoorCrossed(RoomController room, RoomTransitionTrigger door, Collider other)
@@ -115,6 +115,7 @@ namespace Balatruc.Map
         {
             if (Current != null) Current.gameObject.SetActive(false);
             Current = null;
+            if (roomCamera != null) roomCamera.Release(); // en el pasillo manda CorridorCamera
         }
 
         private void Enter(int roomId, Direction? throughDoor)
@@ -139,9 +140,10 @@ namespace Balatruc.Map
                 // Mirando hacia dentro de la sala: lo contrario de la puerta por la que entra.
                 var facing = throughDoor.HasValue ? throughDoor.Value.Opposite().Offset() : new GridPos(0, 1);
                 PlayerTeleport.Move(player, spawn.position, Quaternion.LookRotation(new Vector3(facing.x, 0f, facing.y)));
+                LastSafeGround.MarkOn(player, spawn.position);
             }
 
-            if (roomCamera != null) roomCamera.Frame(next, builder.Catalog.CellSize);
+            if (roomCamera != null) roomCamera.Frame(next, builder.Catalog.CellSize, player);
 
             next.Node.visited = true;
             var run = RunManager.Instance != null ? RunManager.Instance.State : null;

@@ -6,6 +6,8 @@
         "Balatruc.Data",
         "Balatruc.Game",
         "Unity.TextMeshPro",
+        "Unity.Localization",
+        "Unity.ResourceManager",
         "CraftCards.Runtime"
     ],
     "includePlatforms": [

@@ -13,6 +13,12 @@ namespace Balatruc.Run
     {
         public int seed;
 
+        /// <summary>
+        /// Run del tutorial («El sueño del Truc»): piso fijo (TutorialLayout), nunca se guarda en disco
+        /// y lo que se consiga en ella no pasa a la colección (GDD 6.1).
+        /// </summary>
+        public bool tutorial;
+
         // ---------------------------------------------------------------- Mapa
         public int floorCount;
         public int floorIndex;

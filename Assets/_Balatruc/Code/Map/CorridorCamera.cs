@@ -29,13 +29,18 @@ namespace Balatruc.Map
         [SerializeField, Range(0f, 30f)] private float smoothing = 8f;
 
         private Camera cam;
+        private CameraZoom zoom;
         private CorridorController corridor;
         private Transform target;
         private float x;
 
         public bool IsActive => corridor != null;
 
-        private void Awake() => cam = GetComponent<Camera>();
+        private void Awake()
+        {
+            cam = GetComponent<Camera>();
+            zoom = CameraZoom.On(gameObject);
+        }
 
         /// <summary>Empieza a encuadrar el pasillo siguiendo a `follow` (puede ser null: se queda en el centro).</summary>
         public void Begin(CorridorController corridorToFrame, Transform follow)
@@ -63,7 +68,8 @@ namespace Balatruc.Map
             Apply();
         }
 
-        private float HalfWidth => visibleWidth * 0.5f;
+        // Mitad del ancho que se ve de verdad: con el zoom de la rueda puede ser más o menos que visibleWidth.
+        private float HalfWidth => cam != null && cam.orthographic ? cam.orthographicSize * cam.aspect : visibleWidth * 0.5f;
 
         // Si el pasillo es más corto que la vista, la cámara se queda en el centro.
         private float ClampX(float worldX)
@@ -82,7 +88,12 @@ namespace Balatruc.Map
             transform.SetPositionAndRotation(center - rotation * Vector3.forward * distance, rotation);
 
             cam.orthographic = orthographic;
-            if (orthographic) cam.orthographicSize = visibleWidth / Mathf.Max(0.01f, cam.aspect) * 0.5f;
+            if (orthographic)
+            {
+                if (zoom == null) zoom = CameraZoom.On(gameObject);
+                // Size de siempre, con el zoom de la rueda (CameraZoom) aplicado.
+                cam.orthographicSize = zoom.Resolve(visibleWidth / Mathf.Max(0.01f, cam.aspect) * 0.5f);
+            }
         }
     }
 }

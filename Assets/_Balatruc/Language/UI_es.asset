@@ -175,7 +175,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10038
-    m_Localized: Minimapa
+    m_Localized: "Mapa (M)"
     m_Metadata:
       m_Items: []
   - m_Id: 10039
@@ -184,10 +184,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10040
     m_Localized: Escala
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10041
-    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 10042
@@ -200,6 +196,198 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10044
     m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10047
+    m_Localized: "Br\u00fajula"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10048
+    m_Localized: "Entrada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10049
+    m_Localized: "Combate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10050
+    m_Localized: "Guardi\u00e1n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10051
+    m_Localized: "Evento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10052
+    m_Localized: "Tesoro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10053
+    m_Localized: "Tienda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10054
+    m_Localized: "Salida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10055
+    m_Localized: "Jefe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10056
+    m_Localized: "Pasillo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10057
+    m_Localized: "El mazo de la expedici\u00f3n a\u00fan no est\u00e1 disponible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10058
+    m_Localized: "Escala de la interfaz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10059
+    m_Localized: "El sue\u00f1o del Truc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10060
+    m_Localized: "Te has quedado dormido... En este sue\u00f1o las mesas son arenas de torneo y las cartas, tesoros. Sigue las puertas de luz y aprende a jugar al Truc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10061
+    m_Localized: "Empezar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10062
+    m_Localized: "Saltar tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10063
+    m_Localized: "\u00bfSaltar el tutorial y empezar la expedici\u00f3n? Puedes volver a verlo desde Opciones."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10064
+    m_Localized: "Mu\u00e9vete con WASD (Shift para correr). Ac\u00e9rcate a la carta que brilla y pulsa E."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10065
+    m_Localized: "Se ha abierto una puerta de luz: lleva a la siguiente parte del sue\u00f1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10066
+    m_Localized: "Un rival te espera. Ac\u00e9rcate y pulsa E para jugar tu primer duelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10067
+    m_Localized: "En los pasillos se juegan los duelos. Avanza hasta el rival."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10068
+    m_Localized: "Explora el pasillo y sigue hasta el otro extremo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10069
+    m_Localized: "Leer la carta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10070
+    m_Localized: "\u00abCada duelista quiere llegar a 15 garbanzos. Se consiguen ganando manos y apostando.\u00bb"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10071
+    m_Localized: "Jugar al Truc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10072
+    m_Localized: "Primer duelo (provisional). Cada uno recibe 3 cartas. Gana la mano quien gana 2 de las 3 bazas. Una mano vale 1 garbanzo, o m\u00e1s si se canta Truc. Quien llega antes a 15 gana el duelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10073
+    m_Localized: "Ganar el duelo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10074
+    m_Localized: "Perder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10075
+    m_Localized: "Has perdido, pero en el sue\u00f1o no pasa nada. Vuelve a intentarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10076
+    m_Localized: "\u00a1Duelo ganado! Sigue la luz hasta la siguiente sala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10077
+    m_Localized: "Aqu\u00ed se elige un Rey: un efecto pasivo para toda la expedici\u00f3n. Ac\u00e9rcate a la corona."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10078
+    m_Localized: "Elegir un Rey"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10079
+    m_Localized: "Elige tu Rey (provisional). Funciona como un comod\u00edn: un efecto pasivo que dura toda la expedici\u00f3n. Puedes llevar hasta dos distintos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10080
+    m_Localized: "Rey de Oros"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10081
+    m_Localized: "Rey de Copas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10082
+    m_Localized: "Rey equipado: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10083
+    m_Localized: "Antes del duelo de pr\u00e1ctica, alguien quiere ayudarte: busca el avi\u00f3n de papel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10084
+    m_Localized: "Con tu acompa\u00f1ante a tu lado, reta al rival de pr\u00e1ctica."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10085
+    m_Localized: "Coger el avi\u00f3n de papel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10086
+    m_Localized: "\u00a1Es la amiga estratega! Te acompa\u00f1ar\u00e1 en los duelos: una vez por duelo podr\u00e1 cambiar una de tus cartas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10087
+    m_Localized: "Duelo de pr\u00e1ctica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10088
+    m_Localized: "Duelo de pr\u00e1ctica (provisional). Ahora puedes pedir ayuda a tu acompa\u00f1ante y cantar Truc o Envit. Si rechazas una apuesta, el rival se lleva los garbanzos del escal\u00f3n anterior."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10089
+    m_Localized: "A\u00fan te falta algo... Busca el avi\u00f3n de papel antes del duelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10090
+    m_Localized: "Has despertado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10091
+    m_Localized: "\u00abEstas cartas han pasado por muchas manos. Ahora les toca conocer las tuyas. Cu\u00eddalas, aprende de quien se siente contigo y recuerda que siempre queda otra partida.\u00bb\n\u2014 La abuela"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10092
+    m_Localized: "Empezar la expedici\u00f3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10093
+    m_Localized: "Ver el tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10094
+    m_Localized: "Zoom con la rueda"
     m_Metadata:
       m_Items: []
   references:

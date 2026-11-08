@@ -45,7 +45,8 @@ namespace Balatruc.Presentation.Hud
             dialog.cancelIndex = cancelIndex;
 
             var panel = dialog.transform.Find("Panel");
-            ((RectTransform)panel).sizeDelta = new Vector2(Mathf.Max(820f, options.Length * 280f + 60f), 320f);
+            var panelRect = (RectTransform)panel;
+            panelRect.sizeDelta = new Vector2(Mathf.Max(820f, options.Length * 280f + 60f), panelRect.sizeDelta.y);
             float start = -(options.Length - 1) * 280f * 0.5f;
             for (int i = 0; i < options.Length; i++)
             {
@@ -61,6 +62,9 @@ namespace Balatruc.Presentation.Hud
             current = null;
             closedFrame = -1;
         }
+
+        /// <summary>Alto mínimo del panel; con mensajes largos crece (el texto ocupa el 65 % superior).</summary>
+        private const float MinPanelHeight = 320f;
 
         private static void Open(string message, string yes, string no, Action onYes, Action onClosed)
         {
@@ -88,6 +92,10 @@ namespace Balatruc.Presentation.Hud
             tmp.fontSize = 34f;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = Color.white;
+
+            // Textos largos (tutorial): el panel crece en alto en vez de cortar el mensaje (Design System §4.3).
+            float textHeight = tmp.GetPreferredValues(message ?? "", 740f, 0f).y;
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, Mathf.Max(MinPanelHeight, textHeight / 0.65f + 50f));
 
             var dialog = canvasGo.AddComponent<ConfirmDialog>();
             dialog.onYes = onYes;

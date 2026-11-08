@@ -104,7 +104,7 @@ namespace Balatruc.Map
             if (player.position.y > Current.transform.position.y - fallLimit) return;
 
             Debug.LogWarning($"[CorridorNavigator] El jugador ha caído en el pasillo {Current.Node.id}; vuelve a la entrada.", this);
-            PlayerTeleport.Move(player, Current.SpawnAt(enteredAt).position, player.rotation);
+            PlayerTeleport.Move(player, LastSafeGround.Resolve(player, Current.SpawnAt(enteredAt).position), player.rotation);
         }
 
         private void OnDoorCrossed(RoomController room, RoomTransitionTrigger door, Collider other)
@@ -153,6 +153,7 @@ namespace Balatruc.Map
                 // Mirando hacia dentro: desde Start hacia +X, desde End hacia −X.
                 var facing = end == CorridorEnd.Start ? Vector3.right : Vector3.left;
                 PlayerTeleport.Move(player, corridor.SpawnAt(end).position, Quaternion.LookRotation(facing));
+                LastSafeGround.MarkOn(player, corridor.SpawnAt(end).position);
 
                 // Norte/sur: W/S recorren el pasillo, así la tecla que se lleva pulsada sigue valiendo.
                 var chibi = player.GetComponent<ChibiController>();

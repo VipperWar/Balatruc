@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -21,7 +22,34 @@ namespace Balatruc.Data
         [Tooltip("Opcional: contenido del pasillo que lleva al guardián (subjefe). Si está vacío, el de duelo.")]
         [SerializeField] private GameObject guardianContent;
 
+        [Tooltip("Opcional, para pisos hechos a mano (tutorial): forma fija por id de pasillo (orden de CorridorPlanner).")]
+        [SerializeField] private List<FixedCorridor> fixedShapes = new List<FixedCorridor>();
+
         public IReadOnlyList<GameObject> Shapes => shapes;
+
+        /// <summary>Forma fija del pasillo con ese id, o null.</summary>
+        public GameObject FixedShapeFor(int corridorId)
+        {
+            foreach (var c in fixedShapes)
+                if (c.corridorId == corridorId && c.shape != null) return c.shape;
+            return null;
+        }
+
+        /// <summary>Lo usan las herramientas de editor para los pisos hechos a mano.</summary>
+        public void SetFixedShapes(IEnumerable<FixedCorridor> corridors) => fixedShapes = corridors.ToList();
+
+        [Serializable]
+        public struct FixedCorridor
+        {
+            public int corridorId;
+            public GameObject shape;
+
+            public FixedCorridor(int corridorId, GameObject shape)
+            {
+                this.corridorId = corridorId;
+                this.shape = shape;
+            }
+        }
         public GameObject CombatContent => combatContent;
         public GameObject GuardianContent => guardianContent != null ? guardianContent : combatContent;
 

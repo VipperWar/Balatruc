@@ -111,6 +111,7 @@ namespace Balatruc.MainMenu
             if (boot != null)
             {
                 if (RunManager.HasSavedRun) AskContinue(boot);
+                else if (!GameplaySettings.TutorialCompleted) boot.StartTutorial(); // obligatorio la primera vez (se puede saltar)
                 else boot.StartRun();
                 return;
             }
