@@ -9,7 +9,8 @@
         "Unity.InputSystem",
         "CraftCards.Runtime",
         "Unity.Localization",
-        "Unity.ResourceManager"
+        "Unity.ResourceManager",
+        "Unity.Cinemachine"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

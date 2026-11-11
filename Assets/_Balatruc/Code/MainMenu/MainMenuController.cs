@@ -15,6 +15,7 @@ namespace Balatruc.MainMenu
     /// Los textos salen de la tabla de localización UI y se actualizan solos si cambia el idioma.
     /// Con Boot cargado, la partida la empieza el Bootstrapper (genera el mapa y carga Map en aditivo).
     /// Si hay una expedición guardada, el portátil pregunta antes: continuar, nueva expedición o cancelar.
+    /// Una expedición nueva empieza con la cinemática de la puerta (NewRunCinematic); continuar y el tutorial, no.
     /// </summary>
     public sealed class MainMenuController : MonoBehaviour
     {
@@ -41,6 +42,10 @@ namespace Balatruc.MainMenu
         [Header("Opciones")]
         [Tooltip("Prefab UI_OptionsPanel. Vacío = se crea un panel por código. Lo asigna Balatruc > Menú > Crear prefab de opciones.")]
         [SerializeField] private OptionsPanel optionsPanelPrefab;
+
+        [Header("Nueva expedición")]
+        [Tooltip("Cinemática de la puerta. Vacío = la expedición empieza sin cinemática. La asigna Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu.")]
+        [SerializeField] private NewRunCinematic cinematic;
 
         [Header("Solo para pruebas sin Boot")]
         [Tooltip("Escena que se carga al iniciar partida si se abre MainMenu sin Boot. Con Boot se ignora.")]
@@ -98,7 +103,7 @@ namespace Balatruc.MainMenu
         }
 
         /// <summary>
-        /// Asignado al On Click del portátil (prefab MainMenuRoom). No cambiar el nombre: lo referencia el prefab.
+        /// Asignado al On Click del portátil (prefab MainMenu_Room). No cambiar el nombre: lo referencia el prefab.
         /// </summary>
         public void StartGame()
         {
@@ -112,20 +117,41 @@ namespace Balatruc.MainMenu
             {
                 if (RunManager.HasSavedRun) AskContinue(boot);
                 else if (!GameplaySettings.TutorialCompleted) boot.StartTutorial(); // obligatorio la primera vez (se puede saltar)
-                else boot.StartRun();
+                else StartNewRun(boot);
                 return;
             }
 
-            // Sin Boot (MainMenu abierto suelo en el editor): no hay RunManager, así que solo se carga la escena.
-            if (string.IsNullOrEmpty(fallbackScene))
+            // Sin Boot (MainMenu abierto solo en el editor): no hay RunManager. La cinemática sí se reproduce,
+            // para poder probarla desde esta escena; después se carga la escena de prueba o se vuelve al menú.
+            if (cinematic != null) cinematic.Play(FinishWithoutBoot);
+            else FinishWithoutBoot();
+        }
+
+        /// <summary>
+        /// Expedición nueva: primero la cinemática de la puerta y, cuando acaba, la run. Si no hay cinemática
+        /// asignada, o está activado «Reducir animaciones», la run empieza al momento.
+        /// </summary>
+        private void StartNewRun(Bootstrapper boot)
+        {
+            if (cinematic == null) { boot.StartRun(); return; }
+            cinematic.Play(() =>
             {
-                Debug.LogWarning("[MainMenuController] Sin Boot no se puede empezar una run. Dale a Play desde Boot " +
-                                 "(o rellena Fallback Scene para cargar una escena de prueba).", this);
-                state = State.Menu;
-                raycaster.enabled = true;
+                if (boot != null) boot.StartRun();
+            });
+        }
+
+        private void FinishWithoutBoot()
+        {
+            if (!string.IsNullOrEmpty(fallbackScene))
+            {
+                SceneManager.LoadScene(fallbackScene);
                 return;
             }
-            SceneManager.LoadScene(fallbackScene);
+
+            Debug.LogWarning("[MainMenuController] Sin Boot no se puede empezar una run. Dale a Play desde Boot " +
+                             "(o rellena Fallback Scene para cargar una escena de prueba).", this);
+            if (cinematic != null) cinematic.ResetToMenu();
+            StartCoroutine(EnterMenu());
         }
 
         /// <summary>
@@ -161,7 +187,7 @@ namespace Balatruc.MainMenu
                 {
                     if (choice == 0 && boot.ContinueRun()) return;
                     if (choice == 0) { AskAfterBrokenSave(boot); return; }
-                    if (choice == 1) { boot.StartRun(); return; }
+                    if (choice == 1) { StartNewRun(boot); return; }
                     StartCoroutine(EnterMenu());
                 },
                 cancelIndex: 2);
@@ -174,7 +200,7 @@ namespace Balatruc.MainMenu
                 new[] { newRunLabel.GetLocalizedString(), cancelLabel.GetLocalizedString() },
                 choice =>
                 {
-                    if (choice == 0) boot.StartRun();
+                    if (choice == 0) StartNewRun(boot);
                     else StartCoroutine(EnterMenu());
                 },
                 cancelIndex: 1);

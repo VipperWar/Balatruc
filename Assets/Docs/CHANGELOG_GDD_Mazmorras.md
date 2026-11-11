@@ -1,12 +1,78 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 08/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 11/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 **Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Steven Silva · miércoles 11 de noviembre de 2026
+
+**Habitación nueva del menú (paredes delanteras, puerta y pasillo) y cinemática al empezar una expedición nueva**
+
+> Todo en `feature/steven`. Compilado y montado en Unity 6000.3.24f1 con *Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu*, y probado en Play abriendo MainMenu sin Boot. **Falta volver a hornear la luz de MainMenu** (los lightmaps son de la habitación vieja) y probar el arranque completo desde Boot.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el menú |
+|---|---|
+| Habitación | 🔄 El menú usa el modelo nuevo `MainMenu_Room.fbx` (prefab `Prefabs/Rooms/MainMenu_Room`). Los muebles son los mismos y están en el mismo sitio; el portátil enseña el logo de Balatruc |
+| Paredes delanteras, puerta y pasillo | ➕ `Wall_Front_L`, `Wall_Front_R`, `Door_*` y `Corridor_*` vienen en el modelo, pero **el menú los oculta al cargar**: la habitación se sigue viendo como una casa de muñecas. Solo aparecen en la cinemática |
+| Puerta | ➕ En la pared de la derecha mirando al escritorio (la del armario). La hoja (`Door_Leaf`) gira sobre las bisagras, que están en el lado del armario: **+90° en Y abre hacia dentro** sin tocar ningún mueble |
+| Haz de luz | 🔄 `ray_lowpoly` pasa a llamarse `LightShaft`; se ve igual que antes. `Light_Reference_Sun` es un objeto vacío con la dirección del sol del modelo (no se ve) |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- ➕ **Cinemática de «Nueva expedición»** (unos 8 s). Solo en las rutas que acaban en `Bootstrapper.StartRun()`: sin partida guardada y con el tutorial hecho, «Nueva expedición» en el diálogo del portátil y «Nueva expedición» cuando la partida guardada no se puede cargar. Ni *Continuar* ni el tutorial la tienen. `StartRun()` se llama **al terminar**.
+- Secuencia: la cámara gira hasta quedar de frente a la pared del escritorio (2,2 s) → aparecen la pared de la puerta y el pasillo → aparece el niño junto a la cama y anda hasta la puerta → la hoja se abre (1,1 s) → el niño cruza la puerta y se aleja por el pasillo → empieza la run.
+- Mientras dura no hay clics, etiquetas ni órbita de la cámara, y cuenta como secuencia que no se puede interrumpir (`UiLayers`).
+- ➕ **Reducir animaciones** (Opciones > Accesibilidad): con la opción activada, la cinemática se salta y la run empieza al momento.
+- ✅ Abrir MainMenu sin Boot sigue funcionando: la cinemática se reproduce (sirve para probarla) y después se vuelve al menú, o se carga *Fallback Scene* si está rellena.
+
+### 10.3 Perspectiva de cámara
+
+- 🔄 El menú usa **Cinemachine 3.1.7**: `CinemachineBrain` en la Main Camera, `CM_Menu` (misma pose que antes; lleva la órbita y el zoom) y `CM_Door` (vista de la cinemática). El blend es el *Default Blend* del brain (Ease In Out, 2,2 s).
+- El encuadre de la puerta se cambia moviendo `CM_Door`. Referencia: `Assets/Docs/assets/mainmenu-camara-puerta.webp` (vista de la izquierda).
+
+### 11.3 Plug-ins y herramientas utilizados
+
+- ➕ Paquete `com.unity.cinemachine` 3.1.7. `Balatruc.Game` y `Balatruc.Editor` referencian `Unity.Cinemachine`.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `NewRunCinematic` | Game (`MainMenu/`) | ➕ La cinemática: prioridad de las cámaras, pared de la puerta, niño (prefab `Nino` como marioneta, sin `ChibiController` ni `CharacterController`), giro de la hoja y aviso al acabar. Cámaras, puntos del recorrido, tiempos, Animator Controller y parámetros (`Speed`, trigger de abrir la puerta) se cambian en el Inspector |
+| `MainMenuRoomParts` | Game (`MainMenu/`) | ➕ En la raíz del prefab: oculta al cargar las paredes delanteras, la puerta y el pasillo, y gira la hoja. Menú ⋮ > *Mostrar todo* para hornear |
+| `MainMenuController` | Game | 🔄 Las expediciones nuevas pasan por `NewRunCinematic` (`StartNewRun`). `StartGame()` y `OpenOptions()` no cambian de nombre |
+| `CameraOrbit` | Game | 🔄 Va en `CM_Menu` (mueve la CinemachineCamera, no la Main Camera). Sigue valiendo en una Camera sin Cinemachine |
+| `MainMenuRoomSetup` | Editor | ➕ *Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu*: ajusta el import del FBX y sus materiales, crea el prefab copiando del viejo los objetos interactuables, sustituye la habitación en la escena, reengancha las referencias y crea las cámaras y la cinemática. Se puede repetir sin duplicar nada |
+| Materiales `M_Wall_Front`, `M_Corridor`, `M_Corridor_Light`, `M_Laptop_Screen` | — (`Art/Environment/MainMenuRoom/Materials`) | ➕ Paredes nuevas y pasillo (copia de `room_material` con el atlas `wall_front_*`), luz emisiva del fondo del pasillo (GI horneada) y pantalla del portátil |
+
+### Validación
+
+- Compila sin errores ni avisos nuevos. En Play (MainMenu sin Boot): la secuencia completa, la vuelta al menú, el salto con *Reducir animaciones* y que las piezas ocultas no se ven al cargar. La vista del menú es la de antes (comparada con una captura previa).
+- El montaje se ejecutó dos veces: la segunda no cambió ni la escena ni el prefab.
+- **Sin probar:** el flujo completo desde Boot (clic en el portátil → cinemática → `StartRun()` → Map), para no tocar la partida guardada, y la órbita con el ratón.
+
+### Pendiente
+
+- ⏳ **Volver a hornear la luz de MainMenu.** Decidir antes si se hornea con las paredes delanteras a la vista (*Mostrar todo*) o sin ellas, y poner *Global Illumination* de la Directional Light y de `M_Corridor_Light` como se quiera.
+- ⏳ La habitación quedó girada a 225° en Y (antes 222,25°): la Directional Light estaba alineada con el haz a 222,25°. Volver a usar *Alinear luz con el rayo* antes de hornear, o devolver el giro.
+- ⏳ El niño se queda a oscuras en el pasillo: hacen falta Light Probes (o una luz) para que la luz del fondo le llegue.
+- ⏳ Animaciones propias (abrir la puerta, andar): asignar el Animator Controller en `NewRunCinematic` y, si tiene animación de abrir, el nombre del trigger. Hoy usa el blend tree «Walking» de `Chibi.controller`.
+- ⏳ Afinar el encuadre de `CM_Door`, los puntos `Spawn`, `DoorPoint` y `Exit_*` y los tiempos.
+- ⏳ `Prefabs/Rooms/MainMenuRoom.prefab` y `MainMenuRoom.fbx` (los viejos) ya no se usan en ninguna escena. Siguen en el proyecto porque el montaje los necesita para rehacer el prefab nuevo.
+
+### Otros documentos afectados
+
+- `ARCHITECTURE.md`: arranque de una run y lista de herramientas.
 
 ---
 

@@ -1,14 +1,17 @@
 using UnityEngine;
 using Balatruc.Presentation.Hud;
+using Unity.Cinemachine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Balatruc.MainMenu
 {
-    // Va en la Main Camera. Con clic derecho + arrastrar gira la camara alrededor de la habitacion,
+    // Va en la CinemachineCamera del menu (CM_Menu): el CinemachineBrain de la Main Camera copia su posicion.
+    // Tambien funciona puesto directamente en una Camera sin Cinemachine.
+    // Con clic derecho + arrastrar gira la camara alrededor de la habitacion,
     // que en pantalla se ve como si la habitacion rotara (sin mover objetos estaticos).
     // Con la rueda del raton se aleja; la posicion inicial de la camara es el maximo acercamiento.
-    [RequireComponent(typeof(Camera))]
+    // La cinemática de «Nueva expedición» (NewRunCinematic) lo desactiva mientras dura.
     public class CameraOrbit : MonoBehaviour
     {
         [Tooltip("Arrastra aqui isometric_room_unity")]
@@ -33,6 +36,7 @@ namespace Balatruc.MainMenu
         private Vector3 startOffset;
         private Quaternion startRotation;
         private Camera cam;
+        private CinemachineCamera vcam;
         private float startOrthoSize;
         private float targetZoom;
         private float zoom;
@@ -48,11 +52,19 @@ namespace Balatruc.MainMenu
                 return;
             }
 
+            cam = GetComponent<Camera>();
+            vcam = GetComponent<CinemachineCamera>();
+            if (cam == null && vcam == null)
+            {
+                Debug.LogError("CameraOrbit: tiene que ir en una CinemachineCamera o en una Camera.", this);
+                enabled = false;
+                return;
+            }
+
             pivot = RoomCenter();
             startOffset = transform.position - pivot;
             startRotation = transform.rotation;
-            cam = GetComponent<Camera>();
-            startOrthoSize = cam.orthographicSize;
+            startOrthoSize = OrthographicSize;
         }
 
         void Update()
@@ -80,12 +92,25 @@ namespace Balatruc.MainMenu
 
             // En ortografica alejarse no cambia el tamano, asi que se agranda el Size en su lugar
             Vector3 offset = startOffset;
-            if (cam.orthographic) cam.orthographicSize = startOrthoSize + zoom;
+            if (IsOrthographic) OrthographicSize = startOrthoSize + zoom;
             else offset += startOffset.normalized * zoom;
 
             Quaternion orbit = Quaternion.Euler(0f, angle, 0f);
             transform.position = pivot + orbit * offset;
             transform.rotation = orbit * startRotation;
+        }
+
+        // Con Cinemachine la lente es la de la CinemachineCamera (el brain la aplica a la Main Camera).
+        private bool IsOrthographic => vcam != null ? vcam.Lens.Orthographic : cam.orthographic;
+
+        private float OrthographicSize
+        {
+            get => vcam != null ? vcam.Lens.OrthographicSize : cam.orthographicSize;
+            set
+            {
+                if (vcam != null) vcam.Lens.OrthographicSize = value;
+                else cam.orthographicSize = value;
+            }
         }
 
         private Vector3 RoomCenter()
