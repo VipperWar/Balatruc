@@ -57,6 +57,16 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 - ⏳ `OpenDoor_Unity` dura 5,4 s y a partir de 2,7 s cruza la puerta andando (0,55 m): solo se usan los primeros 2,4 s y se sale del estado al echar a andar.
 - ⏳ Afinar a ojo `BedSeatPoint`, `StandPoint`, `DoorPoint` y la curva de aparición de la pared.
 
+### Assets añadidos sin usar todavía
+
+| Archivo | Qué es | Estado |
+|---|---|---|
+| `Art/Environment/MainMenuRoom/MainMenu_Door.fbx` | Modelo de la puerta de la habitación por separado (LFS, 21 MB) | ➕ Importado. Ningún prefab ni escena lo usa: la puerta del menú sigue saliendo de `MainMenu_Room.fbx` |
+| `Prefabs/Characters/nino_unity_mixamo_anims.prefab` | Prefab del niño con las animaciones de Mixamo y el controller `Chibi` | ➕ Creado. Ningún prefab, escena ni script lo usa: el menú sigue cargando `Nino.prefab` (`MainMenuRoomSetup`) |
+| Materiales `M_Dream_*` (9) | Unity reescribe `_Color` con otra precisión decimal (p. ej. `0.9843137` → `0.98431367`) | 🔄 Sin cambio visible |
+
+Sin validación propia: no se ha abierto ninguna escena que los use.
+
 ### Otros documentos afectados
 
 - `ARCHITECTURE.md`: arranque de una run y lista de herramientas.
