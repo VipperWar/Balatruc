@@ -14,7 +14,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8820767120629371588, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 65
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -70,7 +70,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8061497654786543199, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 65
       objectReference: {fileID: 0}
     - target: {fileID: -7660331987022962120, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_CastShadows
@@ -90,7 +90,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7026031832561550265, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 65
       objectReference: {fileID: 0}
     - target: {fileID: -6346946132178068722, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -198,7 +198,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4447160659714624516, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 65
       objectReference: {fileID: 0}
     - target: {fileID: 5800352341366502253, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_CastShadows
@@ -222,11 +222,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7006046390200221479, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 65
       objectReference: {fileID: 0}
     - target: {fileID: 7052425003111717513, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 65
       objectReference: {fileID: 0}
     - target: {fileID: 7079170027789440364, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_IsActive
@@ -234,7 +234,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7079170027789440364, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 65
       objectReference: {fileID: 0}
     - target: {fileID: 7721150809169090326, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -533,16 +533,62 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bee5f352049e6f145bbaeab90f96a3ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.MainMenu.MainMenuRoomParts
-  doorSide:
+  doorWall:
   - {fileID: 4983079958349658448}
   - {fileID: 5813845044833150413}
   - {fileID: 2808954244118488706}
+  corridor:
   - {fileID: 6831862356392847403}
   - {fileID: 2417124347580181323}
   - {fileID: 2490315195093025024}
   cameraSide:
   - {fileID: 4163384439448263763}
   doorLeaf: {fileID: 6940418661994284512}
+  riseDuration: 0.75
+  riseCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 2.4
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.6
+      value: 1.07
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.82
+      value: 0.985
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  corridorDelay: 0.3
+  floorHeight: 0
 --- !u!1 &5813845044833150413 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -8061497654786543199, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}

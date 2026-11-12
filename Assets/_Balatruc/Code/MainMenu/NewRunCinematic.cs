@@ -5,18 +5,21 @@ using Balatruc.Run;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 
 namespace Balatruc.MainMenu
 {
     /// <summary>
-    /// Cinemática del menú al empezar una expedición NUEVA. La lanza MainMenuController y, al acabar, avisa para que
-    /// empiece la run:
-    ///   1. La cámara pasa de la CinemachineCamera del menú a la de la puerta (el blend lo pone el CinemachineBrain).
-    ///   2. Aparecen la pared de la puerta, la puerta y el pasillo.
-    ///   3. Aparece el niño, anda hasta la puerta, la hoja se abre sobre las bisagras y sale por el pasillo.
+    /// El niño del menú y la cinemática al empezar una expedición NUEVA. Desde que carga el menú, el niño está sentado
+    /// en la cama (BedSeatPoint). La cinemática la lanza MainMenuController y, al acabar, avisa para que empiece la run:
+    ///   1. La cámara pasa de la CinemachineCamera del menú a la de la puerta (el blend lo pone el CinemachineBrain) y,
+    ///      al ritmo de ese blend, el fondo de la cámara funde a negro. Mientras, el niño se levanta de la cama.
+    ///   2. La pared de la puerta crece desde el suelo y, un poco después, el pasillo (MainMenuRoomParts).
+    ///   3. El niño anda hasta la puerta, la abre (trigger del Animator; la hoja gira sobre las bisagras) y sale por
+    ///      el pasillo.
     /// Todo lo que se quiera afinar está en el Inspector: las dos cámaras, los puntos del recorrido (hijos de este
     /// objeto), los tiempos y el Animator Controller del personaje.
-    /// Con «Reducir animaciones» activado (Opciones > Accesibilidad) se salta entera.
+    /// Con «Reducir animaciones» activado (Opciones > Accesibilidad) se salta entera: el niño sigue sentado.
     /// </summary>
     public sealed class NewRunCinematic : MonoBehaviour
     {
@@ -30,24 +33,31 @@ namespace Balatruc.MainMenu
         [Tooltip("Órbita y zoom del menú. Se desactiva mientras dura la cinemática.")]
         [SerializeField] private CameraOrbit orbit;
 
+        [Header("Fondo")]
+        [Tooltip("Color al que funde el fondo de la Main Camera mientras la cámara va hacia la puerta. Sigue el progreso real del blend.")]
+        [SerializeField] private Color cinematicBackground = Color.black;
+
         [Header("Habitación")]
-        [Tooltip("Componente de la raíz del prefab MainMenu_Room: enseña la pared de la puerta y gira la hoja.")]
+        [Tooltip("Componente de la raíz del prefab MainMenu_Room: hace crecer la pared de la puerta y gira la hoja.")]
         [SerializeField] private MainMenuRoomParts room;
 
         [Header("Puerta")]
         [Tooltip("Grados que gira Door_Leaf en Y al abrirse. Las bisagras están en el lado del armario: +90 abre hacia dentro.")]
         [SerializeField] private float doorOpenAngle = 90f;
-        [SerializeField, Min(0.05f)] private float doorOpenDuration = 1.1f;
+        [SerializeField, Min(0.05f)] private float doorOpenDuration = 1.6f;
         [SerializeField] private AnimationCurve doorCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
         [Header("Personaje")]
-        [Tooltip("Prefab del niño (Nino). Se instancia como marioneta: se le quitan el movimiento por teclado y el CharacterController.")]
+        [Tooltip("Prefab del niño (Nino). Se instancia como marioneta: se le quitan el movimiento por teclado y el CharacterController, así que no tiene colliders.")]
         [SerializeField] private GameObject characterPrefab;
         [Tooltip("La habitación está hecha al doble de tamaño: 1 = tamaño del prefab.")]
         [SerializeField, Min(0.01f)] private float characterScale = 1.8f;
-        [Tooltip("Dónde aparece. El eje Z (flecha azul) es hacia dónde mira.")]
-        [SerializeField] private Transform spawnPoint;
-        [Tooltip("Dónde se para a abrir la puerta. Tiene que quedar fuera del arco que barre la hoja.")]
+        [Tooltip("Dónde está sentado en el menú (sobre el colchón). El eje Z (flecha azul) es hacia dónde mira. Súbelo o bájalo hasta que apoye en la cama.")]
+        [SerializeField] private Transform bedSeatPoint;
+        [Tooltip("Dónde queda de pie al levantarse, en el suelo junto a la cama. El eje Z es hacia dónde mira.")]
+        [FormerlySerializedAs("spawnPoint")]
+        [SerializeField] private Transform standPoint;
+        [Tooltip("Dónde se para a abrir la puerta, mirando hacia el eje Z del punto. Tiene que quedar fuera del arco que barre la hoja.")]
         [SerializeField] private Transform doorPoint;
         [Tooltip("Recorrido con la puerta ya abierta: cruza el hueco y se aleja por el pasillo. Al llegar al último punto acaba la cinemática.")]
         [SerializeField] private Transform[] exitPath = new Transform[0];
@@ -57,24 +67,32 @@ namespace Balatruc.MainMenu
         [SerializeField, Min(0f)] private float turnSpeed = 540f;
 
         [Header("Animación del personaje")]
-        [Tooltip("Vacío = el Animator Controller que trae el prefab (Chibi, con el blend tree «Walking»). Asigna aquí el definitivo.")]
+        [Tooltip("Animator Controller del menú (Nino_MainMenu): Sentado → Andar → Abrir puerta → Andar. Vacío = el que trae el prefab.")]
         [SerializeField] private RuntimeAnimatorController animatorController;
+        [Tooltip("Parámetro bool del Animator: true = sentado. Vacío = no se toca.")]
+        [SerializeField] private string seatedParameter = "Seated";
         [Tooltip("Parámetro float del Animator con la velocidad. Vacío = no se toca.")]
         [SerializeField] private string speedParameter = "Speed";
-        [Tooltip("Valor del parámetro mientras anda (en Chibi: 0 quieto, 0,5 andando, 1 corriendo).")]
+        [Tooltip("Valor del parámetro mientras anda (0 quieto, 0,5 andando, 1 corriendo).")]
         [SerializeField] private float walkingValue = 0.5f;
         [Tooltip("Trigger del Animator que se lanza al llegar a la puerta (animación de abrirla). Vacío = ninguno.")]
         [SerializeField] private string openDoorTrigger = "";
-        [Tooltip("Segundos entre ese trigger y que la hoja empiece a girar (lo que tarde la mano en llegar al tirador).")]
+        [Tooltip("Segundos entre ese trigger y que la hoja empiece a girar (lo que tarda la mano en llegar al tirador).")]
         [SerializeField, Min(0f)] private float openDoorLead;
 
+        [Header("Levantarse de la cama")]
+        [Tooltip("Segundos desde que empieza la cinemática hasta que se levanta (la cámara ya se está moviendo).")]
+        [SerializeField, Min(0f)] private float standUpDelay = 0.5f;
+        [Tooltip("Segundos que tarda en pasar de BedSeatPoint a StandPoint. No hay clip de levantarse: es una mezcla de Sentado a Idle.")]
+        [SerializeField, Min(0.05f)] private float standUpDuration = 0.9f;
+        [Tooltip("Altura del saltito al bajar de la cama (unidades).")]
+        [SerializeField, Min(0f)] private float standUpHop = 0.25f;
+
         [Header("Tiempos (segundos)")]
-        [Tooltip("De que llega la cámara a que aparece la pared de la puerta.")]
-        [SerializeField, Min(0f)] private float wallDelay = 0.2f;
-        [Tooltip("De que aparece la pared a que aparece el niño.")]
-        [SerializeField, Min(0f)] private float characterDelay = 0.5f;
-        [Tooltip("Lo que espera el niño quieto antes de echar a andar.")]
-        [SerializeField, Min(0f)] private float walkDelay = 0.4f;
+        [Tooltip("De que llega la cámara a que empieza a crecer la pared de la puerta.")]
+        [SerializeField, Min(0f)] private float wallDelay = 0.15f;
+        [Tooltip("De que termina de aparecer la pared (y el pasillo) a que el niño echa a andar.")]
+        [SerializeField, Min(0f)] private float walkDelay = 0.2f;
         [Tooltip("De que llega al final del pasillo a que empieza la expedición.")]
         [SerializeField, Min(0f)] private float endDelay = 0.3f;
 
@@ -88,13 +106,28 @@ namespace Balatruc.MainMenu
         private const float MaxBlendWait = 20f; // por si el brain no llega a terminar el blend
 
         private Coroutine routine;
+        private Coroutine standRoutine;
+        private bool standing;
         private GameObject actorHolder;
+        private Transform actor;
+        private Animator animator;
+        private int speedHash;
+        private int seatedHash;
         private int menuPriority;
         private int doorPriority;
         private bool prioritiesSaved;
         private bool inSequence;
+        private Camera backgroundCamera;
+        private Color menuBackground;
+        private bool backgroundSaved;
 
         public bool IsPlaying => routine != null;
+
+        private void Start()
+        {
+            SpawnActor();
+            SeatActor();
+        }
 
         /// <summary>
         /// Reproduce la cinemática y llama a onFinished al acabar. Con «Reducir animaciones», o si falta alguna
@@ -113,17 +146,20 @@ namespace Balatruc.MainMenu
         }
 
         /// <summary>
-        /// Deja el menú como al cargarlo: cámara del menú, paredes ocultas, puerta cerrada y sin personaje.
-        /// Solo hace falta si después de la cinemática no se cambia de escena (MainMenu abierto sin Boot).
+        /// Deja el menú como al cargarlo: cámara del menú, fondo azul, paredes ocultas, puerta cerrada y el niño
+        /// sentado en la cama. Solo hace falta si después de la cinemática no se cambia de escena (MainMenu sin Boot).
         /// </summary>
         public void ResetToMenu()
         {
             if (routine != null) StopCoroutine(routine);
+            if (standRoutine != null) StopCoroutine(standRoutine);
             routine = null;
+            standRoutine = null;
             EndSequence();
 
-            if (actorHolder != null) Destroy(actorHolder);
-            actorHolder = null;
+            if (actor == null) SpawnActor();
+            SeatActor();
+            RestoreBackground();
 
             if (room != null)
             {
@@ -143,6 +179,7 @@ namespace Balatruc.MainMenu
         {
             // La escena se descarga (o se desactiva el objeto) a media cinemática: no dejar la secuencia abierta.
             routine = null;
+            standRoutine = null;
             EndSequence();
         }
 
@@ -160,29 +197,35 @@ namespace Balatruc.MainMenu
             if (orbit != null) orbit.enabled = false;
             onStarted.Invoke();
 
-            // 1. La cámara va a la vista de la puerta: gana la CinemachineCamera con más prioridad.
+            // 1. La cámara va a la vista de la puerta (gana la CinemachineCamera con más prioridad) y el fondo funde
+            //    a negro con ella. El niño se levanta mientras tanto.
             menuPriority = menuCamera != null ? menuCamera.Priority.Value : 0;
             doorPriority = doorCamera.Priority.Value;
             prioritiesSaved = true;
             doorCamera.Priority = menuPriority + 1;
-            yield return WaitForBlend();
+            standing = actor == null;
+            if (actor != null) standRoutine = StartCoroutine(StandUp());
+            yield return BlendToDoor();
 
-            // 2. Aparece la pared con la puerta (y el pasillo que se ve al abrirla).
+            // 2. La pared con la puerta crece desde el suelo y, detrás, el pasillo que se ve al abrirla.
             yield return Wait(wallDelay);
-            room.SetDoorAngle(0f);
-            room.SetDoorSideVisible(true);
+            yield return room.RiseDoorSide();
 
-            // 3. El niño aparece dentro de la habitación y va hasta la puerta.
-            yield return Wait(characterDelay);
-            Transform actor = SpawnActor(out Animator animator, out int speedHash);
+            // 3. El niño va hasta la puerta y la abre.
+            while (!standing) yield return null;
             if (actor != null)
             {
-                yield return Wait(walkDelay);
-                if (doorPoint != null) yield return WalkTo(actor, animator, speedHash, doorPoint.position);
-                yield return Idle(animator, speedHash, 0f);
+                yield return Idle(walkDelay);
+                if (doorPoint != null)
+                {
+                    yield return WalkTo(doorPoint.position);
+                    yield return TurnTo(doorPoint.eulerAngles.y);
+                }
+                // Parado del todo antes del trigger: el Animator sale de «abrir puerta» en cuanto vuelve a andar.
+                if (speedHash != 0) animator.SetFloat(speedHash, 0f);
                 if (animator != null && HasParameter(animator, openDoorTrigger, AnimatorControllerParameterType.Trigger))
                     animator.SetTrigger(openDoorTrigger);
-                yield return Idle(animator, speedHash, openDoorLead);
+                yield return Idle(openDoorLead);
             }
 
             // 4. La hoja gira sobre las bisagras.
@@ -190,7 +233,7 @@ namespace Balatruc.MainMenu
             for (float t = 0f; t < doorOpenDuration; t += Time.deltaTime)
             {
                 room.SetDoorAngle(doorOpenAngle * doorCurve.Evaluate(t / doorOpenDuration));
-                if (animator != null && speedHash != 0) animator.SetFloat(speedHash, 0f, AnimatorDamping, Time.deltaTime);
+                SetSpeed(0f);
                 yield return null;
             }
             room.SetDoorAngle(doorOpenAngle);
@@ -199,9 +242,9 @@ namespace Balatruc.MainMenu
             if (actor != null && exitPath != null)
             {
                 foreach (Transform point in exitPath)
-                    if (point != null) yield return WalkTo(actor, animator, speedHash, point.position);
+                    if (point != null) yield return WalkTo(point.position);
             }
-            yield return Idle(animator, speedHash, endDelay);
+            yield return Idle(endDelay);
 
             routine = null;
             EndSequence();
@@ -209,19 +252,52 @@ namespace Balatruc.MainMenu
             finished?.Invoke();
         }
 
-        // Espera a que la cámara llegue a la vista de la puerta. El brain tarda algún fotograma en cambiar de cámara:
-        // primero se espera a que la de la puerta sea la activa y después a que termine el blend.
-        private IEnumerator WaitForBlend()
+        // ------------------------------------------------------------------ Cámara y fondo
+
+        // Espera a que la cámara llegue a la vista de la puerta y, mientras, lleva el fondo de azul a negro según el
+        // peso del blend. El brain tarda algún fotograma en cambiar de cámara: primero se espera a que la de la
+        // puerta sea la activa y después a que termine el blend.
+        private IEnumerator BlendToDoor()
         {
             CinemachineBrain activeBrain = brain;
             if (activeBrain == null && CinemachineBrain.ActiveBrainCount > 0) activeBrain = CinemachineBrain.GetActiveBrain(0);
+            SaveBackground(activeBrain);
             yield return null;
-            if (activeBrain == null) yield break;
 
-            for (float waited = 0f; waited < MaxSwitchWait && activeBrain != null && !ReferenceEquals(activeBrain.ActiveVirtualCamera, doorCamera); waited += Time.unscaledDeltaTime)
-                yield return null;
-            for (float waited = 0f; waited < MaxBlendWait && activeBrain != null && activeBrain.IsBlending; waited += Time.unscaledDeltaTime)
-                yield return null;
+            if (activeBrain != null)
+            {
+                for (float waited = 0f; waited < MaxSwitchWait && activeBrain != null && !ReferenceEquals(activeBrain.ActiveVirtualCamera, doorCamera); waited += Time.unscaledDeltaTime)
+                    yield return null;
+                for (float waited = 0f; waited < MaxBlendWait && activeBrain != null && activeBrain.IsBlending; waited += Time.unscaledDeltaTime)
+                {
+                    CinemachineBlend blend = activeBrain.ActiveBlend;
+                    if (blend != null && ReferenceEquals(blend.CamB, doorCamera)) SetBackground(blend.BlendWeight);
+                    yield return null;
+                }
+            }
+            SetBackground(1f);
+        }
+
+        private void SaveBackground(CinemachineBrain activeBrain)
+        {
+            if (backgroundSaved) return;
+            backgroundCamera = activeBrain != null ? activeBrain.OutputCamera : null;
+            if (backgroundCamera == null) backgroundCamera = Camera.main;
+            if (backgroundCamera == null) return;
+            menuBackground = backgroundCamera.backgroundColor;
+            backgroundSaved = true;
+        }
+
+        private void SetBackground(float weight)
+        {
+            if (backgroundSaved && backgroundCamera != null)
+                backgroundCamera.backgroundColor = Color.Lerp(menuBackground, cinematicBackground, Mathf.Clamp01(weight));
+        }
+
+        private void RestoreBackground()
+        {
+            if (backgroundSaved && backgroundCamera != null) backgroundCamera.backgroundColor = menuBackground;
+            backgroundSaved = false;
         }
 
         private static IEnumerator Wait(float seconds)
@@ -233,28 +309,29 @@ namespace Balatruc.MainMenu
 
         /// <summary>
         /// Instancia el prefab bajo un objeto inactivo para quitarle, antes de que despierten, los scripts de juego de
-        /// la raíz (ChibiController, PlayerInteractor) y el CharacterController: aquí lo mueve la cinemática.
+        /// la raíz (ChibiController, PlayerInteractor) y el CharacterController: aquí lo mueve la cinemática y no
+        /// tiene que estorbar al RoomRaycaster. Cuelga de este objeto, no de la habitación, para no cambiar el centro
+        /// de la órbita.
         /// </summary>
-        private Transform SpawnActor(out Animator animator, out int speedHash)
+        private void SpawnActor()
         {
+            actor = null;
             animator = null;
-            speedHash = 0;
-            if (characterPrefab == null) return null;
+            speedHash = seatedHash = 0;
+            if (characterPrefab == null) return;
 
             actorHolder = new GameObject("NewRunCinematic_Actor");
             actorHolder.SetActive(false);
             actorHolder.transform.SetParent(transform, false);
 
-            GameObject actor = Instantiate(characterPrefab, actorHolder.transform);
-            actor.name = characterPrefab.name;
-            foreach (var behaviour in actor.GetComponents<MonoBehaviour>()) DestroyImmediate(behaviour);
-            foreach (var body in actor.GetComponents<Collider>()) DestroyImmediate(body);
+            GameObject instance = Instantiate(characterPrefab, actorHolder.transform);
+            instance.name = characterPrefab.name;
+            foreach (var behaviour in instance.GetComponents<MonoBehaviour>()) DestroyImmediate(behaviour);
+            foreach (var body in instance.GetComponentsInChildren<Collider>(true)) DestroyImmediate(body);
+            instance.transform.localScale = characterPrefab.transform.localScale * characterScale;
+            actor = instance.transform;
 
-            Transform start = spawnPoint != null ? spawnPoint : transform;
-            actor.transform.SetPositionAndRotation(start.position, Quaternion.Euler(0f, start.eulerAngles.y, 0f));
-            actor.transform.localScale = characterPrefab.transform.localScale * characterScale;
-
-            animator = actor.GetComponentInChildren<Animator>(true);
+            animator = instance.GetComponentInChildren<Animator>(true);
             if (animator != null)
             {
                 if (animatorController != null) animator.runtimeAnimatorController = animatorController;
@@ -262,16 +339,57 @@ namespace Balatruc.MainMenu
             }
 
             actorHolder.SetActive(true);
-            if (animator != null && HasParameter(animator, speedParameter, AnimatorControllerParameterType.Float))
+            if (animator != null)
             {
-                speedHash = Animator.StringToHash(speedParameter);
-                animator.SetFloat(speedHash, 0f);
+                if (HasParameter(animator, speedParameter, AnimatorControllerParameterType.Float)) speedHash = Animator.StringToHash(speedParameter);
+                if (HasParameter(animator, seatedParameter, AnimatorControllerParameterType.Bool)) seatedHash = Animator.StringToHash(seatedParameter);
             }
-            return actor.transform;
+        }
+
+        // Sentado en la cama, como al cargar el menú.
+        private void SeatActor()
+        {
+            standing = false;
+            if (actor == null) return;
+
+            Transform seat = bedSeatPoint != null ? bedSeatPoint : transform;
+            actor.SetPositionAndRotation(seat.position, Quaternion.Euler(0f, seat.eulerAngles.y, 0f));
+            if (animator == null) return;
+
+            animator.Rebind(); // vuelve al estado inicial del controller (Sentado)
+            if (speedHash != 0) animator.SetFloat(speedHash, 0f);
+            if (seatedHash != 0) animator.SetBool(seatedHash, true);
+            animator.Update(0f);
+        }
+
+        // De la cama al suelo: el Animator mezcla de Sentado a Idle mientras el niño se desliza de BedSeatPoint a
+        // StandPoint con un saltito.
+        private IEnumerator StandUp()
+        {
+            yield return Wait(standUpDelay);
+            if (actor == null) { standing = true; yield break; }
+
+            if (seatedHash != 0) animator.SetBool(seatedHash, false);
+            Vector3 from = actor.position;
+            Quaternion fromRotation = actor.rotation;
+            Vector3 to = standPoint != null ? standPoint.position : from;
+            Quaternion toRotation = standPoint != null ? Quaternion.Euler(0f, standPoint.eulerAngles.y, 0f) : fromRotation;
+
+            for (float t = 0f; t < standUpDuration && actor != null; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / standUpDuration);
+                Vector3 position = Vector3.Lerp(from, to, k);
+                position.y += Mathf.Sin(k * Mathf.PI) * standUpHop;
+                actor.SetPositionAndRotation(position, Quaternion.Slerp(fromRotation, toRotation, k));
+                yield return null;
+            }
+            if (actor != null) actor.SetPositionAndRotation(to, toRotation);
+            standing = true;
+            standRoutine = null;
         }
 
         // Anda en línea recta por el suelo hasta el punto, girándose hacia él.
-        private IEnumerator WalkTo(Transform actor, Animator animator, int speedHash, Vector3 target)
+        private IEnumerator WalkTo(Vector3 target)
         {
             while (actor != null)
             {
@@ -288,20 +406,38 @@ namespace Balatruc.MainMenu
                 actor.position = position;
                 actor.rotation = Quaternion.RotateTowards(actor.rotation, Quaternion.LookRotation(direction, Vector3.up), turnSpeed * Time.deltaTime);
 
-                if (animator != null && speedHash != 0) animator.SetFloat(speedHash, walkingValue, AnimatorDamping, Time.deltaTime);
+                SetSpeed(walkingValue);
                 yield return null;
             }
         }
 
-        // Quieto durante unos segundos, bajando la velocidad del Animator con suavidad.
-        private static IEnumerator Idle(Animator animator, int speedHash, float seconds)
+        // Se queda en el sitio y gira hasta mirar hacia donde se le pide.
+        private IEnumerator TurnTo(float yaw)
         {
-            if (animator != null && speedHash != 0) animator.SetFloat(speedHash, 0f, AnimatorDamping, Time.deltaTime);
+            Quaternion target = Quaternion.Euler(0f, yaw, 0f);
+            while (actor != null && Quaternion.Angle(actor.rotation, target) > 0.5f)
+            {
+                actor.rotation = Quaternion.RotateTowards(actor.rotation, target, turnSpeed * Time.deltaTime);
+                SetSpeed(0f);
+                yield return null;
+            }
+            if (actor != null) actor.rotation = target;
+        }
+
+        // Quieto durante unos segundos, bajando la velocidad del Animator con suavidad.
+        private IEnumerator Idle(float seconds)
+        {
+            SetSpeed(0f);
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 yield return null;
-                if (animator != null && speedHash != 0) animator.SetFloat(speedHash, 0f, AnimatorDamping, Time.deltaTime);
+                SetSpeed(0f);
             }
+        }
+
+        private void SetSpeed(float value)
+        {
+            if (animator != null && speedHash != 0) animator.SetFloat(speedHash, value, AnimatorDamping, Time.deltaTime);
         }
 
         private static bool HasParameter(Animator animator, string parameter, AnimatorControllerParameterType type)
@@ -334,7 +470,8 @@ namespace Balatruc.MainMenu
         {
             Gizmos.color = new Color(1f, 0.75f, 0.2f);
             Vector3? previous = null;
-            DrawPoint(spawnPoint, ref previous);
+            DrawPoint(bedSeatPoint, ref previous);
+            DrawPoint(standPoint, ref previous);
             DrawPoint(doorPoint, ref previous);
             if (exitPath != null)
                 foreach (Transform point in exitPath) DrawPoint(point, ref previous);
@@ -344,6 +481,7 @@ namespace Balatruc.MainMenu
         {
             if (point == null) return;
             Gizmos.DrawWireSphere(point.position, 0.15f);
+            Gizmos.DrawRay(point.position, point.forward * 0.4f);
             if (previous.HasValue) Gizmos.DrawLine(previous.Value, point.position);
             previous = point.position;
         }

@@ -1,12 +1,65 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 11/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 12/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 **Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Steven Silva · jueves 12 de noviembre de 2026
+
+**Cinemática de «Nueva expedición»: el niño ya está sentado en la cama, la pared crece desde el suelo y el fondo funde a negro**
+
+> Todo en `feature/steven`. Montado con *Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu* y probado en Play abriendo MainMenu sin Boot. **La luz de MainMenu sigue sin hornear** y falta probar el arranque completo desde Boot.
+
+### 8. Personajes
+
+- 🔄 **El niño está en el menú desde que carga**, sentado en la cama (`BedSeatPoint`, clip `Sitting_Unity` en bucle). No tiene colliders ni cuelga de la habitación: no tapa los clics del portátil ni cambia el centro de la órbita.
+- ➕ Animaciones propias (`nino_unity_mixamo_anims.fbx`) con el controller `Nino_MainMenu`: Sentado → Idle/Andar → Abrir puerta → Andar. **No hay clip de levantarse:** es una mezcla de 0,6 s de Sentado a Idle mientras baja de la cama con un saltito.
+- ⏳ La mano del niño llega a unos 0,6 u de altura y el tirador está a 2 u: la apertura va sincronizada en tiempo, pero la mano no toca el tirador.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el menú |
+|---|---|
+| Pared de la puerta y pasillo | 🔄 Ya no aparecen de golpe: la pared, con el marco y la hoja, **crece desde el suelo** (0,75 s, con un pequeño rebote) y el pasillo la sigue 0,3 s después. Se escalan en Y con el pivote en el suelo, así que nada asoma por debajo |
+| Cielo de las ventanas | ➕ Un plano azul sin iluminación detrás de cada ventana (`WindowSky`), del color del fondo. Solo tiene una cara y va pegado a la pared por fuera: no se ve desde la órbita del menú (±60° y zoom al máximo) |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- 🔄 Secuencia (unos 10 s): la cámara va hacia la puerta (2,2 s) mientras **el fondo funde de azul a negro al ritmo del blend** y el niño se levanta → crecen la pared y el pasillo → el niño anda hasta la puerta, la abre (la hoja empieza a girar 0,8 s después del trigger) y sale por el pasillo → empieza la run.
+- ✅ Con *Reducir animaciones* se salta entera: el niño sigue sentado y se pasa a la partida. Sin Boot, al acabar se vuelve al menú con el fondo azul y el niño otra vez sentado.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `NewRunCinematic` | Game (`MainMenu/`) | 🔄 Crea al niño al cargar y lo sienta en `BedSeatPoint`; `StandUp`, fundido del fondo con `CinemachineBrain.ActiveBlend.BlendWeight`, giro hacia `DoorPoint` antes del trigger y `ResetToMenu` que lo vuelve a sentar y devuelve el fondo. Campos nuevos: `bedSeatPoint`, `standPoint` (antes `spawnPoint`), `seatedParameter`, tiempos de levantarse y `cinematicBackground` |
+| `MainMenuRoomParts` | Game (`MainMenu/`) | 🔄 Grupos `doorWall` y `corridor` (antes `doorSide`) y `RiseDoorSide()`, con duración, curva y retraso del pasillo en el Inspector |
+| `MainMenuRoomSetup` | Editor | 🔄 Además: import de los clips (bucle en `Sitting_Unity`, `Idle` y `Walk`; rotación y altura dentro de la pose), controller `Nino_MainMenu`, `BedSeatPoint`, `WindowSky`, `LightProbes_Room` y puesta al día del prefab |
+| Prefab `MainMenu_Room` | — | 🔄 `Wall_Front_R`, `Door_Frame` (y sus bisagras) y `Corridor_*` **dejan de ser Batching Static** para poder escalarse. Siguen con Contribute GI |
+
+### Validación
+
+- Compila sin errores. En Play (MainMenu sin Boot): niño sentado al cargar, secuencia completa, vuelta al menú, salto con *Reducir animaciones* y consola sin errores. Capturas desde ±60° de órbita con zoom 0 y 5 para comprobar el cielo de las ventanas.
+- **Sin probar:** el flujo desde Boot hasta `StartRun()` y la órbita con el ratón.
+
+### Pendiente
+
+- ⏳ **Hornear la luz de MainMenu.** `LightProbes_Room` (45 sondas en habitación y pasillo) no hace nada hasta entonces; hoy al niño lo ilumina la luz directa y la ambiental, y en el pasillo se queda oscuro.
+- ⏳ Clip de levantarse («stand up») si la mezcla desde Sentado no convence.
+- ⏳ `OpenDoor_Unity` dura 5,4 s y a partir de 2,7 s cruza la puerta andando (0,55 m): solo se usan los primeros 2,4 s y se sale del estado al echar a andar.
+- ⏳ Afinar a ojo `BedSeatPoint`, `StandPoint`, `DoorPoint` y la curva de aparición de la pared.
+
+### Otros documentos afectados
+
+- `ARCHITECTURE.md`: arranque de una run y lista de herramientas.
 
 ---
 

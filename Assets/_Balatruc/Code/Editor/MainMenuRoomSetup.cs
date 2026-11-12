@@ -4,6 +4,7 @@ using System.Text;
 using Balatruc.MainMenu;
 using Unity.Cinemachine;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -21,7 +22,11 @@ namespace Balatruc.EditorTools
     ///   3. En la escena MainMenu sustituye la habitación vieja por la nueva en el mismo sitio y reengancha todo lo
     ///      que apuntaba a la vieja (RoomRaycaster, CameraOrbit, la luz, los On Click).
     ///   4. Pone el CinemachineBrain en la Main Camera, crea CM_Menu (con la órbita) y CM_Door, y el objeto
-    ///      NewRunCinematic con los puntos del recorrido del niño.
+    ///      NewRunCinematic con los puntos del niño (BedSeatPoint, StandPoint, DoorPoint, Exit_*).
+    ///   5. Ajusta el import de las animaciones del niño (bucles y Bake Into Pose), crea el Animator Controller
+    ///      Nino_MainMenu y lo asigna a la cinemática.
+    ///   6. Pone un plano azul sin iluminación detrás de cada ventana (WindowSky), para que se siga viendo de día
+    ///      cuando el fondo de la cámara funde a negro, y un Light Probe Group para el niño (cuenta al hornear).
     /// Se puede repetir: no duplica nada ni pisa lo que ya esté colocado a mano (cámaras, puntos, materiales).
     /// No hornea la luz: después de cambiar la habitación hay que volver a hornearla.
     /// </summary>
@@ -37,14 +42,34 @@ namespace Balatruc.EditorTools
         private const string CharacterPath = "Assets/_Balatruc/Prefabs/Characters/Nino.prefab";
         private const string ScenePath = "Assets/_Balatruc/Scenes/MainMenu.unity";
 
+        private const string CharacterDir = "Assets/_Balatruc/Art/Characters/Nino";
+        private const string AnimationsPath = CharacterDir + "/nino_unity_mixamo_anims.fbx";
+        private const string ControllerPath = CharacterDir + "/Nino_MainMenu.controller";
+        private const string WindowSkyName = "WindowSky";
+        private const string LightProbesName = "LightProbes_Room";
+
+        // Lo que la cinemática espera del Animator Controller.
+        private const string SeatedParameter = "Seated";
+        private const string SpeedParameter = "Speed";
+        private const string OpenDoorTrigger = "OpenDoor";
+        // En OpenDoor_Unity la mano llega al tirador hacia los 0,8 s y termina de tirar hacia los 2,4 s.
+        private const float OpenDoorLead = 0.8f;
+        private const float DoorOpenDuration = 1.6f;
+
         private const string MenuCameraName = "CM_Menu";
         private const string DoorCameraName = "CM_Door";
         private const string CinematicName = "NewRunCinematic";
 
         // Objetos del FBX nuevo que el menú no enseña. La hoja y lo que cuelga de ella se mueven: no son estáticos.
-        private static readonly string[] DoorSide =
-            { "Wall_Front_R", "Door_Frame", "Door_Leaf", "Corridor_Shell", "Corridor_Ceiling", "Corridor_EndLight" };
+        private static readonly string[] DoorWall = { "Wall_Front_R", "Door_Frame", "Door_Leaf" };
+        private static readonly string[] Corridor = { "Corridor_Shell", "Corridor_Ceiling", "Corridor_EndLight" };
+        private static readonly string[] DoorSide = DoorWall.Concat(Corridor).ToArray();
         private static readonly string[] CameraSide = { "Wall_Front_L" };
+        // Piezas que crecen desde el suelo en la cinemática: siguen contando para la luz horneada (Contribute GI),
+        // pero no pueden ser Batching Static, porque una malla combinada no se puede escalar.
+        private static readonly string[] Growing =
+            { "Wall_Front_R", "Door_Frame", "Door_Hinge_Frame_01", "Door_Hinge_Frame_02", "Corridor_Shell", "Corridor_Ceiling", "Corridor_EndLight" };
+        private const StaticEditorFlags GrowingFlags = StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic;
         private static readonly string[] Moving = { "Door_Leaf", "Door_Handle", "Door_Hinge_Leaf_01", "Door_Hinge_Leaf_02" };
         // El pasillo solo tiene caras interiores: sin sombras a dos caras, el sol lo atravesaría.
         private static readonly string[] TwoSidedShadows = { "Corridor_Shell", "Corridor_Ceiling" };
@@ -57,11 +82,29 @@ namespace Balatruc.EditorTools
         private static readonly Vector3 DoorCameraPosition = new Vector3(0.45f, 3.3f, 8.6f);
         private static readonly Vector3 DoorCameraEuler = new Vector3(3f, 180f, 0f);
 
-        // Recorrido del niño en el espacio de la habitación (suelo en y = 0). La puerta está en x = −3, entre z = 0,05
-        // y 1,75, con las bisagras en z = 0,05: DoorPoint queda fuera del arco de la hoja (radio 1,7).
-        private static readonly Vector3 SpawnPosition = new Vector3(0.3f, 0f, 1.2f);
-        private static readonly Vector3 DoorPointPosition = new Vector3(-1.3f, 0f, 1.5f);
+        // Puntos del niño en el espacio de la habitación (suelo en y = 0). La puerta está en x = −3, entre z = 0,05
+        // y 1,75, con las bisagras en z = 0,05 y el tirador en z = 1,65: DoorPoint queda delante del tirador y fuera
+        // del arco de la hoja (radio 1,7 más la cabeza del niño).
+        // BedSeatPoint: sobre la manta (y = 1,33), bajado lo que mide el niño sentado desde su raíz hasta el culo.
+        private static readonly Vector3 BedSeatPosition = new Vector3(1.55f, 1.12f, 0.45f);
+        private static readonly Vector3 BedSeatEuler = new Vector3(0f, 295f, 0f);
+        private static readonly Vector3 StandPosition = new Vector3(0.3f, 0f, 1.2f);
+        private static readonly Vector3 OldDoorPointPosition = new Vector3(-1.3f, 0f, 1.5f);
+        private static readonly Vector3 DoorPointPosition = new Vector3(-2.1f, 0f, 2.3f);
+        private static readonly Vector3 DoorHandlePosition = new Vector3(-3f, 0f, 1.65f);
         private static readonly Vector3[] ExitPositions = { new Vector3(-2.5f, 0f, 0.9f), new Vector3(-8.6f, 0f, 0.9f) };
+
+        // Planos de cielo detrás de las ventanas, en el espacio de la habitación: centro, giro en Y y tamaño.
+        // Miran hacia dentro, solo tienen una cara y van pegados a la cara exterior de la pared: desde la órbita del
+        // menú (±60° y zoom al máximo) no asoman por ningún lado.
+        private static readonly (string name, Vector3 center, float yaw, Vector2 size)[] SkyQuads =
+        {
+            ("Sky_WindowBig", new Vector3(3.62f, 3.5f, 0.85f), 90f, new Vector2(3.5f, 3.4f)),
+            ("Sky_WindowSmall", new Vector3(1f, 3.5f, -3.62f), 180f, new Vector2(1.9f, 3.4f)),
+        };
+
+        // Sondas de luz para el niño (habitación y pasillo), en el espacio de la habitación.
+        private static readonly float[] ProbeHeights = { 0.4f, 2.4f, 4.4f };
 
         [MenuItem("Balatruc/Menú/Montar habitación nueva y cinemática en MainMenu")]
         public static void RunFromMenu()
@@ -93,13 +136,16 @@ namespace Balatruc.EditorTools
             ConfigureModel(log);
             GameObject prefab = CreateOrLoadPrefab(rebuildPrefab, log);
             if (prefab == null) return log.ToString();
+            UpdatePrefab(log);
+            ConfigureAnimations(log);
+            AnimatorController animator = CreateOrLoadController(log);
 
             var scene = SceneManager.GetSceneByPath(ScenePath);
             bool openedHere = !scene.isLoaded;
             if (openedHere) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
             try
             {
-                if (SetUpScene(scene, prefab, log))
+                if (SetUpScene(scene, prefab, animator, log))
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
@@ -271,12 +317,8 @@ namespace Balatruc.EditorTools
                 foreach (string name in TwoSidedShadows) SetShadows(root.transform, name, ShadowCastingMode.TwoSided);
                 SetShadows(root.transform, "Corridor_EndLight", ShadowCastingMode.Off);
 
-                var parts = root.AddComponent<MainMenuRoomParts>();
-                var so = new SerializedObject(parts);
-                Fill(so.FindProperty("doorSide"), DoorSide.Select(n => Find(root.transform, n)));
-                Fill(so.FindProperty("cameraSide"), CameraSide.Select(n => Find(root.transform, n)));
-                so.FindProperty("doorLeaf").objectReferenceValue = Find(root.transform, "Door_Leaf")?.transform;
-                so.ApplyModifiedPropertiesWithoutUndo();
+                root.AddComponent<MainMenuRoomParts>();
+                ConfigureParts(root);
                 foreach (string name in DoorSide.Concat(CameraSide)) Find(root.transform, name)?.SetActive(false);
 
                 var saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath, out bool ok);
@@ -288,6 +330,53 @@ namespace Balatruc.EditorTools
             {
                 EditorSceneManager.ClosePreviewScene(preview);
             }
+        }
+
+        /// <summary>
+        /// Pone al día un prefab que ya existía: los grupos de MainMenuRoomParts (pared de la puerta y pasillo por
+        /// separado) y los flags de las piezas que crecen. Solo guarda el prefab si cambia algo.
+        /// </summary>
+        private static void UpdatePrefab(StringBuilder log)
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            try
+            {
+                if (root.GetComponent<MainMenuRoomParts>() == null) root.AddComponent<MainMenuRoomParts>();
+                if (!ConfigureParts(root)) return;
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+                log.AppendLine("Prefab: pared de la puerta y pasillo en grupos separados, y sin Batching Static en las piezas que crecen " +
+                               "(siguen con Contribute GI). No cambia nada del horneado, pero la luz sigue pendiente de hornear.");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        /// <summary>Rellena MainMenuRoomParts y quita Batching Static a las piezas que crecen. true si cambió algo.</summary>
+        private static bool ConfigureParts(GameObject root)
+        {
+            bool changed = false;
+            var so = new SerializedObject(root.GetComponent<MainMenuRoomParts>());
+            changed |= Fill(so.FindProperty("doorWall"), DoorWall.Select(n => Find(root.transform, n)));
+            changed |= Fill(so.FindProperty("corridor"), Corridor.Select(n => Find(root.transform, n)));
+            changed |= Fill(so.FindProperty("cameraSide"), CameraSide.Select(n => Find(root.transform, n)));
+            Transform leaf = Find(root.transform, "Door_Leaf")?.transform;
+            if (so.FindProperty("doorLeaf").objectReferenceValue != leaf)
+            {
+                so.FindProperty("doorLeaf").objectReferenceValue = leaf;
+                changed = true;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            foreach (string name in Growing)
+            {
+                GameObject go = Find(root.transform, name);
+                if (go == null || GameObjectUtility.GetStaticEditorFlags(go) == GrowingFlags) continue;
+                GameObjectUtility.SetStaticEditorFlags(go, GrowingFlags);
+                changed = true;
+            }
+            return changed;
         }
 
         private static Transform FindOld(Transform oldRoot, string newName)
@@ -342,16 +431,132 @@ namespace Balatruc.EditorTools
         private static GameObject Find(Transform root, string name) =>
             root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name)?.gameObject;
 
-        private static void Fill(SerializedProperty array, IEnumerable<GameObject> objects)
+        // Deja el array con esos objetos. true si no los tenía ya.
+        private static bool Fill(SerializedProperty array, IEnumerable<GameObject> objects)
         {
             var list = objects.Where(o => o != null).ToList();
+            bool same = array.arraySize == list.Count;
+            for (int i = 0; same && i < list.Count; i++) same = array.GetArrayElementAtIndex(i).objectReferenceValue == list[i];
+            if (same) return false;
+
             array.arraySize = list.Count;
             for (int i = 0; i < list.Count; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = list[i];
+            return true;
+        }
+
+        // ------------------------------------------------------------------ Animaciones del niño
+
+        /// <summary>
+        /// Import de nino_unity_mixamo_anims.fbx. El movimiento lo pone la cinemática (applyRootMotion = false), así
+        /// que los clips llevan la rotación y la altura dentro de la pose (Bake Into Pose, Original) para no girar,
+        /// flotar ni hundirse. Sentado, Idle y Walk van en bucle y también fijan XZ. OpenDoor_Unity no fija XZ: el
+        /// clip acaba cruzando la puerta (medio metro) y ese avance se descarta.
+        /// </summary>
+        private static void ConfigureAnimations(StringBuilder log)
+        {
+            if (!(AssetImporter.GetAtPath(AnimationsPath) is ModelImporter importer))
+            {
+                log.AppendLine($"⚠ No encuentro {AnimationsPath}: el niño usará el Animator Controller de su prefab.");
+                return;
+            }
+
+            ModelImporterClipAnimation[] clips = importer.clipAnimations.Length > 0 ? importer.clipAnimations : importer.defaultClipAnimations;
+            var changedClips = new List<string>();
+            foreach (ModelImporterClipAnimation clip in clips)
+            {
+                bool loop = clip.name == "Sitting_Unity" || clip.name == "Idle" || clip.name == "Walk";
+                bool openDoor = clip.name == "OpenDoor_Unity";
+                if (!loop && !openDoor) continue; // Run no se usa en el menú: se deja como está
+
+                bool before = clip.loopTime && clip.loopPose && clip.lockRootRotation && clip.keepOriginalOrientation &&
+                              clip.lockRootHeightY && clip.keepOriginalPositionY && clip.lockRootPositionXZ && clip.keepOriginalPositionXZ;
+                bool beforeOpen = !clip.loopTime && clip.lockRootRotation && clip.keepOriginalOrientation &&
+                                  clip.lockRootHeightY && clip.keepOriginalPositionY && !clip.lockRootPositionXZ;
+                if (loop ? before : beforeOpen) continue;
+
+                clip.loopTime = loop;
+                clip.loopPose = loop;
+                clip.lockRootRotation = true;
+                clip.keepOriginalOrientation = true;
+                clip.lockRootHeightY = true;
+                clip.keepOriginalPositionY = true;
+                clip.lockRootPositionXZ = loop;
+                clip.keepOriginalPositionXZ = loop;
+                changedClips.Add(clip.name);
+            }
+
+            if (changedClips.Count == 0) { log.AppendLine("Animaciones: el import ya estaba bien."); return; }
+            importer.clipAnimations = clips;
+            importer.SaveAndReimport();
+            log.AppendLine($"Animaciones: bucle y Bake Into Pose ajustados en {string.Join(", ", changedClips)}.");
+        }
+
+        /// <summary>
+        /// Animator Controller del niño en el menú: Sitting (inicial) → Locomotion (blend tree Idle / Walk / Run con
+        /// Speed) → OpenDoor → Locomotion. Si ya existe no se toca.
+        /// </summary>
+        private static AnimatorController CreateOrLoadController(StringBuilder log)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (existing != null) return existing;
+
+            var clips = AssetDatabase.LoadAllAssetsAtPath(AnimationsPath).OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__preview")).ToDictionary(c => c.name, c => c);
+            string[] needed = { "Sitting_Unity", "Idle", "Walk", "Run", "OpenDoor_Unity" };
+            if (needed.Any(n => !clips.ContainsKey(n)))
+            {
+                log.AppendLine($"⚠ Faltan clips en {AnimationsPath} ({string.Join(", ", needed.Where(n => !clips.ContainsKey(n)))}): no creo el Animator Controller.");
+                return null;
+            }
+
+            var controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            controller.AddParameter(SpeedParameter, AnimatorControllerParameterType.Float);
+            controller.AddParameter(OpenDoorTrigger, AnimatorControllerParameterType.Trigger);
+            controller.AddParameter(new AnimatorControllerParameter { name = SeatedParameter, type = AnimatorControllerParameterType.Bool, defaultBool = true });
+
+            AnimatorStateMachine machine = controller.layers[0].stateMachine;
+            AnimatorState sitting = machine.AddState("Sitting", new Vector3(260f, 60f));
+            sitting.motion = clips["Sitting_Unity"];
+            machine.defaultState = sitting;
+
+            AnimatorState locomotion = controller.CreateBlendTreeInController("Locomotion", out BlendTree tree);
+            tree.blendParameter = SpeedParameter;
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(clips["Idle"], 0f);
+            tree.AddChild(clips["Walk"], 0.5f);
+            tree.AddChild(clips["Run"], 1f);
+
+            AnimatorState openDoor = machine.AddState("OpenDoor", new Vector3(520f, 180f));
+            openDoor.motion = clips["OpenDoor_Unity"];
+
+            // No hay clip de levantarse: mezcla larga de Sentado a Idle mientras la cinemática lo baja de la cama.
+            Link(sitting, locomotion, 0.6f).AddCondition(AnimatorConditionMode.IfNot, 0f, SeatedParameter);
+            Link(locomotion, sitting, 0.3f).AddCondition(AnimatorConditionMode.If, 0f, SeatedParameter);
+            Link(locomotion, openDoor, 0.2f).AddCondition(AnimatorConditionMode.If, 0f, OpenDoorTrigger);
+            // Sale de abrir la puerta en cuanto la cinemática lo pone a andar (antes de que el clip cruce la puerta).
+            Link(openDoor, locomotion, 0.3f).AddCondition(AnimatorConditionMode.Greater, 0.1f, SpeedParameter);
+            AnimatorStateTransition atEnd = Link(openDoor, locomotion, 0.25f);
+            atEnd.hasExitTime = true;
+            atEnd.exitTime = 0.95f;
+
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            log.AppendLine($"Animator Controller creado: {ControllerPath} (Sitting → Locomotion → OpenDoor → Locomotion; parámetros {SeatedParameter}, {SpeedParameter} y {OpenDoorTrigger}).");
+            return controller;
+        }
+
+        private static AnimatorStateTransition Link(AnimatorState from, AnimatorState to, float seconds)
+        {
+            AnimatorStateTransition transition = from.AddTransition(to);
+            transition.hasExitTime = false;
+            transition.hasFixedDuration = true;
+            transition.duration = seconds;
+            return transition;
         }
 
         // ------------------------------------------------------------------ 3 y 4. Escena
 
-        private static bool SetUpScene(Scene scene, GameObject prefab, StringBuilder log)
+        private static bool SetUpScene(Scene scene, GameObject prefab, AnimatorController animator, StringBuilder log)
         {
             GameObject[] roots = scene.GetRootGameObjects();
             var controller = roots.SelectMany(r => r.GetComponentsInChildren<MainMenuController>(true)).FirstOrDefault();
@@ -369,7 +574,9 @@ namespace Balatruc.EditorTools
             FixRaycasterExclusions(raycaster);
             SetUpCameras(scene, mainCamera, room.transform, log,
                 out CinemachineBrain brain, out CinemachineCamera menuCamera, out CinemachineCamera doorCamera, out CameraOrbit orbit);
-            SetUpCinematic(scene, controller, room, brain, menuCamera, doorCamera, orbit, log);
+            SetUpCinematic(scene, controller, room, brain, menuCamera, doorCamera, orbit, animator, log);
+            SetUpWindowSky(scene, room.transform, mainCamera, log);
+            SetUpLightProbes(scene, room.transform, log);
             return true;
         }
 
@@ -564,7 +771,7 @@ namespace Balatruc.EditorTools
         }
 
         private static void SetUpCinematic(Scene scene, MainMenuController controller, GameObject room, CinemachineBrain brain,
-            CinemachineCamera menuCamera, CinemachineCamera doorCamera, CameraOrbit orbit, StringBuilder log)
+            CinemachineCamera menuCamera, CinemachineCamera doorCamera, CameraOrbit orbit, AnimatorController animator, StringBuilder log)
         {
             var cinematic = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<NewRunCinematic>(true)).FirstOrDefault();
             bool created = cinematic == null;
@@ -585,19 +792,57 @@ namespace Balatruc.EditorTools
             SetIfEmpty(so, "room", room.GetComponent<MainMenuRoomParts>());
             SetIfEmpty(so, "characterPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPath));
 
+            Transform parent = cinematic.transform;
             if (created)
             {
-                Transform parent = cinematic.transform;
-                Transform doorPoint = NewPoint(parent, "DoorPoint", DoorPointPosition, null);
-                Transform spawn = NewPoint(parent, "Spawn", SpawnPosition, doorPoint);
-                spawn.SetAsFirstSibling();
-                so.FindProperty("spawnPoint").objectReferenceValue = spawn;
+                Transform doorPoint = NewPoint(parent, "DoorPoint", DoorPointPosition, DoorHandlePosition);
+                Transform stand = NewPoint(parent, "StandPoint", StandPosition, DoorPointPosition);
+                stand.SetAsFirstSibling();
+                so.FindProperty("standPoint").objectReferenceValue = stand;
                 so.FindProperty("doorPoint").objectReferenceValue = doorPoint;
 
                 SerializedProperty path = so.FindProperty("exitPath");
                 path.arraySize = ExitPositions.Length;
                 for (int i = 0; i < ExitPositions.Length; i++)
                     path.GetArrayElementAtIndex(i).objectReferenceValue = NewPoint(parent, $"Exit_{i + 1:00}", ExitPositions[i], null);
+            }
+            else
+            {
+                // Escena montada con la primera versión: el punto donde aparecía el niño pasa a ser donde se levanta,
+                // y DoorPoint, si nadie lo ha movido, se acerca al tirador y mira hacia él.
+                Transform stand = so.FindProperty("standPoint").objectReferenceValue as Transform;
+                if (stand != null && stand.name == "Spawn") stand.name = "StandPoint";
+                Transform doorPoint = so.FindProperty("doorPoint").objectReferenceValue as Transform;
+                if (doorPoint != null && doorPoint.parent == parent && (doorPoint.localPosition - OldDoorPointPosition).sqrMagnitude < 1e-6f)
+                {
+                    doorPoint.localPosition = DoorPointPosition;
+                    doorPoint.localRotation = LookRotation(DoorPointPosition, DoorHandlePosition);
+                    if (stand != null && stand.parent == parent) stand.localRotation = LookRotation(stand.localPosition, DoorPointPosition);
+                    log.AppendLine("DoorPoint movido delante del tirador (nadie lo había tocado).");
+                }
+            }
+
+            // El niño ya está sentado en la cama desde el menú.
+            if (so.FindProperty("bedSeatPoint").objectReferenceValue == null)
+            {
+                Transform seat = NewPoint(parent, "BedSeatPoint", BedSeatPosition, null);
+                seat.localRotation = Quaternion.Euler(BedSeatEuler);
+                seat.SetAsFirstSibling();
+                so.FindProperty("bedSeatPoint").objectReferenceValue = seat;
+                log.AppendLine("BedSeatPoint creado sobre el colchón: ahí está sentado el niño en el menú.");
+            }
+
+            // Animator Controller del menú. Los tiempos de la puerta van con el clip OpenDoor_Unity: solo se ponen
+            // al asignarlo por primera vez.
+            if (animator != null && so.FindProperty("animatorController").objectReferenceValue == null)
+            {
+                so.FindProperty("animatorController").objectReferenceValue = animator;
+                so.FindProperty("seatedParameter").stringValue = SeatedParameter;
+                so.FindProperty("speedParameter").stringValue = SpeedParameter;
+                so.FindProperty("openDoorTrigger").stringValue = OpenDoorTrigger;
+                so.FindProperty("openDoorLead").floatValue = OpenDoorLead;
+                so.FindProperty("doorOpenDuration").floatValue = DoorOpenDuration;
+                log.AppendLine($"Animator Controller {animator.name} asignado a {CinematicName} (trigger {OpenDoorTrigger}; la hoja empieza a girar a los {OpenDoorLead} s).");
             }
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -618,18 +863,89 @@ namespace Balatruc.EditorTools
         }
 
         // Punto del recorrido, hijo del objeto de la cinemática. Si se da lookAt, su eje Z apunta hacia él.
-        private static Transform NewPoint(Transform parent, string name, Vector3 localPosition, Transform lookAt)
+        private static Transform NewPoint(Transform parent, string name, Vector3 localPosition, Vector3? lookAt)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPosition;
-            if (lookAt != null)
-            {
-                Vector3 direction = lookAt.localPosition - localPosition;
-                direction.y = 0f;
-                if (direction.sqrMagnitude > 0.0001f) go.transform.localRotation = Quaternion.LookRotation(direction, Vector3.up);
-            }
+            if (lookAt.HasValue) go.transform.localRotation = LookRotation(localPosition, lookAt.Value);
             return go.transform;
+        }
+
+        private static Quaternion LookRotation(Vector3 from, Vector3 to)
+        {
+            Vector3 direction = to - from;
+            direction.y = 0f;
+            return direction.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(direction, Vector3.up) : Quaternion.identity;
+        }
+
+        // ------------------------------------------------------------------ Cielo de las ventanas y sondas de luz
+
+        /// <summary>
+        /// Un plano azul sin iluminación detrás de cada ventana, del color del fondo de la Main Camera. En el menú no
+        /// se distingue del fondo; cuando el fondo funde a negro en la cinemática, por la ventana sigue siendo de día.
+        /// Va fuera de la habitación (objeto aparte) para no cambiar el centro de la órbita, sin collider y sin sombra.
+        /// </summary>
+        private static void SetUpWindowSky(Scene scene, Transform room, Camera mainCamera, StringBuilder log)
+        {
+            if (scene.GetRootGameObjects().Any(g => g.name == WindowSkyName)) return;
+
+            string materialPath = $"{MaterialsDir}/M_Window_Sky.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                Color sky = mainCamera.backgroundColor;
+                sky.a = 1f;
+                material = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "M_Window_Sky" };
+                material.SetColor("_BaseColor", sky);
+                AssetDatabase.CreateAsset(material, materialPath);
+                log.AppendLine($"Material creado: {materialPath}");
+            }
+
+            var root = new GameObject(WindowSkyName);
+            SceneManager.MoveGameObjectToScene(root, scene);
+            root.transform.SetPositionAndRotation(room.position, room.rotation);
+            var quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx"); // su cara visible mira a −Z
+            foreach (var sky in SkyQuads)
+            {
+                var go = new GameObject(sky.name, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = sky.center;
+                go.transform.localRotation = Quaternion.Euler(0f, sky.yaw, 0f);
+                go.transform.localScale = new Vector3(sky.size.x, sky.size.y, 1f);
+                go.GetComponent<MeshFilter>().sharedMesh = quad;
+                var renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off; // el sol entra por la ventana
+                renderer.receiveShadows = false;
+                renderer.lightProbeUsage = LightProbeUsage.Off;
+                renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+            log.AppendLine($"{WindowSkyName} creado: un plano azul detrás de cada ventana.");
+        }
+
+        /// <summary>
+        /// Light Probe Group en la habitación y el pasillo, para que al niño (dinámico) le llegue la luz horneada.
+        /// No hace nada hasta que se hornee la luz.
+        /// </summary>
+        private static void SetUpLightProbes(Scene scene, Transform room, StringBuilder log)
+        {
+            if (scene.GetRootGameObjects().Any(g => g.GetComponentInChildren<LightProbeGroup>(true) != null)) return;
+
+            var positions = new List<Vector3>();
+            foreach (float y in ProbeHeights)
+            {
+                foreach (float x in new[] { -2.4f, 0f, 2.4f })
+                    foreach (float z in new[] { -2.4f, 0f, 2.4f }) positions.Add(new Vector3(x, y, z));
+                foreach (float x in new[] { -4.4f, -6.4f, -8.4f })
+                    foreach (float z in new[] { 0.3f, 1.5f }) positions.Add(new Vector3(x, y, z));
+            }
+
+            var go = new GameObject(LightProbesName);
+            SceneManager.MoveGameObjectToScene(go, scene);
+            go.transform.SetPositionAndRotation(room.position, room.rotation);
+            go.AddComponent<LightProbeGroup>().probePositions = positions.ToArray();
+            log.AppendLine($"{LightProbesName} creado ({positions.Count} sondas en la habitación y el pasillo). Cuenta a partir del próximo horneado.");
         }
     }
 }
