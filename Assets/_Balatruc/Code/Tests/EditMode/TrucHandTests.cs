@@ -67,6 +67,42 @@ namespace Balatruc.Tests
             Assert.AreEqual(ScoreBoard.Player, hand.ResolveEnvit());
         }
 
+        [Test]
+        public void EnvitAceptadoCalculaGanadorYSumaPuntosSinTerminarLaMano()
+        {
+            var hand = new TrucHand(
+                Cards((Suit.Oros, 7), (Suit.Oros, 3), (Suit.Copas, 6)),
+                Cards((Suit.Bastos, 7), (Suit.Espadas, 6), (Suit.Copas, 3)));
+
+            Assert.IsTrue(hand.TryApply(PlayerAction.CallEnvit(ScoreBoard.Player)));
+            Assert.AreEqual(HandPhase.AwaitingBetResponse, hand.Phase);
+            Assert.IsTrue(hand.WaitingForEnvitResponse);
+
+            Assert.IsTrue(hand.TryApply(PlayerAction.Accept(ScoreBoard.Opponent)));
+            Assert.AreEqual(HandPhase.AwaitingAction, hand.Phase);
+            Assert.IsTrue(hand.EnvitResolved);
+            Assert.AreEqual(ScoreBoard.Player, hand.EnvitWinner);
+            Assert.AreEqual(2, hand.EnvitPointsAwarded);
+        }
+
+        [Test]
+        public void EnvitSubidoATorneYRechazadoOtorgaDosPuntosAlAnterior()
+        {
+            var hand = new TrucHand(
+                Cards((Suit.Oros, 7), (Suit.Oros, 3), (Suit.Copas, 6)),
+                Cards((Suit.Bastos, 7), (Suit.Bastos, 6), (Suit.Copas, 3)));
+
+            Assert.IsTrue(hand.TryApply(PlayerAction.CallEnvit(ScoreBoard.Player)));
+            Assert.IsTrue(hand.TryApply(PlayerAction.CallEnvit(ScoreBoard.Opponent, EnvitLevel.Torne)));
+            Assert.AreEqual(EnvitLevel.Torne, hand.PendingEnvitLevel);
+
+            Assert.IsTrue(hand.TryApply(PlayerAction.Reject(ScoreBoard.Player)));
+            Assert.AreEqual(HandPhase.AwaitingAction, hand.Phase);
+            Assert.IsTrue(hand.EnvitResolved);
+            Assert.AreEqual(ScoreBoard.Opponent, hand.EnvitWinner);
+            Assert.AreEqual(2, hand.EnvitPointsAwarded);
+        }
+
         private static CardModel[] Cards(params (Suit suit, int number)[] cards)
         {
             var result = new CardModel[cards.Length];

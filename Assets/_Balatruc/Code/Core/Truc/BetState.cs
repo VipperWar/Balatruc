@@ -7,6 +7,7 @@ namespace Balatruc.Core.Truc
     {
         private int openingSide;
         private TrucLevel pendingLevel;
+        private int lastCallerSide = -1;
 
         public BetState(int openingSide = ScoreBoard.Player)
         {
@@ -20,16 +21,28 @@ namespace Balatruc.Core.Truc
         public int Turn { get; private set; }
         public int Proposer { get; private set; } = -1;
         public int Responder => Proposer < 0 ? -1 : 1 - Proposer;
+        /// <summary>Lado que cantó el último nivel de Truc. Solo el otro lado (-1 si nadie ha cantado aún) puede subir la apuesta.</summary>
+        public int LastCallerSide => lastCallerSide;
+        public int NextRaiserSide => lastCallerSide < 0 ? -1 : 1 - lastCallerSide;
         public bool WaitingForResponse => pendingLevel != TrucLevel.None;
         public bool CanRaise => !WaitingForResponse && Level != TrucLevel.JocFora;
+
+        public bool CanSideRaise(int side)
+        {
+            if (side != ScoreBoard.Player && side != ScoreBoard.Opponent) return false;
+            if (!CanRaise) return false;
+            return lastCallerSide < 0 || lastCallerSide != side;
+        }
 
         public bool Offer(int side, TrucLevel level)
         {
             ValidateSide(side);
-            if (!CanRaise || side != Turn || !IsNext(Level, level)) return false;
+            if (!CanSideRaise(side) || !IsNext(Level, level)) return false;
 
+            Turn = side;
             pendingLevel = level;
             Proposer = side;
+            lastCallerSide = side;
             return true;
         }
 
@@ -76,6 +89,7 @@ namespace Balatruc.Core.Truc
             ValidateSide(nextOpeningSide);
             openingSide = nextOpeningSide;
             Level = TrucLevel.None;
+            lastCallerSide = -1;
             ClearPending();
             Turn = nextOpeningSide;
         }

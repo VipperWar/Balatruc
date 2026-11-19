@@ -13,9 +13,13 @@ namespace Balatruc.Core.Truc
         private readonly int[] trickWins = new int[2];
         private readonly List<int> trickWinners = new List<int>(3);
         private readonly MatchRules rules;
+        private readonly int initialPlayerEnvit;
+        private readonly int initialOpponentEnvit;
         private CardModel firstCard;
         private int firstCardSide = -1;
         private int openingSide;
+        private EnvitLevel pendingEnvitLevel;
+        private int envitProposer = -1;
 
         public TrucHand(
             IReadOnlyList<CardModel> playerHand,
@@ -32,6 +36,8 @@ namespace Balatruc.Core.Truc
 
             this.openingSide = openingSide;
             this.rules = rules ?? MatchRules.Default;
+            this.initialPlayerEnvit = EnvitCalculator.Calculate(hands[ScoreBoard.Player]);
+            this.initialOpponentEnvit = EnvitCalculator.Calculate(hands[ScoreBoard.Opponent]);
             Bets = new BetState(openingSide);
             Phase = HandPhase.AwaitingAction;
             Turn = openingSide;
@@ -48,8 +54,23 @@ namespace Balatruc.Core.Truc
         public int Winner { get; private set; } = -1;
         public int PointsAwarded { get; private set; }
         public TrickResult LastTrick { get; private set; }
-        public int PlayerEnvit => EnvitCalculator.Calculate(hands[ScoreBoard.Player]);
-        public int OpponentEnvit => EnvitCalculator.Calculate(hands[ScoreBoard.Opponent]);
+        public CardModel CurrentTrickFirstCard => firstCard;
+        public int CurrentTrickFirstSide => firstCardSide;
+        public int PlayerEnvit => initialPlayerEnvit;
+        public int OpponentEnvit => initialOpponentEnvit;
+        public EnvitLevel EnvitLevel { get; private set; } = EnvitLevel.None;
+        public EnvitLevel PendingEnvitLevel => pendingEnvitLevel;
+        public int EnvitProposer => envitProposer;
+        public int EnvitResponder => envitProposer < 0 ? -1 : 1 - envitProposer;
+        public bool WaitingForEnvitResponse => pendingEnvitLevel != EnvitLevel.None;
+        public bool EnvitResolved { get; private set; }
+        public int EnvitWinner { get; private set; } = -1;
+        public int EnvitPointsAwarded { get; private set; }
+        public bool CanCallEnvit =>
+            Phase == HandPhase.AwaitingAction &&
+            !EnvitResolved &&
+            !WaitingForEnvitResponse &&
+            trickWinners.Count == 0;
 
         public IReadOnlyList<CardModel> GetHand(int side)
         {
@@ -86,11 +107,42 @@ namespace Balatruc.Core.Truc
                 case PlayerActionType.Fold:
                     return TryFold(action.Side);
                 case PlayerActionType.CallEnvit:
-                    // El envit se calcula antes de la primera carta; sus subidas se integrarán
-                    // cuando se modele la apuesta separada de envit.
-                    return false;
+                    return TryOfferEnvit(action.Side, action.Value);
                 default:
                     return false;
+            }
+        }
+
+        private bool TryOfferEnvit(int side, int value)
+        {
+            ValidateSide(side);
+            EnvitLevel targetLevel = value > 0 && Enum.IsDefined(typeof(EnvitLevel), value)
+                ? (EnvitLevel)value
+                : (WaitingForEnvitResponse ? EnvitLevel.Torne : EnvitLevel.Envit);
+
+            if (EnvitResolved || trickWinners.Count > 0) return false;
+
+            if (!WaitingForEnvitResponse)
+            {
+                if (Phase != HandPhase.AwaitingAction || side != Turn || targetLevel != EnvitLevel.Envit)
+                    return false;
+
+                pendingEnvitLevel = EnvitLevel.Envit;
+                envitProposer = side;
+                Phase = HandPhase.AwaitingBetResponse;
+                return true;
+            }
+            else
+            {
+                // Subir a Torne mientras se espera respuesta al Envit
+                if (Phase != HandPhase.AwaitingBetResponse || side != EnvitResponder ||
+                    pendingEnvitLevel != EnvitLevel.Envit || targetLevel != EnvitLevel.Torne)
+                    return false;
+
+                EnvitLevel = EnvitLevel.Envit;
+                pendingEnvitLevel = EnvitLevel.Torne;
+                envitProposer = side;
+                return true;
             }
         }
 
@@ -148,9 +200,26 @@ namespace Balatruc.Core.Truc
 
         private bool TryRaise(int side, int value)
         {
-            if (Phase != HandPhase.AwaitingAction || !Enum.IsDefined(typeof(TrucLevel), value)) return false;
+            if (!Enum.IsDefined(typeof(TrucLevel), value)) return false;
             TrucLevel level = (TrucLevel)value;
             if (level == TrucLevel.None) return false;
+
+            // Si el otro jugador nos acaba de ofrecer una apuesta (ej. Truc) y estamos en AwaitingBetResponse,
+            // podemos aceptar implícitamente y subir inmediatamente al siguiente nivel (ej. Retruc).
+            if (Phase == HandPhase.AwaitingBetResponse && !WaitingForEnvitResponse && Bets.Responder == side)
+            {
+                if (!Bets.Accept(side)) return false;
+                bool raised = Bets.Offer(side, level);
+                if (raised)
+                {
+                    Phase = HandPhase.AwaitingBetResponse;
+                    return true;
+                }
+                Phase = HandPhase.AwaitingAction;
+                return false;
+            }
+
+            if (Phase != HandPhase.AwaitingAction) return false;
 
             bool offered = Bets.Offer(side, level);
             if (offered) Phase = HandPhase.AwaitingBetResponse;
@@ -159,7 +228,22 @@ namespace Balatruc.Core.Truc
 
         private bool TryAccept(int side)
         {
-            if (Phase != HandPhase.AwaitingBetResponse || !Bets.Accept(side)) return false;
+            if (Phase != HandPhase.AwaitingBetResponse) return false;
+
+            if (WaitingForEnvitResponse)
+            {
+                if (side != EnvitResponder) return false;
+                EnvitLevel = pendingEnvitLevel;
+                pendingEnvitLevel = EnvitLevel.None;
+                envitProposer = -1;
+                EnvitResolved = true;
+                EnvitWinner = ResolveEnvit();
+                EnvitPointsAwarded = rules.PointsFor(EnvitLevel);
+                Phase = HandPhase.AwaitingAction;
+                return true;
+            }
+
+            if (!Bets.Accept(side)) return false;
             Phase = HandPhase.AwaitingAction;
             Turn = Bets.Turn;
             return true;
@@ -168,6 +252,21 @@ namespace Balatruc.Core.Truc
         private bool TryReject(int side)
         {
             if (Phase != HandPhase.AwaitingBetResponse) return false;
+
+            if (WaitingForEnvitResponse)
+            {
+                if (side != EnvitResponder) return false;
+                int winner = envitProposer;
+                int points = EnvitLevel == EnvitLevel.None ? 1 : rules.PointsFor(EnvitLevel);
+                pendingEnvitLevel = EnvitLevel.None;
+                envitProposer = -1;
+                EnvitResolved = true;
+                EnvitWinner = winner;
+                EnvitPointsAwarded = points;
+                Phase = HandPhase.AwaitingAction;
+                return true;
+            }
+
             BetDecision decision = Bets.Reject(side);
             if (!decision.Resolved) return false;
             Finish(decision.Winner, decision.Points);

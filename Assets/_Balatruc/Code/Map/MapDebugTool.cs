@@ -66,7 +66,7 @@ namespace Balatruc.Map
             var keyboard = Keyboard.current;
             var run = RunManager.Instance;
             if (keyboard == null || navigator == null || run == null) return;
-            if (Time.timeScale == 0f) return; // en pausa no se aceptan atajos de depuración
+            if (Time.timeScale == 0f || Balatruc.Combat.PartidaCartasLauncher.IsActive) return; // en pausa o durante un duelo no se aceptan atajos de depuración
 
             if (navigator.Player == null)
             {

@@ -126,9 +126,10 @@ namespace Balatruc.Map
             lockedPlayer = null;
         }
 
-        // Ni durante un fundido, ni con un diálogo abierto, ni mientras Bootstrapper cambia de escena.
+        // Ni durante un fundido, ni con un diálogo abierto, ni mientras Bootstrapper cambia de escena, ni durante una partida de cartas.
         private bool CanPause()
         {
+            if (Balatruc.Combat.PartidaCartasLauncher.IsActive) return false;
             if (ConfirmDialog.IsOpen) return false;
             if (builder != null && builder.Navigator != null && builder.Navigator.IsTransitioning) return false;
             if (Bootstrapper.Instance != null && Bootstrapper.Instance.IsBusy) return false;

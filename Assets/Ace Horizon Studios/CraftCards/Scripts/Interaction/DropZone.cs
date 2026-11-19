@@ -40,6 +40,12 @@ namespace CraftCards
         public UnityEvent<CardInteraction> OnCardDropped = new UnityEvent<CardInteraction>();
         public UnityEvent<CardInteraction> OnCardRejected = new UnityEvent<CardInteraction>();
 
+        /// <summary>
+        /// Optional external validation predicate evaluated before accepting a dropped card.
+        /// If assigned and returns false, the drop is rejected and the card returns to hand.
+        /// </summary>
+        public System.Func<CardInteraction, bool> CustomDropValidator { get; set; }
+
         public ZoneType Type => _type;
         public int CardCount => _droppedCards.Count;
         public IReadOnlyList<CardInteraction> DroppedCards => _droppedCards;
@@ -77,6 +83,9 @@ namespace CraftCards
 
         protected virtual bool ValidateDrop(CardInteraction card)
         {
+            if (CustomDropValidator != null && !CustomDropValidator(card))
+                return false;
+
             if (_maxCards > 0 && _droppedCards.Count >= _maxCards)
                 return false;
 

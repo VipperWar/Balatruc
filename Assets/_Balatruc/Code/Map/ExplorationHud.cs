@@ -94,9 +94,9 @@ namespace Balatruc.Map
             if (keyboard.tabKey.wasPressedThisFrame) OpenDeck();
         }
 
-        // Ni en pausa ni con un diálogo abierto.
+        // Ni en pausa, ni con un diálogo abierto, ni durante una partida de cartas.
         private bool CanUseKeys() =>
-            Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame;
+            Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame && !Balatruc.Combat.PartidaCartasLauncher.IsActive;
 
         // ------------------------------------------------------------------ Acciones
 
