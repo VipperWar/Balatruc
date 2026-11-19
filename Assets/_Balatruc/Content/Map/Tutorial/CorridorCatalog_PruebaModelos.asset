@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f2d0c916e52ecc4aa3f530c7b72c35d, type: 3}
+  m_Name: CorridorCatalog_PruebaModelos
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.CorridorCatalog
+  shapes:
+  - {fileID: 2399055513928380803, guid: 4117bc7833179ca4f919e62e61ad6ce1, type: 3}
+  combatContent: {fileID: 1513115072608196252, guid: b868c9a5702594448a739d3cc3e512fc, type: 3}
+  guardianContent: {fileID: 0}
+  fixedShapes:
+  - corridorId: 0
+    shape: {fileID: 2399055513928380803, guid: 07a362e4009218c4ea39f7acabfc1563, type: 3}
+  - corridorId: 1
+    shape: {fileID: 2399055513928380803, guid: 4117bc7833179ca4f919e62e61ad6ce1, type: 3}
+  - corridorId: 2
+    shape: {fileID: 493381465200532742, guid: bab24a1db4acf4e43b7248ab394b2729, type: 3}

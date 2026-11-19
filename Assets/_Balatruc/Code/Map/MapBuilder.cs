@@ -22,6 +22,9 @@ namespace Balatruc.Map
     {
         [SerializeField] private RoomCatalog catalog;
 
+        [Tooltip("Marcos de oros, copas, espadas y bastos para las puertas con MarcoAnchor.")]
+        [SerializeField] private GameObject[] doorFrames = Array.Empty<GameObject>();
+
         [Tooltip("Padre de las salas instanciadas. Si está vacío, este objeto.")]
         [SerializeField] private Transform roomsParent;
 
@@ -170,6 +173,7 @@ namespace Balatruc.Map
                 var room = Instantiate(prefab, PositionOf(node.pos), Quaternion.identity, Parent);
                 room.name = $"Room {node.id} · {node.type} {node.pos}";
                 room.Bind(node);
+                PlaceDoorFrames(room, directions, map.visualSeed, node.id);
 
                 foreach (var direction in DirectionExtensions.All)
                 {
@@ -203,6 +207,36 @@ namespace Balatruc.Map
             }
 
             if (CorridorMode) BuildCorridors(map);
+        }
+
+        /// <summary>
+        /// Baraja los cuatro marcos con la semilla visual del piso y el id de la sala, de modo que
+        /// el reparto se repite al reconstruirla. Cada puerta con MarcoAnchor recibe un palo distinto.
+        /// </summary>
+        private void PlaceDoorFrames(RoomController room, List<Direction> directions, int visualSeed, int roomId)
+        {
+            if (doorFrames.Length == 0) return;
+
+            if (doorFrames.Length != 4 || doorFrames.Any(frame => frame == null)
+                || doorFrames.Distinct().Count() != 4)
+            {
+                Debug.LogWarning("Asigna cuatro prefabs de marco distintos en Door Frames.", this);
+                return;
+            }
+
+            var frames = new List<GameObject>(doorFrames);
+            var rng = new SeededRng(SeededRng.Derive(visualSeed, 2, roomId));
+            rng.Shuffle(frames);
+
+            for (int i = 0; i < directions.Count; i++)
+            {
+                var door = room.Door(directions[i]);
+                if (door == null) continue;
+
+                var anchor = door.transform.Find("Open/MarcoAnchor");
+                if (anchor != null)
+                    Instantiate(frames[i], anchor, false);
+            }
         }
 
         /// <summary>

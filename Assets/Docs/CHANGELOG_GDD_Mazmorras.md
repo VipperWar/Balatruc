@@ -1,13 +1,37 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 07/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
-> **Fechas:** 23/10/2026 – 08/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 20/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 **Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Daniel Carracedo · viernes 20 de noviembre de 2026
+
+**El sueño del Truc · Modelos de Blender, pedestal de la carta inicial y marcos por palo**
+
+### 7.2 El sueño del Truc
+
+- ➕ La escena `Tutorial_PruebaModelos` utiliza catálogos propios de salas y pasillos. Conserva el recorrido de Steven por Sueño, Primer duelo, Corona y Práctica, con sus interacciones, bloqueos y transiciones. El catálogo de salas apunta a las cuatro copias de prueba.
+- 🔄 En la isla inicial, el suelo de tablones y la roca dan forma al borde del abismo. La carta giratoria flota a escala reducida sobre un pedestal de mármol. Leerla con E abre la salida este.
+- ➕ Las seis puertas conectadas llevan un `MarcoAnchor` bajo su visual de apertura. `MapBuilder` baraja los cuatro prefabs de marco con una semilla derivada del piso y de la sala. Cada salida de la misma sala recibe un palo distinto y conserva su símbolo al regresar. La semilla fija del tutorial permite reproducir el reparto.
+
+### 10.3 Perspectiva de cámara
+
+- 🔄 La cámara de sala mantiene la inclinación de 35°. En la escena de prueba, `Depth Overscan` añade 6 m al margen de seguimiento hacia el norte y el sur para dejar ver el vacío bajo la isla. El valor por defecto es cero.
+- 🔄 La cámara del pasillo pasa de 5° a 15° en la prueba para que se lean los dibujos de los naipes desde el encuadre lateral.
+
+### 11.5 Experiencia de juego global — Dirección artística
+
+- ➕ Se incorporan los FBX, materiales, texturas y prefabs de isla, carta de suelo, marco, cofre de nogal, cuenco, mesa familiar con mantel, pedestal de mármol y lámpara flotante.
+- ➕ Las 22 cartas de suelo comparten una base con cantos crema y cambian el material del anverso. Los cuatro marcos comparten la malla de madera y se distinguen por la plaquita de oros, copas, espadas o bastos.
+- ⏳ El primer pasillo usa una copia del tramo corto para probar las cartas gigantes. Quedan pendientes el reparto de las 22 variantes por puente sin cartas idénticas consecutivas y la distribución de objetos flotantes alrededor de las islas y pasillos.
 
 ---
 

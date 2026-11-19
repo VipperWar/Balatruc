@@ -40,6 +40,9 @@ namespace Balatruc.Map
         [Tooltip("Suavizado del seguimiento (0 = sin suavizar).")]
         [SerializeField, Range(0f, 30f)] private float followSmoothing = 6f;
 
+        [Tooltip("Metros adicionales que la cámara puede mostrar más allá de los bordes norte y sur.")]
+        [SerializeField, Min(0f)] private float depthOverscan = 0f;
+
         private Camera cam;
         private CameraZoom zoom;
         private float baseSize;
@@ -117,7 +120,7 @@ namespace Balatruc.Map
             // En ortográfica inclinada, la mitad de la altura de la vista cubre size / sen(pitch) metros de suelo.
             float halfDepth = cam.orthographicSize / Mathf.Max(0.2f, Mathf.Sin(pitch * Mathf.Deg2Rad));
             float maxX = Mathf.Max(0f, cell.x * 0.5f - halfWidth);
-            float maxZ = Mathf.Max(0f, cell.y * 0.5f - halfDepth);
+            float maxZ = Mathf.Max(0f, cell.y * 0.5f + depthOverscan - halfDepth);
             return new Vector3(center.x + Mathf.Clamp(worldPos.x - center.x, -maxX, maxX),
                                center.y,
                                center.z + Mathf.Clamp(worldPos.z - center.z, -maxZ, maxZ));
