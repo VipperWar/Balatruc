@@ -10,7 +10,6 @@ Roguelike de cartas 1 contra 1 en el que cada combate es una partida de Truc val
 | Documento | Para qué sirve |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Capas de código, escenas, dónde va cada cosa, qué está hecho y qué es esqueleto, problemas conocidos. **Léelo antes de empezar.** |
-| [GDD de jugabilidad](https://claude.ai/code/artifact/13ed42cf-41eb-48c7-90b1-c14f4ba60ff9) | Diseño del juego: reglas del Truc, estructura de la run, rivales, progresión y decisiones pendientes. Documento online, fuera del repo. |
 
 ### Assets de terceros
 
