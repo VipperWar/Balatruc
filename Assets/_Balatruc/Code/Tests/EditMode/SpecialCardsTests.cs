@@ -1,0 +1,274 @@
+using System;
+using NUnit.Framework;
+using Balatruc.Core.Cards;
+using Balatruc.Core.Cards.Special;
+using Balatruc.Core.Truc;
+
+namespace Balatruc.Tests
+{
+    [TestFixture]
+    public sealed class SpecialCardsTests
+    {
+        [Test]
+        public void Catalogo_ContieneTodasLasCartasEspecialesPropuestas()
+        {
+            Assert.IsTrue(SpecialCardCatalog.TryGet(CoinFlipModifier.CardId, out var coinFlip));
+            Assert.AreEqual(CardFamily.JuegosAzar, coinFlip.Family);
+            Assert.AreEqual(CardRarity.Especial, coinFlip.Rarity);
+            Assert.IsFalse(coinFlip.HasSuit);
+            Assert.IsFalse(coinFlip.CountsForEnvit);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(MessiComebackModifier.CardId, out var messi));
+            Assert.AreEqual(CardFamily.Deportes, messi.Family);
+            Assert.AreEqual(CardRarity.Rara, messi.Rarity);
+            Assert.AreEqual(Suit.Copas, messi.Suit);
+            Assert.IsTrue(messi.CountsForEnvit);
+            Assert.AreEqual(4, messi.EnvitValue);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(CreeperExplosionModifier.CardId, out var creeper));
+            Assert.AreEqual(CardFamily.Videojuegos, creeper.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(UnoReverseModifier.CardId, out var uno));
+            Assert.AreEqual(CardFamily.JuegosMesa, uno.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(DittoTransformModifier.CardId, out var ditto));
+            Assert.AreEqual(CardFamily.TGCAnime, ditto.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(BlueShellModifier.CardId, out var blueShell));
+            Assert.AreEqual(CardFamily.Videojuegos, blueShell.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(SonicRingModifier.CardId, out var sonic));
+            Assert.AreEqual(CardFamily.Videojuegos, sonic.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(LuffyGearFifthModifier.CardId, out var luffy));
+            Assert.AreEqual(CardFamily.TGCAnime, luffy.Family);
+            Assert.AreEqual(Suit.Bastos, luffy.Suit);
+        }
+
+        [Test]
+        public void Envit_IgnoraCartasEspecialesSinEnvitYCalculaCorrectamenteConEspecialesConPalo()
+        {
+            var coinFlip = SpecialCardCatalog.CreateCoinFlip();
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+            var cincoOros = new CardModel(Suit.Oros, 5);
+
+            // Una especial sin envit + dos de oros (4 y 5): 20 + 5 + 4 = 29
+            int envit = EnvitCalculator.Calculate(new[] { coinFlip, cuatroOros, cincoOros });
+            Assert.AreEqual(29, envit);
+
+            // Messi es 4 de Copas; con un 7 de Copas debe formar pareja: 20 + 7 + 4 = 31
+            var messi = SpecialCardCatalog.CreateMessi();
+            var sieteCopas = new CardModel(Suit.Copas, 7);
+            var tresEspadas = new CardModel(Suit.Espadas, 3);
+            int envitMessi = EnvitCalculator.Calculate(new[] { messi, sieteCopas, tresEspadas });
+            Assert.AreEqual(31, envitMessi);
+        }
+
+        [Test]
+        public void Messi_GanaAutomaticamenteSiVaPerdiendoElDuelo()
+        {
+            var score = new ScoreBoard(15);
+            score.Add(ScoreBoard.Opponent, 2); // Jugador: 0, Rival: 2 -> Jugador va perdiendo
+            var context = new TrickContext(score);
+
+            var messi = SpecialCardCatalog.CreateMessi();
+            var asEspadas = new CardModel(Suit.Espadas, 1); // La carta más fuerte del juego (100)
+
+            var result = TrickResolver.Resolve(messi, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+
+            Assert.IsFalse(result.IsTie);
+            Assert.AreEqual(ScoreBoard.Player, result.Winner);
+            Assert.IsTrue(result.SpecialMessage.Contains("remontada"));
+        }
+
+        [Test]
+        public void Messi_NoGanaAutomaticamenteSiVaGanandoOEmpatado()
+        {
+            var score = new ScoreBoard(15);
+            score.Add(ScoreBoard.Player, 2); // Jugador va ganando
+            var context = new TrickContext(score);
+
+            var messi = SpecialCardCatalog.CreateMessi(); // Fuerza base equivalente a un 4 (50)
+            var sieteEspadas = new CardModel(Suit.Espadas, 7); // Poder 98
+
+            var result = TrickResolver.Resolve(messi, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
+
+            Assert.IsFalse(result.IsTie);
+            Assert.AreEqual(ScoreBoard.Opponent, result.Winner);
+        }
+
+        [Test]
+        public void Creeper_AplicaPenalizacionDeFuerzaALaSiguienteCartaRival()
+        {
+            var context = new TrickContext();
+            var creeper = SpecialCardCatalog.CreateCreeper();
+            var asBastos = new CardModel(Suit.Bastos, 1);
+
+            // Baza 1: Creeper pierde
+            var res1 = TrickResolver.Resolve(creeper, ScoreBoard.Player, asBastos, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Opponent, res1.Winner);
+            Assert.AreEqual(15, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
+
+            // Baza 2: Rival juega As de Bastos (poder base 99, con penalización -15 pasa a 84)
+            // Jugador juega 3 de Oros (poder base 90). 90 > 84 -> ¡Jugador gana la baza!
+            var tresOros = new CardModel(Suit.Oros, 3);
+            var segundoAsBastos = new CardModel(Suit.Bastos, 1);
+            var res2 = TrickResolver.Resolve(tresOros, ScoreBoard.Player, segundoAsBastos, ScoreBoard.Opponent, context);
+
+            Assert.AreEqual(ScoreBoard.Player, res2.Winner);
+            Assert.AreEqual(0, context.GetPendingPowerPenalty(ScoreBoard.Opponent)); // Consumida
+        }
+
+        [Test]
+        public void UnoReverse_InvierteLaComparacionDeFuerzaHaciendoGanarALaCartaMenor()
+        {
+            var context = new TrickContext();
+            var unoReverse = SpecialCardCatalog.CreateUnoReverse();
+            var asEspadas = new CardModel(Suit.Espadas, 1); // Poder 100
+
+            // Al jugar UNO Reverse contra As de Espadas, la carta más baja gana (UNO Reverse tiene poder 0 vs 100)
+            var result = TrickResolver.Resolve(unoReverse, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+
+            Assert.AreEqual(ScoreBoard.Player, result.Winner);
+            Assert.IsTrue(result.SpecialMessage.Contains("UNO Reverse"));
+        }
+
+        [Test]
+        public void Ditto_CopiaLaFuerzaBaseDeLaCartaRivalYProduceParda()
+        {
+            var context = new TrickContext();
+            var ditto = SpecialCardCatalog.CreateDitto();
+            var sieteEspadas = new CardModel(Suit.Espadas, 7); // Poder 98
+
+            var result = TrickResolver.Resolve(ditto, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
+
+            Assert.IsTrue(result.IsTie);
+            Assert.AreEqual(-1, result.Winner);
+            Assert.IsTrue(result.SpecialMessage.Contains("98"));
+        }
+
+        [Test]
+        public void CaparazonAzul_RestaDosTantosAlRivalSiAventajaPorTresOMas()
+        {
+            var score = new ScoreBoard(15);
+            score.Add(ScoreBoard.Opponent, 5);
+            score.Add(ScoreBoard.Player, 1); // Diferencia: 4 (>= 3)
+            var context = new TrickContext(score);
+
+            var blueShell = SpecialCardCatalog.CreateBlueShell();
+            var tresCopas = new CardModel(Suit.Copas, 3);
+
+            var result = TrickResolver.Resolve(blueShell, ScoreBoard.Player, tresCopas, ScoreBoard.Opponent, context);
+
+            Assert.AreEqual(ScoreBoard.Opponent, result.Winner); // Pierde la baza
+            Assert.AreEqual(3, score.OpponentScore); // 5 - 2 = 3
+        }
+
+        [Test]
+        public void CaparazonAzul_NoRestaTantosSiLaDiferenciaEsMenorA3()
+        {
+            var score = new ScoreBoard(15);
+            score.Add(ScoreBoard.Opponent, 2);
+            score.Add(ScoreBoard.Player, 1); // Diferencia: 1 (< 3)
+            var context = new TrickContext(score);
+
+            var blueShell = SpecialCardCatalog.CreateBlueShell();
+            var tresCopas = new CardModel(Suit.Copas, 3);
+
+            TrickResolver.Resolve(blueShell, ScoreBoard.Player, tresCopas, ScoreBoard.Opponent, context);
+
+            Assert.AreEqual(2, score.OpponentScore); // No cambia
+        }
+
+        [Test]
+        public void Moneda5050_CaraOtorgaVictoriaInstantanea()
+        {
+            var score = new ScoreBoard(15);
+            // Mock de RNG que devuelve 0 (Cara)
+            var deterministicRng = new DeterministicMockRng(0);
+            var context = new TrickContext(score, deterministicRng);
+
+            var coinFlip = SpecialCardCatalog.CreateCoinFlip();
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            var result = TrickResolver.Resolve(coinFlip, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+
+            Assert.IsTrue(result.InstantMatchOver);
+            Assert.AreEqual(ScoreBoard.Player, result.MatchWinner);
+            Assert.IsTrue(score.IsFinished);
+            Assert.AreEqual(ScoreBoard.Player, score.Winner);
+        }
+
+        [Test]
+        public void Moneda5050_CruzOtorgaDerrotaInstantanea()
+        {
+            var score = new ScoreBoard(15);
+            // Mock de RNG que devuelve 1 (Cruz)
+            var deterministicRng = new DeterministicMockRng(1);
+            var context = new TrickContext(score, deterministicRng);
+
+            var coinFlip = SpecialCardCatalog.CreateCoinFlip();
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            var result = TrickResolver.Resolve(coinFlip, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+
+            Assert.IsTrue(result.InstantMatchOver);
+            Assert.AreEqual(ScoreBoard.Opponent, result.MatchWinner);
+            Assert.IsTrue(score.IsFinished);
+            Assert.AreEqual(ScoreBoard.Opponent, score.Winner);
+        }
+
+        [Test]
+        public void LuffyGearFifth_ReutilizaLaFuerzaDeUnaCartaNormalJugadaEnLaMismaMano()
+        {
+            var context = new TrickContext();
+
+            // En la baza 1, el jugador jugó As de Espadas (fuerza 100)
+            var asEspadas = new CardModel(Suit.Espadas, 1);
+            var sieteOros = new CardModel(Suit.Oros, 7);
+            TrickResolver.Resolve(asEspadas, ScoreBoard.Player, sieteOros, ScoreBoard.Opponent, context);
+
+            // En la baza 2, el jugador juega Luffy Gear Fifth contra un 3 (fuerza 90)
+            // Luffy reutiliza la fuerza del As de Espadas (100) y supera al 3 (90)
+            var luffy = SpecialCardCatalog.CreateLuffy();
+            var tresCopas = new CardModel(Suit.Copas, 3);
+            var result = TrickResolver.Resolve(luffy, ScoreBoard.Player, tresCopas, ScoreBoard.Opponent, context);
+
+            Assert.AreEqual(ScoreBoard.Player, result.Winner);
+            Assert.IsTrue(result.SpecialMessage.Contains("Gear Fifth"));
+        }
+
+        [Test]
+        public void SonicRing_PermiteReiniciarDueloUnaVezAlPerder()
+        {
+            var score = new ScoreBoard(15);
+            score.Add(ScoreBoard.Opponent, 15); // Rival alcanza los 15 tantos
+            Assert.IsTrue(score.IsFinished);
+            Assert.AreEqual(ScoreBoard.Opponent, score.Winner);
+
+            var sonicCard = SpecialCardCatalog.CreateSonicRing();
+            var sonicModifier = (SonicRingModifier)sonicCard.Modifier;
+
+            Assert.IsTrue(sonicModifier.IsAvailable);
+            bool rescued = sonicModifier.TryRescue(score);
+
+            Assert.IsTrue(rescued);
+            Assert.IsFalse(sonicModifier.IsAvailable); // Ya se consumió
+            Assert.AreEqual(0, score.PlayerScore);
+            Assert.AreEqual(0, score.OpponentScore);
+            Assert.IsFalse(score.IsFinished);
+
+            // Segundo intento no rescata
+            score.Add(ScoreBoard.Opponent, 15);
+            bool rescuedAgain = sonicModifier.TryRescue(score);
+            Assert.IsFalse(rescuedAgain);
+        }
+
+        private sealed class DeterministicMockRng : Random
+        {
+            private readonly int fixedValue;
+            public DeterministicMockRng(int fixedValue) => this.fixedValue = fixedValue;
+            public override int Next(int maxValue) => fixedValue % maxValue;
+        }
+    }
+}

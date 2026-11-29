@@ -1782,6 +1782,18 @@ namespace Balatruc.Combat
             model = null;
             if (data == null) return false;
 
+            if (!string.IsNullOrWhiteSpace(data.id) && SpecialCardCatalog.TryGet(data.id, out CardModel specialById))
+            {
+                model = specialById;
+                return true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(data.name) && SpecialCardCatalog.TryGet(data.name, out CardModel specialByName))
+            {
+                model = specialByName;
+                return true;
+            }
+
             string rawName = !string.IsNullOrWhiteSpace(data.cardName) ? data.cardName.Trim() : data.name.Trim();
             string[] parts = rawName.Split('_');
             if (parts.Length >= 2)

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: KING_SONIC_RING
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: KING_SONIC_RING
+  cardName: Sonic · Último anillo
+  rarity: {fileID: 0}
+  description: ¡Aún te queda un anillo! Una vez por expedición, si pierdes un duelo, repítelo desde 0–0 contra el mismo rival.
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 0}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.1, g: 0.2, b: 0.7, a: 1}
+  gemColor: {r: 1, g: 0.84, b: 0, a: 1}
+  gemIcon: {fileID: 0}
+  stats: []
+  tags:
+  - Videojuegos
+  - Rey
+  - Especial
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

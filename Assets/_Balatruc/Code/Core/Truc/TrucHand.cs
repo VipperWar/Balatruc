@@ -20,12 +20,14 @@ namespace Balatruc.Core.Truc
         private int openingSide;
         private EnvitLevel pendingEnvitLevel;
         private int envitProposer = -1;
+        private readonly TrickContext context;
 
         public TrucHand(
             IReadOnlyList<CardModel> playerHand,
             IReadOnlyList<CardModel> opponentHand,
             int openingSide = ScoreBoard.Player,
-            MatchRules rules = null)
+            MatchRules rules = null,
+            TrickContext context = null)
         {
             ValidateHand(playerHand, nameof(playerHand));
             ValidateHand(opponentHand, nameof(opponentHand));
@@ -36,12 +38,15 @@ namespace Balatruc.Core.Truc
 
             this.openingSide = openingSide;
             this.rules = rules ?? MatchRules.Default;
+            this.context = context ?? new TrickContext();
             this.initialPlayerEnvit = EnvitCalculator.Calculate(hands[ScoreBoard.Player]);
             this.initialOpponentEnvit = EnvitCalculator.Calculate(hands[ScoreBoard.Opponent]);
             Bets = new BetState(openingSide);
             Phase = HandPhase.AwaitingAction;
             Turn = openingSide;
         }
+
+        public TrickContext Context => context;
 
         public HandPhase Phase { get; private set; }
         public int Turn { get; private set; }
@@ -163,7 +168,15 @@ namespace Balatruc.Core.Truc
             }
 
             Phase = HandPhase.ResolvingTrick;
-            LastTrick = TrickResolver.Resolve(firstCard, firstCardSide, card, side);
+            context.CurrentTrickIndex = trickWinners.Count;
+            LastTrick = TrickResolver.Resolve(firstCard, firstCardSide, card, side, context);
+
+            if (LastTrick.InstantMatchOver)
+            {
+                Finish(LastTrick.MatchWinner, rules.PointsFor(Bets.Level));
+                return true;
+            }
+
             int trickWinner = LastTrick.IsTie ? -1 : LastTrick.Winner;
             trickWinners.Add(trickWinner);
 
