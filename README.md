@@ -10,6 +10,8 @@ Roguelike de cartas 1 contra 1 en el que cada combate es una partida de Truc val
 | Documento | Para qué sirve |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Capas de código, escenas, dónde va cada cosa, qué está hecho y qué es esqueleto, problemas conocidos. **Léelo antes de empezar.** |
+| [CARTAS_ESPECIALES.md](CARTAS_ESPECIALES.md) | Resumen del diseño e implementación de las cartas especiales y arquetipos (GDD §9.3). |
+| [CHANGELOG_Enrique_CartasEspeciales](Assets/Docs/CHANGELOG_Enrique_CartasEspeciales.md) | Registro de cambios detallado de la rama `feature/Enrique-cartas`. |
 
 ### Assets de terceros
 
