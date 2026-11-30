@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: MON_DULLAHAN_MARK
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: MON_DULLAHAN_MARK
+  cardName: Dullahan · Jinete Sin Cabeza
+  rarity: {fileID: 0}
+  description: Marca de la Muerte: Si el rival gana la baza contra Dullahan, su siguiente carta sufrirá una penalización de -25 de fuerza.
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: fcdf58a59667aab999cbe13eb1f21fbb, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.15, g: 0.2, b: 0.15, a: 1}
+  gemColor: {r: 0.3, g: 0.7, b: 0.4, a: 1}
+  gemIcon: {fileID: 0}
+  stats: []
+  tags:
+  - Criaturas
+  - Rara
+  - Espadas
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

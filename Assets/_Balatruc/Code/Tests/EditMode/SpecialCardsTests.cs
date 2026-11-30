@@ -378,6 +378,147 @@ namespace Balatruc.Tests
             Assert.AreEqual(60, powerWithAli);
         }
 
+        [Test]
+        public void AlonsoPitstop_SacrificaPrimeraBaza_YOtorgaBonoEnSegunda()
+        {
+            var context = new TrickContext { CurrentTrickIndex = 0 };
+            var alonso = SpecialCardCatalog.CreateAlonso();
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            var res1 = TrickResolver.Resolve(alonso, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Opponent, res1.Winner);
+            Assert.AreEqual(10, context.GetPendingPowerBonus(ScoreBoard.Player));
+
+            context.CurrentTrickIndex = 1;
+            var cincoOros = new CardModel(Suit.Oros, 5); // Base 60 + 10 = 70
+            var seisCopas = new CardModel(Suit.Copas, 6); // Base 70
+            var res2 = TrickResolver.Resolve(cincoOros, ScoreBoard.Player, seisCopas, ScoreBoard.Opponent, context);
+            Assert.IsTrue(res2.IsTie); // 70 vs 70 parda
+        }
+
+        [Test]
+        public void NadalComeback_GanaBonoSiVaPerdiendoMarcador()
+        {
+            var scoreBoard = new ScoreBoard(maxPoints: 24);
+            scoreBoard.AddPoints(ScoreBoard.Opponent, 5); // Rival va 5 a 0
+            var context = new TrickContext(scoreBoard);
+
+            var nadal = SpecialCardCatalog.CreateNadal(); // Base 110 + 25 = 135
+            int power = nadal.Modifier.ModifyPower(nadal, null, ScoreBoard.Player, context, 110);
+            Assert.AreEqual(135, power);
+        }
+
+        [Test]
+        public void BilesRoutine_GanaBaza_OtorgaBonoEnvit()
+        {
+            var context = new TrickContext();
+            var biles = SpecialCardCatalog.CreateBiles();
+            var cuatroOros = new CardModel(Suit.Oros, 4); // Base 50
+
+            var res = TrickResolver.Resolve(biles, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner);
+            int envitPoints = biles.Modifier.ModifyEnvitPoints(biles, ScoreBoard.Player, context, 7);
+            Assert.AreEqual(12, envitPoints); // 7 + 5 = 12
+        }
+
+        [Test]
+        public void MagnusCarlsen_ReyPasivo_BonificaJuegosMesa()
+        {
+            var carlsen = SpecialCardCatalog.CreateCarlsen();
+            var cdmCard = new CardModel("CATAN_CARD", "Catán", CardFamily.JuegosMesa, CardRarity.Comun, Suit.Copas, 5, 60, true, 5, null);
+
+            int power = carlsen.Modifier.ModifyPower(cdmCard, null, ScoreBoard.Player, null, 60);
+            Assert.AreEqual(65, power); // 60 + 5
+        }
+
+        [Test]
+        public void VioletLetter_CopiaEnvitRival_YBonifica()
+        {
+            var context = new TrickContext();
+            var rivalCard = new CardModel(Suit.Copas, 7); // Envit 7
+            context.RecordCardPlayed(ScoreBoard.Opponent, rivalCard);
+
+            var violet = SpecialCardCatalog.CreateViolet();
+            int envitPoints = violet.Modifier.ModifyEnvitPoints(violet, ScoreBoard.Player, context, 6);
+            Assert.AreEqual(10, envitPoints); // 7 rival + 3 bono = 10
+        }
+
+        [Test]
+        public void SubaruNatsuki_RetornoPorLaMuerte_Baza3()
+        {
+            var context = new TrickContext { CurrentTrickIndex = 2 }; // Baza decisiva
+            var subaru = SpecialCardCatalog.CreateSubaru();
+
+            int power = subaru.Modifier.ModifyPower(subaru, null, ScoreBoard.Player, context, 70);
+            Assert.AreEqual(85, power); // 70 + 15
+        }
+
+        [Test]
+        public void ArceusMultitype_BonoUniversal()
+        {
+            var arceus = SpecialCardCatalog.CreateArceus();
+            int power = arceus.Modifier.ModifyPower(arceus, null, ScoreBoard.Player, null, 70);
+            Assert.AreEqual(80, power); // 70 + 10
+        }
+
+        [Test]
+        public void DullahanMark_AplicaPenalizacionSiRivalGana()
+        {
+            var context = new TrickContext();
+            var dullahan = SpecialCardCatalog.CreateDullahan(); // Poder 90
+            var asEspadas = new CardModel(Suit.Espadas, 1); // As de Espadas poder 140 -> Gana rival
+
+            var res = TrickResolver.Resolve(dullahan, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Opponent, res.Winner);
+            Assert.AreEqual(25, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
+        }
+
+        [Test]
+        public void QuetzalcoatlRenewal_Baza3_BonificaPoderYEnvit()
+        {
+            var context = new TrickContext { CurrentTrickIndex = 2 };
+            var quetzal = SpecialCardCatalog.CreateQuetzalcoatl();
+
+            int power = quetzal.Modifier.ModifyPower(quetzal, null, ScoreBoard.Player, context, 100);
+            int envit = quetzal.Modifier.ModifyEnvitPoints(quetzal, ScoreBoard.Player, context, 1);
+            Assert.AreEqual(120, power); // 100 + 20
+            Assert.AreEqual(4, envit); // 1 + 3
+        }
+
+        [Test]
+        public void SirenHead_ReyPasivo_BonificaCriaturas()
+        {
+            var siren = SpecialCardCatalog.CreateSirenHead();
+            var criatura = new CardModel("MONSTER", "Monstruo", CardFamily.Criaturas, CardRarity.Comun, Suit.Bastos, 5, 60, true, 5, null);
+
+            int power = siren.Modifier.ModifyPower(criatura, null, ScoreBoard.Player, null, 60);
+            Assert.AreEqual(68, power); // 60 + 8
+        }
+
+        [Test]
+        public void UnoPlusTwo_AplicaPenalizacion10AlRival()
+        {
+            var context = new TrickContext();
+            var uno2 = SpecialCardCatalog.CreateUnoPlusTwo();
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            var res = TrickResolver.Resolve(uno2, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(10, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
+        }
+
+        [Test]
+        public void QuesitoTrivial_BonificaEnvitPorFamiliasDistintas()
+        {
+            var context = new TrickContext();
+            context.RecordCardPlayed(ScoreBoard.Player, new CardModel(Suit.Oros, 4)); // Clasica
+            context.RecordCardPlayed(ScoreBoard.Player, SpecialCardCatalog.CreateMessi()); // Deportes
+            context.RecordCardPlayed(ScoreBoard.Player, SpecialCardCatalog.CreateUnoPlusTwo()); // JuegosMesa
+
+            var quesito = SpecialCardCatalog.CreateQuesito();
+            int envit = quesito.Modifier.ModifyEnvitPoints(quesito, ScoreBoard.Player, context, 0);
+            Assert.AreEqual(6, envit); // 3 familias * 2 = 6 puntos
+        }
+
         private sealed class DeterministicMockRng : Random
         {
             private readonly int fixedValue;

@@ -61,6 +61,7 @@ namespace Balatruc.Core.Truc
                 if (bonusFirst > 0)
                 {
                     firstPower += bonusFirst;
+                    context.ConsumePowerBonus(firstSide);
                 }
 
                 int penaltySecond = context.GetPendingPowerPenalty(secondSide);
@@ -74,6 +75,7 @@ namespace Balatruc.Core.Truc
                 if (bonusSecond > 0)
                 {
                     secondPower += bonusSecond;
+                    context.ConsumePowerBonus(secondSide);
                 }
             }
 

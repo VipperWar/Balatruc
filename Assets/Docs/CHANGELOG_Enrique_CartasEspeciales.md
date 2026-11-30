@@ -10,7 +10,7 @@
 
 Implementación del sistema de **cartas especiales y arquetipos** asignado a Enrique en el apartado 2.1 / 2.2 del GDD (*Creaciones mecánicas especiales: Modificaciones de cartas base y Creación de cartas nuevas en función de arquetipos: Deportes, Juego de mesa, Anime, Criaturas, Videojuegos y Azar*).
 
-Se han incorporado 16 cartas especiales y arquetipos procedentes de las propuestas de diseño y del brainstorming oficial:
+Se han incorporado 28 cartas especiales y arquetipos procedentes de las propuestas de diseño y del brainstorming oficial:
 1. `SPC_COIN_FLIP` (El 50/50 · Todo o nada)
 2. `SPC_MESSI_COMEBACK` (Messi · El minuto 90)
 3. `SPC_CREEPER_EXPLOSION` (Creeper · Sssss... ¡BOOM!)
@@ -27,6 +27,18 @@ Se han incorporado 16 cartas especiales y arquetipos procedentes de las propuest
 14. `SPC_BLACK_LOTUS` (Loto Negro · Poder prestado)
 15. `TGC_LEEROY_JENKINS` (Leeroy Jenkins · Entrada sin plan)
 16. `KING_MUHAMMAD_ALI` (Muhammad Ali · Encajar y responder)
+17. `DEP_ALONSO_PITSTOP` (Fernando Alonso · Parada en boxes)
+18. `DEP_NADAL_COMEBACK` (Rafa Nadal · Fuerza en tierra batida)
+19. `DEP_BILES_ROUTINE` (Simone Biles · Rutina perfecta)
+20. `KING_MAGNUS_CARLSEN` (Magnus Carlsen · Gran Maestro)
+21. `TGC_VIOLET_LETTER` (Violet Evergarden · La carta de los recuerdos)
+22. `KING_SUBARU_NATSUKI` (Subaru Natsuki · Retorno por la Muerte)
+23. `KING_ARCEUS_MULTITYPE` (Arceus · Multitipo Alfa)
+24. `MON_DULLAHAN_MARK` (Dullahan · Jinete Sin Cabeza)
+25. `MON_QUETZALCOATL_RENEWAL` (Quetzalcóatl · Serpiente Emplumada)
+26. `KING_SIREN_HEAD` (Siren Head · Frecuencia Terrorífica)
+27. `JM_UNO_PLUS2` (¡Uno! +2 · Robo Forzado)
+28. `KING_QUESITO_TRIVIAL` (Quesito Trivial · Sabiduría Enciclopédica)
 
 ---
 
@@ -64,25 +76,26 @@ Se han incorporado 16 cartas especiales y arquetipos procedentes de las propuest
 
 ---
 
-## 3. Integración con CraftCards y Assets
+## 3. Integración con CraftCards, Ilustraciones y Assets
 
+- **Ilustraciones Oficiales (`Assets/_Balatruc/Art/Cards/Special/`)**:
+  - Incorporadas las 58 ilustraciones extraídas del Brainstorming con metadatos `.png.meta` (Sprite 2D y UI, `spriteMode: 1`, `textureType: 8`).
+  - Todas las cartas especiales poseen su campo `illustration` enlazado con su `guid` correspondiente.
 - **`PartidaCartasManager.TryConvertirCardDataAModelo`**:
   - Consulta `SpecialCardCatalog.TryGet(data.id)` y `data.name` para instanciar el modelo lógico correspondiente.
 - **Creación de ScriptableObjects `CardData` (`.asset` y `.meta`)**:
-  - `Assets/_Balatruc/Content/Cards/Deportistas/SPC_MESSI_COMEBACK.asset`
-  - `Assets/_Balatruc/Content/Cards/JuegosMesa/SPC_UNO_REVERSE.asset`
-  - `Assets/_Balatruc/Content/Cards/TGC&Anime/SPC_DITTO_TRANSFORM.asset`
-  - `Assets/_Balatruc/Content/Cards/TGC&Anime/SPC_LUFFY_GEAR5.asset`
-  - `Assets/_Balatruc/Content/Cards/Videojuegos/SPC_CREEPER_EXPLOSION.asset`
-  - `Assets/_Balatruc/Content/Cards/Videojuegos/SPC_BLUE_SHELL.asset`
-  - `Assets/_Balatruc/Content/Cards/Videojuegos/KING_SONIC_RING.asset`
-  - `Assets/_Balatruc/Content/Cards/JuegosAzar/SPC_COIN_FLIP.asset`
+  - Deportistas: `SPC_MESSI_COMEBACK`, `DEP_JORDAN_CLUTCH`, `DEP_ALCARAZ_RETURN`, `KING_MUHAMMAD_ALI`, `DEP_ALONSO_PITSTOP`, `DEP_NADAL_COMEBACK`, `DEP_BILES_ROUTINE`.
+  - Juegos de Mesa: `SPC_UNO_REVERSE`, `JM_LADRON_CATAN`, `JM_UNO_PLUS4`, `JM_UNO_PLUS2`, `KING_MAGNUS_CARLSEN`, `KING_QUESITO_TRIVIAL`.
+  - Criaturas / Monstruos: `MON_KITSUNE_DISGUISE`, `MON_DULLAHAN_MARK`, `MON_QUETZALCOATL_RENEWAL`, `KING_SIREN_HEAD`.
+  - TGC & Anime: `SPC_DITTO_TRANSFORM`, `SPC_LUFFY_GEAR5`, `SPC_BLACK_LOTUS`, `TGC_LEEROY_JENKINS`, `TGC_VIOLET_LETTER`, `KING_SUBARU_NATSUKI`, `KING_ARCEUS_MULTITYPE`.
+  - Videojuegos: `SPC_CREEPER_EXPLOSION`, `SPC_BLUE_SHELL`, `KING_SONIC_RING`.
+  - Juegos de Azar: `SPC_COIN_FLIP`.
 
 ---
 
 ## 4. Pruebas Unitarias (EditMode)
 
-Añadido `Assets/_Balatruc/Code/Tests/EditMode/SpecialCardsTests.cs` cubriendo exhaustivamente:
+Añadido `Assets/_Balatruc/Code/Tests/EditMode/SpecialCardsTests.cs` con más de 25 pruebas unitarias cubriendo exhaustivamente:
 - Integridad y metadatos de las cartas en `SpecialCardCatalog`.
 - Envit con cartas especiales con y sin palo.
 - Activación de remontada con Messi (ganando vs perdiendo).
@@ -93,3 +106,22 @@ Añadido `Assets/_Balatruc/Code/Tests/EditMode/SpecialCardsTests.cs` cubriendo e
 - Lanzamiento de moneda 50/50 determinista (victoria y derrota).
 - Reutilización de fuerza con Luffy Gear Fifth.
 - Intervención de rescate de Sonic y consumo único.
+- Clutch de Michael Jordan en 3ª baza.
+- Resto de revés de Carlos Alcaraz.
+- Disfraz cambiante de Kitsune.
+- Bloqueo de baza con Ladrón de Catán.
+- Penalización de fuerza de UNO +4 y UNO +2.
+- Bono global permanente de Loto Negro.
+- Ataque impetuoso de Leeroy Jenkins en 1ª baza.
+- Pasiva de aguante de Muhammad Ali tras perder baza.
+- Parada en boxes y aceleración de Fernando Alonso.
+- Remontada épica de Rafa Nadal al ir perdiendo puntos.
+- Rutina perfecta de Simone Biles sumando tantos al Envit.
+- Predicción y pasiva de Magnus Carlsen para Juegos de Mesa.
+- Copia y amplificación de Envit con Violet Evergarden.
+- Retorno por la Muerte de Subaru Natsuki en baza final.
+- Bono universal omnipotente de Arceus Multitipo.
+- Marca de la Muerte de Dullahan al rival.
+- Renacimiento de Quetzalcóatl en ronda decisiva.
+- Frecuencia terrorífica de Siren Head potenciando Monstruos.
+- Maestría del Quesito Trivial premiando familias combinadas.

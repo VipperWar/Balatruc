@@ -29,7 +29,21 @@ namespace Balatruc.Core.Cards
                 [UnoPlusFourModifier.CardId] = CreateUnoPlusFour,
                 [BlackLotusModifier.CardId] = CreateBlackLotus,
                 [LeeroyJenkinsModifier.CardId] = CreateLeeroy,
-                [MuhammadAliModifier.CardId] = CreateMuhammadAli
+                [MuhammadAliModifier.CardId] = CreateMuhammadAli,
+
+                // Lote 3
+                [AlonsoPitstopModifier.CardId] = CreateAlonso,
+                [NadalComebackModifier.CardId] = CreateNadal,
+                [BilesRoutineModifier.CardId] = CreateBiles,
+                [MagnusCarlsenModifier.CardId] = CreateCarlsen,
+                [VioletLetterModifier.CardId] = CreateViolet,
+                [SubaruNatsukiModifier.CardId] = CreateSubaru,
+                [ArceusMultitypeModifier.CardId] = CreateArceus,
+                [DullahanMarkModifier.CardId] = CreateDullahan,
+                [QuetzalcoatlRenewalModifier.CardId] = CreateQuetzalcoatl,
+                [SirenHeadModifier.CardId] = CreateSirenHead,
+                [UnoPlusTwoModifier.CardId] = CreateUnoPlusTwo,
+                [QuesitoTrivialModifier.CardId] = CreateQuesito
             };
 
         public static CardModel CreateCoinFlip() =>
@@ -241,6 +255,162 @@ namespace Balatruc.Core.Cards
                 countsForEnvit: false,
                 envitValue: 0,
                 modifier: new MuhammadAliModifier());
+
+        public static CardModel CreateAlonso() =>
+            new CardModel(
+                AlonsoPitstopModifier.CardId,
+                "Fernando Alonso · Parada en boxes",
+                CardFamily.Deportes,
+                CardRarity.Rara,
+                suit: Suit.Oros,
+                number: 5,
+                basePower: 60,
+                countsForEnvit: true,
+                envitValue: 5,
+                modifier: new AlonsoPitstopModifier());
+
+        public static CardModel CreateNadal() =>
+            new CardModel(
+                NadalComebackModifier.CardId,
+                "Rafa Nadal · Fuerza en tierra batida",
+                CardFamily.Deportes,
+                CardRarity.Especial,
+                suit: Suit.Bastos,
+                number: 1,
+                basePower: 110,
+                countsForEnvit: true,
+                envitValue: 1,
+                modifier: new NadalComebackModifier());
+
+        public static CardModel CreateBiles() =>
+            new CardModel(
+                BilesRoutineModifier.CardId,
+                "Simone Biles · Rutina perfecta",
+                CardFamily.Deportes,
+                CardRarity.Rara,
+                suit: Suit.Copas,
+                number: 7,
+                basePower: 80,
+                countsForEnvit: true,
+                envitValue: 7,
+                modifier: new BilesRoutineModifier());
+
+        public static CardModel CreateCarlsen() =>
+            new CardModel(
+                MagnusCarlsenModifier.CardId,
+                "Magnus Carlsen · Gran Maestro",
+                CardFamily.JuegosMesa,
+                CardRarity.Especial,
+                suit: Suit.Espadas,
+                number: 12,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 0,
+                modifier: new MagnusCarlsenModifier());
+
+        public static CardModel CreateViolet() =>
+            new CardModel(
+                VioletLetterModifier.CardId,
+                "Violet Evergarden · La carta de los recuerdos",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 6,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 6,
+                modifier: new VioletLetterModifier());
+
+        public static CardModel CreateSubaru() =>
+            new CardModel(
+                SubaruNatsukiModifier.CardId,
+                "Subaru Natsuki · Retorno por la Muerte",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 12,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 0,
+                modifier: new SubaruNatsukiModifier());
+
+        public static CardModel CreateArceus() =>
+            new CardModel(
+                ArceusMultitypeModifier.CardId,
+                "Arceus · Multitipo Alfa",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: Suit.Oros,
+                number: 12,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 0,
+                modifier: new ArceusMultitypeModifier());
+
+        public static CardModel CreateDullahan() =>
+            new CardModel(
+                DullahanMarkModifier.CardId,
+                "Dullahan · Jinete Sin Cabeza",
+                CardFamily.Criaturas,
+                CardRarity.Rara,
+                suit: Suit.Espadas,
+                number: 3,
+                basePower: 90,
+                countsForEnvit: true,
+                envitValue: 3,
+                modifier: new DullahanMarkModifier());
+
+        public static CardModel CreateQuetzalcoatl() =>
+            new CardModel(
+                QuetzalcoatlRenewalModifier.CardId,
+                "Quetzalcóatl · Serpiente Emplumada",
+                CardFamily.Criaturas,
+                CardRarity.Especial,
+                suit: Suit.Espadas,
+                number: 1,
+                basePower: 100,
+                countsForEnvit: true,
+                envitValue: 1,
+                modifier: new QuetzalcoatlRenewalModifier());
+
+        public static CardModel CreateSirenHead() =>
+            new CardModel(
+                SirenHeadModifier.CardId,
+                "Siren Head · Frecuencia Terrorífica",
+                CardFamily.Criaturas,
+                CardRarity.Especial,
+                suit: Suit.Bastos,
+                number: 12,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 0,
+                modifier: new SirenHeadModifier());
+
+        public static CardModel CreateUnoPlusTwo() =>
+            new CardModel(
+                UnoPlusTwoModifier.CardId,
+                "¡Uno! +2 · Robo Forzado",
+                CardFamily.JuegosMesa,
+                CardRarity.Comun,
+                suit: Suit.Copas,
+                number: 5,
+                basePower: 60,
+                countsForEnvit: true,
+                envitValue: 5,
+                modifier: new UnoPlusTwoModifier());
+
+        public static CardModel CreateQuesito() =>
+            new CardModel(
+                QuesitoTrivialModifier.CardId,
+                "Quesito Trivial · Sabiduría Enciclopédica",
+                CardFamily.JuegosMesa,
+                CardRarity.Especial,
+                suit: Suit.Oros,
+                number: 12,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 0,
+                modifier: new QuesitoTrivialModifier());
 
         public static bool TryGet(string id, out CardModel card)
         {

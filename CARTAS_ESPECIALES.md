@@ -182,15 +182,147 @@ El sistema añade:
 
 ---
 
+### 17. Fernando Alonso · Parada en boxes
+- **ID:** `DEP_ALONSO_PITSTOP`
+- **Familia:** Deportes (`CardFamily.Deportes`)
+- **Rareza:** Rara ◆ (`CardRarity.Rara`)
+- **Palo / Envit:** Oros · 5 (fuerza 60) · Envit 5
+- **Ilustración Unity:** `alonso.png` (Sprite 2D enlazado)
+- **Descripción:** *«Si juegas a Alonso en la primera baza, sacrifica la baza pero otorga +10 de fuerza a tu siguiente carta.»*
+- **Lógica implementada:** `AlonsoPitstopModifier` evalúa si se juega en la primera baza (`CurrentTrickIndex == 0`). En tal caso, su fuerza pasa a 0 para entrar a boxes y otorga mediante `TrickContext.SetPendingPowerBonus` un bono directo de +10 de poder para la segunda baza.
+
+---
+
+### 18. Rafa Nadal · Fuerza en tierra batida
+- **ID:** `DEP_NADAL_COMEBACK`
+- **Familia:** Deportes (`CardFamily.Deportes`)
+- **Rareza:** Especial ★ (`CardRarity.Especial`)
+- **Palo / Envit:** Bastos · As (fuerza 110) · Envit 1
+- **Ilustración Unity:** `nadal.png` (Sprite 2D enlazado)
+- **Descripción:** *«Si juegas a Nadal y vas perdiendo en el marcador de la partida, su fuerza aumenta en +25.»*
+- **Lógica implementada:** `NadalComebackModifier.ModifyPower` consulta el marcador en `TrickContext`. Si el jugador está por detrás en puntos globales, Nadal desata su remontada aumentando su fuerza de 110 a 135 (superando a casi toda la baraja).
+
+---
+
+### 19. Simone Biles · Rutina perfecta
+- **ID:** `DEP_BILES_ROUTINE`
+- **Familia:** Deportes (`CardFamily.Deportes`)
+- **Rareza:** Rara ◆ (`CardRarity.Rara`)
+- **Palo / Envit:** Copas · 7 (fuerza 80) · Envit 7
+- **Ilustración Unity:** `biles.png` (Sprite 2D enlazado)
+- **Descripción:** *«Al ganar una baza con Biles, otorga +5 puntos de Envit de bonificación adicional.»*
+- **Lógica implementada:** `BilesRoutineModifier.ModifyEnvitPoints` suma +5 puntos limpios al valor de envite si Biles participa en la resolución, garantizando manos de envit sumamente contundentes.
+
+---
+
+### 20. Magnus Carlsen · Gran Maestro
+- **ID:** `KING_MAGNUS_CARLSEN`
+- **Familia:** Juegos de mesa (`CardFamily.JuegosMesa`)
+- **Rareza:** Especial ★ (Rey pasivo)
+- **Palo / Envit:** Espadas · 12
+- **Ilustración Unity:** `carlsen.png` (Sprite 2D enlazado)
+- **Descripción:** *«Rey Pasivo: Otorga +5 de fuerza a todas las cartas de Juegos de Mesa y predice victorias en empate.»*
+- **Lógica implementada:** `MagnusCarlsenModifier` analiza las cartas jugadas de la familia `JuegosMesa`, aplicándoles +5 de poder en el cálculo de baza.
+
+---
+
+### 21. Violet Evergarden · La carta de los recuerdos
+- **ID:** `TGC_VIOLET_LETTER`
+- **Familia:** TGC/Anime (`CardFamily.TGCAnime`)
+- **Rareza:** Especial ★ (`CardRarity.Especial`)
+- **Palo / Envit:** Copas · 6 (fuerza 70) · Envit 6
+- **Ilustración Unity:** `violet.png` (Sprite 2D enlazado)
+- **Descripción:** *«Al jugarse, copia el valor de Envit de la carta jugada anteriormente por el rival y suma +3 al Envit propio.»*
+- **Lógica implementada:** `VioletLetterModifier.ModifyEnvitPoints` extrae la última carta rival registrada en `TrickContext.OpponentPlayedCards`, copia su envit y añade +3 de bonificación.
+
+---
+
+### 22. Subaru Natsuki · Retorno por la Muerte
+- **ID:** `KING_SUBARU_NATSUKI`
+- **Familia:** TGC/Anime (`CardFamily.TGCAnime`)
+- **Rareza:** Especial ★ (Rey pasivo)
+- **Palo / Envit:** Copas · 12
+- **Ilustración Unity:** `subaru.png` (Sprite 2D enlazado)
+- **Descripción:** *«Rey Pasivo: En la tercera baza decisiva, otorga +15 de fuerza a tu última carta para forzar la victoria.»*
+- **Lógica implementada:** `SubaruNatsukiModifier.ModifyPower` detecta la tercera baza (`CurrentTrickIndex >= 2`) y activa el retorno por la muerte sumando +15 de fuerza a la carta final.
+
+---
+
+### 23. Arceus · Multitipo Alfa
+- **ID:** `KING_ARCEUS_MULTITYPE`
+- **Familia:** TGC/Anime (`CardFamily.TGCAnime`)
+- **Rareza:** Especial ★ (Rey pasivo)
+- **Palo / Envit:** Oros · 12
+- **Ilustración Unity:** `arceus.png` (Sprite 2D enlazado)
+- **Descripción:** *«Rey Pasivo: Como creador supremo, otorga un bono universal de +10 de fuerza a todas las cartas que juegues.»*
+- **Lógica implementada:** `ArceusMultitypeModifier.ModifyPower` aplica incondicionalmente un bono divino de +10 de poder a las cartas del jugador.
+
+---
+
+### 24. Dullahan · Jinete Sin Cabeza
+- **ID:** `MON_DULLAHAN_MARK`
+- **Familia:** Criaturas (`CardFamily.Criaturas`)
+- **Rareza:** Rara ◆ (`CardRarity.Rara`)
+- **Palo / Envit:** Espadas · 3 (fuerza 90) · Envit 3
+- **Ilustración Unity:** `dullahan.png` (Sprite 2D enlazado)
+- **Descripción:** *«Marca de la Muerte: Si el rival gana la baza contra Dullahan, su siguiente carta sufrirá una penalización de -25 de fuerza.»*
+- **Lógica implementada:** `DullahanMarkModifier.OnTrickResolved` detecta si el ganador de la baza fue el rival (`result.Winner == opponentSide`). Si es así, impone una penalización de -25 de poder a su siguiente baza mediante `TrickContext.SetPendingPowerPenalty`.
+
+---
+
+### 25. Quetzalcóatl · Serpiente Emplumada
+- **ID:** `MON_QUETZALCOATL_RENEWAL`
+- **Familia:** Criaturas (`CardFamily.Criaturas`)
+- **Rareza:** Especial ★ (`CardRarity.Especial`)
+- **Palo / Envit:** Espadas · As (fuerza 100) · Envit 1
+- **Ilustración Unity:** `quetzalcoatl.png` (Sprite 2D enlazado)
+- **Descripción:** *«Renacimiento Divino: En la tercera baza o si vas perdiendo en el marcador, obtiene +20 de fuerza y +3 puntos al Envit.»*
+- **Lógica implementada:** `QuetzalcoatlRenewalModifier` aumenta la fuerza en +20 y los tantos de envit en +3 si se juega en la última baza o en situación de desventaja en el marcador.
+
+---
+
+### 26. Siren Head · Frecuencia Terrorífica
+- **ID:** `KING_SIREN_HEAD`
+- **Familia:** Criaturas (`CardFamily.Criaturas`)
+- **Rareza:** Especial ★ (Rey pasivo)
+- **Palo / Envit:** Bastos · 12
+- **Ilustración Unity:** `siren-head.png` (Sprite 2D enlazado)
+- **Descripción:** *«Rey Pasivo: Otorga un bono de +8 de fuerza a las cartas de la familia Criaturas/Monstruos.»*
+- **Lógica implementada:** `SirenHeadModifier.ModifyPower` intercepta las cartas con `Family == CardFamily.Criaturas` y les concede +8 de fuerza pasiva permanente.
+
+---
+
+### 27. ¡Uno! +2 · Robo Forzado
+- **ID:** `JM_UNO_PLUS2`
+- **Familia:** Juegos de mesa (`CardFamily.JuegosMesa`)
+- **Rareza:** Común (`CardRarity.Comun`)
+- **Palo / Envit:** Copas · 5 (fuerza 60) · Envit 5
+- **Ilustración Unity:** `uno-mas-dos.png` (Sprite 2D enlazado)
+- **Descripción:** *«Toma Dos: Al jugarse, desconcierta al rival aplicando una penalización de -10 de fuerza a su próxima carta.»*
+- **Lógica implementada:** `UnoPlusTwoModifier.OnTrickResolved` aplica -10 de fuerza de penalización al rival para su siguiente jugada.
+
+---
+
+### 28. Quesito Trivial · Sabiduría Enciclopédica
+- **ID:** `KING_QUESITO_TRIVIAL`
+- **Familia:** Juegos de mesa (`CardFamily.JuegosMesa`)
+- **Rareza:** Especial ★ (Rey pasivo)
+- **Palo / Envit:** Oros · 12
+- **Ilustración Unity:** `quesito.png` (Sprite 2D enlazado)
+- **Descripción:** *«Rey Pasivo: Otorga +2 puntos de Envit por cada familia distinta de cartas jugada en la mano.»*
+- **Lógica implementada:** `QuesitoTrivialModifier.ModifyEnvitPoints` contabiliza la diversidad de familias presentes en la mano y añade +2 puntos de envit por cada familia diferente.
+
+---
+
 ## 3. Estructura de Archivos Añadidos y Modificados
 
 ```
 Assets/
-├── Art/Cards/Special/                          # Ilustraciones oficiales del brainstorming
-├── Docs/
-│   ├── CHANGELOG_Enrique_CartasEspeciales.md   # Registro de cambios detallado
-│   └── CartasEspeciales_Enrique.md             # Especificación completa de diseño
 ├── _Balatruc/
+│   ├── Art/Cards/Special/                      # 58 Ilustraciones .png y sus .meta (Sprite 2D)
+│   ├── Docs/
+│   │   ├── CHANGELOG_Enrique_CartasEspeciales.md   # Registro de cambios detallado
+│   │   └── CartasEspeciales_Enrique.md             # Especificación completa de diseño
 │   ├── Code/
 │   │   ├── Core/Cards/
 │   │   │   ├── CardFamily.cs                   # Enum de familias/arquetipos
@@ -198,7 +330,7 @@ Assets/
 │   │   │   ├── CardModel.cs                    # Modelo lógico ampliado (retrocompatible)
 │   │   │   ├── ICardModifier.cs                # Contrato de modificadores
 │   │   │   ├── CardModifierBase.cs             # Clase base de modificadores
-│   │   │   ├── SpecialCardCatalog.cs           # Catálogo central y fábricas (16 cartas)
+│   │   │   ├── SpecialCardCatalog.cs           # Catálogo central y fábricas (28 cartas)
 │   │   │   ├── TrickPowerTable.cs              # Tabla de fuerza con soporte para cartas especiales
 │   │   │   ├── EnvitCalculator.cs              # Cálculo de envit filtrando cartas sin palo
 │   │   │   └── Special/                        # Modificadores de cartas y Reyes
@@ -217,49 +349,62 @@ Assets/
 │   │   │       ├── UnoPlusFourModifier.cs      # UNO +4
 │   │   │       ├── BlackLotusModifier.cs       # Loto Negro
 │   │   │       ├── LeeroyJenkinsModifier.cs    # Leeroy Jenkins
-│   │   │       └── MuhammadAliModifier.cs      # Muhammad Ali
+│   │   │       ├── MuhammadAliModifier.cs      # Muhammad Ali
+│   │   │       ├── AlonsoPitstopModifier.cs    # Fernando Alonso
+│   │   │       ├── NadalComebackModifier.cs    # Rafa Nadal
+│   │   │       ├── BilesRoutineModifier.cs     # Simone Biles
+│   │   │       ├── MagnusCarlsenModifier.cs    # Magnus Carlsen
+│   │   │       ├── VioletLetterModifier.cs     # Violet Evergarden
+│   │   │       ├── SubaruNatsukiModifier.cs    # Subaru Natsuki
+│   │   │       ├── ArceusMultitypeModifier.cs  # Arceus
+│   │   │       ├── DullahanMarkModifier.cs     # Dullahan
+│   │   │       ├── QuetzalcoatlRenewalModifier.cs # Quetzalcóatl
+│   │   │       ├── SirenHeadModifier.cs        # Siren Head
+│   │   │       ├── UnoPlusTwoModifier.cs       # ¡Uno! +2
+│   │   │       └── QuesitoTrivialModifier.cs   # Quesito Trivial
 │   │   ├── Core/Truc/
 │   │   │   ├── ScoreBoard.cs                   # Añadidos Subtract, SetInstantWin, SetInstantLoss
 │   │   │   ├── TrickContext.cs                 # Contexto de resolución de baza y duelo
-│   │   │   ├── TrickResolver.cs                # Sobrecarga contextual de resolución
+│   │   │   ├── TrickResolver.cs                # Sobrecarga contextual de resolución y consumo de bonos
 │   │   │   └── TrucHand.cs                     # Soporte de TrickContext y fin instantáneo
 │   │   ├── Combat/
 │   │   │   └── PartidaCartasManager.cs         # Mapeo de CardData de CraftCards a SpecialCardCatalog
 │   │   └── Tests/EditMode/
-│   │       └── SpecialCardsTests.cs            # Batería completa de pruebas unitarias EditMode
-│   └── Content/Cards/
+│   │       └── SpecialCardsTests.cs            # Batería completa de pruebas unitarias EditMode (28+ pruebas)
+│   └── Content/Cards/                          # 25 ScriptableObjects CardData con Sprite enlazado
 │       ├── Deportistas/
 │       │   ├── SPC_MESSI_COMEBACK.asset
 │       │   ├── DEP_JORDAN_CLUTCH.asset
 │       │   ├── DEP_ALCARAZ_RETURN.asset
-│       │   └── KING_MUHAMMAD_ALI.asset
+│       │   ├── KING_MUHAMMAD_ALI.asset
+│       │   ├── DEP_ALONSO_PITSTOP.asset
+│       │   ├── DEP_NADAL_COMEBACK.asset
+│       │   └── DEP_BILES_ROUTINE.asset
 │       ├── JuegosMesa/
 │       │   ├── SPC_UNO_REVERSE.asset
 │       │   ├── JM_LADRON_CATAN.asset
-│       │   └── JM_UNO_PLUS4.asset
+│       │   ├── JM_UNO_PLUS4.asset
+│       │   ├── JM_UNO_PLUS2.asset
+│       │   ├── KING_MAGNUS_CARLSEN.asset
+│       │   └── KING_QUESITO_TRIVIAL.asset
 │       ├── Monstruos/
-│       │   └── MON_KITSUNE_DISGUISE.asset
+│       │   ├── MON_KITSUNE_DISGUISE.asset
+│       │   ├── MON_DULLAHAN_MARK.asset
+│       │   ├── MON_QUETZALCOATL_RENEWAL.asset
+│       │   └── KING_SIREN_HEAD.asset
 │       ├── TGC&Anime/
 │       │   ├── SPC_DITTO_TRANSFORM.asset
 │       │   ├── SPC_LUFFY_GEAR5.asset
 │       │   ├── SPC_BLACK_LOTUS.asset
-│       │   └── TGC_LEEROY_JENKINS.asset
+│       │   ├── TGC_LEEROY_JENKINS.asset
+│       │   ├── TGC_VIOLET_LETTER.asset
+│       │   ├── KING_SUBARU_NATSUKI.asset
+│       │   └── KING_ARCEUS_MULTITYPE.asset
 │       ├── Videojuegos/
 │       │   ├── SPC_CREEPER_EXPLOSION.asset
 │       │   ├── SPC_BLUE_SHELL.asset
 │       │   └── KING_SONIC_RING.asset
 │       └── JuegosAzar/
 │           └── SPC_COIN_FLIP.asset
-│   └── Content/Cards/
-│       ├── Deportistas/SPC_MESSI_COMEBACK.asset
-│       ├── JuegosMesa/SPC_UNO_REVERSE.asset
-│       ├── TGC&Anime/
-│       │   ├── SPC_DITTO_TRANSFORM.asset
-│       │   └── SPC_LUFFY_GEAR5.asset
-│       ├── Videojuegos/
-│       │   ├── SPC_CREEPER_EXPLOSION.asset
-│       │   ├── SPC_BLUE_SHELL.asset
-│       │   └── KING_SONIC_RING.asset
-│       └── JuegosAzar/SPC_COIN_FLIP.asset
-└── CARTAS_ESPECIALES.md                        # Este documento en la raíz
+└── CARTAS_ESPECIALES.md                        # Documento central en la raíz
 ```
