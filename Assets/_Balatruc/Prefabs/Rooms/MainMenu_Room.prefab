@@ -289,6 +289,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7783758247009753884, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3827934358611238804}
+    - targetCorrespondingSourceObject: {fileID: -8648599621348380279, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8123887726728259415}
+    - targetCorrespondingSourceObject: {fileID: -2709118753356837470, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5952705248635017737}
+    - targetCorrespondingSourceObject: {fileID: 7783758247009753884, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2618851660351509412}
   m_SourcePrefab: {fileID: 100100000, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
 --- !u!1 &1933844154491427278 stripped
 GameObject:
@@ -604,3 +613,60 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2369018591825957260, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
   m_PrefabInstance: {fileID: 4661546516513313900}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8123887726728259415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5137239024411338213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
+  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  width: 2.5
+  showWhenIdle: 1
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 4
+  includeChildren: 1
+  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
+--- !u!114 &5952705248635017737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933844154491427278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
+  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  width: 2.5
+  showWhenIdle: 1
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 4
+  includeChildren: 1
+  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
+--- !u!114 &2618851660351509412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3221293338627198832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
+  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  width: 2.5
+  showWhenIdle: 1
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 4
+  includeChildren: 1
+  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}

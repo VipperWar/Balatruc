@@ -509,6 +509,10 @@ MonoBehaviour:
     m_Localized: "Reduir animacions"
     m_Metadata:
       m_Items: []
+  - m_Id: 10125
+    m_Localized: "Ressaltar objectes interactius"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

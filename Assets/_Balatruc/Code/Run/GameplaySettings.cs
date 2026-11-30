@@ -14,7 +14,8 @@ namespace Balatruc.Run
     ///   · Tutorial: si ya se ha hecho (o saltado).
     ///   · Mapa (M): opacidad y escala. HUD: escala, mostrar la semilla y la brújula (las dos ocultas por defecto). Al momento.
     ///   · Cámara: zoom con la rueda del ratón (desactivado por defecto). Al momento.
-    ///   · Accesibilidad: reducir animaciones (desactivado por defecto; hoy deja quieta la niebla). Al momento.
+    ///   · Accesibilidad: reducir animaciones (desactivado por defecto; hoy deja quieta la niebla) y resaltar los
+    ///     objetos interactuables con un contorno (activado por defecto). Al momento.
     /// Los ajustes de la pestaña Gráficos están en DisplayOptions.
     /// </summary>
     public static class GameplaySettings
@@ -28,6 +29,7 @@ namespace Balatruc.Run
         private const string HudScaleKey = "Balatruc.Hud.Scale";
         private const string WheelZoomKey = "Balatruc.Camera.WheelZoom";
         private const string ReduceMotionKey = "Balatruc.Accessibility.ReduceMotion";
+        private const string HighlightInteractablesKey = "Balatruc.Accessibility.HighlightInteractables";
         private const string TutorialCompletedKey = "Balatruc.Tutorial.Completed";
         public const float HudScaleMin = 0.75f, HudScaleMax = 1.5f, HudScaleDefault = 1f;
 
@@ -138,6 +140,21 @@ namespace Balatruc.Run
             {
                 if (value == ReduceMotion) return;
                 PlayerPrefs.SetInt(ReduceMotionKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Contorno de color en los objetos con los que se puede interactuar (ObjectOutline). Por defecto, activado.
+        /// </summary>
+        public static bool HighlightInteractables
+        {
+            get => PlayerPrefs.GetInt(HighlightInteractablesKey, 1) == 1;
+            set
+            {
+                if (value == HighlightInteractables) return;
+                PlayerPrefs.SetInt(HighlightInteractablesKey, value ? 1 : 0);
                 PlayerPrefs.Save();
                 Changed?.Invoke();
             }

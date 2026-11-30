@@ -17,6 +17,11 @@ namespace Balatruc.MainMenu
         [Tooltip("Nombres de hijos que no seran interactuables")]
         [SerializeField] private List<string> excluded = new List<string> { "room_lowpoly", "ray_lowpoly" };
 
+        [Header("Contorno")]
+        [Tooltip("Ocultar el contorno de los objetos (ObjectOutline) mientras este componente esta desactivado: " +
+                 "antes de entrar al menu, con Opciones abiertas y en la cinematica.")]
+        [SerializeField] private bool outlinesOnlyWhileActive = true;
+
         [Header("Raycast")]
         [SerializeField] private LayerMask layers = ~0;
         [SerializeField, Min(0.1f)] private float maxDistance = 100f;
@@ -35,9 +40,26 @@ namespace Balatruc.MainMenu
             cam = GetComponent<Camera>();
         }
 
+        void OnEnable()
+        {
+            SetOutlinesVisible(true);
+        }
+
         void OnDisable()
         {
             SetCurrent(null);
+            SetOutlinesVisible(false);
+        }
+
+        private void SetOutlinesVisible(bool visible)
+        {
+            if (!outlinesOnlyWhileActive) return;
+
+            var objects = room != null
+                ? room.GetComponentsInChildren<InteractableObject>(true)
+                : FindObjectsByType<InteractableObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (InteractableObject o in objects)
+                if (o != null) o.SetOutlineVisible(visible);
         }
 
         void Update()

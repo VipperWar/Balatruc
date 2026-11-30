@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Balatruc.MainMenu;
+using Balatruc.Presentation.Vfx;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -17,7 +18,7 @@ namespace Balatruc.EditorTools
     ///   1. Ajusta el import de MainMenu_Room.fbx (sin rig, cámaras ni luces) y lo enlaza a los materiales de
     ///      Art/Environment/MainMenuRoom/Materials (crea los cuatro nuevos si faltan).
     ///   2. Crea Prefabs/Rooms/MainMenu_Room.prefab copiando del prefab viejo (MainMenuRoom) lo que hace funcionar el
-    ///      menú: InteractableObject, MeshCollider, estáticos y sombras de cada objeto. Las paredes delanteras, la
+    ///      menú: InteractableObject (con su ObjectOutline), MeshCollider, estáticos y sombras de cada objeto. Las paredes delanteras, la
     ///      puerta y el pasillo quedan ocultos (MainMenuRoomParts).
     ///   3. En la escena MainMenu sustituye la habitación vieja por la nueva en el mismo sitio y reengancha todo lo
     ///      que apuntaba a la vieja (RoomRaycaster, CameraOrbit, la luz, los On Click).
@@ -385,7 +386,7 @@ namespace Balatruc.EditorTools
             return oldRoot.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t != oldRoot && t.name == oldName);
         }
 
-        /// <summary>Estáticos, sombras, InteractableObject y MeshCollider del objeto viejo al nuevo del mismo nombre.</summary>
+        /// <summary>Estáticos, sombras, InteractableObject (con ObjectOutline) y MeshCollider del objeto viejo al nuevo del mismo nombre.</summary>
         private static void CopyObjectSetup(GameObject from, GameObject to, List<string> copied)
         {
             GameObjectUtility.SetStaticEditorFlags(to, GameObjectUtility.GetStaticEditorFlags(from));
@@ -419,6 +420,12 @@ namespace Balatruc.EditorTools
                 if (interactable == null) interactable = to.AddComponent<InteractableObject>();
                 EditorUtility.CopySerialized(fromInteractable, interactable);
                 copied.Add($"{to.name} («{fromInteractable.DisplayName}»)");
+
+                // Todo lo que se puede usar lleva contorno. Si el viejo ya tenía uno, se copian sus colores.
+                var outline = to.GetComponent<ObjectOutline>();
+                if (outline == null) outline = to.AddComponent<ObjectOutline>();
+                var fromOutline = from.GetComponent<ObjectOutline>();
+                if (fromOutline != null) EditorUtility.CopySerialized(fromOutline, outline);
             }
         }
 

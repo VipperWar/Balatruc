@@ -508,6 +508,10 @@ MonoBehaviour:
     m_Localized: "Reduce motion"
     m_Metadata:
       m_Items: []
+  - m_Id: 10125
+    m_Localized: "Highlight interactable objects"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

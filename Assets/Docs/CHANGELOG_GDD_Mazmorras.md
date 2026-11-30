@@ -12,6 +12,57 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ---
 
+## Steven Silva · lunes 30 de noviembre de 2026
+
+**Contorno de color en los objetos con los que se interactúa en el menú, y opción para quitarlo en Accesibilidad**
+
+> Todo en `feature/steven`. Compila en Unity sin errores y el shader y el prefab se importan bien. **Falta verlo en Play**: no se ha comprobado a ojo.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el menú |
+|---|---|
+| Portátil («Iniciar partida»), «Opciones» y «Crear mazo» | ➕ Contorno de color alrededor de la silueta (dorado `#FFD459`, 2,5 px a 1080p). Con el ratón encima pasa a blanco y 4 px, además del aclarado de siempre. Se ve aunque otro objeto tape parte del objeto |
+| Contorno durante la intro, Opciones y la cinemática | ➕ Oculto: solo aparece mientras el menú se puede usar (`RoomRaycaster` activo) |
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Opciones › Accesibilidad
+
+- ➕ **Resaltar objetos interactuables** (Sí/No, activado por defecto), debajo de *Reducir animaciones*. Con «No» desaparece el contorno al momento, también el del ratón encima (el aclarado del objeto se mantiene). Se guarda en PlayerPrefs (`GameplaySettings.HighlightInteractables`). Textos en la tabla `UI`: clave `options.accessibility.highlight` en es, en y ca-ES-valencia.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `ObjectOutline` | Game (`Presentation/Vfx/`) | ➕ Componente reutilizable. En el inspector: color en reposo y al resaltar (selector de color), grosor de cada uno (0,5–10 px a 1080p, escala con la resolución), «Show When Idle» (si se apaga, solo se ve al resaltar) e «Include Children». En código: `Highlighted`, `Visible`, `Color`, `Width`… `[ExecuteAlways]`: se ve en la escena sin Play |
+| `ObjectOutlinePass` | Game (`Presentation/Vfx/`) | ➕ Pase de Render Graph antes del postprocesado: pinta las siluetas en una máscara (color + grosor) y luego un pase a pantalla completa dibuja el borde. Lo añade `ObjectOutline` a cada cámara (Game y Scene, no las Overlay) solo si hay algún contorno visible: **no se ha tocado `UniversalRenderer.asset`** |
+| `Art/Shaders/ObjectOutline.shader` | — | ➕ `Hidden/Balatruc/ObjectOutline`, pasadas `Mask` y `Composite` |
+| `InteractableObject` | Game (`MainMenu/`) | 🔄 El hover pone `ObjectOutline.Highlighted`; `SetOutlineVisible(bool)` nuevo |
+| `GameplaySettings` / `OptionsPanel` | Game (`Run/`, `MainMenu/`) | ➕ `HighlightInteractables` y su fila `highlightRow` en Accesibilidad (se crea sola en el prefab `UI_OptionsPanel`). `ObjectOutline` lo respeta si tiene marcado `Follow Accessibility Option` |
+| `RoomRaycaster` | Game (`MainMenu/`) | 🔄 Oculta los contornos al desactivarse y los enseña al activarse (casilla `Outlines Only While Active`, activada) |
+| `MainMenuRoomSetup` | Editor | 🔄 Al rehacer el prefab, añade `ObjectOutline` a cada objeto interactuable |
+| Prefab `MainMenu_Room` | — | 🔄 `ObjectOutline` en los tres objetos con `InteractableObject` |
+| `Balatruc.Game.asmdef` | — | 🔄 Referencia `Unity.RenderPipelines.Core.Runtime` y `Unity.RenderPipelines.Universal.Runtime` |
+
+### Validación
+
+- Unity recompila `Balatruc.Game` y `Balatruc.Editor` sin errores (Editor.log) e importa el shader y el prefab. También compilado aparte con el Roslyn de Unity.
+- Los `.meta` de `ObjectOutline.cs`, `ObjectOutlinePass.cs` y `ObjectOutline.shader` se escribieron a mano porque el prefab los referencia por GUID; Unity los ha aceptado.
+- **Sin probar:** verlo en Play (colores, grosor, hover, ocultarse en la cinemática, la opción de Accesibilidad) y en una build.
+
+### Pendiente
+
+- ⏳ Comprobar en Play desde Boot y elegir los colores definitivos de cada objeto.
+- ⏳ El shader recorre un círculo del grosor máximo por píxel: con grosores altos (8–10 px) en 4K puede costar; si se nota, bajar el grosor o pasar a un algoritmo separable.
+- ⏳ Usarlo también en los `Interactable` del mapa (cofre, salida…) si convence.
+
+### Otros documentos afectados
+
+- `ARCHITECTURE.md`: párrafo «Contorno de los objetos usables».
+
+---
+
+---
+
 ## Steven Silva · jueves 12 de noviembre de 2026
 
 **Cinemática de «Nueva expedición»: el niño ya está sentado en la cama, la pared crece desde el suelo y el fondo funde a negro**

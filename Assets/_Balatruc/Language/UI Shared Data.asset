@@ -499,6 +499,10 @@ MonoBehaviour:
     m_Key: options.accessibility.motion
     m_Metadata:
       m_Items: []
+  - m_Id: 10125
+    m_Key: options.accessibility.highlight
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

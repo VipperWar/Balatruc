@@ -1,3 +1,4 @@
+using Balatruc.Presentation.Vfx;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Localization;
@@ -5,6 +6,7 @@ using UnityEngine.Localization;
 namespace Balatruc.MainMenu
 {
     // Va en cada objeto de la habitacion. RoomRaycaster le avisa de hover y click.
+    // Si el objeto tiene ObjectOutline, el contorno pasa a su color de resaltado con el raton encima.
     public class InteractableObject : MonoBehaviour
     {
         [Tooltip("Vacio = nombre del objeto sin \"_lowpoly\". Menu ⋮ > \"Nombre automatico\" lo rellena")]
@@ -27,6 +29,8 @@ namespace Balatruc.MainMenu
 
         private Renderer rend;
         private MaterialPropertyBlock block;
+        private ObjectOutline outline;
+        private bool outlineSearched;
         private string localizedLabel;
 
         // Primero el texto localizado; si no hay (o aun no ha cargado), displayName o el nombre del objeto.
@@ -83,6 +87,22 @@ namespace Balatruc.MainMenu
 
         private void OnLabelChanged(string value) => localizedLabel = value;
 
+        // Se busca al usarlo: RoomRaycaster puede llamar antes del Awake de este objeto.
+        private ObjectOutline Outline
+        {
+            get
+            {
+                if (!outlineSearched) { outline = GetComponent<ObjectOutline>(); outlineSearched = true; }
+                return outline;
+            }
+        }
+
+        /// <summary>Muestra u oculta el contorno (si lo tiene). RoomRaycaster lo oculta mientras el menu no se puede usar.</summary>
+        public void SetOutlineVisible(bool visible)
+        {
+            if (Outline != null) Outline.Visible = visible;
+        }
+
         public void HoverEnter()
         {
             SetHighlight(true);
@@ -111,9 +131,10 @@ namespace Balatruc.MainMenu
             displayName = name.Replace("_lowpoly", "");
         }
 
-        // Aclara el objeto sin tocar el material compartido (los demas objetos no cambian).
+        // Aclara el objeto sin tocar el material compartido (los demas objetos no cambian) y resalta el contorno.
         private void SetHighlight(bool on)
         {
+            if (Outline != null) Outline.Highlighted = on;
             if (rend == null || !useHighlight) return;
 
             if (on)

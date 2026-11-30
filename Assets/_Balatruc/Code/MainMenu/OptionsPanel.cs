@@ -23,7 +23,8 @@ namespace Balatruc.MainMenu
     ///   · Jugabilidad: modo de mapa (sala a sala o salas y pasillos, para la siguiente run), brújula y semilla.
     ///   · Sonido: vacía por ahora.
     ///   · Controles: zoom con la rueda del ratón.
-    ///   · Accesibilidad: escala de la interfaz, reducir animaciones y opacidad y escala del mapa (M).
+    ///   · Accesibilidad: escala de la interfaz, reducir animaciones, resaltar objetos interactuables y opacidad y
+    ///     escala del mapa (M).
     /// Va por encima de todo el juego (UiLayers.Options), incluida la pausa y los fundidos; sus diálogos, por encima
     /// de él. Solo hay uno abierto a la vez y, mientras lo está, Esc solo lo cierra a él (o a su diálogo).
     /// Todo se guarda en GameplaySettings. Si al prefab le faltan referencias, crea su UI por código
@@ -95,6 +96,7 @@ namespace Balatruc.MainMenu
         [SerializeField] private ToggleRow fogRow = new ToggleRow();
         [SerializeField] private SliderRow fogDensityRow = new SliderRow();
         [SerializeField] private ToggleRow reduceMotionRow = new ToggleRow();
+        [SerializeField] private ToggleRow highlightRow = new ToggleRow();
 
         /// <summary>Fila «etiqueta · ‹ valor ›».</summary>
         [Serializable]
@@ -230,6 +232,7 @@ namespace Balatruc.MainMenu
             fogDensityRow.slider.maxValue = DisplayOptions.FogDensityMax;
             fogDensityRow.slider.onValueChanged.AddListener(v => DisplayOptions.FogDensity = v);
             reduceMotionRow.button.onClick.AddListener(() => GameplaySettings.ReduceMotion = !GameplaySettings.ReduceMotion);
+            highlightRow.button.onClick.AddListener(() => GameplaySettings.HighlightInteractables = !GameplaySettings.HighlightInteractables);
 
             roomsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomToRoom);
             corridorsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomCorridorRoom);
@@ -286,6 +289,7 @@ namespace Balatruc.MainMenu
             BindKey("options.gfx.fog", v => Set(fogRow.label, v));
             BindKey("options.gfx.fog.density", v => Set(fogDensityRow.label, v));
             BindKey("options.accessibility.motion", v => Set(reduceMotionRow.label, v));
+            BindKey("options.accessibility.highlight", v => Set(highlightRow.label, v));
             // Valores que se pintan en Refresh.
             foreach (var key in new[] { "options.gfx.window.0", "options.gfx.window.1", "options.gfx.window.2",
                                         "options.gfx.fps.none", "options.gfx.fps.vsync",
@@ -402,6 +406,12 @@ namespace Balatruc.MainMenu
                 bool reduce = GameplaySettings.ReduceMotion;
                 Paint(reduceMotionRow.button, reduceMotionRow.value, selected: reduce);
                 Set(reduceMotionRow.value, reduce ? yesValue : noValue);
+            }
+            if (!highlightRow.IsMissing)
+            {
+                bool highlight = GameplaySettings.HighlightInteractables;
+                Paint(highlightRow.button, highlightRow.value, selected: highlight);
+                Set(highlightRow.value, highlight ? yesValue : noValue);
             }
 
             if (tabButtons != null)
@@ -645,6 +655,7 @@ namespace Balatruc.MainMenu
 
             Row(Tab.Accessibility, "HudScale", 64f, (hudScaleLabelText, LabelX), (hudScaleSlider, SliderX), (hudScaleValueText, ValueX));
             Row(Tab.Accessibility, "ReduceMotion", 64f, (reduceMotionRow.label, LabelX), (reduceMotionRow.button, ToggleX));
+            Row(Tab.Accessibility, "Highlight", 64f, (highlightRow.label, LabelX), (highlightRow.button, ToggleX));
             Row(Tab.Accessibility, "MinimapLabel", 50f, (minimapLabelText, 0f));
             Row(Tab.Accessibility, "Opacity", 64f, (opacityLabelText, LabelX), (opacitySlider, SliderX), (opacityValueText, ValueX));
             Row(Tab.Accessibility, "Scale", 64f, (scaleLabelText, LabelX), (scaleSlider, SliderX), (scaleValueText, ValueX));
@@ -663,7 +674,7 @@ namespace Balatruc.MainMenu
 
         private const float PrevX = -120f, SelectorValueX = 70f, NextX = 260f;
 
-        /// <summary>Crea las filas de Gráficos y de Reducir animaciones que falten (también en un prefab antiguo).</summary>
+        /// <summary>Crea las filas de Gráficos, Reducir animaciones y Resaltar objetos que falten (también en un prefab antiguo).</summary>
         private void EnsureGraphics(RectTransform window)
         {
             if (windowModeRow.IsMissing) windowModeRow = CreateSelectorRow(window, "WindowMode");
@@ -683,6 +694,7 @@ namespace Balatruc.MainMenu
                 fogDensityRow = new SliderRow { label = label, slider = slider, value = value };
             }
             if (reduceMotionRow.IsMissing) reduceMotionRow = NewToggleRow(window, "ReduceMotion");
+            if (highlightRow.IsMissing) highlightRow = NewToggleRow(window, "Highlight");
         }
 
         private static ToggleRow NewToggleRow(RectTransform window, string name)
