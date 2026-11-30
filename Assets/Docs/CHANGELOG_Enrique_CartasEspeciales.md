@@ -10,7 +10,7 @@
 
 Implementación del sistema de **cartas especiales y arquetipos** asignado a Enrique en el apartado 2.1 / 2.2 del GDD (*Creaciones mecánicas especiales: Modificaciones de cartas base y Creación de cartas nuevas en función de arquetipos: Deportes, Juego de mesa, Anime, Criaturas, Videojuegos y Azar*).
 
-Se han incorporado las 8 cartas especiales iniciales documentadas en las propuestas de diseño:
+Se han incorporado 16 cartas especiales y arquetipos procedentes de las propuestas de diseño y del brainstorming oficial:
 1. `SPC_COIN_FLIP` (El 50/50 · Todo o nada)
 2. `SPC_MESSI_COMEBACK` (Messi · El minuto 90)
 3. `SPC_CREEPER_EXPLOSION` (Creeper · Sssss... ¡BOOM!)
@@ -19,6 +19,14 @@ Se han incorporado las 8 cartas especiales iniciales documentadas en las propues
 6. `SPC_BLUE_SHELL` (Mario Kart · Caparazón azul)
 7. `KING_SONIC_RING` (Sonic · Último anillo)
 8. `SPC_LUFFY_GEAR5` (Luffy · Gear Fifth)
+9. `DEP_JORDAN_CLUTCH` (Michael Jordan · El último tiro)
+10. `DEP_ALCARAZ_RETURN` (Carlos Alcaraz · El resto)
+11. `MON_KITSUNE_DISGUISE` (Kitsune · Nueve disfraces)
+12. `JM_LADRON_CATAN` (Ladrón de Catán · Interferencia)
+13. `JM_UNO_PLUS4` (UNO +4 · Comer 4)
+14. `SPC_BLACK_LOTUS` (Loto Negro · Poder prestado)
+15. `TGC_LEEROY_JENKINS` (Leeroy Jenkins · Entrada sin plan)
+16. `KING_MUHAMMAD_ALI` (Muhammad Ali · Encajar y responder)
 
 ---
 

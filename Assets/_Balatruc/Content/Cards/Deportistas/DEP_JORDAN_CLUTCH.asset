@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: DEP_JORDAN_CLUTCH
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: DEP_JORDAN_CLUTCH
+  cardName: Michael Jordan · El último tiro
+  rarity: {fileID: 0}
+  description: Si juegas a Jordan en la tercera baza, gana +2 escalones de fuerza (+20 puntos de poder) para esa comparación.
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 0}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.8, g: 0.1, b: 0.1, a: 1}
+  gemColor: {r: 1, g: 0.3, b: 0.1, a: 1}
+  gemIcon: {fileID: 0}
+  stats: []
+  tags:
+  - Deportes
+  - Rara
+  - Bastos
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

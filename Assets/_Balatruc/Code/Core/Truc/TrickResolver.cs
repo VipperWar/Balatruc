@@ -47,7 +47,7 @@ namespace Balatruc.Core.Truc
                 secondPower = secondCard.Modifier.ModifyPower(secondCard, firstCard, secondSide, context, secondPower);
             }
 
-            // Aplicar penalizaciones pendientes de turnos previos (ej. Creeper)
+            // Aplicar penalizaciones y bonificaciones pendientes de turnos previos (ej. Creeper, Loto Negro)
             if (context != null)
             {
                 int penaltyFirst = context.GetPendingPowerPenalty(firstSide);
@@ -57,11 +57,23 @@ namespace Balatruc.Core.Truc
                     context.ConsumePowerPenalty(firstSide);
                 }
 
+                int bonusFirst = context.GetPendingPowerBonus(firstSide);
+                if (bonusFirst > 0)
+                {
+                    firstPower += bonusFirst;
+                }
+
                 int penaltySecond = context.GetPendingPowerPenalty(secondSide);
                 if (penaltySecond > 0)
                 {
                     secondPower = System.Math.Max(0, secondPower - penaltySecond);
                     context.ConsumePowerPenalty(secondSide);
+                }
+
+                int bonusSecond = context.GetPendingPowerBonus(secondSide);
+                if (bonusSecond > 0)
+                {
+                    secondPower += bonusSecond;
                 }
             }
 
@@ -87,6 +99,11 @@ namespace Balatruc.Core.Truc
             // Hook OnTrickResolved
             firstCard?.Modifier?.OnTrickResolved(firstCard, secondCard, firstSide, context, ref result);
             secondCard?.Modifier?.OnTrickResolved(secondCard, firstCard, secondSide, context, ref result);
+
+            if (context != null)
+            {
+                context.LastTrickWinner = result.Winner;
+            }
 
             return result;
         }

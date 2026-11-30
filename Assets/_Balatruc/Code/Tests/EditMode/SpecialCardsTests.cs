@@ -43,6 +43,32 @@ namespace Balatruc.Tests
             Assert.IsTrue(SpecialCardCatalog.TryGet(LuffyGearFifthModifier.CardId, out var luffy));
             Assert.AreEqual(CardFamily.TGCAnime, luffy.Family);
             Assert.AreEqual(Suit.Bastos, luffy.Suit);
+
+            // Nuevas cartas
+            Assert.IsTrue(SpecialCardCatalog.TryGet(JordanClutchModifier.CardId, out var jordan));
+            Assert.AreEqual(CardFamily.Deportes, jordan.Family);
+            Assert.AreEqual(Suit.Bastos, jordan.Suit);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(AlcarazReturnModifier.CardId, out var alcaraz));
+            Assert.AreEqual(CardFamily.Deportes, alcaraz.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(KitsuneDisguiseModifier.CardId, out var kitsune));
+            Assert.AreEqual(CardFamily.Criaturas, kitsune.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(LadronCatanModifier.CardId, out var ladron));
+            Assert.AreEqual(CardFamily.JuegosMesa, ladron.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(UnoPlusFourModifier.CardId, out var uno4));
+            Assert.AreEqual(CardFamily.JuegosMesa, uno4.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(BlackLotusModifier.CardId, out var lotus));
+            Assert.AreEqual(CardFamily.TGCAnime, lotus.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(LeeroyJenkinsModifier.CardId, out var leeroy));
+            Assert.AreEqual(CardFamily.TGCAnime, leeroy.Family);
+
+            Assert.IsTrue(SpecialCardCatalog.TryGet(MuhammadAliModifier.CardId, out var ali));
+            Assert.AreEqual(CardFamily.Deportes, ali.Family);
         }
 
         [Test]
@@ -262,6 +288,94 @@ namespace Balatruc.Tests
             score.Add(ScoreBoard.Opponent, 15);
             bool rescuedAgain = sonicModifier.TryRescue(score);
             Assert.IsFalse(rescuedAgain);
+        }
+
+        [Test]
+        public void Jordan_GanaBonoEnTerceraBaza()
+        {
+            var context = new TrickContext { CurrentTrickIndex = 2 }; // Tercera baza
+            var jordan = SpecialCardCatalog.CreateJordan(); // Poder base 80 -> con bono +20 pasa a 100
+            var sieteEspadas = new CardModel(Suit.Espadas, 7); // Poder 98
+
+            var result = TrickResolver.Resolve(jordan, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
+
+            Assert.AreEqual(ScoreBoard.Player, result.Winner);
+            Assert.IsTrue(result.SpecialMessage.Contains("Jordan"));
+        }
+
+        [Test]
+        public void Alcaraz_GanaBonoAlJugarAlResto()
+        {
+            var context = new TrickContext();
+            var alcaraz = SpecialCardCatalog.CreateAlcaraz(); // Poder base 70
+            var seisOros = new CardModel(Suit.Oros, 6); // Poder base 70
+
+            // Rival juega primero seis de oros, Alcaraz responde de segundo: +10 bono (70 -> 80)
+            var result = TrickResolver.Resolve(seisOros, ScoreBoard.Opponent, alcaraz, ScoreBoard.Player, context);
+
+            Assert.AreEqual(ScoreBoard.Player, result.Winner);
+            Assert.IsTrue(result.SpecialMessage.Contains("Alcaraz"));
+        }
+
+        [Test]
+        public void UnoPlusFour_AplicaPenalizacionDeFuerzaAlRival()
+        {
+            var context = new TrickContext();
+            var uno4 = SpecialCardCatalog.CreateUnoPlusFour();
+            var tresOros = new CardModel(Suit.Oros, 3);
+
+            var res1 = TrickResolver.Resolve(uno4, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
+
+            Assert.AreEqual(ScoreBoard.Opponent, res1.Winner);
+            Assert.AreEqual(20, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
+        }
+
+        [Test]
+        public void BlackLotus_OtorgaBonoAlRestoDeLaMano()
+        {
+            var context = new TrickContext();
+            var lotus = SpecialCardCatalog.CreateBlackLotus();
+            var tresOros = new CardModel(Suit.Oros, 3);
+
+            // Baza 1: Loto se sacrifica
+            var res1 = TrickResolver.Resolve(lotus, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Opponent, res1.Winner);
+            Assert.AreEqual(15, context.GetPendingPowerBonus(ScoreBoard.Player));
+
+            // Baza 2: Jugador juega 6 de Oros (poder 70 + 15 bono = 85) contra 7 de Copas (poder 80) -> ¡Gana!
+            var seisOros = new CardModel(Suit.Oros, 6);
+            var sieteCopas = new CardModel(Suit.Copas, 7);
+            var res2 = TrickResolver.Resolve(seisOros, ScoreBoard.Player, sieteCopas, ScoreBoard.Opponent, context);
+
+            Assert.AreEqual(ScoreBoard.Player, res2.Winner);
+        }
+
+        [Test]
+        public void LeeroyJenkins_GanaBonoEnPrimeraBaza()
+        {
+            var context = new TrickContext { CurrentTrickIndex = 0 }; // Primera baza
+            var leeroy = SpecialCardCatalog.CreateLeeroy(); // 80 + 15 = 95
+            var tresOros = new CardModel(Suit.Oros, 3); // Poder 90
+
+            var result = TrickResolver.Resolve(leeroy, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
+
+            Assert.AreEqual(ScoreBoard.Player, result.Winner);
+            Assert.IsTrue(result.SpecialMessage.Contains("LEEEEROY"));
+        }
+
+        [Test]
+        public void MuhammadAli_GanaFuerzaTrasPerderBaza()
+        {
+            var context = new TrickContext { LastTrickWinner = ScoreBoard.Opponent }; // Perdió la baza previa
+            var aliCard = SpecialCardCatalog.CreateMuhammadAli();
+            var cuatroOros = new CardModel(Suit.Oros, 4); // Poder 50
+            var cincoCopas = new CardModel(Suit.Copas, 5); // Poder 60
+
+            // Cuatro de Oros con Ali como Rey / pasivo: 50 + 10 = 60 -> Parda contra cincoCopas
+            var res = TrickResolver.Resolve(cuatroOros, ScoreBoard.Player, cincoCopas, ScoreBoard.Opponent, context);
+            // El modificador de Ali se puede invocar en ModifyPower
+            int powerWithAli = aliCard.Modifier.ModifyPower(cuatroOros, cincoCopas, ScoreBoard.Player, context, 50);
+            Assert.AreEqual(60, powerWithAli);
         }
 
         private sealed class DeterministicMockRng : Random

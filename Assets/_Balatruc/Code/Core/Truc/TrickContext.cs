@@ -13,11 +13,13 @@ namespace Balatruc.Core.Truc
         private readonly List<CardModel> playerPlayedCards = new List<CardModel>(3);
         private readonly List<CardModel> opponentPlayedCards = new List<CardModel>(3);
         private readonly int[] pendingPowerPenalty = new int[2];
+        private readonly int[] pendingPowerBonus = new int[2];
 
         public TrickContext(ScoreBoard scoreBoard = null, Random rng = null)
         {
             ScoreBoard = scoreBoard;
             Rng = rng ?? new Random();
+            LastTrickWinner = -1;
         }
 
         public ScoreBoard ScoreBoard { get; }
@@ -25,6 +27,7 @@ namespace Balatruc.Core.Truc
 
         public int CurrentTrickIndex { get; set; }
         public bool InvertPowerComparison { get; set; }
+        public int LastTrickWinner { get; set; }
 
         public IReadOnlyList<CardModel> PlayerPlayedCards => playerPlayedCards;
         public IReadOnlyList<CardModel> OpponentPlayedCards => opponentPlayedCards;
@@ -59,6 +62,27 @@ namespace Balatruc.Core.Truc
             if (side >= 0 && side < pendingPowerPenalty.Length)
             {
                 pendingPowerPenalty[side] = 0;
+            }
+        }
+
+        public int GetPendingPowerBonus(int side)
+        {
+            return (side >= 0 && side < pendingPowerBonus.Length) ? pendingPowerBonus[side] : 0;
+        }
+
+        public void SetPendingPowerBonus(int side, int bonus)
+        {
+            if (side >= 0 && side < pendingPowerBonus.Length)
+            {
+                pendingPowerBonus[side] = Math.Max(0, bonus);
+            }
+        }
+
+        public void ConsumePowerBonus(int side)
+        {
+            if (side >= 0 && side < pendingPowerBonus.Length)
+            {
+                pendingPowerBonus[side] = 0;
             }
         }
 

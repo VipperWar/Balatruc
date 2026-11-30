@@ -19,7 +19,17 @@ namespace Balatruc.Core.Cards
                 [DittoTransformModifier.CardId] = CreateDitto,
                 [BlueShellModifier.CardId] = CreateBlueShell,
                 [SonicRingModifier.CardId] = CreateSonicRing,
-                [LuffyGearFifthModifier.CardId] = CreateLuffy
+                [LuffyGearFifthModifier.CardId] = CreateLuffy,
+
+                // Nuevas incorporaciones temáticas
+                [JordanClutchModifier.CardId] = CreateJordan,
+                [AlcarazReturnModifier.CardId] = CreateAlcaraz,
+                [KitsuneDisguiseModifier.CardId] = CreateKitsune,
+                [LadronCatanModifier.CardId] = CreateLadronCatan,
+                [UnoPlusFourModifier.CardId] = CreateUnoPlusFour,
+                [BlackLotusModifier.CardId] = CreateBlackLotus,
+                [LeeroyJenkinsModifier.CardId] = CreateLeeroy,
+                [MuhammadAliModifier.CardId] = CreateMuhammadAli
             };
 
         public static CardModel CreateCoinFlip() =>
@@ -125,6 +135,112 @@ namespace Balatruc.Core.Cards
                 countsForEnvit: true,
                 envitValue: 4,
                 modifier: new LuffyGearFifthModifier());
+
+        // --- Nuevas cartas ---
+
+        public static CardModel CreateJordan() =>
+            new CardModel(
+                JordanClutchModifier.CardId,
+                "Michael Jordan · El último tiro",
+                CardFamily.Deportes,
+                CardRarity.Rara,
+                suit: Suit.Bastos,
+                number: 7,
+                basePower: 80,
+                countsForEnvit: true,
+                envitValue: 7,
+                modifier: new JordanClutchModifier());
+
+        public static CardModel CreateAlcaraz() =>
+            new CardModel(
+                AlcarazReturnModifier.CardId,
+                "Carlos Alcaraz · El resto",
+                CardFamily.Deportes,
+                CardRarity.Comun,
+                suit: Suit.Bastos,
+                number: 6,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 6,
+                modifier: new AlcarazReturnModifier());
+
+        public static CardModel CreateKitsune() =>
+            new CardModel(
+                KitsuneDisguiseModifier.CardId,
+                "Kitsune · Nueve disfraces",
+                CardFamily.Criaturas,
+                CardRarity.Comun,
+                suit: Suit.Espadas,
+                number: 6,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 6,
+                modifier: new KitsuneDisguiseModifier());
+
+        public static CardModel CreateLadronCatan() =>
+            new CardModel(
+                LadronCatanModifier.CardId,
+                "Ladrón de Catán · Interferencia",
+                CardFamily.JuegosMesa,
+                CardRarity.Rara,
+                suit: Suit.Copas,
+                number: 3,
+                basePower: 90,
+                countsForEnvit: true,
+                envitValue: 3,
+                modifier: new LadronCatanModifier());
+
+        public static CardModel CreateUnoPlusFour() =>
+            new CardModel(
+                UnoPlusFourModifier.CardId,
+                "UNO +4 · Comer 4",
+                CardFamily.JuegosMesa,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 4,
+                basePower: 0,
+                countsForEnvit: true,
+                envitValue: 4,
+                modifier: new UnoPlusFourModifier());
+
+        public static CardModel CreateBlackLotus() =>
+            new CardModel(
+                BlackLotusModifier.CardId,
+                "Loto Negro · Poder prestado",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: null,
+                number: 0,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new BlackLotusModifier());
+
+        public static CardModel CreateLeeroy() =>
+            new CardModel(
+                LeeroyJenkinsModifier.CardId,
+                "Leeroy Jenkins · Entrada sin plan",
+                CardFamily.TGCAnime,
+                CardRarity.Comun,
+                suit: Suit.Oros,
+                number: 7,
+                basePower: 80,
+                countsForEnvit: true,
+                envitValue: 7,
+                modifier: new LeeroyJenkinsModifier());
+
+        public static CardModel CreateMuhammadAli() =>
+            new CardModel(
+                MuhammadAliModifier.CardId,
+                "Muhammad Ali · Encajar y responder",
+                CardFamily.Deportes,
+                CardRarity.Especial,
+                suit: null,
+                number: 0,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new MuhammadAliModifier());
 
         public static bool TryGet(string id, out CardModel card)
         {

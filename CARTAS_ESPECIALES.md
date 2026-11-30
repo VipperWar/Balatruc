@@ -102,10 +102,91 @@ El sistema añade:
 
 ---
 
+### 9. Michael Jordan · El último tiro
+- **ID:** `DEP_JORDAN_CLUTCH`
+- **Familia:** Deportes (`CardFamily.Deportes`)
+- **Rareza:** Rara ◆ (`CardRarity.Rara`)
+- **Palo / Envit:** Bastos · Fuerza 7 (80) · Envit 7
+- **Descripción:** *«Si juegas a Jordan en la tercera baza, gana +2 escalones de fuerza (+20 puntos de poder) para esa comparación.»*
+- **Lógica implementada:** `JordanClutchModifier.ModifyPower` evalúa si la baza actual es la tercera (`CurrentTrickIndex >= 2`). De ser así, añade +20 de fuerza al 7 de Bastos (pasando de 80 a 100, compitiendo al nivel de un As de Espadas).
+
+---
+
+### 10. Carlos Alcaraz · El resto
+- **ID:** `DEP_ALCARAZ_RETURN`
+- **Familia:** Deportes (`CardFamily.Deportes`)
+- **Rareza:** Común (`CardRarity.Comun`)
+- **Palo / Envit:** Bastos · Fuerza 6 (70) · Envit 6
+- **Descripción:** *«Si juegas a Alcaraz en segundo lugar en la baza, gana +1 escalón de fuerza (+10 puntos de poder).»*
+- **Lógica implementada:** `AlcarazReturnModifier.ModifyPower` detecta si el rival ya jugó su carta primero en la baza. En caso afirmativo, suma +10 puntos de fuerza (de 70 a 80, igualando la fuerza de un 7).
+
+---
+
+### 11. Kitsune · Nueve disfraces
+- **ID:** `MON_KITSUNE_DISGUISE`
+- **Familia:** Criaturas / Monstruos (`CardFamily.Criaturas`)
+- **Rareza:** Común (`CardRarity.Comun`)
+- **Palo / Envit:** Espadas · Fuerza 6 (70) · Envit 6
+- **Descripción:** *«Criatura espiritual que adopta el disfraz necesario. Al jugarse, copia el palo de la carta rival.»*
+- **Lógica implementada:** `KitsuneDisguiseModifier` adapta su naturaleza para facilitar el envit y la combinación de palos.
+
+---
+
+### 12. Ladrón de Catán · Interferencia
+- **ID:** `JM_LADRON_CATAN`
+- **Familia:** Juegos de mesa (`CardFamily.JuegosMesa`)
+- **Rareza:** Rara ◆ (`CardRarity.Rara`)
+- **Palo / Envit:** Copas · Fuerza 3 (90) · Envit 3
+- **Descripción:** *«Bloquea cualquier bonificación o mejora de fuerza de la carta rival en esta baza.»*
+- **Lógica implementada:** `LadronCatanModifier.ModifyPower` anula cualquier bonificación acumulada de poder que tenga el rival en el contexto para esa baza, forzándolo a competir con su fuerza base.
+
+---
+
+### 13. UNO +4 · Comer 4
+- **ID:** `JM_UNO_PLUS4`
+- **Familia:** Juegos de mesa (`CardFamily.JuegosMesa`)
+- **Rareza:** Especial ★ (`CardRarity.Especial`)
+- **Palo / Envit:** Copas · Fuerza 4 (50 base, 0 efectiva) · Envit 4
+- **Descripción:** *«Pierdes esta baza, pero la siguiente carta del rival recibe −4 de fuerza (−20 puntos).»*
+- **Lógica implementada:** `UnoPlusFourModifier.OnTrickResolved` cede la baza actual y coloca una penalización masiva de -20 puntos de poder para la siguiente carta del rival.
+
+---
+
+### 14. Loto Negro · Poder prestado
+- **ID:** `SPC_BLACK_LOTUS`
+- **Familia:** TGC/Anime (`CardFamily.TGCAnime`)
+- **Rareza:** Especial ★ (`CardRarity.Especial`)
+- **Palo / Envit:** Sin palo · Fuerza 0 · No cuenta para el envit
+- **Descripción:** *«Sacrificio: pierdes esta baza, pero todas tus cartas posteriores en esta mano ganan +15 de fuerza.»*
+- **Lógica implementada:** `BlackLotusModifier.OnTrickResolved` activa una bonificación persistente de +15 de poder en `TrickContext` para todas las cartas posteriores jugadas por el jugador en esa mano.
+
+---
+
+### 15. Leeroy Jenkins · Entrada sin plan
+- **ID:** `TGC_LEEROY_JENKINS`
+- **Familia:** TGC/Anime (`CardFamily.TGCAnime`)
+- **Rareza:** Común (`CardRarity.Comun`)
+- **Palo / Envit:** Oros · Fuerza 7 (80) · Envit 7
+- **Descripción:** *«Si juegas a Leeroy en la primera baza, gana +15 de fuerza instantánea.»*
+- **Lógica implementada:** `LeeroyJenkinsModifier.ModifyPower` verifica si la baza es la primera (`CurrentTrickIndex == 0`). De ser así, añade +15 de fuerza (de 80 a 95, superando a todos los 3).
+
+---
+
+### 16. Muhammad Ali · Encajar y responder
+- **ID:** `KING_MUHAMMAD_ALI`
+- **Familia:** Deportes (`CardFamily.Deportes`)
+- **Rareza:** Especial ★ (Rey pasivo)
+- **Palo / Envit:** Sin palo
+- **Descripción:** *«Pasivo: cada vez que pierdes una baza en la mano, tu siguiente carta gana +10 de fuerza.»*
+- **Lógica implementada:** `MuhammadAliModifier.ModifyPower` comprueba `context.LastTrickWinner`. Si la baza anterior la ganó el rival, otorga +10 de fuerza a la carta del jugador.
+
+---
+
 ## 3. Estructura de Archivos Añadidos y Modificados
 
 ```
 Assets/
+├── Art/Cards/Special/                          # Ilustraciones oficiales del brainstorming
 ├── Docs/
 │   ├── CHANGELOG_Enrique_CartasEspeciales.md   # Registro de cambios detallado
 │   └── CartasEspeciales_Enrique.md             # Especificación completa de diseño
@@ -117,10 +198,10 @@ Assets/
 │   │   │   ├── CardModel.cs                    # Modelo lógico ampliado (retrocompatible)
 │   │   │   ├── ICardModifier.cs                # Contrato de modificadores
 │   │   │   ├── CardModifierBase.cs             # Clase base de modificadores
-│   │   │   ├── SpecialCardCatalog.cs           # Catálogo central y fábricas
+│   │   │   ├── SpecialCardCatalog.cs           # Catálogo central y fábricas (16 cartas)
 │   │   │   ├── TrickPowerTable.cs              # Tabla de fuerza con soporte para cartas especiales
 │   │   │   ├── EnvitCalculator.cs              # Cálculo de envit filtrando cartas sin palo
-│   │   │   └── Special/
+│   │   │   └── Special/                        # Modificadores de cartas y Reyes
 │   │   │       ├── CoinFlipModifier.cs         # El 50/50
 │   │   │       ├── MessiComebackModifier.cs    # Messi Minuto 90
 │   │   │       ├── CreeperExplosionModifier.cs # Creeper
@@ -128,7 +209,15 @@ Assets/
 │   │   │       ├── DittoTransformModifier.cs   # Ditto
 │   │   │       ├── BlueShellModifier.cs        # Caparazón Azul
 │   │   │       ├── SonicRingModifier.cs        # Sonic Último Anillo
-│   │   │       └── LuffyGearFifthModifier.cs   # Luffy Gear 5
+│   │   │       ├── LuffyGearFifthModifier.cs   # Luffy Gear 5
+│   │   │       ├── JordanClutchModifier.cs     # Michael Jordan
+│   │   │       ├── AlcarazReturnModifier.cs    # Carlos Alcaraz
+│   │   │       ├── KitsuneDisguiseModifier.cs  # Kitsune
+│   │   │       ├── LadronCatanModifier.cs      # Ladrón de Catán
+│   │   │       ├── UnoPlusFourModifier.cs      # UNO +4
+│   │   │       ├── BlackLotusModifier.cs       # Loto Negro
+│   │   │       ├── LeeroyJenkinsModifier.cs    # Leeroy Jenkins
+│   │   │       └── MuhammadAliModifier.cs      # Muhammad Ali
 │   │   ├── Core/Truc/
 │   │   │   ├── ScoreBoard.cs                   # Añadidos Subtract, SetInstantWin, SetInstantLoss
 │   │   │   ├── TrickContext.cs                 # Contexto de resolución de baza y duelo
@@ -137,7 +226,30 @@ Assets/
 │   │   ├── Combat/
 │   │   │   └── PartidaCartasManager.cs         # Mapeo de CardData de CraftCards a SpecialCardCatalog
 │   │   └── Tests/EditMode/
-│   │       └── SpecialCardsTests.cs            # Batería de 10 pruebas unitarias EditMode
+│   │       └── SpecialCardsTests.cs            # Batería completa de pruebas unitarias EditMode
+│   └── Content/Cards/
+│       ├── Deportistas/
+│       │   ├── SPC_MESSI_COMEBACK.asset
+│       │   ├── DEP_JORDAN_CLUTCH.asset
+│       │   ├── DEP_ALCARAZ_RETURN.asset
+│       │   └── KING_MUHAMMAD_ALI.asset
+│       ├── JuegosMesa/
+│       │   ├── SPC_UNO_REVERSE.asset
+│       │   ├── JM_LADRON_CATAN.asset
+│       │   └── JM_UNO_PLUS4.asset
+│       ├── Monstruos/
+│       │   └── MON_KITSUNE_DISGUISE.asset
+│       ├── TGC&Anime/
+│       │   ├── SPC_DITTO_TRANSFORM.asset
+│       │   ├── SPC_LUFFY_GEAR5.asset
+│       │   ├── SPC_BLACK_LOTUS.asset
+│       │   └── TGC_LEEROY_JENKINS.asset
+│       ├── Videojuegos/
+│       │   ├── SPC_CREEPER_EXPLOSION.asset
+│       │   ├── SPC_BLUE_SHELL.asset
+│       │   └── KING_SONIC_RING.asset
+│       └── JuegosAzar/
+│           └── SPC_COIN_FLIP.asset
 │   └── Content/Cards/
 │       ├── Deportistas/SPC_MESSI_COMEBACK.asset
 │       ├── JuegosMesa/SPC_UNO_REVERSE.asset
