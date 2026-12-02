@@ -20,6 +20,6 @@ MonoBehaviour:
   - corridorId: 0
     shape: {fileID: 2399055513928380803, guid: 07a362e4009218c4ea39f7acabfc1563, type: 3}
   - corridorId: 1
-    shape: {fileID: 2399055513928380803, guid: 4117bc7833179ca4f919e62e61ad6ce1, type: 3}
+    shape: {fileID: 2399055513928380803, guid: 07a362e4009218c4ea39f7acabfc1563, type: 3}
   - corridorId: 2
-    shape: {fileID: 493381465200532742, guid: bab24a1db4acf4e43b7248ab394b2729, type: 3}
+    shape: {fileID: 493381465200532742, guid: a56171122b0ede540b3c5eb095d3cbe9, type: 3}

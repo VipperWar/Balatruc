@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.RoomCatalog
   cellSize: {x: 22.5, y: 15}
   shapes:
-  - {fileID: 1464889335823316591, guid: 4d522404fdf70674eadfb6731f480d6b, type: 3}
-  - {fileID: 1892210773778807025, guid: 90a78ddb91f8eda45bc9a8efa57e3550, type: 3}
-  - {fileID: 3388684739462854883, guid: ab571b63f3c90d748a8748cef7b3267b, type: 3}
-  - {fileID: 874535591812590901, guid: f17a71e7a40590747bfb0b1dd11bbb7c, type: 3}
+  - {fileID: 1464889335823316591, guid: 50aaa3f09c0e82f42905bf838d064f92, type: 3}
+  - {fileID: 1892210773778807025, guid: 75339dca65020a64f98d8c7b6b9504f6, type: 3}
+  - {fileID: 3388684739462854883, guid: 4d41391949a827d4da4f8efefe78d8a1, type: 3}
+  - {fileID: 874535591812590901, guid: cd5a349e20dab2648aaa6ef60af78beb, type: 3}
   shapesByType: []
   contents: []
   guardianContent: {fileID: 0}

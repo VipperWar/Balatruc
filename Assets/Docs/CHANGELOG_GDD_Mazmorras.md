@@ -1,12 +1,35 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 20/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 02/12/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 **Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Daniel Carracedo · miércoles 2 de diciembre de 2026
+
+**El sueño del Truc · Puentes de cartas y decoración flotante**
+
+### 7.2 El sueño del Truc
+
+- 🔄 Los catálogos de `Tutorial_PruebaModelos` utilizan las cuatro islas y los pasillos corto y largo de la carpeta `Prototype`.
+- ➕ Cada pasillo construye su puente con las 22 variantes del Truc. La semilla del piso y el identificador del pasillo determinan la secuencia. Una carta puede repetirse después de otra distinta. El puente se conserva al volver.
+- 🔄 Se ajustan los colliders de las islas y se añaden colliders de malla a los cuatro marcos de salida.
+
+### 10.3 Perspectiva de cámara
+
+- 🔄 La cámara de sala puede tomar el centro y las dimensiones del collider del suelo. El margen lateral configurable permite mostrar el abismo al acercarse a los bordes este y oeste.
+
+### 11.5 Experiencia de juego global — Dirección artística
+
+- ➕ Las zonas de islas y pasillos generan por semilla una composición de cofres, cuencos vacíos, pedestales, mesas, lámparas y cartas. Las 22 cartas comparten una categoría. Cada zona permite ajustar la cantidad desde el Inspector.
+- ➕ El generador reserva espacio para la malla y su movimiento. Si un objeto no cabe tras varios intentos, deja el hueco libre. Cada objeto flota a su ritmo y algunas cartas giran lentamente. La composición se conserva al regresar durante la partida.
 
 ---
 

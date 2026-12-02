@@ -43,6 +43,9 @@ namespace Balatruc.Map
         [Tooltip("Metros adicionales que la cámara puede mostrar más allá de los bordes norte y sur.")]
         [SerializeField, Min(0f)] private float depthOverscan = 0f;
 
+        [Tooltip("Metros adicionales que la cámara puede mostrar más allá de los bordes este y oeste.")]
+        [SerializeField, Min(0f)] private float sideOverscan = 0f;
+
         private Camera cam;
         private CameraZoom zoom;
         private float baseSize;
@@ -116,11 +119,20 @@ namespace Balatruc.Map
             var center = framed.CameraFocus.position;
             if (cam == null || !orthographic) return center;
 
+            Vector2 floorSize = cell;
+            if (framed.CameraFloor != null)
+            {
+                Bounds bounds = framed.CameraFloor.bounds;
+                floorSize = new Vector2(bounds.size.x, bounds.size.z);
+                center.x = bounds.center.x;
+                center.z = bounds.center.z;
+            }
+
             float halfWidth = cam.orthographicSize * cam.aspect;
             // En ortográfica inclinada, la mitad de la altura de la vista cubre size / sen(pitch) metros de suelo.
             float halfDepth = cam.orthographicSize / Mathf.Max(0.2f, Mathf.Sin(pitch * Mathf.Deg2Rad));
-            float maxX = Mathf.Max(0f, cell.x * 0.5f - halfWidth);
-            float maxZ = Mathf.Max(0f, cell.y * 0.5f + depthOverscan - halfDepth);
+            float maxX = Mathf.Max(0f, floorSize.x * 0.5f + sideOverscan - halfWidth);
+            float maxZ = Mathf.Max(0f, floorSize.y * 0.5f + depthOverscan - halfDepth);
             return new Vector3(center.x + Mathf.Clamp(worldPos.x - center.x, -maxX, maxX),
                                center.y,
                                center.z + Mathf.Clamp(worldPos.z - center.z, -maxZ, maxZ));

@@ -338,6 +338,7 @@ MonoBehaviour:
   followPlayer: 1
   followSmoothing: 6
   depthOverscan: 6
+  sideOverscan: 2
 --- !u!81 &772703748
 AudioListener:
   m_ObjectHideFlags: 0
@@ -498,6 +499,29 @@ MonoBehaviour:
   - {fileID: 1619586490983662543, guid: 092e3c3806646e646989eaaec983d804, type: 3}
   - {fileID: 1619586490983662543, guid: 3a8ef7618219dbd4e98acd112bf26d4b, type: 3}
   - {fileID: 1619586490983662543, guid: e08d6a0a001d38244be6a6045fd1bfba, type: 3}
+  corridorCards:
+  - {fileID: 7646628465139599682, guid: 34a668ef17120d64a8f78e9d4feb1d0f, type: 3}
+  - {fileID: 7646628465139599682, guid: 635c8366435d4444e968ecc8bce40398, type: 3}
+  - {fileID: 7646628465139599682, guid: 56c8d58ccab28704eb47060294a1107e, type: 3}
+  - {fileID: 7646628465139599682, guid: b35f642315d0b0843a7fe0589a80c0b6, type: 3}
+  - {fileID: 7646628465139599682, guid: 3bd5c0fadb2ce8b489aac2d8f30ef236, type: 3}
+  - {fileID: 7646628465139599682, guid: 402e42fb2fd571b4fad438bc29c65bc1, type: 3}
+  - {fileID: 7646628465139599682, guid: e586f41d9dca1834b9e8586260356262, type: 3}
+  - {fileID: 7646628465139599682, guid: a93c1d51090efdb4f9b7810b8c2b84e5, type: 3}
+  - {fileID: 7646628465139599682, guid: 167fec18f770148478378200d79b291a, type: 3}
+  - {fileID: 7646628465139599682, guid: 9cc4138972df86e49af17daa4343182e, type: 3}
+  - {fileID: 7646628465139599682, guid: 674a8ce8fff8cad4cbb77cea6dbbc382, type: 3}
+  - {fileID: 7646628465139599682, guid: 362ea98e95a614e4fae376aaab0a6a64, type: 3}
+  - {fileID: 7646628465139599682, guid: 25ba70d9a50e566499df697a2dc10d75, type: 3}
+  - {fileID: 7646628465139599682, guid: 907cdcad88af3eb42bc94517b4d1daa3, type: 3}
+  - {fileID: 7646628465139599682, guid: 2c13351a3e93f6b4897c1af18cb348f8, type: 3}
+  - {fileID: 7646628465139599682, guid: 54fabcc87f5bbd14e8dd86b2b233f8e0, type: 3}
+  - {fileID: 7646628465139599682, guid: 408cc16e6295b224aae8f6abffa34db2, type: 3}
+  - {fileID: 7646628465139599682, guid: db321b42f791aee418623b9ceb0859c8, type: 3}
+  - {fileID: 7646628465139599682, guid: b25db9296e2d36c4db85acfc5d0e5282, type: 3}
+  - {fileID: 7646628465139599682, guid: 51d595c09e521cb48aa0f193c41212d8, type: 3}
+  - {fileID: 7646628465139599682, guid: e51c87cd52c20104997a0f7e3ca843c5, type: 3}
+  - {fileID: 7646628465139599682, guid: 62b5e8d89b7a9524996cf42948c0c316, type: 3}
   roomsParent: {fileID: 239543348}
   navigator: {fileID: 797482343}
   buildOnStart: 1
