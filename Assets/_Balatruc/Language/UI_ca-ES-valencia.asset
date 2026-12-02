@@ -533,6 +533,170 @@ MonoBehaviour:
     m_Localized: "Opacitat dels passius"
     m_Metadata:
       m_Items: []
+  - m_Id: 10131
+    m_Localized: "M\xE9s avant es podran canviar les tecles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10132
+    m_Localized: "Acci\xF3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10133
+    m_Localized: "Teclat i ratol\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10134
+    m_Localized: "Comandament"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10135
+    m_Localized: "Fletxes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10136
+    m_Localized: "Exploraci\xF3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10137
+    m_Localized: "Di\xE0legs i finestres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10138
+    m_Localized: "Men\xFA principal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10139
+    m_Localized: "Proves (nom\xE9s en desenvolupament)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10140
+    m_Localized: "Moure's"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10141
+    m_Localized: "C\xF3rrer (mantindre)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10142
+    m_Localized: "Interactuar amb portes i objectes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10143
+    m_Localized: "Usar l'objecte actiu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10144
+    m_Localized: "Obrir i tancar el mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10145
+    m_Localized: "Baralla de l'expedici\xF3 (pr\xF2ximament)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10146
+    m_Localized: "Pausa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10147
+    m_Localized: "Zoom de la c\xE0mera (si est\xE0 activat)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10148
+    m_Localized: "Acceptar i continuar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10149
+    m_Localized: "Cancel\xB7lar, tornar i tancar finestres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10150
+    m_Localized: "Triar un objecte de l'habitaci\xF3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10151
+    m_Localized: "Girar la c\xE0mera (mantindre)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10152
+    m_Localized: "Acostar i allunyar la c\xE0mera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10153
+    m_Localized: "Donar el seg\xFCent objecte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10154
+    m_Localized: "Llevar tots els objectes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10155
+    m_Localized: "Simular una vict\xF2ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10156
+    m_Localized: "Vict\xF2ria contra guardi\xE0 o cap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10157
+    m_Localized: "Tutorial: canviar de mode i reiniciar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10158
+    m_Localized: "Sandbox: creuar portes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10159
+    m_Localized: "Sandbox: pis seg\xFCent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10160
+    m_Localized: "Sandbox: partida nova"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10161
+    m_Localized: "Sandbox: canviar de mode de mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10162
+    m_Localized: "Maj\xFAscules"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10163
+    m_Localized: "Retorn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10164
+    m_Localized: "Espai"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10165
+    m_Localized: "Clic esquerre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10166
+    m_Localized: "Clic dret"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10167
+    m_Localized: "Roda del ratol\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10168
+    m_Localized: "Palanca esquerra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10169
+    m_Localized: "Palanca dreta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170
+    m_Localized: "Pr\xE9mer la palanca esquerra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10171
+    m_Localized: "Creueta"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

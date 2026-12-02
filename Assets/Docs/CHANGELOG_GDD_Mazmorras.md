@@ -14,6 +14,44 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 2 de diciembre de 2026
 
+**Opciones › Controles: todas las teclas del juego y para qué sirve cada una**
+
+> Todo en `feature/steven`. Primer paso para poder reasignar las teclas: de momento solo se leen.
+
+### 10.4 Modo de control y asignación de entradas
+
+| Elemento | Cambio |
+|---|---|
+| Lista de controles | ➕ Debajo de «Zoom con la rueda», en tres columnas: para qué sirve, **teclado y ratón** y **mando** («—» si no tiene). Por secciones: **Exploración** (moverse, correr, interactuar, usar el objeto activo, mapa, mazo, pausa y zoom), **Diálogos y ventanas** (aceptar; cancelar y cerrar), **Menú principal** (elegir un objeto, girar la cámara y zoom) y **Pruebas**, con las teclas de depuración del HUD, el tutorial y el sandbox del mapa. La sección de pruebas solo se ve en el editor y en *development build* |
+| Nombres de las teclas | ➕ En el idioma elegido: «WASD / Flechas», «Mayús», «E / Intro», «Rueda del ratón». En el mando se usan los nombres de Xbox (Y, RT) y «Stick izquierdo». Los textos largos se encogen para caber |
+| Mando | ⏳ Solo moverse, correr, interactuar y usar el objeto tienen botón. El mapa, la pausa y los diálogos aún no se pueden usar con mando |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `GameControls` | Game (`Run/`) | ➕ El catálogo de todas las teclas: sección, texto y de dónde sale la tecla. Las que tienen **acción** (`Player/Move`, `Sprint`, `Interact`, `UseItem`) se leen del asset de input con sus cambios (`effectivePath`): cuando se puedan reasignar, el texto se actualizará solo. Las **fijas** (M, Tab, Esc, E / Intro de los diálogos, el ratón del menú y las de pruebas) están escritas en el código; cada una lleva en un comentario el fichero que la lee. `Describe` da el texto de cada columna |
+| `OptionsPanel` | Game (`MainMenu/`) | 🔄 La pestaña Controles monta la lista desde `GameControls` (filas buscadas por nombre, así que valen también para un prefab) y la refresca con el idioma. `Row` se apoya ahora en `GetRow` |
+| Tabla `UI` (Localization) | — | ➕ 41 textos `controls.*` (ids 10131–10171) en es, en y ca-valencia: secciones, columnas, cada control y los nombres de las teclas |
+
+### Validación
+
+- Recompilado en Unity sin errores. Las 41 claves existen en los tres idiomas.
+- Comprobado en el editor que cada fila da la tecla del asset: Moverse = WASD / Flechas · Stick izquierdo; Correr = Mayús · Pulsar el stick izquierdo; Interactuar = E · Y; Usar el objeto = Q · RT.
+- Pestaña renderizada en el editor (arriba y abajo del scroll): columnas alineadas y textos dentro de sus huecos. **Sin probar en Play.**
+
+### Pendiente (para poder reasignar las teclas)
+
+- ⏳ Pasar las teclas fijas a acciones del asset (un mapa *UI* o *Player*): M, Tab, Esc, E / Intro de los diálogos y el ratón del menú. Así también tendrán botón en el mando.
+- ⏳ Borrar del asset las acciones de la plantilla que no se usan (Attack, Look, Jump, Crouch, Previous y Next): Attack tiene Intro, la misma tecla que «Aceptar», y al reasignar parecería una tecla repetida.
+- ⏳ La reasignación en sí: un botón por tecla con `PerformInteractiveRebinding`, guardar los cambios (`SaveBindingOverridesAsJson`) en PlayerPrefs y «Restablecer».
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
 **Objetos como en *The Binding of Isaac*: pasivos, activos con barra de carga e instantáneos**
 
 > Todo en `feature/steven`. **Sustituye a los usos de los activables** de la entrada siguiente (más antigua): ahora los activos se recargan. Guía actualizada: `Docs/Objetos_Guia.md`.

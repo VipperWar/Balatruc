@@ -22,7 +22,8 @@ namespace Balatruc.MainMenu
     ///     calidad y niebla (DisplayOptions).
     ///   · Jugabilidad: modo de mapa (sala a sala o salas y pasillos, para la siguiente run), brújula y semilla.
     ///   · Sonido: vacía por ahora.
-    ///   · Controles: zoom con la rueda del ratón.
+    ///   · Controles: zoom con la rueda del ratón y, debajo, todas las teclas del juego y para qué sirve cada una
+    ///     (GameControls), con su tecla en el teclado y el ratón y en el mando. De momento solo se leen.
     ///   · Accesibilidad: escala de la interfaz, reducir animaciones, resaltar objetos interactuables y opacidad y
     ///     escala del mapa (M).
     /// Va por encima de todo el juego (UiLayers.Options), incluida la pausa y los fundidos; sus diálogos, por encima
@@ -189,6 +190,11 @@ namespace Balatruc.MainMenu
         private string noValue = "No";
         private readonly List<(Locale locale, Button button, Text label)> languageButtons = new List<(Locale, Button, Text)>();
 
+        // Pestaña Controles: títulos (clave de la tabla UI y su texto) y una fila por control de GameControls.
+        private readonly List<(string key, Text text)> controlHeaders = new List<(string, Text)>();
+        private readonly List<(GameControls.Control control, Text label, Text keyboard, Text gamepad)> controlRows =
+            new List<(GameControls.Control, Text, Text, Text)>();
+
         // Textos de la tabla UI que no se editan en el inspector (se piden por clave en OnEnable).
         private readonly Dictionary<string, string> texts = new Dictionary<string, string>();
         private bool keepScreenPending;
@@ -306,6 +312,7 @@ namespace Balatruc.MainMenu
                                         "options.gfx.keep", "options.gfx.keep.yes", "options.gfx.keep.no" })
                 BindKey(key, null);
             for (int i = 0; i < StandardQualityLevels; i++) BindKey($"options.gfx.quality.{i}", null);
+            foreach (string key in GameControls.TextKeys) BindKey(key, null);
             Bind(yesLabel, v => { yesValue = v; Refresh(); });
             Bind(noLabel, v => { noValue = v; Refresh(); });
 
@@ -432,6 +439,7 @@ namespace Balatruc.MainMenu
                 passiveOpacityRow.slider.SetValueWithoutNotify(GameplaySettings.PassiveItemsOpacity);
                 Set(passiveOpacityRow.value, $"{Mathf.RoundToInt(GameplaySettings.PassiveItemsOpacity * 100f)} %");
             }
+            RefreshControls();
 
             if (tabButtons != null)
                 for (int i = 0; i < tabButtons.Length; i++)
@@ -671,6 +679,7 @@ namespace Balatruc.MainMenu
             Row(Tab.Sound, "Empty", 80f, (soundEmptyText, 0f));
 
             Row(Tab.Controls, "Zoom", 64f, (zoomLabelText, LabelX), (zoomToggleButton, ToggleX));
+            LayoutControls();
 
             Row(Tab.Accessibility, "HudScale", 64f, (hudScaleLabelText, LabelX), (hudScaleSlider, SliderX), (hudScaleValueText, ValueX));
             Row(Tab.Accessibility, "ReduceMotion", 64f, (reduceMotionRow.label, LabelX), (reduceMotionRow.button, ToggleX));
@@ -886,6 +895,20 @@ namespace Balatruc.MainMenu
         /// <summary>Fila de una pestaña (la crea si falta) con sus elementos centrados en vertical, cada uno en su X.</summary>
         private void Row(Tab tab, string name, float height, params (Component item, float x)[] items)
         {
+            var row = GetRow(tab, name, height);
+            foreach (var (item, x) in items)
+            {
+                if (item == null) continue;
+                var rect = (RectTransform)item.transform;
+                rect.SetParent(row, false);
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2(x, 0f);
+            }
+        }
+
+        /// <summary>La fila <paramref name="name"/> de una pestaña (la crea si falta), al final de la página y con su alto.</summary>
+        private RectTransform GetRow(Tab tab, string name, float height)
+        {
             var page = pages[(int)tab];
             var row = page.Find(name) as RectTransform;
             if (row == null)
@@ -897,15 +920,85 @@ namespace Balatruc.MainMenu
             row.SetAsLastSibling();
             var element = GetOrAdd<LayoutElement>(row.gameObject);
             element.minHeight = element.preferredHeight = height;
+            return row;
+        }
 
-            foreach (var (item, x) in items)
+        // ------------------------------------------------------------------ Controles
+
+        private const float ControlLabelX = -245f, ControlLabelWidth = 420f;
+        private const float ControlKeyX = 100f, ControlKeyWidth = 250f;
+        private const float ControlPadX = 345f, ControlPadWidth = 220f;
+
+        /// <summary>
+        /// Pestaña Controles: la lista de GameControls por secciones, con lo que hace cada control y su tecla en el
+        /// teclado y el ratón y en el mando. Solo se lee (aún no se reasignan). Las filas se buscan por nombre, así
+        /// que vale igual para un prefab que ya las traiga. Las de pruebas solo se ven en el editor y en development build.
+        /// </summary>
+        private void LayoutControls()
+        {
+            controlHeaders.Clear();
+            controlRows.Clear();
+
+            var note = RowText(GetRow(Tab.Controls, "ControlsNote", 44f), "Text", 22, Madera, 0f, 820f, TextAnchor.MiddleCenter);
+            note.fontStyle = FontStyle.Italic;
+            controlHeaders.Add(("controls.note", note));
+
+            var columns = GetRow(Tab.Controls, "ControlsColumns", 36f);
+            controlHeaders.Add(("controls.header.action", RowText(columns, "Action", 20, TintaSuave, ControlLabelX, ControlLabelWidth, TextAnchor.MiddleLeft)));
+            controlHeaders.Add(("controls.header.keyboard", RowText(columns, "Keyboard", 20, TintaSuave, ControlKeyX, ControlKeyWidth, TextAnchor.MiddleCenter)));
+            controlHeaders.Add(("controls.header.gamepad", RowText(columns, "Gamepad", 20, TintaSuave, ControlPadX, ControlPadWidth, TextAnchor.MiddleCenter)));
+
+            GameControls.Section? section = null;
+            foreach (var control in GameControls.All)
             {
-                if (item == null) continue;
-                var rect = (RectTransform)item.transform;
-                rect.SetParent(row, false);
-                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-                rect.anchoredPosition = new Vector2(x, 0f);
+                bool visible = control.Section != GameControls.Section.Debug || Debug.isDebugBuild;
+                if (control.Section != section)
+                {
+                    section = control.Section;
+                    var header = GetRow(Tab.Controls, $"Controls_{section}", 52f);
+                    header.gameObject.SetActive(visible);
+                    controlHeaders.Add((GameControls.SectionKey(control.Section),
+                                        RowText(header, "Text", 28, Madera, 0f, 820f, TextAnchor.LowerCenter)));
+                }
+
+                var row = GetRow(Tab.Controls, $"Control_{control.Id}", 42f);
+                row.gameObject.SetActive(visible);
+                var label = RowText(row, "Action", 22, Tinta, ControlLabelX, ControlLabelWidth, TextAnchor.MiddleLeft);
+                var keyboard = RowText(row, "Keyboard", 22, Tinta, ControlKeyX, ControlKeyWidth, TextAnchor.MiddleCenter);
+                var gamepad = RowText(row, "Gamepad", 22, Tinta, ControlPadX, ControlPadWidth, TextAnchor.MiddleCenter);
+                keyboard.fontStyle = gamepad.fontStyle = FontStyle.Bold;
+                controlRows.Add((control, label, keyboard, gamepad));
             }
+        }
+
+        private void RefreshControls()
+        {
+            foreach (var (key, text) in controlHeaders) Set(text, Localized(key));
+            foreach (var (control, label, keyboard, gamepad) in controlRows)
+            {
+                Set(label, Localized(control.LabelKey));
+                Set(keyboard, GameControls.Describe(control, gamepad: false, Localized));
+                Set(gamepad, GameControls.Describe(control, gamepad: true, Localized));
+            }
+        }
+
+        /// <summary>Texto de una fila de Controles (lo crea si falta), en su X, con su ancho y su alineación.</summary>
+        private static Text RowText(RectTransform row, string name, int size, Color color, float x, float width, TextAnchor alignment)
+        {
+            var existing = row.Find(name);
+            var text = existing != null && existing.TryGetComponent<Text>(out var found)
+                ? found
+                : CreateText(row, name, size, color, Vector2.zero, new Vector2(width, 40f));
+            var rect = (RectTransform)text.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(x, 0f);
+            rect.sizeDelta = new Vector2(width, 40f);
+            text.alignment = alignment;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.resizeTextForBestFit = true; // un texto largo (en otro idioma) se encoge en lugar de salirse
+            text.resizeTextMinSize = 14;
+            text.resizeTextMaxSize = size;
+            return text;
         }
 
         /// <summary>Zona con scroll vertical: viewport con máscara y barra a la derecha (solo aparece si hace falta).</summary>

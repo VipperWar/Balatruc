@@ -532,6 +532,170 @@ MonoBehaviour:
     m_Localized: "Passive items opacity"
     m_Metadata:
       m_Items: []
+  - m_Id: 10131
+    m_Localized: "You'll be able to change the keys later on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10132
+    m_Localized: "Action"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10133
+    m_Localized: "Keyboard and mouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10134
+    m_Localized: "Gamepad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10135
+    m_Localized: "Arrow keys"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10136
+    m_Localized: "Exploration"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10137
+    m_Localized: "Dialogs and windows"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10138
+    m_Localized: "Main menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10139
+    m_Localized: "Testing (development only)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10140
+    m_Localized: "Move"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10141
+    m_Localized: "Run (hold)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10142
+    m_Localized: "Interact with doors and objects"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10143
+    m_Localized: "Use the active item"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10144
+    m_Localized: "Open and close the map"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10145
+    m_Localized: "Expedition deck (coming soon)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10146
+    m_Localized: "Pause"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10147
+    m_Localized: "Camera zoom (if enabled)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10148
+    m_Localized: "Accept and continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10149
+    m_Localized: "Cancel, go back and close windows"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10150
+    m_Localized: "Choose an object in the room"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10151
+    m_Localized: "Rotate the camera (hold)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10152
+    m_Localized: "Zoom the camera in and out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10153
+    m_Localized: "Give the next item"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10154
+    m_Localized: "Remove all items"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10155
+    m_Localized: "Simulate a win"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10156
+    m_Localized: "Win against a guardian or boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10157
+    m_Localized: "Tutorial: switch mode and restart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10158
+    m_Localized: "Sandbox: go through doors"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10159
+    m_Localized: "Sandbox: next floor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10160
+    m_Localized: "Sandbox: new run"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10161
+    m_Localized: "Sandbox: switch map mode"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10162
+    m_Localized: "Shift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10163
+    m_Localized: "Enter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10164
+    m_Localized: "Space"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10165
+    m_Localized: "Left click"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10166
+    m_Localized: "Right click"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10167
+    m_Localized: "Mouse wheel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10168
+    m_Localized: "Left stick"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10169
+    m_Localized: "Right stick"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170
+    m_Localized: "Press the left stick"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10171
+    m_Localized: "D-pad"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

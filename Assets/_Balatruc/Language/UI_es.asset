@@ -534,6 +534,170 @@ MonoBehaviour:
     m_Localized: "Opacidad de los pasivos"
     m_Metadata:
       m_Items: []
+  - m_Id: 10131
+    m_Localized: "M\xE1s adelante se podr\xE1n cambiar las teclas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10132
+    m_Localized: "Acci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10133
+    m_Localized: "Teclado y rat\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10134
+    m_Localized: "Mando"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10135
+    m_Localized: "Flechas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10136
+    m_Localized: "Exploraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10137
+    m_Localized: "Di\xE1logos y ventanas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10138
+    m_Localized: "Men\xFA principal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10139
+    m_Localized: "Pruebas (solo en desarrollo)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10140
+    m_Localized: "Moverse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10141
+    m_Localized: "Correr (mantener)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10142
+    m_Localized: "Interactuar con puertas y objetos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10143
+    m_Localized: "Usar el objeto activo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10144
+    m_Localized: "Abrir y cerrar el mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10145
+    m_Localized: "Mazo de la expedici\xF3n (pr\xF3ximamente)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10146
+    m_Localized: "Pausa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10147
+    m_Localized: "Zoom de la c\xE1mara (si est\xE1 activado)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10148
+    m_Localized: "Aceptar y continuar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10149
+    m_Localized: "Cancelar, volver y cerrar ventanas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10150
+    m_Localized: "Elegir un objeto de la habitaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10151
+    m_Localized: "Girar la c\xE1mara (mantener)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10152
+    m_Localized: "Acercar y alejar la c\xE1mara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10153
+    m_Localized: "Dar el siguiente objeto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10154
+    m_Localized: "Quitar todos los objetos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10155
+    m_Localized: "Simular una victoria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10156
+    m_Localized: "Victoria contra guardi\xE1n o jefe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10157
+    m_Localized: "Tutorial: cambiar de modo y reiniciar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10158
+    m_Localized: "Sandbox: cruzar puertas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10159
+    m_Localized: "Sandbox: siguiente piso"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10160
+    m_Localized: "Sandbox: partida nueva"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10161
+    m_Localized: "Sandbox: cambiar de modo de mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10162
+    m_Localized: "May\xFAs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10163
+    m_Localized: "Intro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10164
+    m_Localized: "Espacio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10165
+    m_Localized: "Clic izquierdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10166
+    m_Localized: "Clic derecho"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10167
+    m_Localized: "Rueda del rat\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10168
+    m_Localized: "Stick izquierdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10169
+    m_Localized: "Stick derecho"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170
+    m_Localized: "Pulsar el stick izquierdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10171
+    m_Localized: "Cruceta"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
