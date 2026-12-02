@@ -31,8 +31,8 @@ Propiedades del shader:
 | `_Density` | Opacidad general | 0,4–0,8 suele ir bien |
 | `_NoiseScale` | Tamaño de las manchas («manchas por metro») | Más alto = manchas más pequeñas. 0,3 ≈ manchas de 3 m |
 | `_Speed` (X, Y) | Velocidad del movimiento en m/s, en cada eje del plano | 0,2–0,5. (0, 0) = quieta |
-| `_Contrast` (X, Y) | Límites del *smoothstep* del ruido | Bajar X = más superficie cubierta y menos huecos. Subir Y = bordes más suaves |
-| `_DepthFade` | Distancia (m) en la que la niebla se funde con lo que toca | Si se ve un corte duro con el suelo, súbelo |
+| `_Contrast` (X, Y) | Límites del *smoothstep* del ruido | Bajar X = más superficie cubierta y menos huecos. Subir Y = bordes más suaves. Cuanto más separados, más uniforme: (0,15, 0,55) da manchas con huecos («lámpara de lava»); (−1,2, 1,8), un velo casi liso (el de los pasillos) |
+| `_DepthFade` | Distancia (m) en la que la niebla se funde con lo que toca, medida **en perpendicular al plano** (da igual cómo de cenital sea la cámara) | Que no pase de la altura de la capa más baja: con 0,25 m, la capa a 0,15 m se ve al 60 % sobre el suelo. Si se ve un corte duro donde la niebla cruza al jugador o a un objeto, súbelo un poco. Salas: 0,25; pasillos (capas de pie): 1,5 |
 | `_EdgeSoftness` | Cuánto se desvanece hacia los bordes del quad (0–0,5) | Si se ve el borde del plano, súbelo |
 
 El shader está en `Art/VFX/Niebla/Shaders/SG_Niebla.shadergraph`, con sus funciones en `NieblaDepthFade.hlsl`. **Necesita *Depth Texture* activada** en `Assets/Settings/UniversalRP.asset` (ya lo está). Si la niebla deja de fundirse con el suelo, es lo primero que hay que mirar.

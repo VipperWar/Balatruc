@@ -14,6 +14,40 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ## Steven Silva · lunes 30 de noviembre de 2026
 
+**Niebla: el fundido con el suelo ya no depende de lo cenital que sea la cámara**
+
+> Todo en `feature/steven`. Se ve al volver a Unity (shader, material y prefab; no hace falta regenerar el sueño). **Falta compilarlo en Unity y verlo en Play.**
+
+### Qué estaba mal
+
+`NieblaDepthFade` medía la distancia entre la niebla y lo que hay detrás **a lo largo de la mirada**. En una capa tumbada a *h* metros del suelo esa distancia es *h* / sen(inclinación): pensado para una cámara a ras de suelo. Con las cámaras desde arriba del juego, y `_DepthFade` = 1,5 m, las capas bajas casi desaparecían sobre el suelo y fuera de la isla (sin suelo debajo) la niebla se veía mucho más densa que encima:
+
+| Capa de `VFX_Niebla` | Antes, cámara del sueño (35°) | Antes, cámara del mapa (20°) | Ahora (cualquier cámara) |
+|---|---|---|---|
+| `Fog_Low` (0,15 m) | 17 % | 29 % | 60 % |
+| `Fog_Mid` (0,5 m) | 58 % | 97 % | 100 % |
+| `Fog_High` (0,9 m) | 100 % | 100 % | 100 % |
+
+### Cambios
+
+| Pieza | Cambio |
+|---|---|
+| `Art/VFX/Niebla/Shaders/NieblaDepthFade.hlsl` | 🔄 La distancia se mide en perpendicular al plano (la normal sale de la matriz del objeto). Vale para ortográfica y perspectiva, capas tumbadas y de pie. El Shader Graph no cambia |
+| `M_Niebla_Sueno`, `M_Niebla_Colegio` | 🔄 `_DepthFade` 1,5 → 0,25 m, por debajo de la capa más baja |
+| `M_Niebla_Pasillo` | ✅ `_DepthFade` sin cambios (1,5 m): las capas van de pie y la cámara las ve casi de frente, así que medía casi lo mismo. 🔄 Más homogénea (se veía como una lámpara de lava): `_Contrast` (0,15, 0,55) → (−1,2, 1,8), `_NoiseScale` 0,3 → 0,15, `_Density` 0,7 → 0,6 y `_Speed` (0,5, 0,05) → (0,25, 0,03) |
+| Prefab `VFX_Niebla` (`FogLayers` › *Densidad ×*) | 🔄 2 → 1,25, para que la niebla de las islas no gane densidad en conjunto (la capa baja ahora se ve) |
+| `Niebla_Guia.md` | 🔄 Fila de `_DepthFade` |
+
+### Validación
+
+- **Sin probar:** compilar el shader en Unity y verlo en Play. Revisar que la isla y el vacío de alrededor tengan ahora una densidad parecida y el corte de la niebla al cruzar al jugador.
+
+---
+
+---
+
+## Steven Silva · lunes 30 de noviembre de 2026
+
 **Nubes del sueño (tutorial) con las texturas de Blender en lugar de las esferas provisionales**
 
 > Todo en `feature/steven`. Para verlas hay que ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño*. Primera versión vista en Play: gustaban, pero apenas se veían, y se han subido, agrandado y aclarado. **Falta ver esta segunda versión.**
