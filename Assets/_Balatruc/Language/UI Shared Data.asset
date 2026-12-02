@@ -503,6 +503,26 @@ MonoBehaviour:
     m_Key: options.accessibility.highlight
     m_Metadata:
       m_Items: []
+  - m_Id: 10126
+    m_Key: hud.item.swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10127
+    m_Key: hud.item.swap.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10128
+    m_Key: options.items.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10129
+    m_Key: options.items.passives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10130
+    m_Key: options.items.opacity
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -514,6 +514,26 @@ MonoBehaviour:
     m_Localized: "Resaltar objetos interactuables"
     m_Metadata:
       m_Items: []
+  - m_Id: 10126
+    m_Localized: "¿Cambiar {0} por {1}? Perderás {0} durante el resto de la expedición."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10127
+    m_Localized: "Cambiar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10128
+    m_Localized: "Objetos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10129
+    m_Localized: "Mostrar objetos pasivos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10130
+    m_Localized: "Opacidad de los pasivos"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

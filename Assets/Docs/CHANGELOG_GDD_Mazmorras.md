@@ -4,9 +4,230 @@
 > **Fechas:** 23/10/2026 – 12/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
-Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
+Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 error corregido
 
 **Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Objetos como en *The Binding of Isaac*: pasivos, activos con barra de carga e instantáneos**
+
+> Todo en `feature/steven`. **Sustituye a los usos de los activables** de la entrada siguiente (más antigua): ahora los activos se recargan. Guía actualizada: `Docs/Objetos_Guia.md`.
+
+### 9.2 Coleccionables
+
+| Elemento | Cambio |
+|---|---|
+| Tipos de objeto | 🔄 Tres tipos (`Kind`). **Pasivo**: se queda toda la expedición y se ve bajo el activo. **Activo**: va al recuadro y solo cabe uno. **Instantáneo** (➕): se aplica al cogerlo y desaparece, no sale en el HUD y puede repetirse, como las monedas de Isaac. Los assets guardados conservan su valor: «al conseguirlo» pasa a pasivo y «activable» a activo |
+| Barra de carga | ➕ Cada activo define en el inspector las partes de su barra (`Charges`, 1–12). **Llega con la barra llena**, se usa solo llena y al usarlo se vacía. Lo que sobra al llenarla se pierde |
+| Recarga | ➕ **Ganando duelos**: un rival normal llena 1 parte y el guardián o el jefe 2. En el tutorial funciona igual. Los eventos y los cofres no cargan. **Con 1 parte**, cada objeto elige recargarse con victorias o **con el tiempo** (`Recharge Seconds`, 30 s por defecto). El tiempo solo cuenta mientras se explora: no cuenta en pausa, con un diálogo o las opciones abiertos, ni en un duelo. Ganar un duelo también llena una barra de tiempo |
+| Un solo uso | ➕ Casilla «Se gasta al usarlo» (`Single Use`): sin barra; al usarlo, el objeto deja el recuadro y se pierde en la expedición |
+| Usos | 🔄 Se quitan `Uses` y el «×N» del HUD: lo sustituye la barra |
+| Usar sin carga | ➕ Q sin carga: el recuadro tiembla y no pasa nada más (quieto con «Reducir animaciones») |
+| Lo que sale en las pools | 🔄 No sale nada que ya tengas (ni el activo ni un pasivo) ni lo perdido en la expedición. Lo que viste en la tienda y no compraste puede volver a salir. Los instantáneos salen siempre. Responde al pendiente de la entrada anterior |
+| Efectos de los pasivos | ✅ Se aplican al conseguirlos. ⏳ Los permanentes (como «+1 de vida») llegarán con el sistema que los lea |
+| Objetos de ahora | 🔄 **Lentes de la verdad**: activo, barra de 2 partes, se recarga con victorias (provisional). **Bolsa de garbanzos**: instantáneo (+10) |
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Exploración
+
+| Elemento | Cambio |
+|---|---|
+| Barra de carga | ➕ Vertical, a la izquierda del recuadro del activo, con un hueco por parte, y se llena de abajo arriba. La de tiempo se llena poco a poco. Llena, la barra y el marco se vuelven de color oro (#F9AC13) y laten; con «Reducir animaciones», quietos. Los activos de un solo uso no tienen barra |
+| Pasivos | 🔄 Se ven bajo el activo solo si está activado «Mostrar objetos pasivos», y con su opacidad |
+| Tecla de usar | 🔄 La acción `Player/UseItem` del Input System: **Q** y el **gatillo derecho** del mando (antes, solo Q). La pista del recuadro muestra la tecla asignada |
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Opciones › Accesibilidad
+
+| Elemento | Cambio |
+|---|---|
+| Objetos | ➕ Nueva cabecera «Objetos» con «Mostrar objetos pasivos» (desactivado por defecto) y «Opacidad de los pasivos» (30–100 %, 70 % por defecto). La opacidad solo se puede cambiar si se muestran los pasivos. Se aplican al momento |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `ActiveCharge`, `RechargeMode` | Core (`Core/Items/`) | ➕ Las cuentas de la barra, sin Unity: llena, sumar victorias (perdiendo lo que sobra), recargar por tiempo y cuánto se ve lleno. Tests en `ActiveChargeTests` |
+| `ItemKind` | Data | ➕ `Passive`, `Active` e `Instant`, con los mismos números que el antiguo `ItemActivation` (borrado) |
+| `ItemDefinition` | Data | 🔄 `kind` (antes `activation`, con `FormerlySerializedAs`), `singleUse`, `charges`, `recharge` y `rechargeSeconds`. Se quita `uses` |
+| `ItemDefinitionEditor` | Editor | 🔄 Solo enseña los campos del tipo elegido, con una nota explicativa |
+| `RunState` | Game (`Run/`) | 🔄 `activeItemCharge` (partes y segundos) sustituye a `activeItemUsesLeft`. `itemIds` solo guarda los pasivos. Las partidas guardadas antes cargan con la barra vacía |
+| `RunInventory` | Game (`Run/`) | 🔄 `Passives` (antes `Items`), `Owns`, el nuevo `CanAppear`, `UseActive` devuelve `NoItem` / `NotCharged` / `Used`, `AddVictoryCharge`, `Tick`, `ActiveParts`, `ActiveFill` y `ActiveReady`. Los instantáneos no se guardan |
+| `ActiveItemCharger` | Game (`Map/`) | ➕ Recarga con `DuelEvents.Won` (guardián o jefe = 2) y con el tiempo de exploración. Lo monta `ExplorationHud` |
+| `ItemPickup.Offer` | Game (`Map/`) | 🐛 Corregido: si no se le pasaba `onDone`, no daba nada (`onDone?.Invoke(Give(...))` no llega a llamar a `Give` cuando `onDone` es null). Por eso la tecla I no daba objetos |
+| `ExplorationHud` | Game (`Map/`) | 🔄 Usa la acción `Player/UseItem` (si falta, la Q). No deja usar el activo con el personaje bloqueado. Teclas de prueba sin Mayús, porque Mayús es correr (`Player/Sprint`) y, corriendo, I quitaba los objetos en vez de darlos. **I** da objetos, primero los que se ven en el HUD; **O** los quita (antes Mayús+I); **V** simula una victoria y **B** una contra el guardián o el jefe |
+| `ItemsHudView` | Game (`Map/`) | 🔄 Barra de carga, brillo cuando está llena, temblor al usarlo sin carga, y pasivos con `CanvasGroup` según los ajustes |
+| `GameplaySettings` | Game (`Run/`) | ➕ `ShowPassiveItems` y `PassiveItemsOpacity` (PlayerPrefs) |
+| `OptionsPanel` | Game (`MainMenu/`) | ➕ Cabecera y dos filas en Accesibilidad, creadas por código como las demás |
+| `InputSystem_Actions.inputactions` | Settings | ➕ Acción `UseItem` en el mapa *Player*: `<Keyboard>/q` (Keyboard&Mouse) y `<Gamepad>/rightTrigger` (Gamepad) |
+| Tabla `UI` (Localization) | — | ➕ `options.items.label`, `options.items.passives` y `options.items.opacity` en es, en y ca-valencia |
+| `Docs/Objetos_Guia.md` | — | 🔄 Reescrita: tipos, barra de carga, pools, opciones, teclas de prueba y dónde está cada cosa |
+
+### Validación
+
+- Recompilado en Unity sin errores. Los 12 tests de `ActiveChargeTests` y `WeightedPickerTests` pasan (lanzados en el editor por reflexión).
+- Los assets conservan sus valores al renombrar el campo: las Lentes siguen como activo y la Bolsa pasa a instantáneo.
+- Probado en el editor con objetos creados en memoria:
+  - Lentes llenas al cogerlas; tras usarlas, vacías y Q devuelve «sin carga».
+  - Rival normal 1/2; guardián 2/2, y lo que sobra se pierde.
+  - Barra de tiempo de 10 s: al 40 % a los 4 s y llena a los 10 s; ganar un duelo también la llena.
+  - 4 partes: no carga por tiempo aunque se elija; jefe + normal = 3/4.
+  - Un solo uso: se pierde al usarlo.
+  - Pasivo guardado; Bolsa dos veces = 20 garbanzos.
+  - Pools: lo que se tiene y lo perdido no salen; los instantáneos sí.
+  - La carga se guarda en el JSON de la partida y vuelve al cargarla.
+- HUD renderizado en el editor: recuadro vacío sin barra; Lentes llenas en oro; 4 partes con 3 llenas; barra de tiempo al 65 %; pasivos de derecha a izquierda.
+- Teclas de prueba (en el editor): I da las Lentes y después la Bolsa (+10 garbanzos cada vez); O las quita; `Offer` sin `onDone` ya da el objeto.
+- **Sin probar en Play:** el gatillo del mando, el temblor, el latido y las opciones nuevas en el panel.
+
+### Pendiente
+
+- ⏳ Los efectos permanentes de los pasivos.
+- ⏳ La funcionalidad de las Lentes (revelar salas secretas) y ajustar sus partes.
+- ⏳ La baraja de la run, para poder dar cartas.
+- ⏳ Los nombres de objetos y cartas aún no pasan por Localization.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Cambiar el objeto activo (con confirmación) y cartas en las pools**
+
+> Todo en `feature/steven`. Las Lentes de la verdad ya tienen icono (`lenses-of-truth`).
+
+### 9.2 Coleccionables
+
+| Elemento | Cambio |
+|---|---|
+| Cambiar el objeto activo | ➕ Si ya llevas un activable y consigues otro, sale un diálogo: «¿Cambiar {anterior} por {nuevo}? Perderás {anterior} durante el resto de la expedición.» (*Cambiar* / *Cancelar*). Al cambiarlo, el anterior **se pierde en la run y ya no vuelve a salir en ninguna pool**. Si cancelas, te quedas el que tenías y no coges el nuevo |
+| Lo que sale en las pools | 🔄 Tampoco sale el activo que ya llevas |
+| Usos de los activables | ➕ Cada objeto activable define en el inspector cuántas veces se puede usar (`Uses`, 1 por defecto; 0 = sin límite; el campo solo sale si es activable). Cada Q gasta uno; con el último, el objeto deja el recuadro y **se pierde en la expedición** (no vuelve a salir en las pools). El HUD muestra los que quedan («×2») arriba a la izquierda del recuadro. Las Lentes de la verdad tienen 1 (provisional) |
+| Cartas en las pools | ➕ Las pools admiten objetos y cartas. ⏳ Al conseguir una carta solo se avisa en la consola: aún no hay baraja de la run |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `LootDefinition` | Data | ➕ Base común de lo que sale en una pool: id, nombre, descripción, icono, rareza y precio. Los ids son únicos entre objetos y cartas |
+| `ItemDefinition`, `CardDefinition` | Data | 🔄 Heredan de `LootDefinition` (los campos comunes se han movido ahí con el mismo nombre: los assets no cambian). `CardDefinition` sigue con sus campos propios por hacer |
+| `LootTable` | Data | 🔄 Las entradas apuntan a `LootDefinition` (`loot`, antes `item`, con `FormerlySerializedAs`). `Roll` devuelve `LootDefinition` |
+| `RunState.lostLootIds` | Game (`Run/`) | ➕ Ids de lo perdido en la run. Las partidas guardadas antes cargan con la lista vacía |
+| `RunInventory` | Game (`Run/`) | 🔄 `CanAppear` (filtro para `LootTable.Roll`: ni lo perdido ni el activo que se lleva), `WouldReplace` (qué activo se perdería) y `Give(LootDefinition)`, que pierde el activo anterior. Mayús+I también olvida los perdidos |
+| `ItemPickup.Offer` | Game (`Map/`) | ➕ Lo que deben usar la tienda, los cofres y los eventos para dar algo: pregunta con `ConfirmDialog` si hay que cambiar el activo y bloquea los controles mientras tanto |
+| Tabla `UI` (Localization) | — | ➕ `hud.item.swap` y `hud.item.swap.yes` en es, en y ca-valencia |
+| `ContentValidator` | Editor | 🔄 Ids únicos entre objetos y cartas; las pools avisan de entradas sin objeto ni carta |
+| Tecla I (pruebas) | Game (`Map/`) | 🔄 Se salta lo que no puede salir y pasa por la confirmación |
+| `ItemDefinition.Uses`, `RunState.activeItemUsesLeft`, `RunInventory.UseActive` / `ActiveUsesLeft` | Data / Game | ➕ Usos por objeto y los que quedan en la partida |
+| `ItemDefinitionEditor` | Editor | ➕ Inspector de los objetos: esconde `Uses` si no es activable |
+| `Docs/Objetos_Guia.md` | — | ➕ Guía: crear un objeto, ponerlo en una pool, comprobarlo y crear un tipo de efecto, con dónde está cada cosa |
+
+### Validación
+
+- Recompilado en Unity sin errores. *Validar contenido*: solo el aviso esperado de `Pool_SalaSecreta` vacía (las pools siguen leyendo sus objetos tras renombrar el campo).
+- Los textos nuevos salen en los tres idiomas, y las Lentes conservan id, icono y efecto.
+- Probado en el editor con un segundo activable creado en memoria: al cambiar, las Lentes pasan a perdidas y `Pool_Tienda` ya no ofrece nada; tras Mayús+I vuelve a ofrecerlas.
+- Usos probados en el editor: con 2 usos, tras el segundo el recuadro queda libre y las Lentes pasan a perdidas; con 0 (sin límite) no se gastan.
+- **Sin probar en Play:** el diálogo (solo hay un activable en el juego, así que hace falta crear otro para verlo).
+
+### Pendiente
+
+- ⏳ La baraja de la run, para poder dar cartas.
+- ⏳ ¿Los objetos no activables que ya tienes pueden volver a salir? Ahora sí (la Bolsa de garbanzos tiene sentido repetida, otros quizá no).
+- ⏳ Los nombres de objetos y cartas aún no pasan por Localization.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Objetos en el HUD: recuadro del objeto activo y lista de objetos conseguidos**
+
+> Todo en `feature/steven`. Para probar los objetos de la entrada de abajo en una partida.
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Exploración
+
+| Elemento | Cambio |
+|---|---|
+| Objeto activo (arriba a la derecha) | ➕ Recuadro de 88 px con esquinas redondeadas (`radius.m` 12 px, borde crema `stroke.m` 3 px). **Vacío:** solo el marco, al 40 %, y el interior transparente. **Con objeto:** marco opaco, fondo tinta al 55 %, el icono del objeto (o sus iniciales mientras no tenga icono: *Lentes de la verdad* → «LV») y la tecla «Q» en la esquina. **Q** o un clic lo usan, y el recuadro da un pequeño salto |
+| Objetos conseguidos (debajo, 16 px más abajo) | ➕ Sin marco ni fondo: los iconos (o iniciales) de los objetos no activables, en filas de 4 de derecha a izquierda |
+| Escala de la interfaz | 🔄 El grupo nuevo crece desde su esquina, como los demás |
+| Teclas de prueba | ➕ Solo en el editor y en *development build*: **I** da el siguiente objeto del catálogo y **Mayús+I** los quita todos |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `RunState` | Game (`Run/`) | ➕ `chickpeas` (bolsa de garbanzos), `activeItemId` y `itemIds`. Las partidas guardadas antes cargan con el inventario vacío (`SaveSystem` lo completa; no cambia `FormatVersion`) |
+| `RunInventory` (`RunManager.Items`) | Game (`Run/`) | ➕ `Give(objeto)`: los activables ocupan el único hueco (el nuevo sustituye al anterior) y el resto se añaden a la lista y aplican sus efectos. `UseActive()` aplica los efectos del activo (no se gasta). Guarda la run tras conseguir un objeto. Es el `IItemContext`: suma a la bolsa y, para las Lentes, de momento solo deja un aviso en la consola |
+| `ItemCatalog` | Data | ➕ Todos los objetos, en `Resources/ItemCatalog.asset`, para pasar del id guardado al `ItemDefinition` |
+| `ItemCatalogUpdater` | Editor | ➕ Crea y mantiene el catálogo solo, al recompilar y al crear, mover o borrar assets. A mano: *Balatruc › Objetos › Actualizar catálogo* |
+| `ItemsHudView` | Game (`Map/`) | ➕ La vista (la monta `ExplorationHud`). Se rehace solo cuando cambia el inventario |
+| `RoundedSprite` | Game (`Presentation/Hud/`) | ➕ Sprites de rectángulo redondeado (relleno o solo contorno) generados en memoria para `Image` *Sliced*: no hace falta ningún asset |
+| `ExplorationHud` | Game (`Map/`) | 🔄 Grupo de arriba a la derecha, tecla Q y teclas de prueba |
+
+### Validación
+
+- `Balatruc.Core`, `Balatruc.Data`, `Balatruc.Game` y `Balatruc.Editor` compilan sin errores con el Roslyn de Unity. Unity estaba en Play: falta que recompile al salir de Play y verlo.
+- **Sin probar:** el aspecto del recuadro y la lista, Q, el salto al usarlo, las teclas I y Mayús+I, y que se cree `Resources/ItemCatalog.asset`.
+
+### Pendiente
+
+- ⏳ Iconos de los objetos.
+- ✅ Qué pasa al coger otro activo y los usos: resuelto en la entrada de arriba. ⏳ ¿Recarga de usos (por sala, por piso)?
+- ⏳ La bolsa de garbanzos aún no sale en el HUD.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Objetos y pools de objetos (tienda, sala secreta, eventos, recompensas)**
+
+> Todo en `feature/steven`. Solo datos y editor: nada del juego usa todavía los objetos (no hay tienda, inventario ni bolsa de garbanzos en `RunState`).
+
+### 9.2 Coleccionables
+
+| Elemento | Cambio |
+|---|---|
+| Objetos | ➕ Cada objeto es un asset (`Content/Items/Item_*`) con nombre, descripción, icono, rareza (común, rara o especial, GDD 9.3), precio base, **cuándo se aplica** (al conseguirlo o *activable*: va al inventario y el jugador decide cuándo usarlo) y una lista de efectos |
+| Pools | ➕ Cada sitio que da objetos tiene su pool (`Content/LootTables/Pool_*`): `Pool_Tienda`, `Pool_SalaSecreta` (vacía), `Pool_Eventos` y `Pool_Recompensas`. Una pool es una lista de objetos con peso (peso 2 = sale el doble que 1; 0 = no sale) y un multiplicador de precio. Un objeto puede estar en varias pools sin duplicarlo. Las ofertas no repiten objeto y salen de la semilla de la run, así que al recargar se ve lo mismo |
+| **Lentes de la verdad** | ➕ `Item_LentesDeLaVerdad`, en `Pool_Tienda`. Activable, rara, 20 garbanzos (provisional). Efecto *Revelar salas secretas*: ⏳ **sin funcionalidad todavía** (la sala secreta y su puerta oculta ya existen en el mapa; falta decidir qué revelan las lentes) |
+| Bolsa de garbanzos | ➕ `Item_BolsaDeGarbanzos`, ejemplo de objeto que se aplica al conseguirlo: +10 garbanzos (*Dar garbanzos*). En `Pool_Eventos` y `Pool_Recompensas` |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `Rarity`, `WeightedPicker` | Core (`Common/`) | ➕ Rareza compartida por cartas y objetos. Sorteo por pesos sin repetir, con `SeededRng` (sin Unity, con tests) |
+| `ItemDefinition` | Data | 🔄 Era un *TODO*. Datos del objeto y `[SerializeReference] List<IItemEffect>`; `Apply(contexto)` aplica todos los efectos. Menú *Crear › Balatruc › Objetos › Objeto* |
+| `LootTable` | Data | 🔄 Era un *TODO*. La pool: `Roll(rng, cuántos, filtro)` devuelve objetos distintos (el filtro sirve para quitar los que ya tiene el jugador) y `PriceOf(objeto)` aplica el multiplicador. Menú *Crear › Balatruc › Objetos › Pool de objetos* |
+| `IItemEffect`, `ItemActivation` | Data (`Items/`) | ➕ Contrato de los efectos y cuándo se aplican. Un efecto nuevo es una clase `[Serializable]` que implementa `IItemEffect`; sale sola en el desplegable |
+| `GrantChickpeasEffect`, `RevealSecretRoomsEffect` | Data (`Items/Effects/`) | ➕ Los dos efectos de ejemplo |
+| `IItemContext` | Data (`Items/`) | ➕ Lo que un efecto puede tocar de la partida (sumar garbanzos, revelar salas secretas). ⏳ Lo implementará Game; así los efectos no dependen de escenas y se pueden probar con un contexto falso |
+| `SubclassPickerAttribute`, `TypeLabelAttribute` | Data (`Attributes/`) | ➕ Marcan un campo `[SerializeReference]` para elegir su clase en el inspector y el nombre que sale en la lista |
+| `SubclassPickerDrawer` | Editor | ➕ El desplegable de efectos del inspector, con los parámetros del efecto elegido debajo |
+| `ContentValidator` (*Balatruc › Validar contenido*) | Editor | 🔄 Era un *TODO*. Avisa de objetos sin id, con id repetido, sin nombre, sin efectos o con un efecto vacío, y de pools vacías, con entradas sin objeto, objetos repetidos o peso 0. Las cartas siguen pendientes |
+| `WeightedPickerTests` | Tests (EditMode) | ➕ Sin repetidos, pesos 0 o negativos nunca salen, determinista y respeta la proporción (9:1) |
+
+### Validación
+
+- `Balatruc.Core`, `Balatruc.Data`, `Balatruc.Editor` y `Balatruc.Tests.EditMode` compilan sin errores con el Roslyn de Unity (fuera del editor; Unity estaba cerrado).
+- La lógica de `WeightedPickerTests`, ejecutada fuera de Unity con el runtime .NET de Unity, pasa (peso 9 contra 1: 1815 de 2000).
+- Los assets de objetos y pools se han escrito a mano. **Sin probar en Unity:** que se importen bien, el desplegable de efectos en el inspector, *Validar contenido* (avisará de que `Pool_SalaSecreta` está vacía) y los tests en el Test Runner.
+
+### Pendiente
+
+- ⏳ Implementar `IItemContext` en Game cuando existan la bolsa de garbanzos y el inventario en `RunState` (guardar los `id` de los objetos, no referencias).
+- ⏳ La tienda, los cofres y los eventos que usan las pools, con la semilla de botín de cada sala (`SeedService.Create(RngSystem.Loot, ...)`).
+- ⏳ Salas secretas y la funcionalidad de las Lentes de la verdad: ¿todo el piso o solo lo cercano? ¿Cuántos usos?
+- ⏳ Precios y rarezas son provisionales. Nombre y descripción aún no pasan por Localization.
 
 ---
 

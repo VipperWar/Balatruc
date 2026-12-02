@@ -120,6 +120,12 @@ namespace Balatruc.Run
             if (run.currentRoomId < 0 || run.currentRoomId >= count) { reason = "sala actual fuera del piso"; return false; }
             if (run.floorCount <= 0 || run.floorIndex < 0 || run.floorIndex >= run.floorCount) { reason = "piso fuera de la run"; return false; }
 
+            // Partidas de antes de los objetos: sin inventario.
+            if (run.itemIds == null) run.itemIds = new System.Collections.Generic.List<string>();
+            if (run.lostLootIds == null) run.lostLootIds = new System.Collections.Generic.List<string>();
+            if (run.activeItemId == null) run.activeItemId = "";
+            if (run.chickpeas < 0) run.chickpeas = 0;
+
             if (run.currentCorridors == null) run.currentCorridors = new System.Collections.Generic.List<Balatruc.Core.Map.CorridorNode>();
             foreach (var c in run.currentCorridors)
                 if (c == null || c.fromId < 0 || c.fromId >= count || c.toId < 0 || c.toId >= count)

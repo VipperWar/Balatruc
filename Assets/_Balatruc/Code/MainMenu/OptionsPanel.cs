@@ -97,6 +97,9 @@ namespace Balatruc.MainMenu
         [SerializeField] private SliderRow fogDensityRow = new SliderRow();
         [SerializeField] private ToggleRow reduceMotionRow = new ToggleRow();
         [SerializeField] private ToggleRow highlightRow = new ToggleRow();
+        [SerializeField] private Text itemsLabelText;
+        [SerializeField] private ToggleRow passiveItemsRow = new ToggleRow();
+        [SerializeField] private SliderRow passiveOpacityRow = new SliderRow();
 
         /// <summary>Fila «etiqueta · ‹ valor ›».</summary>
         [Serializable]
@@ -233,6 +236,10 @@ namespace Balatruc.MainMenu
             fogDensityRow.slider.onValueChanged.AddListener(v => DisplayOptions.FogDensity = v);
             reduceMotionRow.button.onClick.AddListener(() => GameplaySettings.ReduceMotion = !GameplaySettings.ReduceMotion);
             highlightRow.button.onClick.AddListener(() => GameplaySettings.HighlightInteractables = !GameplaySettings.HighlightInteractables);
+            passiveItemsRow.button.onClick.AddListener(() => GameplaySettings.ShowPassiveItems = !GameplaySettings.ShowPassiveItems);
+            passiveOpacityRow.slider.minValue = GameplaySettings.PassiveItemsOpacityMin;
+            passiveOpacityRow.slider.maxValue = GameplaySettings.PassiveItemsOpacityMax;
+            passiveOpacityRow.slider.onValueChanged.AddListener(v => GameplaySettings.PassiveItemsOpacity = v);
 
             roomsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomToRoom);
             corridorsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomCorridorRoom);
@@ -290,6 +297,9 @@ namespace Balatruc.MainMenu
             BindKey("options.gfx.fog.density", v => Set(fogDensityRow.label, v));
             BindKey("options.accessibility.motion", v => Set(reduceMotionRow.label, v));
             BindKey("options.accessibility.highlight", v => Set(highlightRow.label, v));
+            BindKey("options.items.label", v => Set(itemsLabelText, v));
+            BindKey("options.items.passives", v => Set(passiveItemsRow.label, v));
+            BindKey("options.items.opacity", v => Set(passiveOpacityRow.label, v));
             // Valores que se pintan en Refresh.
             foreach (var key in new[] { "options.gfx.window.0", "options.gfx.window.1", "options.gfx.window.2",
                                         "options.gfx.fps.none", "options.gfx.fps.vsync",
@@ -412,6 +422,15 @@ namespace Balatruc.MainMenu
                 bool highlight = GameplaySettings.HighlightInteractables;
                 Paint(highlightRow.button, highlightRow.value, selected: highlight);
                 Set(highlightRow.value, highlight ? yesValue : noValue);
+            }
+            if (!passiveItemsRow.IsMissing && !passiveOpacityRow.IsMissing)
+            {
+                bool showPassives = GameplaySettings.ShowPassiveItems;
+                Paint(passiveItemsRow.button, passiveItemsRow.value, selected: showPassives);
+                Set(passiveItemsRow.value, showPassives ? yesValue : noValue);
+                passiveOpacityRow.slider.interactable = showPassives; // sin pasivos en pantalla no hay nada que aclarar
+                passiveOpacityRow.slider.SetValueWithoutNotify(GameplaySettings.PassiveItemsOpacity);
+                Set(passiveOpacityRow.value, $"{Mathf.RoundToInt(GameplaySettings.PassiveItemsOpacity * 100f)} %");
             }
 
             if (tabButtons != null)
@@ -659,6 +678,9 @@ namespace Balatruc.MainMenu
             Row(Tab.Accessibility, "MinimapLabel", 50f, (minimapLabelText, 0f));
             Row(Tab.Accessibility, "Opacity", 64f, (opacityLabelText, LabelX), (opacitySlider, SliderX), (opacityValueText, ValueX));
             Row(Tab.Accessibility, "Scale", 64f, (scaleLabelText, LabelX), (scaleSlider, SliderX), (scaleValueText, ValueX));
+            Row(Tab.Accessibility, "ItemsLabel", 50f, (itemsLabelText, 0f));
+            Row(Tab.Accessibility, "PassiveItems", 64f, (passiveItemsRow.label, LabelX), (passiveItemsRow.button, ToggleX));
+            Row(Tab.Accessibility, "PassiveOpacity", 64f, (passiveOpacityRow.label, LabelX), (passiveOpacityRow.slider, SliderX), (passiveOpacityRow.value, ValueX));
 
             Place(closeButton, -395f);
 
@@ -695,6 +717,16 @@ namespace Balatruc.MainMenu
             }
             if (reduceMotionRow.IsMissing) reduceMotionRow = NewToggleRow(window, "ReduceMotion");
             if (highlightRow.IsMissing) highlightRow = NewToggleRow(window, "Highlight");
+
+            // Objetos del HUD (pasivos bajo el activo).
+            if (itemsLabelText == null)
+                itemsLabelText = CreateText(window, "ItemsLabel", 30, Madera, Vector2.zero, new Vector2(820f, 50f));
+            if (passiveItemsRow.IsMissing) passiveItemsRow = NewToggleRow(window, "PassiveItems");
+            if (passiveOpacityRow.IsMissing)
+            {
+                var slider = CreateSliderRow(window, "PassiveOpacity", 0f, out var label, out var value);
+                passiveOpacityRow = new SliderRow { label = label, slider = slider, value = value };
+            }
         }
 
         private static ToggleRow NewToggleRow(RectTransform window, string name)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Balatruc.Core.Items;
 using Balatruc.Core.Map;
 
 namespace Balatruc.Run
@@ -34,6 +35,26 @@ namespace Balatruc.Run
         /// </summary>
         public List<CorridorNode> currentCorridors = new List<CorridorNode>();
 
-        // TODO: baraja del jugador, objetos, bolsa de garbanzos.
+        // ---------------------------------------------------------------- Objetos (RunInventory)
+
+        /// <summary>Garbanzos de la bolsa de expedición (GDD 9.5): se gastan en la tienda. Nunca baja de 0.</summary>
+        public int chickpeas;
+
+        /// <summary>Id (ItemDefinition.Id) del objeto activable que lleva el jugador; vacío si no lleva. Solo cabe uno.</summary>
+        public string activeItemId = "";
+
+        /// <summary>Barra de carga del objeto activo (partes llenas y segundos hacia la siguiente).</summary>
+        public ActiveCharge activeItemCharge;
+
+        /// <summary>Ids de los objetos pasivos conseguidos en la run, en orden. Los instantáneos no se guardan.</summary>
+        public List<string> itemIds = new List<string>();
+
+        /// <summary>
+        /// Ids (LootDefinition.Id) de lo que se ha perdido en esta run, como el activo que se cambia por otro.
+        /// Ya no vuelve a salir en ninguna pool hasta la próxima expedición.
+        /// </summary>
+        public List<string> lostLootIds = new List<string>();
+
+        // TODO: baraja del jugador.
     }
 }

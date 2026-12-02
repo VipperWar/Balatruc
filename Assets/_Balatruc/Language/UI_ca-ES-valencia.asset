@@ -513,6 +513,26 @@ MonoBehaviour:
     m_Localized: "Ressaltar objectes interactius"
     m_Metadata:
       m_Items: []
+  - m_Id: 10126
+    m_Localized: "Canviar {0} per {1}? Perdràs {0} durant la resta de l'expedició."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10127
+    m_Localized: "Canviar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10128
+    m_Localized: "Objectes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10129
+    m_Localized: "Mostrar objectes passius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10130
+    m_Localized: "Opacitat dels passius"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

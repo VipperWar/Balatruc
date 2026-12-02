@@ -13,6 +13,7 @@ namespace Balatruc.Run
     ///   · Idioma: se aplica al momento y se recupera al arrancar el juego (antes de cargar la primera escena).
     ///   · Tutorial: si ya se ha hecho (o saltado).
     ///   · Mapa (M): opacidad y escala. HUD: escala, mostrar la semilla y la brújula (las dos ocultas por defecto). Al momento.
+    ///   · Objetos: mostrar los pasivos bajo el activo (ocultos por defecto) y su opacidad (30–100 %, 70 %). Al momento.
     ///   · Cámara: zoom con la rueda del ratón (desactivado por defecto). Al momento.
     ///   · Accesibilidad: reducir animaciones (desactivado por defecto; hoy deja quieta la niebla) y resaltar los
     ///     objetos interactuables con un contorno (activado por defecto). Al momento.
@@ -31,7 +32,10 @@ namespace Balatruc.Run
         private const string ReduceMotionKey = "Balatruc.Accessibility.ReduceMotion";
         private const string HighlightInteractablesKey = "Balatruc.Accessibility.HighlightInteractables";
         private const string TutorialCompletedKey = "Balatruc.Tutorial.Completed";
+        private const string ShowPassiveItemsKey = "Balatruc.Hud.PassiveItems";
+        private const string PassiveItemsOpacityKey = "Balatruc.Hud.PassiveItems.Opacity";
         public const float HudScaleMin = 0.75f, HudScaleMax = 1.5f, HudScaleDefault = 1f;
+        public const float PassiveItemsOpacityMin = 0.3f, PassiveItemsOpacityMax = 1f, PassiveItemsOpacityDefault = 0.7f;
 
         public const float MinimapOpacityMin = 0.2f, MinimapOpacityMax = 1f, MinimapOpacityDefault = 0.85f;
         public const float MinimapScaleMin = 0.5f, MinimapScaleMax = 1.5f, MinimapScaleDefault = 1f;
@@ -104,6 +108,26 @@ namespace Balatruc.Run
         {
             get => Mathf.Clamp(PlayerPrefs.GetFloat(HudScaleKey, HudScaleDefault), HudScaleMin, HudScaleMax);
             set => SetFloat(HudScaleKey, Mathf.Clamp(value, HudScaleMin, HudScaleMax));
+        }
+
+        /// <summary>Mostrar los objetos pasivos bajo el activo, en el HUD. Por defecto, ocultos.</summary>
+        public static bool ShowPassiveItems
+        {
+            get => PlayerPrefs.GetInt(ShowPassiveItemsKey, 0) == 1;
+            set
+            {
+                if (value == ShowPassiveItems) return;
+                PlayerPrefs.SetInt(ShowPassiveItemsKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Opacidad de los objetos pasivos del HUD (0,3–1). Por defecto, 0,7.</summary>
+        public static float PassiveItemsOpacity
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetFloat(PassiveItemsOpacityKey, PassiveItemsOpacityDefault), PassiveItemsOpacityMin, PassiveItemsOpacityMax);
+            set => SetFloat(PassiveItemsOpacityKey, Mathf.Clamp(value, PassiveItemsOpacityMin, PassiveItemsOpacityMax));
         }
 
         /// <summary>Mostrar la brújula de la exploración. Por defecto, oculta.</summary>

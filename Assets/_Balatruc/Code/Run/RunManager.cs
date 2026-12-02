@@ -36,6 +36,10 @@ namespace Balatruc.Run
         public MapLayoutMode MapLayout => State?.mapLayout ?? MapLayoutMode.RoomToRoom;
         public SeedService Seeds { get; private set; }
 
+        /// <summary>Objetos de la run en curso (objeto activo, conseguidos y bolsa).</summary>
+        public RunInventory Items => items ??= new RunInventory(this);
+        private RunInventory items;
+
         /// <summary>Se dispara cada vez que se genera un piso nuevo.</summary>
         public event Action<FloorMap> FloorGenerated;
 

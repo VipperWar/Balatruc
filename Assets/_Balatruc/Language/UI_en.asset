@@ -512,6 +512,26 @@ MonoBehaviour:
     m_Localized: "Highlight interactable objects"
     m_Metadata:
       m_Items: []
+  - m_Id: 10126
+    m_Localized: "Swap {0} for {1}? You will lose {0} for the rest of the expedition."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10127
+    m_Localized: "Swap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10128
+    m_Localized: "Items"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10129
+    m_Localized: "Show passive items"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10130
+    m_Localized: "Passive items opacity"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
