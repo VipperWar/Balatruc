@@ -34,6 +34,13 @@ namespace Balatruc.EditorTools
         private const string ArtFolder = "Assets/_Balatruc/Art/Environment/Dream";
         private const string MaterialsFolder = ArtFolder + "/Materials";
         private const string TexturesFolder = ArtFolder + "/Textures";
+        // PNG de nubes con transparencia (de Blender). Cada uno da un material; se pueden añadir más.
+        private const string CloudTexturesFolder = TexturesFolder + "/Clouds";
+        // Cuántas nubes, tamaños y colores: se ajustan en este asset (también en Play) y la herramienta no los pisa.
+        // Copias de las nubes a poca resolución: estiradas se ven desenfocadas (falso desenfoque por distancia).
+        private const string CloudBlurFolder = TexturesFolder + "/CloudsBlur";
+        private const int CloudBlurSize = 128;
+        private const string CloudSettingsPath = ArtFolder + "/DreamCloudSettings.asset";
         private const string RoomsFolder = "Assets/_Balatruc/Prefabs/Rooms/Dream";
         private const string ContentFolder = RoomsFolder + "/Content";
         private const string DataFolder = "Assets/_Balatruc/Content/Map/Tutorial";
@@ -57,6 +64,8 @@ namespace Balatruc.EditorTools
         // Cámara del tutorial (salas): más cenital que la de 20° y siguiendo al jugador.
         private const float RoomPitch = 35f;
         private const float RoomVisibleWidth = 18f;
+        // Inclinación por defecto de CorridorCamera: solo orienta las nubes del pasillo en el editor.
+        private const float CorridorPitch = 5f;
 
         // ------------------------------------------------------------------ Paleta (Design System §3.1 y §3.7)
 
@@ -78,9 +87,23 @@ namespace Balatruc.EditorTools
 
         private sealed class Palette
         {
-            public Material card, cardBack, rim, edge, wood, gold, red, plane, special, navy, chickpea, cloud, cloudDark;
+            public Material card, cardBack, rim, edge, wood, gold, red, plane, special, navy, chickpea;
             public Material beam, veil, mote, sky, barrier;
+            public Material[] clouds; // uno por textura de Textures/Clouds (blancos: el color lo pone DreamCloud)
+            public Material cloudSea; // bruma bajo el puente de los pasillos
+            public DreamCloudSettings cloudSettings;
         }
+
+        // Colores de las nubes, por turnos: lavanda clara, lavanda rosada y lavanda azulada. Las texturas son grises
+        // (≈ 0,8), así que los colores van claros y un poco por encima de 1 (HDR) para que no queden grisáceas.
+        private static readonly Color[] CloudTints =
+        {
+            Bright(Color.Lerp(Lavanda, Marfil, 0.5f), 1.2f),
+            Bright(Color.Lerp(Lavanda, Crema, 0.35f), 1.2f),
+            Bright(Color.Lerp(AzulNoche, Lavanda, 0.8f), 1.15f),
+        };
+
+        private static Color Bright(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);
 
         // ------------------------------------------------------------------ Menú
 
@@ -91,6 +114,7 @@ namespace Balatruc.EditorTools
 
             foreach (var folder in new[] { MaterialsFolder, TexturesFolder, RoomsFolder, ContentFolder, DataFolder }) EnsureFolder(folder);
             var p = CreatePalette();
+            p.cloudSettings = CloudSettings(p.clouds, BlurredCloudMaterials(), p.cloudSea);
 
             // Salas (ids de TutorialLayout) y su contenido.
             var dream = CreateIsland("Island_Dream", p, seed: 11, startOffset: new Vector3(0f, 0f, -3f));
@@ -389,12 +413,10 @@ namespace Balatruc.EditorTools
                 card.gameObject.AddComponent<DreamFloat>().SetUp(Range(rng, 0.15f, 0.5f), Range(rng, 0.3f, 0.8f), Range(rng, -8f, 8f));
             }
 
-            for (int i = 0; i < 8; i++)
-            {
-                var cloud = Sphere($"Cloud_{i}", decor, OutsideRing(rng, area, 2f, 14f, -6f, -1f),
-                                   new Vector3(Range(rng, 4f, 9f), Range(rng, 1f, 2f), Range(rng, 3f, 6f)), i % 2 == 0 ? p.cloud : p.cloudDark);
-                cloud.AddComponent<DreamFloat>().SetUp(0.2f, 0.2f, 0f);
-            }
+            // Nubes lejanas alrededor de la isla: las coloca DreamCloudField según los ajustes de nubes.
+            var clouds = new GameObject("Clouds");
+            clouds.transform.SetParent(decor, false);
+            clouds.AddComponent<DreamCloudField>().SetUp(p.cloudSettings, DreamCloudField.Kind.Room, area, RoomPitch, rng.Next());
 
             for (int i = 0; i < 6; i++)
             {
@@ -653,12 +675,13 @@ namespace Balatruc.EditorTools
             var background = new GameObject("Background").transform;
             background.SetParent(root.transform, false);
             ParallaxCards(background, p, rng, "Layer_Near", depth + 2.5f, 0.25f, length * 1.4f, 7, 1.2f, 2.2f);
-            ParallaxClouds(background, p, rng, "Layer_Mid", depth + 8f, 0.5f, length * 1.8f, 6);
+            ParallaxClouds(background, p, rng, "Layer_Mid", depth + 8f, 0.5f, length * 1.8f);
             var far = ParallaxLayerRoot(background, "Layer_Far", depth + 18f, 0.75f);
             NoCollider(Cylinder("Moon", far, new Vector3(length * 0.15f, 9f, 0f), new Vector3(7f, 0.1f, 7f), p.rim))
                 .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             CreateMotes(root.transform, p, new Vector3(length, 3f, CorridorWidth));
             AddCorridorFog(root.transform, length, depth);
+            CorridorCloudSea(root.transform, p, rng, length, depth);
 
             var start = Anchor("StartSpawn", root.transform, new Vector3(-half + 2.5f, 0f, 0f));
             var end = Anchor("EndSpawn", root.transform, new Vector3(half - 2.5f, 0f, 0f));
@@ -779,15 +802,60 @@ namespace Balatruc.EditorTools
             }
         }
 
-        private static void ParallaxClouds(Transform parent, Palette p, Random rng, string name, float z, float factor, float width, int count)
+        /// <summary>Capa de nubes del fondo del pasillo: las coloca DreamCloudField según los ajustes de nubes.</summary>
+        private static void ParallaxClouds(Transform parent, Palette p, Random rng, string name, float z, float factor, float width)
         {
             var layer = ParallaxLayerRoot(parent, name, z, factor);
-            for (int i = 0; i < count; i++)
+            layer.gameObject.AddComponent<DreamCloudField>()
+                 .SetUp(p.cloudSettings, DreamCloudField.Kind.CorridorBackground, new Vector2(width, 0f), CorridorPitch, rng.Next());
+        }
+
+        /// <summary>
+        /// Mar de nubes bajo el pasillo: con la cámara casi lateral se veía el vacío infinito bajo el puente. Las tres
+        /// filas de nubes las coloca DreamCloudField según los ajustes de nubes; aquí va, detrás de ellas, una franja de
+        /// bruma que rellena los huecos entre nubes. Sin paralaje: están a la altura del puente, delante de él.
+        /// </summary>
+        private static void CorridorCloudSea(Transform corridor, Palette p, Random rng, float length, float depth)
+        {
+            var sea = new GameObject("CloudSea").transform;
+            sea.SetParent(corridor, false);
+            float span = length + 24f; // más que el pasillo: con el zoom de la rueda se ve más a los lados
+
+            // Bruma: degradado que empieza transparente justo bajo el puente y se vuelve opaco hacia abajo.
+            const float hazeTop = -0.8f, hazeHeight = 16f;
+            Quad("Haze", sea, new Vector3(0f, hazeTop - hazeHeight * 0.5f, -depth - 1.5f), Quaternion.Euler(CorridorPitch, 0f, 0f),
+                 new Vector3(span, hazeHeight, 1f), p.cloudSea);
+
+            // Primer plano con paralaje (el factor lo pone DreamCloudField desde los ajustes de nubes).
+            sea.gameObject.AddComponent<ParallaxLayer>().SetUp(0f);
+            sea.gameObject.AddComponent<DreamCloudField>()
+               .SetUp(p.cloudSettings, DreamCloudField.Kind.CorridorSea, new Vector2(length, depth), CorridorPitch, rng.Next());
+        }
+
+        /// <summary>
+        /// Ajustes de nubes compartidos (cuántas hay en salas y pasillos, tamaños y colores). Si el asset ya existe solo
+        /// se actualizan los materiales: lo que se haya ajustado en el inspector se respeta.
+        /// </summary>
+        private static DreamCloudSettings CloudSettings(Material[] materials, Material[] blurred, Material haze)
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<DreamCloudSettings>(CloudSettingsPath);
+            if (settings == null)
             {
-                var pos = new Vector3(-width * 0.5f + width * (i + 0.5f) / count, Range(rng, -1f, 6f), Range(rng, -2f, 2f));
-                Sphere($"Cloud_{i}", layer, pos, new Vector3(Range(rng, 5f, 10f), Range(rng, 1.5f, 3f), 2f), i % 2 == 0 ? p.cloud : p.cloudDark)
-                    .AddComponent<DreamFloat>().SetUp(0.25f, 0.2f, 0f);
+                settings = ScriptableObject.CreateInstance<DreamCloudSettings>();
+                // Colores de la paleta del sueño (Design System §3.7). Las texturas son grises (≈ 0,8): van claros y
+                // algo por encima de 1 para que no queden apagadas.
+                settings.roomColorA = Bright(Color.Lerp(AzulNoche, Lavanda, 0.45f), 1.1f);
+                settings.roomColorB = Bright(Color.Lerp(AzulNoche, Lavanda, 0.8f), 1.1f);
+                settings.corridorSeaMid = Bright(Color.Lerp(AzulNoche, Lavanda, 0.7f), 1.05f);
+                settings.corridorSeaDeep = Color.Lerp(AzulNoche, Lavanda, 0.5f);
+                settings.lightColors = (Color[])CloudTints.Clone();
+                AssetDatabase.CreateAsset(settings, CloudSettingsPath);
             }
+            settings.materials = materials;
+            settings.blurredMaterials = blurred;
+            settings.hazeMaterial = haze;
+            EditorUtility.SetDirty(settings);
+            return settings;
         }
 
         /// <summary>Duelo del primer pasillo (modo pasillos): rival, cortina lavanda que corta el paso y derrota repetible.</summary>
@@ -836,8 +904,16 @@ namespace Balatruc.EditorTools
                 return Color.Lerp(AzulNoche, Noche, (v - 0.4f) / 0.6f);
             });
 
+            var seaTex = Texture("CloudSea", 4, 128, (u, v) =>
+            {
+                // Transparente arriba (bajo el puente) y opaca a partir del 35 % de la altura hacia abajo.
+                float a = 1f - Mathf.SmoothStep(0f, 1f, (v - 0.65f) / 0.35f);
+                return new Color(1f, 1f, 1f, Mathf.Clamp01(a));
+            });
+
             return new Palette
             {
+                cloudSea = Transparent("CloudSea", "Universal Render Pipeline/Unlit", Color.Lerp(AzulNoche, Lavanda, 0.4f), seaTex, additive: false),
                 card = Lit("Card", Crema, 0.25f),
                 cardBack = Lit("CardBack", AzulNoche, 0.1f),
                 rim = Lit("Rim", OroViejo, 0.45f),
@@ -849,14 +925,85 @@ namespace Balatruc.EditorTools
                 special = Lit("Special", Especial, 0.3f),
                 navy = Lit("Navy", Color.Lerp(Marino, AzulRecreo, 0.3f), 0.2f),
                 chickpea = Lit("Chickpea", Garbanzo, 0.3f),
-                cloud = Lit("Cloud", Lavanda, 0f),
-                cloudDark = Lit("CloudDark", Color.Lerp(AzulNoche, Lavanda, 0.3f), 0f),
+                clouds = CloudMaterials(),
                 beam = Transparent("Beam", "Universal Render Pipeline/Unlit", Color.white, beamTex, additive: true),
                 veil = Transparent("Veil", "Universal Render Pipeline/Unlit", Lavanda, veilTex, additive: false),
                 barrier = Transparent("Barrier", "Universal Render Pipeline/Unlit", new Color(Lavanda.r, Lavanda.g, Lavanda.b, 0.55f), null, additive: false),
                 mote = Transparent("Mote", "Universal Render Pipeline/Particles/Unlit", Color.white, dotTex, additive: true),
                 sky = Unlit("Sky", Color.white, skyTex),
             };
+        }
+
+        /// <summary>
+        /// Un material Unlit transparente y blanco por cada PNG de Textures/Clouds (M_Dream_Cloud_01…). Antes deja la
+        /// importación como pide la nube: transparencia limpia en los bordes, sin repetir y con mipmaps para que no
+        /// parpadee de lejos.
+        /// </summary>
+        private static Material[] CloudMaterials()
+        {
+            var materials = new List<Material>();
+            var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { CloudTexturesFolder })
+                                     .Select(AssetDatabase.GUIDToAssetPath)
+                                     .OrderBy(path => path, StringComparer.Ordinal);
+            foreach (var path in paths)
+            {
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter importer)) continue;
+                if (!importer.alphaIsTransparency || !importer.mipmapEnabled || importer.wrapMode != TextureWrapMode.Clamp ||
+                    importer.textureType != TextureImporterType.Default)
+                {
+                    importer.textureType = TextureImporterType.Default;
+                    importer.alphaIsTransparency = true;
+                    importer.mipmapEnabled = true;
+                    importer.wrapMode = TextureWrapMode.Clamp;
+                    importer.SaveAndReimport();
+                }
+
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (texture == null) continue;
+                string name = Path.GetFileNameWithoutExtension(path).Replace("T_Dream_", "");
+                materials.Add(Transparent(name, "Universal Render Pipeline/Unlit", Color.white, texture, additive: false));
+            }
+
+            if (materials.Count == 0)
+                Debug.LogWarning($"[TutorialDreamBuilder] No hay PNG de nubes en {CloudTexturesFolder}: el sueño se crea sin nubes.");
+            return materials.ToArray();
+        }
+
+        /// <summary>
+        /// Nubes desenfocadas: una copia de cada PNG de Textures/Clouds en Textures/CloudsBlur importada a
+        /// <see cref="CloudBlurSize"/> px. Estirada en un plano grande se ve borrosa, como algo lejano y fuera de foco
+        /// (la cámara es ortográfica y no desenfoca por distancia). Un material por copia (M_Dream_CloudBlur_01…).
+        /// </summary>
+        private static Material[] BlurredCloudMaterials()
+        {
+            EnsureFolder(CloudBlurFolder);
+            var materials = new List<Material>();
+            var sources = AssetDatabase.FindAssets("t:Texture2D", new[] { CloudTexturesFolder })
+                                       .Select(AssetDatabase.GUIDToAssetPath)
+                                       .OrderBy(path => path, StringComparer.Ordinal);
+            foreach (var source in sources)
+            {
+                string name = Path.GetFileNameWithoutExtension(source).Replace("T_Dream_Cloud", "T_Dream_CloudBlur");
+                string path = $"{CloudBlurFolder}/{name}.png";
+                if (AssetDatabase.LoadAssetAtPath<Texture2D>(path) == null && !AssetDatabase.CopyAsset(source, path)) continue;
+
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter importer)) continue;
+                if (importer.maxTextureSize != CloudBlurSize || !importer.alphaIsTransparency || !importer.mipmapEnabled ||
+                    importer.wrapMode != TextureWrapMode.Clamp)
+                {
+                    importer.textureType = TextureImporterType.Default;
+                    importer.maxTextureSize = CloudBlurSize;
+                    importer.alphaIsTransparency = true;
+                    importer.mipmapEnabled = true;
+                    importer.wrapMode = TextureWrapMode.Clamp;
+                    importer.SaveAndReimport();
+                }
+
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (texture != null)
+                    materials.Add(Transparent(name.Replace("T_Dream_", ""), "Universal Render Pipeline/Unlit", Color.white, texture, additive: false));
+            }
+            return materials.ToArray();
         }
 
         private static Material Lit(string name, Color color, float smoothness)

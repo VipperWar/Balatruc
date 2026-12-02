@@ -14,6 +14,49 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente
 
 ## Steven Silva · lunes 30 de noviembre de 2026
 
+**Nubes del sueño (tutorial) con las texturas de Blender en lugar de las esferas provisionales**
+
+> Todo en `feature/steven`. Para verlas hay que ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño*. Primera versión vista en Play: gustaban, pero apenas se veían, y se han subido, agrandado y aclarado. **Falta ver esta segunda versión.**
+
+### 9.1 Elementos del escenario — Tutorial «El sueño del Truc»
+
+| Elemento | Cambio |
+|---|---|
+| Nubes alrededor de las islas | 🔄 Eran 8 esferas lavanda opacas por debajo del suelo, casi tapadas por la isla. Ahora son 70 nubes (se cambia en `DreamCloudSettings`) **lejanas y pequeñas** (2,5–6 m de ancho, la mitad volteadas), azuladas y algo transparentes (alfa 0,6–0,9), solo en el vacío que la isla deja en pantalla, entre 25 y 60 m por detrás y por debajo de ella, como un mar de nubes visto desde lo alto. Se colocan en coordenadas de la cámara de sala (35°) para que no caigan detrás de la isla. Son planos sin sombra que en juego miran siempre a la cámara y suben y bajan despacio (`DreamFloat`) |
+| Mar de nubes bajo los pasillos | ➕ Con la cámara casi lateral se veía el vacío infinito bajo el puente. Ahora hay tres filas de nubes solapadas delante del puente y por debajo del suelo (`CloudSea`), cada una más baja y más oscura, y detrás una franja de bruma (`M_Dream_CloudSea`, degradado de transparente a azul lavanda) que tapa los huecos. Las nubes suben y bajan 10–20 cm |
+| Disimular el mar de nubes (sin post-procesado) | ➕ **Bruma delantera**: degradado delante de las filas, transparente desde 1 m bajo el puente y opaco 4 m más abajo (opacidad 0,85): deja ver las cimas y hunde el resto. ➕ **Filas hondas desenfocadas**: las dos de abajo usan copias de las nubes a 128 px (`Textures/CloudsBlur`, `M_Dream_CloudBlur_01…06`), que estiradas se ven borrosas (la cámara ortográfica no desenfoca por distancia). ➕ **Deriva**: cada fila se desliza despacio (0,12 m/s la primera), en sentido contrario a la de encima, y da la vuelta al salir del mar. ➕ **Paralaje de primer plano**: al andar, el mar se desplaza un 12 % más que el puente (`ParallaxLayer` admite ahora factores negativos). Todo se ajusta en `DreamCloudSettings` › *Pasillos: disimular el mar de nubes* (menos el tamaño del desenfoque, 128 px, en la herramienta). Las nubes lejanas de las salas también pueden usar las desenfocadas (`Room Blurred`) |
+| Nubes del fondo de los pasillos (capa `Layer_Mid`) | 🔄 8 por pasillo (antes 6 esferas), de 9–15 m de ancho, con el mismo paralaje. Centro entre −3,5 y 1 m de altura, en el horizonte detrás del suelo (con la cámara casi lateral, a 1–6 m se iban a lo alto de la pantalla) |
+| Color de las nubes | ➕ Por turnos: lavanda clara, lavanda rosada y lavanda azulada (paleta del sueño, Design System §3.7), un 15–20 % por encima de 1 porque las texturas son grises y quedaban apagadas. Se cambia por nube en el inspector (`DreamCloud` › *Tint*, selector HDR; el alfa la hace más transparente) |
+
+### Arquitectura del código y assets
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `Art/Environment/Dream/Textures/Clouds/T_Dream_Cloud_01…06.png` | — | ➕ Las seis nubes renderizadas en Blender (PNG con transparencia, 1024 px de ancho). El constructor las importa con *Alpha Is Transparency*, mipmaps y *Clamp* |
+| `M_Dream_Cloud_01…06.mat` | — | ➕ Un material URP Unlit transparente y blanco por textura (los crea el constructor). Un PNG nuevo en la carpeta da otra nube más |
+| `DreamCloudSettings` (asset `Art/Environment/Dream/DreamCloudSettings.asset`) | Game (`Tutorial/`) | ➕ Ajustes compartidos de las nubes, en el inspector y también en Play (se recolocan al momento y el cambio se queda): **cuántas por isla** (`Room Count`, 70 por defecto), **cuántas por cada 10 m de pasillo** en el mar de nubes (`Corridor Sea Per 10m`, por fila) y en el fondo (`Corridor Background Per 10m`), tamaños, profundidad, colores y semilla. La herramienta del sueño solo rellena los materiales: no pisa lo ajustado |
+| `DreamCloudField` | Game (`Tutorial/`) | ➕ En cada isla (`Decor/Clouds`), en el mar de cada pasillo (`CloudSea`) y en su capa de fondo (`Layer_Mid`): crea las nubes al activarse según `DreamCloudSettings`. No se guardan en los prefabs (en el editor son `DontSave`) |
+| `DreamCloud` | Game (`Tutorial/`) | ➕ Tiñe la nube con un `MaterialPropertyBlock` (se ve también sin Play) y, en juego, copia el giro de la cámara principal para quedar de frente (las cámaras del mapa son ortográficas) |
+| `TutorialDreamBuilder` | Editor | 🔄 Ya no crea las nubes: pone `DreamCloudField` en islas y pasillos, crea `DreamCloudSettings` si falta (con los colores de la paleta) y le pasa los materiales. `CloudMaterials()` prepara texturas y materiales; la bruma del mar de nubes sigue siendo un plano fijo. Ya no usa `M_Dream_Cloud` ni `M_Dream_CloudDark` |
+
+### Validación
+
+- `Balatruc.Game` y `Balatruc.Editor` compilan sin errores con el Roslyn de Unity (fuera del editor).
+- Primera versión ejecutada en Unity y vista en Play en la isla del Sueño.
+- **Sin probar:** la segunda versión (más nubes, más altas y más claras), los pasillos y si alguna nube de los lados tapa el suelo cuando la cámara sigue al jugador hasta el borde.
+
+### Pendiente
+
+- ⏳ Ver cómo quedan y ajustar tamaños, número y colores.
+- ⏳ `M_Dream_Cloud.mat` y `M_Dream_CloudDark.mat` quedan sin usar: borrarlos si las nubes nuevas se quedan.
+- ⏳ Ideas de la nota de Blender sin hacer: deriva lenta de las nubes y bloom en el postprocesado.
+
+---
+
+---
+
+## Steven Silva · lunes 30 de noviembre de 2026
+
 **Contorno de color en los objetos con los que se interactúa en el menú, y opción para quitarlo en Accesibilidad**
 
 > Todo en `feature/steven`. Compila en Unity sin errores y el shader y el prefab se importan bien. **Falta verlo en Play**: no se ha comprobado a ojo.

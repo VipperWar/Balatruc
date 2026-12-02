@@ -140,6 +140,8 @@ MonoBehaviour:
   amplitude: 0.18
   speed: 1.1
   spin: 25
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &4724330335069644121
 GameObject:
   m_ObjectHideFlags: 0

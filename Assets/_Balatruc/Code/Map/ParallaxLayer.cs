@@ -6,13 +6,14 @@ namespace Balatruc.Map
     /// Capa de fondo del pasillo que se desplaza con la cámara para dar profundidad (estilo Hollow Knight).
     /// Con cámara ortográfica no hay paralaje real, así que se simula: la capa avanza en X una fracción
     /// del movimiento de la cámara respecto al centro del pasillo.
-    /// 0 = quieta, pegada al pasillo · 1 = se mueve con la cámara (como si estuviera infinitamente lejos).
+    /// 0 = quieta, pegada al pasillo · 1 = se mueve con la cámara (como si estuviera infinitamente lejos) ·
+    /// negativo = primer plano, por delante del pasillo (se desplaza más que él, en sentido contrario a la cámara).
     /// Se ejecuta después de CorridorCamera.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class ParallaxLayer : MonoBehaviour
     {
-        [SerializeField, Range(0f, 1f)] private float factor = 0.5f;
+        [SerializeField, Range(-1f, 1f)] private float factor = 0.5f;
 
         private Vector3 basePosition;
         private Transform anchor;
