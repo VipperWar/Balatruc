@@ -14,6 +14,26 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 2 de diciembre de 2026
 
+**Tutorial: el personaje ya no se ve flotando**
+
+> Todo en `feature/steven`. Ajuste hecho a mano en el editor.
+
+### Escena del tutorial
+
+| Elemento | Cambio |
+|---|---|
+| Collider del Chibi (`CharacterController`) | 🔄 En `Scenes/Tutorial.unity`, la instancia del prefab `Chibi` cambia *Height* de 1,288 a **1,25** y *Center Y* de 0,664 a **0,72**. La base de la cápsula sube de 0,02 a 0,095 sobre los pies, así que el personaje se apoya unos 7,5 cm más abajo y los pies tocan el suelo. *Radius* (0,283) y *Skin Width* (0,08) no cambian |
+
+### Pendiente
+
+- ⏳ El cambio está solo en la escena del tutorial; el prefab `Prefabs/Characters/Chibi.prefab` sigue con los valores antiguos. Las escenas que ponga *Balatruc › Mapa › Preparar escena abierta* usan el prefab tal cual. Si el ajuste vale para todas, conviene pasarlo al prefab.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
 **Opciones › Controles: todas las teclas del juego y para qué sirve cada una**
 
 > Todo en `feature/steven`. Primer paso para poder reasignar las teclas: de momento solo se leen.

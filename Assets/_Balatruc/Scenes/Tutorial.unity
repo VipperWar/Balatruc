@@ -999,6 +999,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3769137949355691350, guid: d046026f87bad9c4db264269f19010ae, type: 3}
+      propertyPath: m_Height
+      value: 1.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3769137949355691350, guid: d046026f87bad9c4db264269f19010ae, type: 3}
+      propertyPath: m_Center.y
+      value: 0.72
+      objectReference: {fileID: 0}
     - target: {fileID: 5716115369158845732, guid: d046026f87bad9c4db264269f19010ae, type: 3}
       propertyPath: m_Name
       value: Chibi
