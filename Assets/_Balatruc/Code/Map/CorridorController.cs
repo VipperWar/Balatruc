@@ -53,8 +53,8 @@ namespace Balatruc.Map
         public CorridorEnd EndFor(int roomId) => RoomAt(CorridorEnd.End) == roomId ? CorridorEnd.End : CorridorEnd.Start;
 
         /// <summary>
-        /// Para ChibiController.SetVerticalKeysAlongX: en un pasillo norte/sur, el signo con el que W (arriba en el mapa)
-        /// avanza en X. 0 en los pasillos este/oeste, donde A/D ya coinciden con el mapa.
+        /// Para ChibiController.LockToLine: en un pasillo norte/sur, el signo con el que W (arriba en el mapa)
+        /// avanza en X. 0 en los pasillos este/oeste, donde A/D ya coinciden con el mapa (y W/S no hacen nada).
         /// </summary>
         public int VerticalKeysAlongX
         {

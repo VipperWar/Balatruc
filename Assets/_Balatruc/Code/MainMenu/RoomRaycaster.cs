@@ -6,7 +6,10 @@ using UnityEngine.InputSystem;
 
 namespace Balatruc.MainMenu
 {
-    // Va en la Main Camera. Lanza un rayo desde el raton y avisa al objeto que toca.
+    /// <summary>
+    /// Va en la Main Camera. Lanza un rayo desde el raton y avisa al objeto que toca (tambien si toca una pieza
+    /// suelta de un grupo, como la cama: InteractableObject.Under).
+    /// </summary>
     [RequireComponent(typeof(Camera))]
     public class RoomRaycaster : MonoBehaviour
     {
@@ -73,7 +76,7 @@ namespace Balatruc.MainMenu
             {
                 Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
                 if (Physics.Raycast(ray, out RaycastHit info, maxDistance, layers))
-                    hit = info.collider.GetComponentInParent<InteractableObject>();
+                    hit = InteractableObject.Under(info.collider);
             }
 
             SetCurrent(hit);

@@ -1,5 +1,115 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8690870548395913610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2175509764445519509}
+  - component: {fileID: 2507173291792824225}
+  - component: {fileID: 6824604799867588413}
+  - component: {fileID: 4944312078883933166}
+  m_Layer: 0
+  m_Name: Bed
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2175509764445519509
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8690870548395913610}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.8889124, y: 0.9615703, z: 0.80773616}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5132866240792048519}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2507173291792824225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8690870548395913610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c51286e17a0b444f8564e1fd7463285, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectParts
+  parts:
+  - {fileID: 3742060340685268412}
+  - {fileID: 9020724796548424811}
+  - {fileID: 5431991746439827068}
+  - {fileID: 5300257614189243382}
+  - {fileID: 1364446998903667884}
+  - {fileID: 7447332850434625378}
+  - {fileID: 7648065053234005827}
+--- !u!114 &6824604799867588413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8690870548395913610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 410763f0af5641d47b83208443287284, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.MainMenu.InteractableObject
+  displayName: Salir
+  label:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: menu.item.exit
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  useHighlight: 1
+  highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
+  onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverEnter:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverExit:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
+--- !u!114 &4944312078883933166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8690870548395913610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
+  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  width: 2.5
+  showWhenIdle: 1
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 4
+  includeChildren: 1
+  followAccessibilityOption: 1
+  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
 --- !u!1001 &4661546516513313900
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -266,39 +376,99 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2175509764445519509}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1659016989771224526}
+    - targetCorrespondingSourceObject: {fileID: 8313464413611045328, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6266781576850965521}
+    - targetCorrespondingSourceObject: {fileID: 852143971954727440, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3666424251986006094}
     - targetCorrespondingSourceObject: {fileID: -8648599621348380279, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5028101381784977578}
     - targetCorrespondingSourceObject: {fileID: -8648599621348380279, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6380304170045424292}
+    - targetCorrespondingSourceObject: {fileID: -8648599621348380279, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8123887726728259415}
+    - targetCorrespondingSourceObject: {fileID: 4431874855825043463, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7623387103287328138}
+    - targetCorrespondingSourceObject: {fileID: -8556997707385569382, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2912250894794998561}
+    - targetCorrespondingSourceObject: {fileID: 5935285310555187392, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7304686775228318887}
+    - targetCorrespondingSourceObject: {fileID: -6346946132178068722, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7767985939566735517}
+    - targetCorrespondingSourceObject: {fileID: 3067586309132112687, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3059188626256158029}
+    - targetCorrespondingSourceObject: {fileID: 239575118061378647, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7553771603845949599}
+    - targetCorrespondingSourceObject: {fileID: 239575118061378647, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 38343102132231728}
+    - targetCorrespondingSourceObject: {fileID: 239575118061378647, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7865598142422685116}
     - targetCorrespondingSourceObject: {fileID: -2709118753356837470, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6749027405880772213}
     - targetCorrespondingSourceObject: {fileID: -2709118753356837470, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4193303304609533971}
+    - targetCorrespondingSourceObject: {fileID: -2709118753356837470, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5952705248635017737}
     - targetCorrespondingSourceObject: {fileID: 7783758247009753884, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7804062878194135513}
     - targetCorrespondingSourceObject: {fileID: 7783758247009753884, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3827934358611238804}
-    - targetCorrespondingSourceObject: {fileID: -8648599621348380279, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8123887726728259415}
-    - targetCorrespondingSourceObject: {fileID: -2709118753356837470, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5952705248635017737}
     - targetCorrespondingSourceObject: {fileID: 7783758247009753884, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2618851660351509412}
   m_SourcePrefab: {fileID: 100100000, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+--- !u!1 &1364446998903667884 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5935285310555187392, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+  m_PrefabInstance: {fileID: 4661546516513313900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &7304686775228318887
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1364446998903667884}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4443046349680090069, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
 --- !u!1 &1933844154491427278 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -2709118753356837470, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
@@ -362,6 +532,26 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
+--- !u!114 &5952705248635017737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933844154491427278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
+  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  width: 2.5
+  showWhenIdle: 1
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 4
+  includeChildren: 1
+  followAccessibilityOption: 1
+  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
 --- !u!1 &2417124347580181323 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7006046390200221479, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
@@ -440,14 +630,149 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
+--- !u!114 &2618851660351509412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3221293338627198832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
+  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  width: 2.5
+  showWhenIdle: 1
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 4
+  includeChildren: 1
+  followAccessibilityOption: 1
+  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
+--- !u!1 &3742060340685268412 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8313464413611045328, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+  m_PrefabInstance: {fileID: 4661546516513313900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &6266781576850965521
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3742060340685268412}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -8347837250113993156, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
 --- !u!1 &4163384439448263763 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -471061786505803713, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
   m_PrefabInstance: {fileID: 4661546516513313900}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &4891480491165632571 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 239575118061378647, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+  m_PrefabInstance: {fileID: 4661546516513313900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &7553771603845949599
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4891480491165632571}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 8617946700687788552, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+--- !u!114 &38343102132231728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4891480491165632571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 410763f0af5641d47b83208443287284, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.MainMenu.InteractableObject
+  displayName: "Cr\xE9ditos"
+  label:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: menu.item.credits
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  useHighlight: 1
+  highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
+  onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverEnter:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverExit:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
+--- !u!114 &7865598142422685116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4891480491165632571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
+  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  width: 2.5
+  showWhenIdle: 1
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 4
+  includeChildren: 1
+  followAccessibilityOption: 1
+  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
 --- !u!1 &4983079958349658448 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -8820767120629371588, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+  m_PrefabInstance: {fileID: 4661546516513313900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5132866240792048519 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
   m_PrefabInstance: {fileID: 4661546516513313900}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &5137239024411338213 stripped
@@ -525,6 +850,80 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
+--- !u!114 &8123887726728259415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5137239024411338213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
+  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  width: 2.5
+  showWhenIdle: 1
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 4
+  includeChildren: 1
+  followAccessibilityOption: 1
+  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
+--- !u!1 &5300257614189243382 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8556997707385569382, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+  m_PrefabInstance: {fileID: 4661546516513313900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &2912250894794998561
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5300257614189243382}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 777367953648423721, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+--- !u!1 &5431991746439827068 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 852143971954727440, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+  m_PrefabInstance: {fileID: 4661546516513313900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &3666424251986006094
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5431991746439827068}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4238498967848971904, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
 --- !u!1 &5507983752035395901 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
@@ -613,60 +1012,84 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2369018591825957260, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
   m_PrefabInstance: {fileID: 4661546516513313900}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8123887726728259415
-MonoBehaviour:
+--- !u!1 &7447332850434625378 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6346946132178068722, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+  m_PrefabInstance: {fileID: 4661546516513313900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &7767985939566735517
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5137239024411338213}
+  m_GameObject: {fileID: 7447332850434625378}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
-  color: {r: 1, g: 0.83, b: 0.35, a: 1}
-  width: 2.5
-  showWhenIdle: 1
-  highlightColor: {r: 1, g: 1, b: 1, a: 1}
-  highlightWidth: 4
-  includeChildren: 1
-  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
---- !u!114 &5952705248635017737
-MonoBehaviour:
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 7014549242482008369, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+--- !u!1 &7648065053234005827 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3067586309132112687, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+  m_PrefabInstance: {fileID: 4661546516513313900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &3059188626256158029
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1933844154491427278}
+  m_GameObject: {fileID: 7648065053234005827}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
-  color: {r: 1, g: 0.83, b: 0.35, a: 1}
-  width: 2.5
-  showWhenIdle: 1
-  highlightColor: {r: 1, g: 1, b: 1, a: 1}
-  highlightWidth: 4
-  includeChildren: 1
-  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
---- !u!114 &2618851660351509412
-MonoBehaviour:
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -5841357381241102090, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+--- !u!1 &9020724796548424811 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4431874855825043463, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
+  m_PrefabInstance: {fileID: 4661546516513313900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &7623387103287328138
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3221293338627198832}
+  m_GameObject: {fileID: 9020724796548424811}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
-  color: {r: 1, g: 0.83, b: 0.35, a: 1}
-  width: 2.5
-  showWhenIdle: 1
-  highlightColor: {r: 1, g: 1, b: 1, a: 1}
-  highlightWidth: 4
-  includeChildren: 1
-  shader: {fileID: 4800000, guid: 4fb116b71acd4c5bbe5cc081dc549631, type: 3}
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 8388246866296269153, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}

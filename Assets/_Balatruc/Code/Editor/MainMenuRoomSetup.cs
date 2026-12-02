@@ -19,7 +19,8 @@ namespace Balatruc.EditorTools
     ///      Art/Environment/MainMenuRoom/Materials (crea los cuatro nuevos si faltan).
     ///   2. Crea Prefabs/Rooms/MainMenu_Room.prefab copiando del prefab viejo (MainMenuRoom) lo que hace funcionar el
     ///      menú: InteractableObject (con su ObjectOutline), MeshCollider, estáticos y sombras de cada objeto. Las paredes delanteras, la
-    ///      puerta y el pasillo quedan ocultos (MainMenuRoomParts).
+    ///      puerta y el pasillo quedan ocultos (MainMenuRoomParts). La persiana (créditos) y la cama (salir) las monta
+    ///      MainMenuCreditsExitSetup, también al rehacer el prefab.
     ///   3. En la escena MainMenu sustituye la habitación vieja por la nueva en el mismo sitio y reengancha todo lo
     ///      que apuntaba a la vieja (RoomRaycaster, CameraOrbit, la luz, los On Click).
     ///   4. Pone el CinemachineBrain en la Main Camera, crea CM_Menu (con la órbita) y CM_Door, y el objeto
@@ -343,10 +344,13 @@ namespace Balatruc.EditorTools
             try
             {
                 if (root.GetComponent<MainMenuRoomParts>() == null) root.AddComponent<MainMenuRoomParts>();
-                if (!ConfigureParts(root)) return;
+                bool parts = ConfigureParts(root);
+                bool creditsAndExit = MainMenuCreditsExitSetup.ConfigurePrefab(root, log); // persiana y cama (también al rehacerlo)
+                if (!parts && !creditsAndExit) return;
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
-                log.AppendLine("Prefab: pared de la puerta y pasillo en grupos separados, y sin Batching Static en las piezas que crecen " +
-                               "(siguen con Contribute GI). No cambia nada del horneado, pero la luz sigue pendiente de hornear.");
+                if (parts)
+                    log.AppendLine("Prefab: pared de la puerta y pasillo en grupos separados, y sin Batching Static en las piezas que crecen " +
+                                   "(siguen con Contribute GI). No cambia nada del horneado, pero la luz sigue pendiente de hornear.");
             }
             finally
             {
@@ -624,6 +628,9 @@ namespace Balatruc.EditorTools
                 Object.DestroyImmediate(old);
                 log.AppendLine($"Escena: habitación vieja borrada; {relinked} referencias pasadas a la nueva.");
             }
+
+            // Créditos (persiana) y salir (cama), que no vienen del prefab viejo.
+            MainMenuCreditsExitSetup.WireScene(room, controller, log);
 
             // Comprobación final: cada On Click de la habitación tiene que apuntar al MainMenuController de la escena.
             foreach (InteractableObject interactable in room.GetComponentsInChildren<InteractableObject>(true))

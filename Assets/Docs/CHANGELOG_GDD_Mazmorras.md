@@ -14,6 +14,56 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 2 de diciembre de 2026
 
+**Pasillos sin profundidad, y Créditos y Salir en el menú principal**
+
+> Todo en `feature/steven`. El prefab y la escena los monta la herramienta nueva *Balatruc › Menú › Montar créditos (persiana) y salir (cama)*, que se puede repetir.
+
+### 10.4 Modo de control y asignación de entradas
+
+- 🐛 **Pasillos:** el personaje podía ir en profundidad (W/S en los pasillos este/oeste, o en diagonal), algo raro en una vista casi lateral. Ahora solo anda a lo largo del pasillo, sobre la línea de los puntos de aparición. En los pasillos este/oeste W/S no hacen nada; en los norte/sur siguen recorriendo el pasillo como antes. Si algo lo empuja de lado, vuelve a la línea, y al llegar a una sala se mueve libre otra vez. La velocidad a lo largo del pasillo no cambia (W+D va a la misma velocidad en X que antes).
+
+### 10.1 Diagrama de navegación entre pantallas
+
+| Objeto de la habitación | Acción |
+|---|---|
+| Persiana (`shutter_lowpoly`) | ➕ **Créditos**: panel con el equipo, el proyecto académico (EVI, Máster Universitario en Ingeniería Informática, ETSINF · UPV, curso 2026/2027) y los recursos de terceros (CraftCards de Ace Horizon Studios, animaciones de Mixamo, Unity). Datos sacados del GDD. Se cierra con «Cerrar» o Esc |
+| Cama | ➕ **Salir**: pide confirmación («¿Quieres salir del juego?», Salir / Cancelar). Cancelar vuelve al menú; Salir cierra el juego (en el editor, para el modo Play) |
+| Portátil, temporizador | ✅ Iniciar partida y Opciones, sin cambios |
+| Armario («Crear mazo») | ⏳ Sigue sin acción |
+
+### Arquitectura del código y assets
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `ChibiController` | Game (`Map/`) | 🔄 `LockToLine(z, teclasVerticales)` / `UnlockLine()` sustituyen a `SetVerticalKeysAlongX`: con la línea fijada, la entrada se reduce a X y se corrige cualquier deriva en Z |
+| `CorridorNavigator` | Game (`Map/`) | 🔄 Fija la línea al entrar en el pasillo (Z del punto de aparición) y la suelta al salir |
+| `ObjectParts` | Game (`Presentation/Vfx/`) | ➕ Agrupa objetos que no se pueden emparentar. La cama son 7 piezas sueltas del FBX (`bed`, `mattress`, `blanket` y 4 cojines) y el prefab es una variante del modelo, así que Unity no deja moverlas bajo otro padre. El grupo `Bed` las enlaza **sin moverlas**: la cinemática (sus puntos cuelgan de `NewRunCinematic`, no de la cama) y la luz horneada no cambian |
+| `ObjectOutline` | Game (`Presentation/Vfx/`) | 🔄 También dibuja las piezas de `ObjectParts` |
+| `InteractableObject` / `RoomRaycaster` | Game (`MainMenu/`) | 🔄 Un interactuable con piezas las resalta todas y acepta el clic en cualquiera (`InteractableObject.Under`) |
+| `CreditsPanel` | Game (`MainMenu/`) | ➕ Panel de créditos hecho por código con los colores del sistema de diseño, encima de todo (`UiLayers.Dialog`) |
+| `MainMenuController` | Game (`MainMenu/`) | 🔄 `OpenCredits()` y `QuitGame()` (con `ConfirmDialog` y `Bootstrapper.Quit`); estados `Credits` y `Quitting` |
+| `MainMenuCreditsExitSetup` | Editor | ➕ Monta la persiana y el grupo `Bed` en `MainMenu_Room.prefab` (MeshCollider en cada pieza, contorno copiado del portátil) y enlaza los On Click en `MainMenu.unity`. *Montar habitación nueva y cinemática en MainMenu* lo llama también, así que rehacer la habitación no lo pierde |
+| Tabla `UI` (Localization) | — | ➕ 11 textos (ids 10172–10182) en es, en y ca-valencia: `menu.item.credits`, `menu.item.exit`, `menu.exit.prompt`, `menu.exit.confirm` y `credits.*` |
+
+### Validación
+
+- Recompilado en Unity sin errores ni avisos.
+- **Pasillos**, probado en el editor moviendo el personaje con su `CharacterController`: fuera del pasillo, W sigue yendo en profundidad; en un pasillo este/oeste, W y S no lo mueven, D avanza 2,36 en X y W+D 1,78 en X sin nada en Z; en los norte/sur, W y S recorren el pasillo en el sentido del mapa; rozando un obstáculo no se sale de la línea; al soltar la línea vuelve a moverse libre.
+- **Menú**, probado en Play: rayos desde la cámara sobre las 7 piezas de la cama dan siempre «Salir» y sobre la persiana «Créditos»; al pasar el ratón por la cama se aclaran y contornean las 7 piezas a la vez. El panel de créditos se abre y se cierra y vuelve al menú. Salir → Cancelar vuelve al menú; Salir → Salir para el modo Play.
+- Diff de la escena: solo los dos On Click y los textos nuevos del controlador. El prefab conserva los tres interactuables y contornos de antes y suma la persiana y `Bed`.
+
+### Pendiente
+
+- ⏳ No se ha probado con un clic real del ratón ni con el teclado (Esc/Intro) en los diálogos nuevos; sí llamando a sus métodos en Play. Tampoco se ha visto la cinemática de nueva partida entera tras el cambio, aunque no toca nada de lo que usa.
+- ⏳ Créditos: falta saber quién hizo los modelos de la habitación, las ilustraciones de las cartas y los fondos para nombrarlos. Los textos se editan en la tabla `UI` (`credits.*`).
+- ⏳ El FBX de la habitación se va a rehacer en Blender. La herramienta busca las piezas por nombre (`MainMenuCreditsExitSetup.BedParts` y `ShutterName`): si cambian, hay que actualizarlos y volver a pasarla. Si la cama pasa a ser un solo objeto en el FBX, el grupo `Bed` con `ObjectParts` ya no hace falta.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
 **Tutorial: el personaje ya no se ve flotando**
 
 > Todo en `feature/steven`. Ajuste hecho a mano en el editor.

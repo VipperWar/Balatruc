@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Balatruc.Presentation.Vfx;
 using UnityEngine;
 using UnityEngine.Events;
@@ -5,8 +6,12 @@ using UnityEngine.Localization;
 
 namespace Balatruc.MainMenu
 {
-    // Va en cada objeto de la habitacion. RoomRaycaster le avisa de hover y click.
-    // Si el objeto tiene ObjectOutline, el contorno pasa a su color de resaltado con el raton encima.
+    /// <summary>
+    /// Va en cada objeto de la habitacion. RoomRaycaster le avisa de hover y click.
+    /// Si el objeto tiene ObjectOutline, el contorno pasa a su color de resaltado con el raton encima.
+    /// Con ObjectParts (p. ej. la cama, que son varias piezas del FBX) el grupo es un solo objeto: se resaltan todas
+    /// las piezas y el clic en cualquiera de ellas cuenta (RoomRaycaster lo busca con Under).
+    /// </summary>
     public class InteractableObject : MonoBehaviour
     {
         [Tooltip("Vacio = nombre del objeto sin \"_lowpoly\". Menu ⋮ > \"Nombre automatico\" lo rellena")]
@@ -27,7 +32,11 @@ namespace Balatruc.MainMenu
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
-        private Renderer rend;
+        // Colliders de las piezas sueltas (ObjectParts) → su objeto. Los propios se encuentran subiendo por la jerarquía.
+        private static readonly Dictionary<Collider, InteractableObject> PartOwners = new Dictionary<Collider, InteractableObject>();
+
+        private readonly List<Renderer> renderers = new List<Renderer>();
+        private readonly List<Collider> partColliders = new List<Collider>();
         private MaterialPropertyBlock block;
         private ObjectOutline outline;
         private bool outlineSearched;
@@ -38,37 +47,68 @@ namespace Balatruc.MainMenu
             !string.IsNullOrEmpty(localizedLabel) ? localizedLabel :
             string.IsNullOrEmpty(displayName) ? name.Replace("_lowpoly", "") : displayName;
 
+        /// <summary>El objeto interactuable al que pertenece un collider (el suyo o el de una de sus piezas), o null.</summary>
+        public static InteractableObject Under(Collider collider)
+        {
+            if (collider == null) return null;
+            var own = collider.GetComponentInParent<InteractableObject>();
+            if (own != null) return own;
+            return PartOwners.TryGetValue(collider, out var owner) && owner != null ? owner : null;
+        }
+
+        // Enter Play Mode sin domain reload: los estáticos sobreviven entre Play y Play.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => PartOwners.Clear();
+
         void Awake()
         {
-            rend = GetComponent<Renderer>();
             block = new MaterialPropertyBlock();
+            if (TryGetComponent(out Renderer own)) renderers.Add(own);
 
-            if (!TryGetComponent<Collider>(out _)) AddFallbackCollider();
+            var parts = TryGetComponent(out ObjectParts group) ? group.Parts : null;
+            if (parts == null || parts.Count == 0)
+            {
+                if (!TryGetComponent<Collider>(out _)) AddFallbackCollider(gameObject);
+                return;
+            }
+
+            // Grupo: las piezas ponen la malla y el collider; el objeto del grupo no necesita ninguno.
+            foreach (var part in parts)
+            {
+                if (part == null) continue;
+                foreach (var r in part.GetComponentsInChildren<Renderer>(true))
+                    if (!renderers.Contains(r)) renderers.Add(r);
+                if (part.GetComponentInChildren<Collider>(true) == null) AddFallbackCollider(part);
+                partColliders.AddRange(part.GetComponentsInChildren<Collider>(true));
+            }
         }
 
         // Lo correcto es que el collider venga guardado en el prefab (Unity lo prepara al compilar).
         // Crearlo aquí solo funciona en el editor: en la build la malla no es legible (Read/Write desactivado en el FBX)
         // y, con static batching, ni siquiera es la original. En ese caso se usa una caja con el tamaño del objeto.
-        private void AddFallbackCollider()
+        private void AddFallbackCollider(GameObject target)
         {
-            var filter = GetComponent<MeshFilter>();
+            var rend = target.GetComponent<Renderer>();
+            var filter = target.GetComponent<MeshFilter>();
             var mesh = filter != null ? filter.sharedMesh : null;
             bool canUseMesh = mesh != null && mesh.isReadable && !(rend != null && rend.isPartOfStaticBatch);
             if (canUseMesh)
             {
-                gameObject.AddComponent<MeshCollider>();
+                target.AddComponent<MeshCollider>();
                 return;
             }
 
-            Debug.LogWarning($"[InteractableObject] '{name}' no tiene collider guardado en el prefab y su malla no se puede leer " +
+            Debug.LogWarning($"[InteractableObject] '{target.name}' no tiene collider guardado en el prefab y su malla no se puede leer " +
                              "en la build: se usa una caja aproximada. Añade un Mesh Collider al objeto en el prefab.", this);
 
-            // Caja a partir de los límites en el mundo del renderer (válidos aunque la malla esté fusionada).
-            var box = gameObject.AddComponent<BoxCollider>();
+            // Sin malla ni renderer no hay de dónde sacar el tamaño: mejor sin collider que con una caja en cualquier sitio.
             if (rend == null) return;
+
+            // Caja a partir de los límites en el mundo del renderer (válidos aunque la malla esté fusionada).
+            var box = target.AddComponent<BoxCollider>();
             var bounds = rend.bounds;
-            var scale = transform.lossyScale;
-            box.center = transform.InverseTransformPoint(bounds.center);
+            var scale = target.transform.lossyScale;
+            box.center = target.transform.InverseTransformPoint(bounds.center);
             box.size = new Vector3(
                 bounds.size.x / Mathf.Max(Mathf.Abs(scale.x), 0.0001f),
                 bounds.size.y / Mathf.Max(Mathf.Abs(scale.y), 0.0001f),
@@ -78,11 +118,15 @@ namespace Balatruc.MainMenu
         void OnEnable()
         {
             if (label != null && !label.IsEmpty) label.StringChanged += OnLabelChanged;
+            foreach (var c in partColliders)
+                if (c != null) PartOwners[c] = this;
         }
 
         void OnDisable()
         {
             if (label != null) label.StringChanged -= OnLabelChanged;
+            foreach (var c in partColliders)
+                if (c != null && PartOwners.TryGetValue(c, out var owner) && owner == this) PartOwners.Remove(c);
         }
 
         private void OnLabelChanged(string value) => localizedLabel = value;
@@ -131,21 +175,25 @@ namespace Balatruc.MainMenu
             displayName = name.Replace("_lowpoly", "");
         }
 
-        // Aclara el objeto sin tocar el material compartido (los demas objetos no cambian) y resalta el contorno.
+        // Aclara el objeto (y sus piezas) sin tocar el material compartido (los demas objetos no cambian) y resalta el contorno.
         private void SetHighlight(bool on)
         {
             if (Outline != null) Outline.Highlighted = on;
-            if (rend == null || !useHighlight) return;
+            if (!useHighlight) return;
 
-            if (on)
+            foreach (var rend in renderers)
             {
-                rend.GetPropertyBlock(block);
-                block.SetColor(BaseColor, highlightColor);
-                rend.SetPropertyBlock(block);
-            }
-            else
-            {
-                rend.SetPropertyBlock(null);
+                if (rend == null) continue;
+                if (on)
+                {
+                    rend.GetPropertyBlock(block);
+                    block.SetColor(BaseColor, highlightColor);
+                    rend.SetPropertyBlock(block);
+                }
+                else
+                {
+                    rend.SetPropertyBlock(null);
+                }
             }
         }
     }

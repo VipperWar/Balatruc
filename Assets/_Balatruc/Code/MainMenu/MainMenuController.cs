@@ -11,7 +11,8 @@ using UnityEngine.UI;
 namespace Balatruc.MainMenu
 {
     /// <summary>
-    /// Flujo del menú principal: «Haz clic en la pantalla» → menú activo (etiqueta al pasar el ratón) → Iniciar partida u Opciones.
+    /// Flujo del menú principal: «Haz clic en la pantalla» → menú activo (etiqueta al pasar el ratón) → Iniciar partida
+    /// (portátil), Opciones (temporizador), Créditos (persiana) o Salir (cama; pide confirmación y cierra el juego).
     /// Los textos salen de la tabla de localización UI y se actualizan solos si cambia el idioma.
     /// Con Boot cargado, la partida la empieza el Bootstrapper (genera el mapa y carga Map en aditivo).
     /// Si hay una expedición guardada, el portátil pregunta antes: continuar, nueva expedición o cancelar.
@@ -19,7 +20,7 @@ namespace Balatruc.MainMenu
     /// </summary>
     public sealed class MainMenuController : MonoBehaviour
     {
-        private enum State { Intro, Menu, Options, Starting }
+        private enum State { Intro, Menu, Options, Credits, Quitting, Starting }
 
         [Header("Referencias")]
         [Tooltip("La Main Camera (la que tiene RoomRaycaster).")]
@@ -38,6 +39,10 @@ namespace Balatruc.MainMenu
         [SerializeField] private LocalizedString newRunLabel = new LocalizedString("UI", "menu.newrun");
         [SerializeField] private LocalizedString cancelLabel = new LocalizedString("UI", "ui.cancel");
         [SerializeField] private LocalizedString continueError = new LocalizedString("UI", "menu.continue.error");
+
+        [Header("Salir (tabla UI)")]
+        [SerializeField] private LocalizedString quitPrompt = new LocalizedString("UI", "menu.exit.prompt");
+        [SerializeField] private LocalizedString quitLabel = new LocalizedString("UI", "menu.exit.confirm");
 
         [Header("Opciones")]
         [Tooltip("Prefab UI_OptionsPanel. Vacío = se crea un panel por código. Lo asigna Balatruc > Menú > Crear prefab de opciones.")]
@@ -176,6 +181,46 @@ namespace Balatruc.MainMenu
         private void OnOptionsClosed()
         {
             if (state == State.Options) StartCoroutine(EnterMenu());
+        }
+
+        /// <summary>
+        /// Asignado al On Click de la persiana (shutter_lowpoly). Lo enlaza Balatruc > Menú > Montar créditos y salir.
+        /// No cambiar el nombre: lo referencia la escena.
+        /// </summary>
+        public void OpenCredits()
+        {
+            if (state != State.Menu) return;
+            state = State.Credits;
+            raycaster.enabled = false;
+            hoverLabel.gameObject.SetActive(false);
+            CreditsPanel.Open(() =>
+            {
+                if (this != null && state == State.Credits) StartCoroutine(EnterMenu());
+            });
+        }
+
+        /// <summary>
+        /// Asignado al On Click de la cama (grupo Bed). Pregunta y cierra el juego (en el editor, sale de Play).
+        /// Lo enlaza Balatruc > Menú > Montar créditos y salir. No cambiar el nombre: lo referencia la escena.
+        /// </summary>
+        public void QuitGame()
+        {
+            if (state != State.Menu) return;
+            state = State.Quitting;
+            raycaster.enabled = false;
+            hoverLabel.gameObject.SetActive(false);
+
+            bool quit = false;
+            ConfirmDialog.Ask(quitPrompt.GetLocalizedString(), quitLabel.GetLocalizedString(), cancelLabel.GetLocalizedString(),
+                onYes: () =>
+                {
+                    quit = true;
+                    Bootstrapper.Quit();
+                },
+                onClosed: () =>
+                {
+                    if (!quit && this != null) StartCoroutine(EnterMenu());
+                });
         }
 
         /// <summary>Hay partida guardada: continuar (0), nueva expedición (1) o cancelar (2, también Esc).</summary>

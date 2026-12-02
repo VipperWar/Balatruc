@@ -12,7 +12,7 @@ namespace Balatruc.Presentation.Vfx
     /// Es un efecto de pantalla: el grosor va en píxeles (a 1080p; escala con la resolución), sigue la silueta entera
     /// aunque algo la tape, y no necesita materiales ni tocar el URP Renderer. Lo pinta ObjectOutlinePass, que se
     /// añade solo a cada cámara mientras haya algún contorno activo. Dibuja el Renderer del objeto y, si se marca,
-    /// los de sus hijos (MeshRenderer y SkinnedMeshRenderer).
+    /// los de sus hijos (MeshRenderer y SkinnedMeshRenderer), y también los de sus piezas sueltas (ObjectParts).
     /// En juego respeta Opciones > Accesibilidad > Resaltar objetos interactuables (GameplaySettings.HighlightInteractables).
     /// </summary>
     [ExecuteAlways]
@@ -121,11 +121,21 @@ namespace Balatruc.Presentation.Vfx
             renderers.Clear();
             submeshCounts.Clear();
 
+            AddRenderers(gameObject);
+
+            // Piezas sueltas del mismo objeto (ObjectParts): se dibujan como si fueran hijos.
+            if (TryGetComponent(out ObjectParts group))
+                foreach (var part in group.Parts)
+                    if (part != null) AddRenderers(part);
+        }
+
+        private void AddRenderers(GameObject source)
+        {
             if (includeChildren)
             {
-                foreach (var r in GetComponentsInChildren<Renderer>(true)) AddRenderer(r);
+                foreach (var r in source.GetComponentsInChildren<Renderer>(true)) AddRenderer(r);
             }
-            else if (TryGetComponent(out Renderer own))
+            else if (source.TryGetComponent(out Renderer own))
             {
                 AddRenderer(own);
             }
@@ -133,6 +143,7 @@ namespace Balatruc.Presentation.Vfx
 
         private void AddRenderer(Renderer r)
         {
+            if (renderers.Contains(r)) return;
             Mesh mesh;
             if (r is MeshRenderer) mesh = r.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
             else if (r is SkinnedMeshRenderer skinned) mesh = skinned.sharedMesh;

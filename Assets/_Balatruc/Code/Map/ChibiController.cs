@@ -8,7 +8,8 @@ namespace Balatruc.Map
     /// Andar con Move, correr manteniendo Sprint (Shift). La dirección es relativa a la cámara.
     /// InputLocked (diálogos, cambios de piso): ignora las teclas pero sigue frenando y animando, así que
     /// el personaje se detiene con suavidad en lugar de cortar la animación.
-    /// En los pasillos norte/sur, SetVerticalKeysAlongX hace que W/S recorran el pasillo (eje X).
+    /// En los pasillos (vista lateral), LockToLine lo ata a una línea: solo anda a lo largo de X y nunca en
+    /// profundidad. En los pasillos norte/sur, W/S también recorren el pasillo.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class ChibiController : MonoBehaviour
@@ -43,6 +44,9 @@ namespace Balatruc.Map
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
 
+        // Pasillo: atado a la línea z = lineZ. verticalKeysAlongX: con qué signo W/S recorren el pasillo (0 = no lo mueven).
+        private bool onLine;
+        private float lineZ;
         private int verticalKeysAlongX;
 
         public float CurrentSpeed => horizontalVelocity.magnitude;
@@ -50,11 +54,29 @@ namespace Balatruc.Map
         /// <summary>true = ignora las teclas (frena y pasa a idle con la animación mezclada). Lo usa PlayerInteractor.</summary>
         public bool InputLocked { get; set; }
 
+        /// <summary>true mientras está atado a la línea de un pasillo (LockToLine).</summary>
+        public bool OnLine => onLine;
+
         /// <summary>
-        /// Pasillos norte/sur: +1 = W avanza hacia +X y S hacia −X; −1 = al revés; 0 = normal.
-        /// A/D siguen moviendo en X. Mientras está activo, W/S no mueven en profundidad.
+        /// Pasillo (vista lateral): solo se anda a lo largo de X, sobre la línea z = <paramref name="z"/>; si algo lo
+        /// empuja de lado, vuelve a ella. A/D recorren el pasillo. W/S, según <paramref name="verticalKeysAlongX"/>:
+        /// +1 = W avanza hacia +X y S hacia −X, −1 = al revés (pasillos norte/sur, para que la tecla que se lleva
+        /// pulsada siga valiendo) y 0 = no hacen nada (pasillos este/oeste).
         /// </summary>
-        public void SetVerticalKeysAlongX(int sign) => verticalKeysAlongX = System.Math.Sign(sign);
+        public void LockToLine(float z, int verticalKeysAlongX)
+        {
+            onLine = true;
+            lineZ = z;
+            this.verticalKeysAlongX = System.Math.Sign(verticalKeysAlongX);
+            horizontalVelocity.z = 0f;
+        }
+
+        /// <summary>Vuelve a moverse libre por el plano (al salir del pasillo).</summary>
+        public void UnlockLine()
+        {
+            onLine = false;
+            verticalKeysAlongX = 0;
+        }
 
         /// <summary>Para tras un teletransporte: sin inercia ni caída acumulada (la animación se mezcla sola).</summary>
         public void ResetMotion()
@@ -85,30 +107,54 @@ namespace Balatruc.Map
         private void Update()
         {
             Vector2 input = moveAction != null && !InputLocked ? moveAction.action.ReadValue<Vector2>() : Vector2.zero;
-            if (verticalKeysAlongX != 0) input = new Vector2(Mathf.Clamp(input.x + verticalKeysAlongX * input.y, -1f, 1f), 0f);
-            input = Vector2.ClampMagnitude(input, 1f);
             bool sprinting = !InputLocked && sprintAction != null && sprintAction.action.IsPressed();
+            Step(input, sprinting, Time.deltaTime);
+        }
 
-            Vector3 direction = ToWorldDirection(input);
+        // Un paso de movimiento con estas teclas (separado de la lectura del Input System).
+        private void Step(Vector2 input, bool sprinting, float deltaTime)
+        {
+            Vector3 direction;
+            if (onLine)
+            {
+                // Pasillo: todo el input se queda en el eje del pasillo; nada en profundidad.
+                float along = Mathf.Clamp(input.x + verticalKeysAlongX * input.y, -1f, 1f);
+                input = new Vector2(along, 0f);
+                direction = Mathf.Abs(along) > 0.0001f ? new Vector3(Mathf.Sign(along), 0f, 0f) : Vector3.zero;
+                horizontalVelocity.z = 0f;
+            }
+            else
+            {
+                input = Vector2.ClampMagnitude(input, 1f);
+                direction = ToWorldDirection(input);
+            }
+
             float targetSpeed = (sprinting ? runSpeed : walkSpeed) * input.magnitude;
-            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, direction * targetSpeed, acceleration * Time.deltaTime);
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, direction * targetSpeed, acceleration * deltaTime);
 
             // Pegado al suelo mientras está apoyado; si no, cae.
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-            verticalVelocity += gravity * Time.deltaTime;
+            verticalVelocity += gravity * deltaTime;
 
             Vector3 motion = horizontalVelocity;
             motion.y = verticalVelocity;
-            controller.Move(motion * Time.deltaTime);
+            controller.Move(motion * deltaTime);
+
+            // Al chocar de refilón (un rival, una barrera) el CharacterController resbala de lado: se vuelve a la línea.
+            if (onLine)
+            {
+                float drift = lineZ - transform.position.z;
+                if (Mathf.Abs(drift) > 0.0005f) controller.Move(new Vector3(0f, 0f, drift));
+            }
 
             if (direction.sqrMagnitude > 0.0001f)
             {
                 Quaternion target = Quaternion.LookRotation(direction, Vector3.up);
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * deltaTime);
             }
 
             if (animator != null)
-                animator.SetFloat(SpeedParam, NormalizedSpeed(CurrentSpeed), animatorDamping, Time.deltaTime);
+                animator.SetFloat(SpeedParam, NormalizedSpeed(CurrentSpeed), animatorDamping, deltaTime);
         }
 
         // Proyecta el input sobre el plano XZ usando solo el giro en Y de la cámara.

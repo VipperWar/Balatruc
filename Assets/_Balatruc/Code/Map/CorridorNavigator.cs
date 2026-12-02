@@ -155,9 +155,10 @@ namespace Balatruc.Map
                 PlayerTeleport.Move(player, corridor.SpawnAt(end).position, Quaternion.LookRotation(facing));
                 LastSafeGround.MarkOn(player, corridor.SpawnAt(end).position);
 
-                // Norte/sur: W/S recorren el pasillo, así la tecla que se lleva pulsada sigue valiendo.
+                // Vista lateral: solo se anda a lo largo del pasillo, sobre la línea de sus puntos de aparición.
+                // Norte/sur: W/S también lo recorren, así la tecla que se lleva pulsada sigue valiendo.
                 var chibi = player.GetComponent<ChibiController>();
-                if (chibi) chibi.SetVerticalKeysAlongX(corridor.VerticalKeysAlongX);
+                if (chibi) chibi.LockToLine(corridor.SpawnAt(end).position.z, corridor.VerticalKeysAlongX);
             }
             if (corridorCamera != null) corridorCamera.Begin(corridor, player);
 
@@ -191,7 +192,7 @@ namespace Balatruc.Map
         {
             var player = Player;
             var chibi = player != null ? player.GetComponent<ChibiController>() : null;
-            if (chibi) chibi.SetVerticalKeysAlongX(0);
+            if (chibi) chibi.UnlockLine();
 
             if (corridorCamera != null) corridorCamera.End();
             if (Current != null) Current.gameObject.SetActive(false);
