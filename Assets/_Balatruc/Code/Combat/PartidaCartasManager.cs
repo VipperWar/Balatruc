@@ -718,6 +718,10 @@ namespace Balatruc.Combat
             if (_reversoCartaEspanyola == null)
             {
                 _reversoCartaEspanyola = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Balatruc/Art/Cards/espanyola/reverso.png");
+                if (_reversoCartaEspanyola == null)
+                {
+                    _reversoCartaEspanyola = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Imagenes_Cartas/espanyola/reverso.png");
+                }
             }
 #endif
             return _reversoCartaEspanyola;
@@ -1131,6 +1135,10 @@ namespace Balatruc.Combat
             if (_reversoCartaEspanyola == null)
             {
                 _reversoCartaEspanyola = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Balatruc/Art/Cards/espanyola/reverso.png");
+                if (_reversoCartaEspanyola == null)
+                {
+                    _reversoCartaEspanyola = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Imagenes_Cartas/espanyola/reverso.png");
+                }
             }
             if (_spriteCigro == null)
             {

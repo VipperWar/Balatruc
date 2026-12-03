@@ -1,0 +1,1362 @@
+# Balatruc · Changelog respecto al GDD v1.1
+
+> **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
+> **Fechas:** 23/10/2026 – 12/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
+
+Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 error corregido
+
+**Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Pasillos sin profundidad, y Créditos y Salir en el menú principal**
+
+> Todo en `feature/steven`. El prefab y la escena los monta la herramienta nueva *Balatruc › Menú › Montar créditos (persiana) y salir (cama)*, que se puede repetir.
+
+### 10.4 Modo de control y asignación de entradas
+
+- 🐛 **Pasillos:** el personaje podía ir en profundidad (W/S en los pasillos este/oeste, o en diagonal), algo raro en una vista casi lateral. Ahora solo anda a lo largo del pasillo, sobre la línea de los puntos de aparición. En los pasillos este/oeste W/S no hacen nada; en los norte/sur siguen recorriendo el pasillo como antes. Si algo lo empuja de lado, vuelve a la línea, y al llegar a una sala se mueve libre otra vez. La velocidad a lo largo del pasillo no cambia (W+D va a la misma velocidad en X que antes).
+
+### 10.1 Diagrama de navegación entre pantallas
+
+| Objeto de la habitación | Acción |
+|---|---|
+| Persiana (`shutter_lowpoly`) | ➕ **Créditos**: panel con el equipo, el proyecto académico (EVI, Máster Universitario en Ingeniería Informática, ETSINF · UPV, curso 2026/2027) y los recursos de terceros (CraftCards de Ace Horizon Studios, animaciones de Mixamo, Unity). Datos sacados del GDD. Se cierra con «Cerrar» o Esc |
+| Cama | ➕ **Salir**: pide confirmación («¿Quieres salir del juego?», Salir / Cancelar). Cancelar vuelve al menú; Salir cierra el juego (en el editor, para el modo Play) |
+| Portátil, temporizador | ✅ Iniciar partida y Opciones, sin cambios |
+| Armario («Crear mazo») | ⏳ Sigue sin acción |
+
+### Arquitectura del código y assets
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `ChibiController` | Game (`Map/`) | 🔄 `LockToLine(z, teclasVerticales)` / `UnlockLine()` sustituyen a `SetVerticalKeysAlongX`: con la línea fijada, la entrada se reduce a X y se corrige cualquier deriva en Z |
+| `CorridorNavigator` | Game (`Map/`) | 🔄 Fija la línea al entrar en el pasillo (Z del punto de aparición) y la suelta al salir |
+| `ObjectParts` | Game (`Presentation/Vfx/`) | ➕ Agrupa objetos que no se pueden emparentar. La cama son 7 piezas sueltas del FBX (`bed`, `mattress`, `blanket` y 4 cojines) y el prefab es una variante del modelo, así que Unity no deja moverlas bajo otro padre. El grupo `Bed` las enlaza **sin moverlas**: la cinemática (sus puntos cuelgan de `NewRunCinematic`, no de la cama) y la luz horneada no cambian |
+| `ObjectOutline` | Game (`Presentation/Vfx/`) | 🔄 También dibuja las piezas de `ObjectParts` |
+| `InteractableObject` / `RoomRaycaster` | Game (`MainMenu/`) | 🔄 Un interactuable con piezas las resalta todas y acepta el clic en cualquiera (`InteractableObject.Under`) |
+| `CreditsPanel` | Game (`MainMenu/`) | ➕ Panel de créditos hecho por código con los colores del sistema de diseño, encima de todo (`UiLayers.Dialog`) |
+| `MainMenuController` | Game (`MainMenu/`) | 🔄 `OpenCredits()` y `QuitGame()` (con `ConfirmDialog` y `Bootstrapper.Quit`); estados `Credits` y `Quitting` |
+| `MainMenuCreditsExitSetup` | Editor | ➕ Monta la persiana y el grupo `Bed` en `MainMenu_Room.prefab` (MeshCollider en cada pieza, contorno copiado del portátil) y enlaza los On Click en `MainMenu.unity`. *Montar habitación nueva y cinemática en MainMenu* lo llama también, así que rehacer la habitación no lo pierde |
+| Tabla `UI` (Localization) | — | ➕ 11 textos (ids 10172–10182) en es, en y ca-valencia: `menu.item.credits`, `menu.item.exit`, `menu.exit.prompt`, `menu.exit.confirm` y `credits.*` |
+
+### Validación
+
+- Recompilado en Unity sin errores ni avisos.
+- **Pasillos**, probado en el editor moviendo el personaje con su `CharacterController`: fuera del pasillo, W sigue yendo en profundidad; en un pasillo este/oeste, W y S no lo mueven, D avanza 2,36 en X y W+D 1,78 en X sin nada en Z; en los norte/sur, W y S recorren el pasillo en el sentido del mapa; rozando un obstáculo no se sale de la línea; al soltar la línea vuelve a moverse libre.
+- **Menú**, probado en Play: rayos desde la cámara sobre las 7 piezas de la cama dan siempre «Salir» y sobre la persiana «Créditos»; al pasar el ratón por la cama se aclaran y contornean las 7 piezas a la vez. El panel de créditos se abre y se cierra y vuelve al menú. Salir → Cancelar vuelve al menú; Salir → Salir para el modo Play.
+- Diff de la escena: solo los dos On Click y los textos nuevos del controlador. El prefab conserva los tres interactuables y contornos de antes y suma la persiana y `Bed`.
+
+### Pendiente
+
+- ⏳ No se ha probado con un clic real del ratón ni con el teclado (Esc/Intro) en los diálogos nuevos; sí llamando a sus métodos en Play. Tampoco se ha visto la cinemática de nueva partida entera tras el cambio, aunque no toca nada de lo que usa.
+- ⏳ Créditos: falta saber quién hizo los modelos de la habitación, las ilustraciones de las cartas y los fondos para nombrarlos. Los textos se editan en la tabla `UI` (`credits.*`).
+- ⏳ El FBX de la habitación se va a rehacer en Blender. La herramienta busca las piezas por nombre (`MainMenuCreditsExitSetup.BedParts` y `ShutterName`): si cambian, hay que actualizarlos y volver a pasarla. Si la cama pasa a ser un solo objeto en el FBX, el grupo `Bed` con `ObjectParts` ya no hace falta.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Tutorial: el personaje ya no se ve flotando**
+
+> Todo en `feature/steven`. Ajuste hecho a mano en el editor.
+
+### Escena del tutorial
+
+| Elemento | Cambio |
+|---|---|
+| Collider del Chibi (`CharacterController`) | 🔄 En `Scenes/Tutorial.unity`, la instancia del prefab `Chibi` cambia *Height* de 1,288 a **1,25** y *Center Y* de 0,664 a **0,72**. La base de la cápsula sube de 0,02 a 0,095 sobre los pies, así que el personaje se apoya unos 7,5 cm más abajo y los pies tocan el suelo. *Radius* (0,283) y *Skin Width* (0,08) no cambian |
+
+### Pendiente
+
+- ⏳ El cambio está solo en la escena del tutorial; el prefab `Prefabs/Characters/Chibi.prefab` sigue con los valores antiguos. Las escenas que ponga *Balatruc › Mapa › Preparar escena abierta* usan el prefab tal cual. Si el ajuste vale para todas, conviene pasarlo al prefab.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Opciones › Controles: todas las teclas del juego y para qué sirve cada una**
+
+> Todo en `feature/steven`. Primer paso para poder reasignar las teclas: de momento solo se leen.
+
+### 10.4 Modo de control y asignación de entradas
+
+| Elemento | Cambio |
+|---|---|
+| Lista de controles | ➕ Debajo de «Zoom con la rueda», en tres columnas: para qué sirve, **teclado y ratón** y **mando** («—» si no tiene). Por secciones: **Exploración** (moverse, correr, interactuar, usar el objeto activo, mapa, mazo, pausa y zoom), **Diálogos y ventanas** (aceptar; cancelar y cerrar), **Menú principal** (elegir un objeto, girar la cámara y zoom) y **Pruebas**, con las teclas de depuración del HUD, el tutorial y el sandbox del mapa. La sección de pruebas solo se ve en el editor y en *development build* |
+| Nombres de las teclas | ➕ En el idioma elegido: «WASD / Flechas», «Mayús», «E / Intro», «Rueda del ratón». En el mando se usan los nombres de Xbox (Y, RT) y «Stick izquierdo». Los textos largos se encogen para caber |
+| Mando | ⏳ Solo moverse, correr, interactuar y usar el objeto tienen botón. El mapa, la pausa y los diálogos aún no se pueden usar con mando |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `GameControls` | Game (`Run/`) | ➕ El catálogo de todas las teclas: sección, texto y de dónde sale la tecla. Las que tienen **acción** (`Player/Move`, `Sprint`, `Interact`, `UseItem`) se leen del asset de input con sus cambios (`effectivePath`): cuando se puedan reasignar, el texto se actualizará solo. Las **fijas** (M, Tab, Esc, E / Intro de los diálogos, el ratón del menú y las de pruebas) están escritas en el código; cada una lleva en un comentario el fichero que la lee. `Describe` da el texto de cada columna |
+| `OptionsPanel` | Game (`MainMenu/`) | 🔄 La pestaña Controles monta la lista desde `GameControls` (filas buscadas por nombre, así que valen también para un prefab) y la refresca con el idioma. `Row` se apoya ahora en `GetRow` |
+| Tabla `UI` (Localization) | — | ➕ 41 textos `controls.*` (ids 10131–10171) en es, en y ca-valencia: secciones, columnas, cada control y los nombres de las teclas |
+
+### Validación
+
+- Recompilado en Unity sin errores. Las 41 claves existen en los tres idiomas.
+- Comprobado en el editor que cada fila da la tecla del asset: Moverse = WASD / Flechas · Stick izquierdo; Correr = Mayús · Pulsar el stick izquierdo; Interactuar = E · Y; Usar el objeto = Q · RT.
+- Pestaña renderizada en el editor (arriba y abajo del scroll): columnas alineadas y textos dentro de sus huecos. **Sin probar en Play.**
+
+### Pendiente (para poder reasignar las teclas)
+
+- ⏳ Pasar las teclas fijas a acciones del asset (un mapa *UI* o *Player*): M, Tab, Esc, E / Intro de los diálogos y el ratón del menú. Así también tendrán botón en el mando.
+- ⏳ Borrar del asset las acciones de la plantilla que no se usan (Attack, Look, Jump, Crouch, Previous y Next): Attack tiene Intro, la misma tecla que «Aceptar», y al reasignar parecería una tecla repetida.
+- ⏳ La reasignación en sí: un botón por tecla con `PerformInteractiveRebinding`, guardar los cambios (`SaveBindingOverridesAsJson`) en PlayerPrefs y «Restablecer».
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Objetos como en *The Binding of Isaac*: pasivos, activos con barra de carga e instantáneos**
+
+> Todo en `feature/steven`. **Sustituye a los usos de los activables** de la entrada siguiente (más antigua): ahora los activos se recargan. Guía actualizada: `Docs/Objetos_Guia.md`.
+
+### 9.2 Coleccionables
+
+| Elemento | Cambio |
+|---|---|
+| Tipos de objeto | 🔄 Tres tipos (`Kind`). **Pasivo**: se queda toda la expedición y se ve bajo el activo. **Activo**: va al recuadro y solo cabe uno. **Instantáneo** (➕): se aplica al cogerlo y desaparece, no sale en el HUD y puede repetirse, como las monedas de Isaac. Los assets guardados conservan su valor: «al conseguirlo» pasa a pasivo y «activable» a activo |
+| Barra de carga | ➕ Cada activo define en el inspector las partes de su barra (`Charges`, 1–12). **Llega con la barra llena**, se usa solo llena y al usarlo se vacía. Lo que sobra al llenarla se pierde |
+| Recarga | ➕ **Ganando duelos**: un rival normal llena 1 parte y el guardián o el jefe 2. En el tutorial funciona igual. Los eventos y los cofres no cargan. **Con 1 parte**, cada objeto elige recargarse con victorias o **con el tiempo** (`Recharge Seconds`, 30 s por defecto). El tiempo solo cuenta mientras se explora: no cuenta en pausa, con un diálogo o las opciones abiertos, ni en un duelo. Ganar un duelo también llena una barra de tiempo |
+| Un solo uso | ➕ Casilla «Se gasta al usarlo» (`Single Use`): sin barra; al usarlo, el objeto deja el recuadro y se pierde en la expedición |
+| Usos | 🔄 Se quitan `Uses` y el «×N» del HUD: lo sustituye la barra |
+| Usar sin carga | ➕ Q sin carga: el recuadro tiembla y no pasa nada más (quieto con «Reducir animaciones») |
+| Lo que sale en las pools | 🔄 No sale nada que ya tengas (ni el activo ni un pasivo) ni lo perdido en la expedición. Lo que viste en la tienda y no compraste puede volver a salir. Los instantáneos salen siempre. Responde al pendiente de la entrada anterior |
+| Efectos de los pasivos | ✅ Se aplican al conseguirlos. ⏳ Los permanentes (como «+1 de vida») llegarán con el sistema que los lea |
+| Objetos de ahora | 🔄 **Lentes de la verdad**: activo, barra de 2 partes, se recarga con victorias (provisional). **Bolsa de garbanzos**: instantáneo (+10) |
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Exploración
+
+| Elemento | Cambio |
+|---|---|
+| Barra de carga | ➕ Vertical, a la izquierda del recuadro del activo, con un hueco por parte, y se llena de abajo arriba. La de tiempo se llena poco a poco. Llena, la barra y el marco se vuelven de color oro (#F9AC13) y laten; con «Reducir animaciones», quietos. Los activos de un solo uso no tienen barra |
+| Pasivos | 🔄 Se ven bajo el activo solo si está activado «Mostrar objetos pasivos», y con su opacidad |
+| Tecla de usar | 🔄 La acción `Player/UseItem` del Input System: **Q** y el **gatillo derecho** del mando (antes, solo Q). La pista del recuadro muestra la tecla asignada |
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Opciones › Accesibilidad
+
+| Elemento | Cambio |
+|---|---|
+| Objetos | ➕ Nueva cabecera «Objetos» con «Mostrar objetos pasivos» (desactivado por defecto) y «Opacidad de los pasivos» (30–100 %, 70 % por defecto). La opacidad solo se puede cambiar si se muestran los pasivos. Se aplican al momento |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `ActiveCharge`, `RechargeMode` | Core (`Core/Items/`) | ➕ Las cuentas de la barra, sin Unity: llena, sumar victorias (perdiendo lo que sobra), recargar por tiempo y cuánto se ve lleno. Tests en `ActiveChargeTests` |
+| `ItemKind` | Data | ➕ `Passive`, `Active` e `Instant`, con los mismos números que el antiguo `ItemActivation` (borrado) |
+| `ItemDefinition` | Data | 🔄 `kind` (antes `activation`, con `FormerlySerializedAs`), `singleUse`, `charges`, `recharge` y `rechargeSeconds`. Se quita `uses` |
+| `ItemDefinitionEditor` | Editor | 🔄 Solo enseña los campos del tipo elegido, con una nota explicativa |
+| `RunState` | Game (`Run/`) | 🔄 `activeItemCharge` (partes y segundos) sustituye a `activeItemUsesLeft`. `itemIds` solo guarda los pasivos. Las partidas guardadas antes cargan con la barra vacía |
+| `RunInventory` | Game (`Run/`) | 🔄 `Passives` (antes `Items`), `Owns`, el nuevo `CanAppear`, `UseActive` devuelve `NoItem` / `NotCharged` / `Used`, `AddVictoryCharge`, `Tick`, `ActiveParts`, `ActiveFill` y `ActiveReady`. Los instantáneos no se guardan |
+| `ActiveItemCharger` | Game (`Map/`) | ➕ Recarga con `DuelEvents.Won` (guardián o jefe = 2) y con el tiempo de exploración. Lo monta `ExplorationHud` |
+| `ItemPickup.Offer` | Game (`Map/`) | 🐛 Corregido: si no se le pasaba `onDone`, no daba nada (`onDone?.Invoke(Give(...))` no llega a llamar a `Give` cuando `onDone` es null). Por eso la tecla I no daba objetos |
+| `ExplorationHud` | Game (`Map/`) | 🔄 Usa la acción `Player/UseItem` (si falta, la Q). No deja usar el activo con el personaje bloqueado. Teclas de prueba sin Mayús, porque Mayús es correr (`Player/Sprint`) y, corriendo, I quitaba los objetos en vez de darlos. **I** da objetos, primero los que se ven en el HUD; **O** los quita (antes Mayús+I); **V** simula una victoria y **B** una contra el guardián o el jefe |
+| `ItemsHudView` | Game (`Map/`) | 🔄 Barra de carga, brillo cuando está llena, temblor al usarlo sin carga, y pasivos con `CanvasGroup` según los ajustes |
+| `GameplaySettings` | Game (`Run/`) | ➕ `ShowPassiveItems` y `PassiveItemsOpacity` (PlayerPrefs) |
+| `OptionsPanel` | Game (`MainMenu/`) | ➕ Cabecera y dos filas en Accesibilidad, creadas por código como las demás |
+| `InputSystem_Actions.inputactions` | Settings | ➕ Acción `UseItem` en el mapa *Player*: `<Keyboard>/q` (Keyboard&Mouse) y `<Gamepad>/rightTrigger` (Gamepad) |
+| Tabla `UI` (Localization) | — | ➕ `options.items.label`, `options.items.passives` y `options.items.opacity` en es, en y ca-valencia |
+| `Docs/Objetos_Guia.md` | — | 🔄 Reescrita: tipos, barra de carga, pools, opciones, teclas de prueba y dónde está cada cosa |
+
+### Validación
+
+- Recompilado en Unity sin errores. Los 12 tests de `ActiveChargeTests` y `WeightedPickerTests` pasan (lanzados en el editor por reflexión).
+- Los assets conservan sus valores al renombrar el campo: las Lentes siguen como activo y la Bolsa pasa a instantáneo.
+- Probado en el editor con objetos creados en memoria:
+  - Lentes llenas al cogerlas; tras usarlas, vacías y Q devuelve «sin carga».
+  - Rival normal 1/2; guardián 2/2, y lo que sobra se pierde.
+  - Barra de tiempo de 10 s: al 40 % a los 4 s y llena a los 10 s; ganar un duelo también la llena.
+  - 4 partes: no carga por tiempo aunque se elija; jefe + normal = 3/4.
+  - Un solo uso: se pierde al usarlo.
+  - Pasivo guardado; Bolsa dos veces = 20 garbanzos.
+  - Pools: lo que se tiene y lo perdido no salen; los instantáneos sí.
+  - La carga se guarda en el JSON de la partida y vuelve al cargarla.
+- HUD renderizado en el editor: recuadro vacío sin barra; Lentes llenas en oro; 4 partes con 3 llenas; barra de tiempo al 65 %; pasivos de derecha a izquierda.
+- Teclas de prueba (en el editor): I da las Lentes y después la Bolsa (+10 garbanzos cada vez); O las quita; `Offer` sin `onDone` ya da el objeto.
+- **Sin probar en Play:** el gatillo del mando, el temblor, el latido y las opciones nuevas en el panel.
+
+### Pendiente
+
+- ⏳ Los efectos permanentes de los pasivos.
+- ⏳ La funcionalidad de las Lentes (revelar salas secretas) y ajustar sus partes.
+- ⏳ La baraja de la run, para poder dar cartas.
+- ⏳ Los nombres de objetos y cartas aún no pasan por Localization.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Cambiar el objeto activo (con confirmación) y cartas en las pools**
+
+> Todo en `feature/steven`. Las Lentes de la verdad ya tienen icono (`lenses-of-truth`).
+
+### 9.2 Coleccionables
+
+| Elemento | Cambio |
+|---|---|
+| Cambiar el objeto activo | ➕ Si ya llevas un activable y consigues otro, sale un diálogo: «¿Cambiar {anterior} por {nuevo}? Perderás {anterior} durante el resto de la expedición.» (*Cambiar* / *Cancelar*). Al cambiarlo, el anterior **se pierde en la run y ya no vuelve a salir en ninguna pool**. Si cancelas, te quedas el que tenías y no coges el nuevo |
+| Lo que sale en las pools | 🔄 Tampoco sale el activo que ya llevas |
+| Usos de los activables | ➕ Cada objeto activable define en el inspector cuántas veces se puede usar (`Uses`, 1 por defecto; 0 = sin límite; el campo solo sale si es activable). Cada Q gasta uno; con el último, el objeto deja el recuadro y **se pierde en la expedición** (no vuelve a salir en las pools). El HUD muestra los que quedan («×2») arriba a la izquierda del recuadro. Las Lentes de la verdad tienen 1 (provisional) |
+| Cartas en las pools | ➕ Las pools admiten objetos y cartas. ⏳ Al conseguir una carta solo se avisa en la consola: aún no hay baraja de la run |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `LootDefinition` | Data | ➕ Base común de lo que sale en una pool: id, nombre, descripción, icono, rareza y precio. Los ids son únicos entre objetos y cartas |
+| `ItemDefinition`, `CardDefinition` | Data | 🔄 Heredan de `LootDefinition` (los campos comunes se han movido ahí con el mismo nombre: los assets no cambian). `CardDefinition` sigue con sus campos propios por hacer |
+| `LootTable` | Data | 🔄 Las entradas apuntan a `LootDefinition` (`loot`, antes `item`, con `FormerlySerializedAs`). `Roll` devuelve `LootDefinition` |
+| `RunState.lostLootIds` | Game (`Run/`) | ➕ Ids de lo perdido en la run. Las partidas guardadas antes cargan con la lista vacía |
+| `RunInventory` | Game (`Run/`) | 🔄 `CanAppear` (filtro para `LootTable.Roll`: ni lo perdido ni el activo que se lleva), `WouldReplace` (qué activo se perdería) y `Give(LootDefinition)`, que pierde el activo anterior. Mayús+I también olvida los perdidos |
+| `ItemPickup.Offer` | Game (`Map/`) | ➕ Lo que deben usar la tienda, los cofres y los eventos para dar algo: pregunta con `ConfirmDialog` si hay que cambiar el activo y bloquea los controles mientras tanto |
+| Tabla `UI` (Localization) | — | ➕ `hud.item.swap` y `hud.item.swap.yes` en es, en y ca-valencia |
+| `ContentValidator` | Editor | 🔄 Ids únicos entre objetos y cartas; las pools avisan de entradas sin objeto ni carta |
+| Tecla I (pruebas) | Game (`Map/`) | 🔄 Se salta lo que no puede salir y pasa por la confirmación |
+| `ItemDefinition.Uses`, `RunState.activeItemUsesLeft`, `RunInventory.UseActive` / `ActiveUsesLeft` | Data / Game | ➕ Usos por objeto y los que quedan en la partida |
+| `ItemDefinitionEditor` | Editor | ➕ Inspector de los objetos: esconde `Uses` si no es activable |
+| `Docs/Objetos_Guia.md` | — | ➕ Guía: crear un objeto, ponerlo en una pool, comprobarlo y crear un tipo de efecto, con dónde está cada cosa |
+
+### Validación
+
+- Recompilado en Unity sin errores. *Validar contenido*: solo el aviso esperado de `Pool_SalaSecreta` vacía (las pools siguen leyendo sus objetos tras renombrar el campo).
+- Los textos nuevos salen en los tres idiomas, y las Lentes conservan id, icono y efecto.
+- Probado en el editor con un segundo activable creado en memoria: al cambiar, las Lentes pasan a perdidas y `Pool_Tienda` ya no ofrece nada; tras Mayús+I vuelve a ofrecerlas.
+- Usos probados en el editor: con 2 usos, tras el segundo el recuadro queda libre y las Lentes pasan a perdidas; con 0 (sin límite) no se gastan.
+- **Sin probar en Play:** el diálogo (solo hay un activable en el juego, así que hace falta crear otro para verlo).
+
+### Pendiente
+
+- ⏳ La baraja de la run, para poder dar cartas.
+- ⏳ ¿Los objetos no activables que ya tienes pueden volver a salir? Ahora sí (la Bolsa de garbanzos tiene sentido repetida, otros quizá no).
+- ⏳ Los nombres de objetos y cartas aún no pasan por Localization.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Objetos en el HUD: recuadro del objeto activo y lista de objetos conseguidos**
+
+> Todo en `feature/steven`. Para probar los objetos de la entrada de abajo en una partida.
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Exploración
+
+| Elemento | Cambio |
+|---|---|
+| Objeto activo (arriba a la derecha) | ➕ Recuadro de 88 px con esquinas redondeadas (`radius.m` 12 px, borde crema `stroke.m` 3 px). **Vacío:** solo el marco, al 40 %, y el interior transparente. **Con objeto:** marco opaco, fondo tinta al 55 %, el icono del objeto (o sus iniciales mientras no tenga icono: *Lentes de la verdad* → «LV») y la tecla «Q» en la esquina. **Q** o un clic lo usan, y el recuadro da un pequeño salto |
+| Objetos conseguidos (debajo, 16 px más abajo) | ➕ Sin marco ni fondo: los iconos (o iniciales) de los objetos no activables, en filas de 4 de derecha a izquierda |
+| Escala de la interfaz | 🔄 El grupo nuevo crece desde su esquina, como los demás |
+| Teclas de prueba | ➕ Solo en el editor y en *development build*: **I** da el siguiente objeto del catálogo y **Mayús+I** los quita todos |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `RunState` | Game (`Run/`) | ➕ `chickpeas` (bolsa de garbanzos), `activeItemId` y `itemIds`. Las partidas guardadas antes cargan con el inventario vacío (`SaveSystem` lo completa; no cambia `FormatVersion`) |
+| `RunInventory` (`RunManager.Items`) | Game (`Run/`) | ➕ `Give(objeto)`: los activables ocupan el único hueco (el nuevo sustituye al anterior) y el resto se añaden a la lista y aplican sus efectos. `UseActive()` aplica los efectos del activo (no se gasta). Guarda la run tras conseguir un objeto. Es el `IItemContext`: suma a la bolsa y, para las Lentes, de momento solo deja un aviso en la consola |
+| `ItemCatalog` | Data | ➕ Todos los objetos, en `Resources/ItemCatalog.asset`, para pasar del id guardado al `ItemDefinition` |
+| `ItemCatalogUpdater` | Editor | ➕ Crea y mantiene el catálogo solo, al recompilar y al crear, mover o borrar assets. A mano: *Balatruc › Objetos › Actualizar catálogo* |
+| `ItemsHudView` | Game (`Map/`) | ➕ La vista (la monta `ExplorationHud`). Se rehace solo cuando cambia el inventario |
+| `RoundedSprite` | Game (`Presentation/Hud/`) | ➕ Sprites de rectángulo redondeado (relleno o solo contorno) generados en memoria para `Image` *Sliced*: no hace falta ningún asset |
+| `ExplorationHud` | Game (`Map/`) | 🔄 Grupo de arriba a la derecha, tecla Q y teclas de prueba |
+
+### Validación
+
+- `Balatruc.Core`, `Balatruc.Data`, `Balatruc.Game` y `Balatruc.Editor` compilan sin errores con el Roslyn de Unity. Unity estaba en Play: falta que recompile al salir de Play y verlo.
+- **Sin probar:** el aspecto del recuadro y la lista, Q, el salto al usarlo, las teclas I y Mayús+I, y que se cree `Resources/ItemCatalog.asset`.
+
+### Pendiente
+
+- ⏳ Iconos de los objetos.
+- ✅ Qué pasa al coger otro activo y los usos: resuelto en la entrada de arriba. ⏳ ¿Recarga de usos (por sala, por piso)?
+- ⏳ La bolsa de garbanzos aún no sale en el HUD.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Objetos y pools de objetos (tienda, sala secreta, eventos, recompensas)**
+
+> Todo en `feature/steven`. Solo datos y editor: nada del juego usa todavía los objetos (no hay tienda, inventario ni bolsa de garbanzos en `RunState`).
+
+### 9.2 Coleccionables
+
+| Elemento | Cambio |
+|---|---|
+| Objetos | ➕ Cada objeto es un asset (`Content/Items/Item_*`) con nombre, descripción, icono, rareza (común, rara o especial, GDD 9.3), precio base, **cuándo se aplica** (al conseguirlo o *activable*: va al inventario y el jugador decide cuándo usarlo) y una lista de efectos |
+| Pools | ➕ Cada sitio que da objetos tiene su pool (`Content/LootTables/Pool_*`): `Pool_Tienda`, `Pool_SalaSecreta` (vacía), `Pool_Eventos` y `Pool_Recompensas`. Una pool es una lista de objetos con peso (peso 2 = sale el doble que 1; 0 = no sale) y un multiplicador de precio. Un objeto puede estar en varias pools sin duplicarlo. Las ofertas no repiten objeto y salen de la semilla de la run, así que al recargar se ve lo mismo |
+| **Lentes de la verdad** | ➕ `Item_LentesDeLaVerdad`, en `Pool_Tienda`. Activable, rara, 20 garbanzos (provisional). Efecto *Revelar salas secretas*: ⏳ **sin funcionalidad todavía** (la sala secreta y su puerta oculta ya existen en el mapa; falta decidir qué revelan las lentes) |
+| Bolsa de garbanzos | ➕ `Item_BolsaDeGarbanzos`, ejemplo de objeto que se aplica al conseguirlo: +10 garbanzos (*Dar garbanzos*). En `Pool_Eventos` y `Pool_Recompensas` |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `Rarity`, `WeightedPicker` | Core (`Common/`) | ➕ Rareza compartida por cartas y objetos. Sorteo por pesos sin repetir, con `SeededRng` (sin Unity, con tests) |
+| `ItemDefinition` | Data | 🔄 Era un *TODO*. Datos del objeto y `[SerializeReference] List<IItemEffect>`; `Apply(contexto)` aplica todos los efectos. Menú *Crear › Balatruc › Objetos › Objeto* |
+| `LootTable` | Data | 🔄 Era un *TODO*. La pool: `Roll(rng, cuántos, filtro)` devuelve objetos distintos (el filtro sirve para quitar los que ya tiene el jugador) y `PriceOf(objeto)` aplica el multiplicador. Menú *Crear › Balatruc › Objetos › Pool de objetos* |
+| `IItemEffect`, `ItemActivation` | Data (`Items/`) | ➕ Contrato de los efectos y cuándo se aplican. Un efecto nuevo es una clase `[Serializable]` que implementa `IItemEffect`; sale sola en el desplegable |
+| `GrantChickpeasEffect`, `RevealSecretRoomsEffect` | Data (`Items/Effects/`) | ➕ Los dos efectos de ejemplo |
+| `IItemContext` | Data (`Items/`) | ➕ Lo que un efecto puede tocar de la partida (sumar garbanzos, revelar salas secretas). ⏳ Lo implementará Game; así los efectos no dependen de escenas y se pueden probar con un contexto falso |
+| `SubclassPickerAttribute`, `TypeLabelAttribute` | Data (`Attributes/`) | ➕ Marcan un campo `[SerializeReference]` para elegir su clase en el inspector y el nombre que sale en la lista |
+| `SubclassPickerDrawer` | Editor | ➕ El desplegable de efectos del inspector, con los parámetros del efecto elegido debajo |
+| `ContentValidator` (*Balatruc › Validar contenido*) | Editor | 🔄 Era un *TODO*. Avisa de objetos sin id, con id repetido, sin nombre, sin efectos o con un efecto vacío, y de pools vacías, con entradas sin objeto, objetos repetidos o peso 0. Las cartas siguen pendientes |
+| `WeightedPickerTests` | Tests (EditMode) | ➕ Sin repetidos, pesos 0 o negativos nunca salen, determinista y respeta la proporción (9:1) |
+
+### Validación
+
+- `Balatruc.Core`, `Balatruc.Data`, `Balatruc.Editor` y `Balatruc.Tests.EditMode` compilan sin errores con el Roslyn de Unity (fuera del editor; Unity estaba cerrado).
+- La lógica de `WeightedPickerTests`, ejecutada fuera de Unity con el runtime .NET de Unity, pasa (peso 9 contra 1: 1815 de 2000).
+- Los assets de objetos y pools se han escrito a mano. **Sin probar en Unity:** que se importen bien, el desplegable de efectos en el inspector, *Validar contenido* (avisará de que `Pool_SalaSecreta` está vacía) y los tests en el Test Runner.
+
+### Pendiente
+
+- ⏳ Implementar `IItemContext` en Game cuando existan la bolsa de garbanzos y el inventario en `RunState` (guardar los `id` de los objetos, no referencias).
+- ⏳ La tienda, los cofres y los eventos que usan las pools, con la semilla de botín de cada sala (`SeedService.Create(RngSystem.Loot, ...)`).
+- ⏳ Salas secretas y la funcionalidad de las Lentes de la verdad: ¿todo el piso o solo lo cercano? ¿Cuántos usos?
+- ⏳ Precios y rarezas son provisionales. Nombre y descripción aún no pasan por Localization.
+
+---
+
+---
+
+## Steven Silva · lunes 30 de noviembre de 2026
+
+**Niebla: el fundido con el suelo ya no depende de lo cenital que sea la cámara**
+
+> Todo en `feature/steven`. Se ve al volver a Unity (shader, material y prefab; no hace falta regenerar el sueño). **Falta compilarlo en Unity y verlo en Play.**
+
+### Qué estaba mal
+
+`NieblaDepthFade` medía la distancia entre la niebla y lo que hay detrás **a lo largo de la mirada**. En una capa tumbada a *h* metros del suelo esa distancia es *h* / sen(inclinación): pensado para una cámara a ras de suelo. Con las cámaras desde arriba del juego, y `_DepthFade` = 1,5 m, las capas bajas casi desaparecían sobre el suelo y fuera de la isla (sin suelo debajo) la niebla se veía mucho más densa que encima:
+
+| Capa de `VFX_Niebla` | Antes, cámara del sueño (35°) | Antes, cámara del mapa (20°) | Ahora (cualquier cámara) |
+|---|---|---|---|
+| `Fog_Low` (0,15 m) | 17 % | 29 % | 60 % |
+| `Fog_Mid` (0,5 m) | 58 % | 97 % | 100 % |
+| `Fog_High` (0,9 m) | 100 % | 100 % | 100 % |
+
+### Cambios
+
+| Pieza | Cambio |
+|---|---|
+| `Art/VFX/Niebla/Shaders/NieblaDepthFade.hlsl` | 🔄 La distancia se mide en perpendicular al plano (la normal sale de la matriz del objeto). Vale para ortográfica y perspectiva, capas tumbadas y de pie. El Shader Graph no cambia |
+| `M_Niebla_Sueno`, `M_Niebla_Colegio` | 🔄 `_DepthFade` 1,5 → 0,25 m, por debajo de la capa más baja |
+| `M_Niebla_Pasillo` | ✅ `_DepthFade` sin cambios (1,5 m): las capas van de pie y la cámara las ve casi de frente, así que medía casi lo mismo. 🔄 Más homogénea (se veía como una lámpara de lava): `_Contrast` (0,15, 0,55) → (−1,2, 1,8), `_NoiseScale` 0,3 → 0,15, `_Density` 0,7 → 0,6 y `_Speed` (0,5, 0,05) → (0,25, 0,03) |
+| Prefab `VFX_Niebla` (`FogLayers` › *Densidad ×*) | 🔄 2 → 1,25, para que la niebla de las islas no gane densidad en conjunto (la capa baja ahora se ve) |
+| `Niebla_Guia.md` | 🔄 Fila de `_DepthFade` |
+
+### Validación
+
+- **Sin probar:** compilar el shader en Unity y verlo en Play. Revisar que la isla y el vacío de alrededor tengan ahora una densidad parecida y el corte de la niebla al cruzar al jugador.
+
+---
+
+---
+
+## Steven Silva · lunes 30 de noviembre de 2026
+
+**Nubes del sueño (tutorial) con las texturas de Blender en lugar de las esferas provisionales**
+
+> Todo en `feature/steven`. Para verlas hay que ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño*. Primera versión vista en Play: gustaban, pero apenas se veían, y se han subido, agrandado y aclarado. **Falta ver esta segunda versión.**
+
+### 9.1 Elementos del escenario — Tutorial «El sueño del Truc»
+
+| Elemento | Cambio |
+|---|---|
+| Nubes alrededor de las islas | 🔄 Eran 8 esferas lavanda opacas por debajo del suelo, casi tapadas por la isla. Ahora son 70 nubes (se cambia en `DreamCloudSettings`) **lejanas y pequeñas** (2,5–6 m de ancho, la mitad volteadas), azuladas y algo transparentes (alfa 0,6–0,9), solo en el vacío que la isla deja en pantalla, entre 25 y 60 m por detrás y por debajo de ella, como un mar de nubes visto desde lo alto. Se colocan en coordenadas de la cámara de sala (35°) para que no caigan detrás de la isla. Son planos sin sombra que en juego miran siempre a la cámara y suben y bajan despacio (`DreamFloat`) |
+| Mar de nubes bajo los pasillos | ➕ Con la cámara casi lateral se veía el vacío infinito bajo el puente. Ahora hay tres filas de nubes solapadas delante del puente y por debajo del suelo (`CloudSea`), cada una más baja y más oscura, y detrás una franja de bruma (`M_Dream_CloudSea`, degradado de transparente a azul lavanda) que tapa los huecos. Las nubes suben y bajan 10–20 cm |
+| Disimular el mar de nubes (sin post-procesado) | ➕ **Bruma delantera**: degradado delante de las filas, transparente desde 1 m bajo el puente y opaco 4 m más abajo (opacidad 0,85): deja ver las cimas y hunde el resto. ➕ **Filas hondas desenfocadas**: las dos de abajo usan copias de las nubes a 128 px (`Textures/CloudsBlur`, `M_Dream_CloudBlur_01…06`), que estiradas se ven borrosas (la cámara ortográfica no desenfoca por distancia). ➕ **Deriva**: cada fila se desliza despacio (0,12 m/s la primera), en sentido contrario a la de encima, y da la vuelta al salir del mar. ➕ **Paralaje de primer plano**: al andar, el mar se desplaza un 12 % más que el puente (`ParallaxLayer` admite ahora factores negativos). Todo se ajusta en `DreamCloudSettings` › *Pasillos: disimular el mar de nubes* (menos el tamaño del desenfoque, 128 px, en la herramienta). Las nubes lejanas de las salas también pueden usar las desenfocadas (`Room Blurred`) |
+| Nubes del fondo de los pasillos (capa `Layer_Mid`) | 🔄 8 por pasillo (antes 6 esferas), de 9–15 m de ancho, con el mismo paralaje. Centro entre −3,5 y 1 m de altura, en el horizonte detrás del suelo (con la cámara casi lateral, a 1–6 m se iban a lo alto de la pantalla) |
+| Color de las nubes | ➕ Por turnos: lavanda clara, lavanda rosada y lavanda azulada (paleta del sueño, Design System §3.7), un 15–20 % por encima de 1 porque las texturas son grises y quedaban apagadas. Se cambia por nube en el inspector (`DreamCloud` › *Tint*, selector HDR; el alfa la hace más transparente) |
+
+### Arquitectura del código y assets
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `Art/Environment/Dream/Textures/Clouds/T_Dream_Cloud_01…06.png` | — | ➕ Las seis nubes renderizadas en Blender (PNG con transparencia, 1024 px de ancho). El constructor las importa con *Alpha Is Transparency*, mipmaps y *Clamp* |
+| `M_Dream_Cloud_01…06.mat` | — | ➕ Un material URP Unlit transparente y blanco por textura (los crea el constructor). Un PNG nuevo en la carpeta da otra nube más |
+| `DreamCloudSettings` (asset `Art/Environment/Dream/DreamCloudSettings.asset`) | Game (`Tutorial/`) | ➕ Ajustes compartidos de las nubes, en el inspector y también en Play (se recolocan al momento y el cambio se queda): **cuántas por isla** (`Room Count`, 70 por defecto), **cuántas por cada 10 m de pasillo** en el mar de nubes (`Corridor Sea Per 10m`, por fila) y en el fondo (`Corridor Background Per 10m`), tamaños, profundidad, colores y semilla. La herramienta del sueño solo rellena los materiales: no pisa lo ajustado |
+| `DreamCloudField` | Game (`Tutorial/`) | ➕ En cada isla (`Decor/Clouds`), en el mar de cada pasillo (`CloudSea`) y en su capa de fondo (`Layer_Mid`): crea las nubes al activarse según `DreamCloudSettings`. No se guardan en los prefabs (en el editor son `DontSave`) |
+| `DreamCloud` | Game (`Tutorial/`) | ➕ Tiñe la nube con un `MaterialPropertyBlock` (se ve también sin Play) y, en juego, copia el giro de la cámara principal para quedar de frente (las cámaras del mapa son ortográficas) |
+| `TutorialDreamBuilder` | Editor | 🔄 Ya no crea las nubes: pone `DreamCloudField` en islas y pasillos, crea `DreamCloudSettings` si falta (con los colores de la paleta) y le pasa los materiales. `CloudMaterials()` prepara texturas y materiales; la bruma del mar de nubes sigue siendo un plano fijo. Ya no usa `M_Dream_Cloud` ni `M_Dream_CloudDark` |
+
+### Validación
+
+- `Balatruc.Game` y `Balatruc.Editor` compilan sin errores con el Roslyn de Unity (fuera del editor).
+- Primera versión ejecutada en Unity y vista en Play en la isla del Sueño.
+- **Sin probar:** la segunda versión (más nubes, más altas y más claras), los pasillos y si alguna nube de los lados tapa el suelo cuando la cámara sigue al jugador hasta el borde.
+
+### Pendiente
+
+- ⏳ Ver cómo quedan y ajustar tamaños, número y colores.
+- ⏳ `M_Dream_Cloud.mat` y `M_Dream_CloudDark.mat` quedan sin usar: borrarlos si las nubes nuevas se quedan.
+- ⏳ Ideas de la nota de Blender sin hacer: deriva lenta de las nubes y bloom en el postprocesado.
+
+---
+
+---
+
+## Steven Silva · lunes 30 de noviembre de 2026
+
+**Contorno de color en los objetos con los que se interactúa en el menú, y opción para quitarlo en Accesibilidad**
+
+> Todo en `feature/steven`. Compila en Unity sin errores y el shader y el prefab se importan bien. **Falta verlo en Play**: no se ha comprobado a ojo.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el menú |
+|---|---|
+| Portátil («Iniciar partida»), «Opciones» y «Crear mazo» | ➕ Contorno de color alrededor de la silueta (dorado `#FFD459`, 2,5 px a 1080p). Con el ratón encima pasa a blanco y 4 px, además del aclarado de siempre. Se ve aunque otro objeto tape parte del objeto |
+| Contorno durante la intro, Opciones y la cinemática | ➕ Oculto: solo aparece mientras el menú se puede usar (`RoomRaycaster` activo) |
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Opciones › Accesibilidad
+
+- ➕ **Resaltar objetos interactuables** (Sí/No, activado por defecto), debajo de *Reducir animaciones*. Con «No» desaparece el contorno al momento, también el del ratón encima (el aclarado del objeto se mantiene). Se guarda en PlayerPrefs (`GameplaySettings.HighlightInteractables`). Textos en la tabla `UI`: clave `options.accessibility.highlight` en es, en y ca-ES-valencia.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `ObjectOutline` | Game (`Presentation/Vfx/`) | ➕ Componente reutilizable. En el inspector: color en reposo y al resaltar (selector de color), grosor de cada uno (0,5–10 px a 1080p, escala con la resolución), «Show When Idle» (si se apaga, solo se ve al resaltar) e «Include Children». En código: `Highlighted`, `Visible`, `Color`, `Width`… `[ExecuteAlways]`: se ve en la escena sin Play |
+| `ObjectOutlinePass` | Game (`Presentation/Vfx/`) | ➕ Pase de Render Graph antes del postprocesado: pinta las siluetas en una máscara (color + grosor) y luego un pase a pantalla completa dibuja el borde. Lo añade `ObjectOutline` a cada cámara (Game y Scene, no las Overlay) solo si hay algún contorno visible: **no se ha tocado `UniversalRenderer.asset`** |
+| `Art/Shaders/ObjectOutline.shader` | — | ➕ `Hidden/Balatruc/ObjectOutline`, pasadas `Mask` y `Composite` |
+| `InteractableObject` | Game (`MainMenu/`) | 🔄 El hover pone `ObjectOutline.Highlighted`; `SetOutlineVisible(bool)` nuevo |
+| `GameplaySettings` / `OptionsPanel` | Game (`Run/`, `MainMenu/`) | ➕ `HighlightInteractables` y su fila `highlightRow` en Accesibilidad (se crea sola en el prefab `UI_OptionsPanel`). `ObjectOutline` lo respeta si tiene marcado `Follow Accessibility Option` |
+| `RoomRaycaster` | Game (`MainMenu/`) | 🔄 Oculta los contornos al desactivarse y los enseña al activarse (casilla `Outlines Only While Active`, activada) |
+| `MainMenuRoomSetup` | Editor | 🔄 Al rehacer el prefab, añade `ObjectOutline` a cada objeto interactuable |
+| Prefab `MainMenu_Room` | — | 🔄 `ObjectOutline` en los tres objetos con `InteractableObject` |
+| `Balatruc.Game.asmdef` | — | 🔄 Referencia `Unity.RenderPipelines.Core.Runtime` y `Unity.RenderPipelines.Universal.Runtime` |
+
+### Validación
+
+- Unity recompila `Balatruc.Game` y `Balatruc.Editor` sin errores (Editor.log) e importa el shader y el prefab. También compilado aparte con el Roslyn de Unity.
+- Los `.meta` de `ObjectOutline.cs`, `ObjectOutlinePass.cs` y `ObjectOutline.shader` se escribieron a mano porque el prefab los referencia por GUID; Unity los ha aceptado.
+- **Sin probar:** verlo en Play (colores, grosor, hover, ocultarse en la cinemática, la opción de Accesibilidad) y en una build.
+
+### Pendiente
+
+- ⏳ Comprobar en Play desde Boot y elegir los colores definitivos de cada objeto.
+- ⏳ El shader recorre un círculo del grosor máximo por píxel: con grosores altos (8–10 px) en 4K puede costar; si se nota, bajar el grosor o pasar a un algoritmo separable.
+- ⏳ Usarlo también en los `Interactable` del mapa (cofre, salida…) si convence.
+
+### Otros documentos afectados
+
+- `ARCHITECTURE.md`: párrafo «Contorno de los objetos usables».
+
+---
+
+---
+
+## Steven Silva · jueves 12 de noviembre de 2026
+
+**Cinemática de «Nueva expedición»: el niño ya está sentado en la cama, la pared crece desde el suelo y el fondo funde a negro**
+
+> Todo en `feature/steven`. Montado con *Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu* y probado en Play abriendo MainMenu sin Boot. **La luz de MainMenu sigue sin hornear** y falta probar el arranque completo desde Boot.
+
+### 8. Personajes
+
+- 🔄 **El niño está en el menú desde que carga**, sentado en la cama (`BedSeatPoint`, clip `Sitting_Unity` en bucle). No tiene colliders ni cuelga de la habitación: no tapa los clics del portátil ni cambia el centro de la órbita.
+- ➕ Animaciones propias (`nino_unity_mixamo_anims.fbx`) con el controller `Nino_MainMenu`: Sentado → Idle/Andar → Abrir puerta → Andar. **No hay clip de levantarse:** es una mezcla de 0,6 s de Sentado a Idle mientras baja de la cama con un saltito.
+- ⏳ La mano del niño llega a unos 0,6 u de altura y el tirador está a 2 u: la apertura va sincronizada en tiempo, pero la mano no toca el tirador.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el menú |
+|---|---|
+| Pared de la puerta y pasillo | 🔄 Ya no aparecen de golpe: la pared, con el marco y la hoja, **crece desde el suelo** (0,75 s, con un pequeño rebote) y el pasillo la sigue 0,3 s después. Se escalan en Y con el pivote en el suelo, así que nada asoma por debajo |
+| Cielo de las ventanas | ➕ Un plano azul sin iluminación detrás de cada ventana (`WindowSky`), del color del fondo. Solo tiene una cara y va pegado a la pared por fuera: no se ve desde la órbita del menú (±60° y zoom al máximo) |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- 🔄 Secuencia (unos 10 s): la cámara va hacia la puerta (2,2 s) mientras **el fondo funde de azul a negro al ritmo del blend** y el niño se levanta → crecen la pared y el pasillo → el niño anda hasta la puerta, la abre (la hoja empieza a girar 0,8 s después del trigger) y sale por el pasillo → empieza la run.
+- ✅ Con *Reducir animaciones* se salta entera: el niño sigue sentado y se pasa a la partida. Sin Boot, al acabar se vuelve al menú con el fondo azul y el niño otra vez sentado.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `NewRunCinematic` | Game (`MainMenu/`) | 🔄 Crea al niño al cargar y lo sienta en `BedSeatPoint`; `StandUp`, fundido del fondo con `CinemachineBrain.ActiveBlend.BlendWeight`, giro hacia `DoorPoint` antes del trigger y `ResetToMenu` que lo vuelve a sentar y devuelve el fondo. Campos nuevos: `bedSeatPoint`, `standPoint` (antes `spawnPoint`), `seatedParameter`, tiempos de levantarse y `cinematicBackground` |
+| `MainMenuRoomParts` | Game (`MainMenu/`) | 🔄 Grupos `doorWall` y `corridor` (antes `doorSide`) y `RiseDoorSide()`, con duración, curva y retraso del pasillo en el Inspector |
+| `MainMenuRoomSetup` | Editor | 🔄 Además: import de los clips (bucle en `Sitting_Unity`, `Idle` y `Walk`; rotación y altura dentro de la pose), controller `Nino_MainMenu`, `BedSeatPoint`, `WindowSky`, `LightProbes_Room` y puesta al día del prefab |
+| Prefab `MainMenu_Room` | — | 🔄 `Wall_Front_R`, `Door_Frame` (y sus bisagras) y `Corridor_*` **dejan de ser Batching Static** para poder escalarse. Siguen con Contribute GI |
+
+### Validación
+
+- Compila sin errores. En Play (MainMenu sin Boot): niño sentado al cargar, secuencia completa, vuelta al menú, salto con *Reducir animaciones* y consola sin errores. Capturas desde ±60° de órbita con zoom 0 y 5 para comprobar el cielo de las ventanas.
+- **Sin probar:** el flujo desde Boot hasta `StartRun()` y la órbita con el ratón.
+
+### Pendiente
+
+- ⏳ **Hornear la luz de MainMenu.** `LightProbes_Room` (45 sondas en habitación y pasillo) no hace nada hasta entonces; hoy al niño lo ilumina la luz directa y la ambiental, y en el pasillo se queda oscuro.
+- ⏳ Clip de levantarse («stand up») si la mezcla desde Sentado no convence.
+- ⏳ `OpenDoor_Unity` dura 5,4 s y a partir de 2,7 s cruza la puerta andando (0,55 m): solo se usan los primeros 2,4 s y se sale del estado al echar a andar.
+- ⏳ Afinar a ojo `BedSeatPoint`, `StandPoint`, `DoorPoint` y la curva de aparición de la pared.
+
+### Assets añadidos sin usar todavía
+
+| Archivo | Qué es | Estado |
+|---|---|---|
+| `Art/Environment/MainMenuRoom/MainMenu_Door.fbx` | Modelo de la puerta de la habitación por separado (LFS, 21 MB) | ➕ Importado. Ningún prefab ni escena lo usa: la puerta del menú sigue saliendo de `MainMenu_Room.fbx` |
+| `Prefabs/Characters/nino_unity_mixamo_anims.prefab` | Prefab del niño con las animaciones de Mixamo y el controller `Chibi` | ➕ Creado. Ningún prefab, escena ni script lo usa: el menú sigue cargando `Nino.prefab` (`MainMenuRoomSetup`) |
+| Materiales `M_Dream_*` (9) | Unity reescribe `_Color` con otra precisión decimal (p. ej. `0.9843137` → `0.98431367`) | 🔄 Sin cambio visible |
+
+Sin validación propia: no se ha abierto ninguna escena que los use.
+
+### Otros documentos afectados
+
+- `ARCHITECTURE.md`: arranque de una run y lista de herramientas.
+
+---
+
+---
+
+## Steven Silva · miércoles 11 de noviembre de 2026
+
+**Habitación nueva del menú (paredes delanteras, puerta y pasillo) y cinemática al empezar una expedición nueva**
+
+> Todo en `feature/steven`. Compilado y montado en Unity 6000.3.24f1 con *Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu*, y probado en Play abriendo MainMenu sin Boot. **Falta volver a hornear la luz de MainMenu** (los lightmaps son de la habitación vieja) y probar el arranque completo desde Boot.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el menú |
+|---|---|
+| Habitación | 🔄 El menú usa el modelo nuevo `MainMenu_Room.fbx` (prefab `Prefabs/Rooms/MainMenu_Room`). Los muebles son los mismos y están en el mismo sitio; el portátil enseña el logo de Balatruc |
+| Paredes delanteras, puerta y pasillo | ➕ `Wall_Front_L`, `Wall_Front_R`, `Door_*` y `Corridor_*` vienen en el modelo, pero **el menú los oculta al cargar**: la habitación se sigue viendo como una casa de muñecas. Solo aparecen en la cinemática |
+| Puerta | ➕ En la pared de la derecha mirando al escritorio (la del armario). La hoja (`Door_Leaf`) gira sobre las bisagras, que están en el lado del armario: **+90° en Y abre hacia dentro** sin tocar ningún mueble |
+| Haz de luz | 🔄 `ray_lowpoly` pasa a llamarse `LightShaft`; se ve igual que antes. `Light_Reference_Sun` es un objeto vacío con la dirección del sol del modelo (no se ve) |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- ➕ **Cinemática de «Nueva expedición»** (unos 8 s). Solo en las rutas que acaban en `Bootstrapper.StartRun()`: sin partida guardada y con el tutorial hecho, «Nueva expedición» en el diálogo del portátil y «Nueva expedición» cuando la partida guardada no se puede cargar. Ni *Continuar* ni el tutorial la tienen. `StartRun()` se llama **al terminar**.
+- Secuencia: la cámara gira hasta quedar de frente a la pared del escritorio (2,2 s) → aparecen la pared de la puerta y el pasillo → aparece el niño junto a la cama y anda hasta la puerta → la hoja se abre (1,1 s) → el niño cruza la puerta y se aleja por el pasillo → empieza la run.
+- Mientras dura no hay clics, etiquetas ni órbita de la cámara, y cuenta como secuencia que no se puede interrumpir (`UiLayers`).
+- ➕ **Reducir animaciones** (Opciones > Accesibilidad): con la opción activada, la cinemática se salta y la run empieza al momento.
+- ✅ Abrir MainMenu sin Boot sigue funcionando: la cinemática se reproduce (sirve para probarla) y después se vuelve al menú, o se carga *Fallback Scene* si está rellena.
+
+### 10.3 Perspectiva de cámara
+
+- 🔄 El menú usa **Cinemachine 3.1.7**: `CinemachineBrain` en la Main Camera, `CM_Menu` (misma pose que antes; lleva la órbita y el zoom) y `CM_Door` (vista de la cinemática). El blend es el *Default Blend* del brain (Ease In Out, 2,2 s).
+- El encuadre de la puerta se cambia moviendo `CM_Door`. Referencia: `Assets/Docs/assets/mainmenu-camara-puerta.webp` (vista de la izquierda).
+
+### 11.3 Plug-ins y herramientas utilizados
+
+- ➕ Paquete `com.unity.cinemachine` 3.1.7. `Balatruc.Game` y `Balatruc.Editor` referencian `Unity.Cinemachine`.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `NewRunCinematic` | Game (`MainMenu/`) | ➕ La cinemática: prioridad de las cámaras, pared de la puerta, niño (prefab `Nino` como marioneta, sin `ChibiController` ni `CharacterController`), giro de la hoja y aviso al acabar. Cámaras, puntos del recorrido, tiempos, Animator Controller y parámetros (`Speed`, trigger de abrir la puerta) se cambian en el Inspector |
+| `MainMenuRoomParts` | Game (`MainMenu/`) | ➕ En la raíz del prefab: oculta al cargar las paredes delanteras, la puerta y el pasillo, y gira la hoja. Menú ⋮ > *Mostrar todo* para hornear |
+| `MainMenuController` | Game | 🔄 Las expediciones nuevas pasan por `NewRunCinematic` (`StartNewRun`). `StartGame()` y `OpenOptions()` no cambian de nombre |
+| `CameraOrbit` | Game | 🔄 Va en `CM_Menu` (mueve la CinemachineCamera, no la Main Camera). Sigue valiendo en una Camera sin Cinemachine |
+| `MainMenuRoomSetup` | Editor | ➕ *Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu*: ajusta el import del FBX y sus materiales, crea el prefab copiando del viejo los objetos interactuables, sustituye la habitación en la escena, reengancha las referencias y crea las cámaras y la cinemática. Se puede repetir sin duplicar nada |
+| Materiales `M_Wall_Front`, `M_Corridor`, `M_Corridor_Light`, `M_Laptop_Screen` | — (`Art/Environment/MainMenuRoom/Materials`) | ➕ Paredes nuevas y pasillo (copia de `room_material` con el atlas `wall_front_*`), luz emisiva del fondo del pasillo (GI horneada) y pantalla del portátil |
+
+### Validación
+
+- Compila sin errores ni avisos nuevos. En Play (MainMenu sin Boot): la secuencia completa, la vuelta al menú, el salto con *Reducir animaciones* y que las piezas ocultas no se ven al cargar. La vista del menú es la de antes (comparada con una captura previa).
+- El montaje se ejecutó dos veces: la segunda no cambió ni la escena ni el prefab.
+- **Sin probar:** el flujo completo desde Boot (clic en el portátil → cinemática → `StartRun()` → Map), para no tocar la partida guardada, y la órbita con el ratón.
+
+### Pendiente
+
+- ⏳ **Volver a hornear la luz de MainMenu.** Decidir antes si se hornea con las paredes delanteras a la vista (*Mostrar todo*) o sin ellas, y poner *Global Illumination* de la Directional Light y de `M_Corridor_Light` como se quiera.
+- ⏳ La habitación quedó girada a 225° en Y (antes 222,25°): la Directional Light estaba alineada con el haz a 222,25°. Volver a usar *Alinear luz con el rayo* antes de hornear, o devolver el giro.
+- ⏳ El niño se queda a oscuras en el pasillo: hacen falta Light Probes (o una luz) para que la luz del fondo le llegue.
+- ⏳ Animaciones propias (abrir la puerta, andar): asignar el Animator Controller en `NewRunCinematic` y, si tiene animación de abrir, el nombre del trigger. Hoy usa el blend tree «Walking» de `Chibi.controller`.
+- ⏳ Afinar el encuadre de `CM_Door`, los puntos `Spawn`, `DoorPoint` y `Exit_*` y los tiempos.
+- ⏳ `Prefabs/Rooms/MainMenuRoom.prefab` y `MainMenuRoom.fbx` (los viejos) ya no se usan en ninguna escena. Siguen en el proyecto porque el montaje los necesita para rehacer el prefab nuevo.
+
+### Otros documentos afectados
+
+- `ARCHITECTURE.md`: arranque de una run y lista de herramientas.
+
+---
+
+---
+
+## Steven Silva · domingo 8 de noviembre de 2026
+
+**Niebla estilizada en el sueño, zoom opcional con la rueda del ratón, Opciones por pestañas (con Gráficos), límites al abrir Opciones y arreglo del haz de luz de las puertas**
+
+> Todo en `feature/steven`, **aún sin commit**. Para ver la niebla y el haz corregido hay que volver a ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño*. El zoom y las pestañas no necesitan nada. **Sin compilar aquí** (no hay SDK de C# en el entorno de trabajo): pendiente de validar en Unity.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el sueño |
+|---|---|
+| Puertas | 🔄 El haz de luz son dos planos en cruz. El segundo medía lo mismo que la puerta (3 m) y en las puertas Este y Oeste, y en las salidas de los pasillos, **asomaba en horizontal fuera del marco**. Ahora solo ocupa el grosor del marco (0,36 m) |
+| Niebla | ➕ Cada isla lleva tres capas tumbadas (0,15, 0,5 y 0,9 m) y cada pasillo **tres capas de pie**: una baja delante del suelo y dos entre las capas de fondo. En el pasillo van de pie porque la cámara va casi lateral (5°) y una capa tumbada no se vería. Cubre un **10 % más** que la isla o el pasillo |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- 🔄 **Opciones va por encima de todo**, también de la pausa (Esc), los diálogos y los fundidos (`OptionsPanel.SortingOrder` = 30000). Desde la pausa ya no se oculta el menú: queda debajo y el fondo oscuro de Opciones recoge los clics.
+- 🔄 **Opciones por pestañas**, cada una con scroll vertical por si crece:
+
+| Pestaña | Opciones |
+|---|---|
+| General | Idioma · Ver el tutorial |
+| ➕ Gráficos | Modo de pantalla (completa, ventana sin bordes, ventana) · Resolución · VSync · Límite de FPS (sin límite, 30, 60, 120, 144; solo sin VSync) · Calidad (los 6 niveles del proyecto) · Niebla (sí/no) · Densidad de la niebla (0,25–1,5×) |
+| Jugabilidad | Modo de mapa (con su descripción) · Brújula · Semilla |
+| Sonido | Vacía por ahora («Aún no hay opciones en este apartado») |
+| Controles | Zoom con la rueda |
+| Accesibilidad | Escala de la interfaz · ➕ Reducir animaciones (por ahora deja quieta la niebla) · Opacidad y escala del mapa (M) |
+
+- ➕ **Cambiar el modo de pantalla o la resolución pide confirmación:** «¿Mantener esta pantalla?». Si no se confirma en 10 s, o se pulsa *Revertir* o Esc, vuelve a la anterior. En el editor la pantalla no cambia (manda la ventana de Game).
+- ⏳ **Calidad:** el selector ya existe, pero los 6 niveles usan el mismo URP Asset, así que todavía no cambian la imagen. Opciones lo avisa con una nota.
+- ➕ **Límites al abrir Opciones:** solo desde el menú y la pausa, así que hereda sus reglas (ni en un fundido, ni con un diálogo abierto, ni mientras se carga una escena). Además, ni la pausa ni Opciones se abren durante una **secuencia que no se puede interrumpir** (hoy, el despertar del tutorial). Solo puede haber un panel de Opciones abierto. Mientras está abierto, el juego sigue congelado y no actúan ni la tecla P del tutorial ni la cámara de la habitación del menú. Con un diálogo de Opciones abierto, Esc cierra el diálogo y no Opciones.
+- ➕ **Los diálogos que se abren desde Opciones van por encima de Opciones.**
+
+- ✅ Se recuerda la última pestaña abierta durante la sesión. Un prefab `UI_OptionsPanel` antiguo se convierte solo al abrirse.
+- 🔄 En el menú principal, la rueda ya no aleja la cámara de la habitación si el ratón está sobre la interfaz (scroll de Opciones).
+
+### 10.3 Perspectiva de cámara
+
+- ➕ **Zoom con la rueda del ratón** (`CameraZoom`): acerca o aleja la cámara de salas y pasillos sumando al Size que calcula cada una. Size entre **3 y 6,5 como máximo**, en pasos de 0,4 y con suavizado.
+- ✅ Vale para el tutorial y las expediciones normales, en los dos modos de mapa. Con el juego en pausa no hace nada.
+- 🔄 `CorridorCamera` limita el seguimiento con el ancho que se ve de verdad: al acercarse, el jugador ya no se sale de pantalla en los extremos del pasillo.
+
+### 10.4 Modo de control y asignación de entradas
+
+| Acción | Teclado y ratón |
+|---|---|
+| ➕ Acercar o alejar la cámara | Rueda del ratón, solo con la opción **«Zoom con la rueda»** activada (Opciones, **desactivada por defecto**). Desactivada, la cámara usa su Size de siempre |
+
+### 11.5 Experiencia de juego global — Dirección artística
+
+| Elemento | Estado |
+|---|---|
+| ➕ Shader `SG_Niebla` (`Art/VFX/Niebla/`) | Planos transparentes con dos capas de ruido en movimiento, bordes suaves y fundido con la geometría por profundidad, válido con cámara ortográfica. El ruido va en el plano del quad (`NieblaPlaneCoords`), así sirve tumbado y de pie. Requiere *Depth Texture* en `Settings/UniversalRP` (activada) |
+| ➕ Materiales por zona | `M_Niebla_Sueno` y `M_Niebla_Pasillo` en lavanda `#CFB7DB` (el pasillo, más denso: en azul noche no se distinguía del cielo) y `M_Niebla_Colegio` en arena `#E7C284`, de las paletas del Design System §3.7 |
+| ➕ Coste | Bajo: solo está activa la sala o el pasillo actual, así que ponerla en todo el mapa cuesta lo mismo que en una sala. Lo que cuenta es cuántas capas transparentes cubren la pantalla (hoy, 3) |
+
+### Localización
+
+- ➕ 31 claves nuevas en la tabla `UI` (`options.zoom`, `options.tab.*`, `options.empty`, `options.gfx.*` y `options.accessibility.motion`), en castellano, inglés y valenciano.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `FogLayers` | Game (`Presentation/Vfx/`) | Varía velocidad, tamaño del ruido y densidad por capa con `MaterialPropertyBlock`: basta un material por zona. Encima, densidad, velocidad y color propio para toda la niebla del objeto |
+| `FogLayersEditor` | Editor | ➕ Inspector de la niebla: ajustes de toda la niebla, una ficha por capa (encendida, altura, velocidad, tamaño del ruido y densidad), añadir o quitar capas, el material dentro del inspector y *Restablecer*. Todo con Deshacer |
+| Prefab `VFX_Niebla` | — (`Prefabs/VFX/`) | Las tres capas de niebla de las salas, con `FogLayers` |
+| `CameraZoom` | Game (`Map/`) | Zoom con la rueda. Lo añaden solos `RoomCamera` y `CorridorCamera` a la cámara |
+| `RoomCamera`, `CorridorCamera` | Game | 🔄 Pasan su Size por `CameraZoom.Resolve` |
+| `GameplaySettings.WheelZoom`, `OptionsPanel` | Game | ➕ Opción «Zoom con la rueda» (PlayerPrefs), con su fila Sí/No |
+| `OptionsPanel` | Game | 🔄 Pestañas, páginas con `ScrollRect` y filas con `LayoutElement` (`Layout`, `ShowTab`); por encima de todo |
+| `PauseMenu` | Game | 🔄 Deja la pausa visible debajo de Opciones; no se abre durante una secuencia |
+| `UiLayers` | Game (`Presentation/Hud/`) | ➕ Orden de las capas de interfaz, Opciones abierto y secuencias que no se pueden interrumpir (`BeginSequence` / `EndSequence`) |
+| `DisplayOptions` | Game (`Run/`) | ➕ Ajustes de Gráficos en PlayerPrefs; se aplican al arrancar |
+| `ConfirmDialog` | Game | 🔄 Por encima de Opciones si se abre desde ella; `CloseCurrent` para la cuenta atrás |
+| `TutorialWakeView` | Game | 🔄 El despertar es una secuencia: ni pausa ni Opciones |
+| `FogLayers` | Game | 🔄 Aplica Niebla, Densidad y Reducir animaciones en juego |
+| `GameplaySettings.ReduceMotion` | Game | ➕ Opción «Reducir animaciones» |
+| `CameraOrbit` | Game | 🔄 Ignora la rueda con el ratón sobre la interfaz |
+| `TutorialDreamBuilder` | Editor | 🔄 Pone la niebla en islas y pasillos (`FogCoverage` = 1,1) y corrige el haz de las puertas |
+
+### Pendiente
+
+- ⏳ Surco del personaje en la niebla: planificado en el documento [Balatruc · Surco del personaje en la niebla](https://claude.ai/artifact/3LU84njcyjYPd3QeUsnsLd) (unas 19–26 h, en 6 fases).
+- ⏳ Contenido de la pestaña Sonido (volúmenes de música, efectos y voces, Design System §10).
+- ⏳ Un URP Asset por nivel de calidad (sombras, anti-aliasing, escala de render) para que el selector de Calidad cambie la imagen.
+- ⏳ Para Ivan y Enrique: marcar la resolución de una baza con `UiLayers.BeginSequence()` / `EndSequence()` en la `AnimationQueue`, para que no se abra la pausa a mitad.
+- ⏳ Que «Reducir animaciones» afecte también al atrezo flotante (`DreamFloat`), a las sacudidas y a las partículas.
+- ⏳ Poner la niebla en el mapa normal: que `MapBuilder` meta `VFX_Niebla` con `M_Niebla_Colegio` en cada sala.
+- ⏳ Que la opción «Reducir animaciones» (Design System §9), cuando exista, ponga la velocidad de la niebla a 0.
+
+### Documentación
+
+- ➕ `Assets/Docs/Niebla_Guia.md`: guía para el equipo con dónde se ajusta la niebla (materiales, inspector de `FogLayers`, herramienta del sueño y opciones del jugador) y cómo ponerla en otro sitio.
+- ➕ `.claude/skills/change-documentation/SKILL.md`: skill del proyecto para Claude Code que obliga a registrar cada cambio en un `.md` (este changelog) antes de hacer commit.
+
+### Otros documentos afectados
+
+| Documento | Apartado | Cambio necesario |
+|---|---|---|
+| GDD | 10.4 | Añadir la rueda del ratón a la tabla de controles |
+| GDD | 10.1 | Opciones por pestañas (General, Gráficos, Jugabilidad, Sonido, Controles, Accesibilidad) y sus límites de apertura |
+| Design System | §5 Forma y profundidad / §9 Movimiento | Añadir la niebla como recurso de ambiente y su comportamiento con «Reducir animaciones» |
+
+---
+
+---
+
+## Steven Silva · sábado 7 de noviembre de 2026
+
+**Tutorial «El sueño del Truc»: piso fijo para los dos modos de mapa, plano onírico con bordes invisibles, puertas de luz, guion provisional y flujo menú → tutorial → expedición**
+
+> Todo en `feature/steven`, **aún sin commit**. La escena, los prefabs y los materiales no van en el repositorio todavía: se generan con *Balatruc > Tutorial > Crear o actualizar el sueño* (hay que ejecutarlo una vez en Unity). Los duelos, el Rey y el acompañante son **provisionales** (diálogos) hasta tener la mesa de Truc.
+
+### 2.2 Fases y tareas — Creación de mazmorras
+
+| Tarea del GDD | Estado |
+|---|---|
+| Creación de piso como conjunto de mapas | ➕ **Piso fijo del tutorial** (`TutorialLayout`): no usa el generador ni la semilla |
+| Creación de movimiento en entorno 3D | ➕ Cámara de sala con **seguimiento** opcional y red contra caídas al **último punto seguro** |
+| Creación de los tipos de "salas" | ➕ Contenido del tutorial: carta, duelo de sala, corona (Rey) y avión de papel (acompañante). 🔴 Siguen faltando duelo, cofre, tienda y evento del juego normal |
+
+### 6.1 Prólogo
+
+- 🔄 El sueño **se adapta al modo de mapa** de las opciones: el mismo piso se juega sala a sala o con pasillos.
+- ✅ Al despertar aparece la **carta de la abuela** con el texto propuesto del GDD y se empieza la expedición real. Nada de lo conseguido en el sueño pasa a la run (`RunState.tutorial`, sin guardado).
+
+### 7.2 Nivel 1: El sueño del Truc 🔄
+
+El GDD describe tres salas. Para enseñar a usar las puertas y que funcione en los dos modos, el piso tiene **cuatro**, en línea y con puertas en las dos orientaciones (Este y Norte):
+
+| Sala (id) | Tipo | Sala a sala | Salas y pasillos |
+|---|---|---|---|
+| 0 · El sueño | Start | Moverse, leer la carta que brilla (E) | Igual |
+| 1 · Primer duelo | Combat | Duelo guiado en la sala | El duelo se juega **en el pasillo** 0→1; la sala queda como sala de paso (mesa vacía) |
+| 2 · La corona | Chest | Elegir y equipar un Rey | Igual |
+| 3 · Práctica | Boss | Coger el avión de papel (amiga estratega) y jugar el duelo de práctica | Igual; el pasillo 2→3 es **más largo**, sin duelo y sin obstáculos |
+
+- **Puertas hacia delante cerradas** hasta resolver la sala (leer la carta, ganar el duelo, elegir Rey). Las de vuelta, siempre abiertas.
+- **Las derrotas no penalizan** (GDD 7.2): el duelo se repite. En el pasillo, el jugador vuelve a la entrada.
+- **Obligatorio la primera vez, con opción de saltarlo** (primer aviso y menú de pausa). En Opciones, *Ver el tutorial* lo vuelve a activar.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el sueño |
+|---|---|
+| Suelo | Islas flotantes con forma de **naipe gigante**: cara crema, canto oro viejo y contorno tinta |
+| Paredes | ➕ **Invisibles**: solo colliders. Un **velo lavanda** aparece al acercarse al borde (`BoundaryHint`) |
+| Puertas | ➕ **Marco con un haz de luz blanca tenue solo en la parte de abajo** (`DoorBeam`). Una puerta cerrada no tiene luz y frena como el borde |
+| Atrezo | Naipes, nubes y garbanzos flotando (`DreamFloat`), motas de luz oro y crema |
+| Pasillos | Naipes en fila como suelo, **sin obstáculos** (cortaban el paso al entrar desde una sala); naipes de pie solo de decorado, detrás del borde, y fondo con paralaje (naipes, nubes y una luna oro viejo) |
+
+Paleta del Design System §3.7 (sueño): noche `#2E3560`, azul noche `#516796`, lavanda `#CFB7DB` y oro viejo `#C6A363`, con tinta, crema y oro del núcleo. El cielo es un degradado detrás de la cámara.
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- 🔄 **Menú → portátil →** si el tutorial no está hecho, **Tutorial**; al despertar o saltarlo, **expedición nueva** (Map). Si hay partida guardada, se sigue preguntando *Continuar / Nueva expedición* como antes, sin pasar por el tutorial.
+- En el tutorial, la pausa solo ofrece *Continuar, Opciones y Saltar tutorial* (no se guarda ni se regenera).
+
+### 10.2 Interfaz en pantalla (HUD/OSD)
+
+- ➕ **Aviso del tutorial** (`TutorialHintView`): banda tinta con texto crema y filete oro, encima del aviso de interacción.
+- 🔄 En el tutorial, el HUD muestra *El sueño del Truc* en lugar de la semilla y el piso.
+- 🔄 Los diálogos **crecen en alto** con textos largos en vez de cortarlos (Design System §4.3).
+
+### 10.3 Perspectiva de cámara
+
+- ➕ En el tutorial, la cámara de sala va a **35°** (más cenital que los 20° del juego), con 18 m de ancho visible y **sigue al jugador** sin salirse de la isla. En los pasillos se mantiene `CorridorCamera` (5°). El juego normal no cambia.
+
+### Localización
+
+- ➕ 35 claves nuevas en la tabla `UI` (`tutorial.*` y `options.tutorial`), en castellano, inglés y valenciano.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `TutorialLayout` | Core | Piso fijo del tutorial. Con tests (`TutorialLayoutTests`, 6) |
+| `RoomCatalog.FixedRoom`, `CorridorCatalog.FixedCorridor` | Data | Forma y contenido fijos por id (pisos hechos a mano). Vacíos en los catálogos normales |
+| `RunManager.StartTutorial`, `RunState.tutorial` | Game | Run del tutorial: un piso, sin guardado ni «Crear otro mapa» |
+| `TutorialDirector` y `Tutorial/*` | Game | Guion, puertas, avisos, saltar y despertar |
+| `DuelEvents` | Game | Aviso de duelo ganado o perdido (sala o pasillo) |
+| `CorridorDuel` | Game | 🔄 Derrota opcional y repetible (solo si se le dan textos de derrota) |
+| `RoomCamera` | Game | 🔄 Seguimiento opcional; `Release` al pasar a un pasillo |
+| `LastSafeGround` | Game | Último punto firme del jugador para la red contra caídas |
+| `TutorialDreamBuilder` | Editor | *Balatruc > Tutorial > Crear o actualizar el sueño* |
+
+`MapGenerator` no se ha tocado: los pisos generados son los mismos.
+
+### Pendiente
+
+- ⏳ Ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño* y revisar el aspecto en Unity (materiales transparentes de URP, haz de luz, velos).
+- ⏳ Conectar los duelos del tutorial con la mesa de Truc (Ivan y Enrique): duelo guiado con manos preparadas (GDD 5.3).
+- ⏳ Reyes y acompañante reales: hoy son texto y estado del guion.
+- ⏳ Actualizar el GDD 7.2 con las cuatro salas y la tabla por modo.
+## Daniel Carracedo · domingo 08/11/2026
+
+**Primeros modelos 3D del aula: pizarra, pupitre y silla, materiales y prueba de integración en el mapa procedural**
+
+> Modelos creados en Blender e incorporados a Unity en `feature/Daniel`. Primera versión del entorno escolar, tomando **Toon Classroom – School scenario** como referente visual principal. La integración utiliza los prefabs, catálogos y componentes existentes del mapa.
+
+### 2.2 Fases y tareas — Creación del entorno visual
+
+| Tarea del GDD | Estado |
+|---|---|
+| Creación de entorno visual de las salas y pasillos | ➕ Primer conjunto de mobiliario de aula: pizarra, pupitre y silla, con materiales básicos y prefabs reutilizables |
+| Aplicación de estándares visuales | ➕ Primera prueba de formas, proporciones y colores en Unity; texturas detalladas y acabado visual pendientes |
+
+### 7.3 Nivel 2: El colegio
+
+- ➕ `Room_Classroom_Test`: variante de `Room_Greybox_4Doors` que hereda la estructura de la sala y sus puertas e incorpora los tres objetos de decoración.
+- La pizarra se coloca en la pared norte, a un lado de la puerta, en `(-4, 2, 5.5)` y girada 180° en Y hacia el interior. El pupitre y la silla se sitúan delante, en `(-4, 0, 3.5)` y `(-4, 0, 3)`, respectivamente.
+- Pupitre y silla tienen una **escala uniforme de 1,5 en la variante de sala**; sus prefabs de entorno mantienen escala raíz 1. Es un ajuste de composición de esta prueba.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Modelo importado | Prefab reutilizable |
+|---|---|---|
+| Pizarra con marco, repisa, borrador y tiza | `Art/Environment/Chalkboard/Chalkboard.fbx` | `Prefabs/Environment/ENV_Chalkboard.prefab` |
+| Pupitre de aula | `Art/Environment/Table/Pupitre_Aula_02.fbx` | `Prefabs/Environment/ENV_Table.prefab` |
+| Silla de aula | `Art/Environment/Chair/Silla_Aula_01.fbx` | `Prefabs/Environment/ENV_Chair.prefab` |
+
+Todas las rutas anteriores parten de `Assets/_Balatruc/`.
+
+- ➕ Materiales extraídos a las carpetas `Materials` de cada modelo: madera escolar, verde de pizarra, fieltro, tiza blanca y metal pintado azul grisáceo. Mesa y silla tienen sus propios archivos de material, aunque compartan nombres y criterio visual.
+- ➕ Prefabs con un objeto raíz para colocar el conjunto y el modelo FBX como hijo, conservando su orientación de importación.
+- El conjunto constituye una primera versión con colores básicos; las texturas pintadas, marcas de uso y detalles de acabado quedan para una segunda pasada.
+
+### 11.3 Plug-ins y herramientas utilizados — Integración Blender → Unity
+
+- ➕ Exportación de los modelos de Blender a FBX e incorporación de modelos, materiales, prefabs y sus archivos `.meta` al proyecto.
+- ➕ `Content/Map/RoomCatalog_Classroom_Test.asset`: catálogo de prueba con `Room_Classroom_Test` como única forma genérica. Conserva el tamaño de celda de **20 × 12 m**, los contenidos por tipo de sala y el contenido del guardián del catálogo original.
+- 🔄 `Scenes/_Sandbox/Sandbox_Map.unity`: el campo `Catalog` de `MapBuilder` pasa a referenciar el catálogo de aula. El generador instancia la variante decorada usando el código existente; no se han modificado scripts C# en esta integración.
+- ✅ La sala y el catálogo greybox originales se conservan. El cambio de catálogo se aplica al sandbox; la escena `Map` mantiene su configuración anterior.
+
+### 11.4 Complejidad general y nivel de acabado
+
+- ✅ Pizarra probada manualmente por Daniel en el juego: orientación, tamaño respecto al personaje y presencia en las salas generadas. Su silueta se reconoce desde la cámara; la tiza y el borrador tienen poca presencia a esa distancia.
+- ➕ Pupitre y silla incorporados a la variante de aula para continuar las comparaciones de proporciones y lectura desde la cámara del juego.
+- ⏳ Completar el conjunto con estantería y objetos pequeños, y revisar el acabado del aula como conjunto. Esta entrada documenta la integración de assets y la prueba visual indicada; no supone una nueva validación mediante tests de EditMode ni una comprobación de build.
+
+---
+
+---
+
+## Steven Silva · lunes 26 de octubre de 2026
+
+**Segunda jugabilidad de mapa (salas y pasillos), regla de adyacencia, guardián del piso, mapa seguro nuevo, guardar y continuar, menú de pausa, minimapa y opciones**
+
+> Incluye el trabajo del domingo 25/10. Recoge el cambio de enfoque acordado con Daniel el 25/10: pasar del modelo *Isaac* (puerta → sala) a uno tipo *Darkest Dungeon* (sala → pasillo → sala), **conservando las dos versiones**. Todo en `feature/steven`, **aún sin commit**.
+> ⚠️ Con las reglas nuevas activadas en `MapGenerationConfig`, **las semillas dan mapas distintos** a los de las entradas anteriores (también en el modo sala a sala).
+
+### 2.2 Fases y tareas — Creación de mazmorras
+
+| Tarea del GDD | Estado |
+|---|---|
+| Creación de movimiento en entorno 3D | ➕ **Segunda jugabilidad: salas y pasillos.** Se elige en el menú de opciones y convive con la de sala a sala |
+| Creación de piso como conjunto de mapas | 🔄 Reglas nuevas del grafo: regla de adyacencia, una sola puerta en entrada y salida, guardián del piso y mapa seguro nuevo. ➕ La expedición se guarda y se puede continuar |
+| Creación de los tipos de "salas" | ➕ Guardián (subjefe) en los pisos sin jefe. 🔴 Sigue faltando el comportamiento de duelo, cofre, tienda y evento; el duelo de pasillo es provisional (diálogo) |
+
+### 7.1 Estructura general y relación entre niveles
+
+#### Dos modos de mapa ➕
+
+| Modo | Duelos | Salas | Estado |
+|---|---|---|---|
+| **Sala a sala** (*Isaac*) | En las salas de combate | Todas con contenido | ✅ El de siempre |
+| **Salas y pasillos** (*Darkest Dungeon*) | En los pasillos | Eventos, tesoros y tienda. Las salas de combate quedan como **salas de paso** | ➕ Greybox jugable en Sandbox_Map |
+
+- Los dos modos usan **el mismo piso** (`FloorMap`): misma semilla, mismas salas. Cada conexión del grafo es un pasillo en el modo nuevo.
+- El modo se elige en **Opciones** (menú principal) y se guarda en `PlayerPrefs`. La run lo copia al empezar (`RunState.mapLayout`): cambiarlo a mitad de partida solo afecta a la siguiente.
+- Se puede **volver atrás** por un pasillo.
+
+#### Una sola puerta en entrada, salida y jefe ➕
+
+- La entrada, la salida y la sala del jefe tienen **siempre una sola puerta**. `MapValidator` lo exige en todos los pisos (los pisos anteriores ya lo cumplían).
+- 🔄 La **tienda y el tesoro** siguen colocándose al fondo de un callejón, pero **pueden ganar puertas** por la regla de adyacencia.
+
+#### Regla de adyacencia ➕ (sustituye a «como máximo una bifurcación por piso»)
+
+- **Una sala con 3 o más salas pegadas abre puerta a todas.** No usa azar.
+- No abren ni reciben puertas nuevas la entrada, la salida, el jefe ni la sala secreta.
+- Crea **ciclos**: el piso deja de ser un árbol. En pisos de 8 salas, el 29 % tiene algún ciclo; en el piso 1 (6–7 salas, una rama) no hay ninguno.
+- Se descartó una primera versión en la que tienda y tesoro también tenían una sola puerta: el piso 1 solo garantiza 1 callejón y el 60 % de las semillas acababan en el mapa seguro.
+
+#### Guardián del piso ➕ (subjefe)
+
+- En los **pisos sin jefe**, el combate asegurado (GDD 7.1) es el **guardián**, siempre en la **antesala de la salida**. Como la salida tiene una sola puerta, esa sala es obligatoria aunque haya ciclos.
+- En el **piso del jefe no hay guardián**: el combate asegurado se elige como antes, en una sala obligatoria al azar.
+- El guardián cuenta para el mínimo de 2 combates. Tiene contenido propio (`Content_Guardian`, `Content_CorridorGuardian`), más grande y en rojo oscuro.
+
+#### Duelo de sala en el modo pasillos ➕
+
+- El duelo **pertenece a la sala de combate**, no a un pasillo. Cualquier pasillo que entre en ella puede lanzarlo; se juega **en el primero que se cruce hacia ella** y, al ganarlo, la sala queda resuelta (`RoomNode.resolved`) y los demás pasillos quedan libres.
+- En un pasillo entre dos salas de combate, el duelo depende del sentido: se disputa la sala hacia la que se avanza.
+- Así los dos modos tienen **los mismos duelos y la misma garantía**: todo camino de la entrada a la salida cruza una sala de combate.
+
+#### Garantías y restricciones (estado actualizado)
+
+| Regla | Estado |
+|---|---|
+| Duelo garantizado en la ruta obligatoria | 🔄 Pisos sin jefe: el guardián. Piso del jefe: una sala obligatoria al azar |
+| No se llega al jefe sin pasar por un duelo | ✅ Se mantiene en los dos modos |
+| ➕ Nueva | Entrada, salida y jefe con una sola puerta |
+| ➕ Nueva | La regla de adyacencia se cumple en todo el piso (también en el mapa seguro) |
+| 🔄 Bifurcaciones | Ya no hay máximo: lo deciden la forma de las ramas y la regla de adyacencia |
+
+#### Mapa seguro 🔄
+
+```
+       [T]
+        |
+  [E]--[C]--[G]--[S]        (piso del jefe: [C] en lugar de [G] y [J] en lugar de [S])
+             |
+            [TS]
+```
+
+- Antes era una línea de 6 salas con la tienda y el tesoro en la ruta, y no cumplía las reglas nuevas.
+- Ahora tiene 6 salas y una ruta de 4 (los mínimos), la tienda y el tesoro en callejones a lados opuestos, dos combates obligatorios (el de la antesala es el guardián) y cumple la regla de adyacencia. Vale para los dos modos.
+- En 20 000 expediciones no se usa ni una vez.
+
+#### Resultados de la validación (20 000 expediciones, reglas del juego)
+
+| | Piso 1 | Piso 2 (jefe) |
+|---|---|---|
+| Inválidos / mapas seguros | 0 / 0 | 0 / 0 |
+| Guardián | 100 % | 0 % |
+| Pisos con ciclos | 0 % | 29 % (1 ciclo: 24 % · 2: 5 %) |
+| Combates | 2 (72 %) · 3 (28 %) | 3 (67 %) · 4 (29 %) |
+| Duelos en el camino más corto | 2 (72 %) · 3 (28 %) | 1 (3 %) · 2 (28 %) · 3 (54 %) · 4 (15 %) |
+| Tienda / tesoro en callejón | 100 % / 0 % | 84 % / 84 % |
+| Pasillos | 5–6 | 7–9 |
+
+### 9.1 Elementos del escenario
+
+| Elemento | Estado |
+|---|---|
+| 🔄 Puertas y pasillos | Sala a sala: **sin pasillos**, como antes. Salas y pasillos: cada puerta lleva a un **pasillo de unas 5 unidades de ancho** (greybox de 24 × 5 m) |
+| ➕ Pasillo | Todos se recorren **en horizontal** en pantalla. Los que van al oeste se montan al revés, para que la sala del oeste quede a la izquierda. Se montan en una zona aparte del mundo; las salas siguen donde estaban |
+| ➕ Capas de fondo | Tres capas con paralaje simulado (`ParallaxLayer`) al estilo *Hollow Knight*, para disimular lo estrecho del pasillo |
+| ➕ Duelo de pasillo | Rival y barrera que corta el paso. Provisional: un diálogo y, al cerrarlo, el duelo cuenta como ganado |
+| ➕ Sala de paso | En el modo pasillos, las salas de combate quedan vacías |
+| ➕ Guardián | Rival más grande en la antesala de la salida (o en su pasillo) |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- ➕ **Opciones** en el menú principal (objeto «Opciones» de la habitación): panel `UI_OptionsPanel` con el cambio de jugabilidad del mapa y la **elección de idioma** (Español, English, Valencià; cada uno con su nombre en ese idioma). El idioma se aplica al momento y se recuerda en los siguientes arranques. Se cierra con su botón o con Esc.
+
+- ➕ **Continuar partida:** al elegir el portátil con una expedición guardada, se pregunta *Continuar / Nueva expedición / Cancelar*. Si la partida está dañada o es de otra versión, se avisa y se ofrece empezar otra.
+- ➕ **Pausa (Esc)** en la exploración: *Continuar*, *Opciones*, *Crear otro mapa* (pide confirmación y regenera el piso actual con otra semilla, como R en el sandbox), *Guardar y salir* (guarda y cierra el juego) y *Abandonar* (pide confirmación, borra la partida y vuelve al menú principal), como pide el GDD 10.1. El tiempo se detiene mientras está abierta.
+
+### 10.2 Interfaz en pantalla (HUD/OSD)
+
+- ➕ **Arriba a la izquierda:** `{semilla} - {piso}/{total}`, solo números (la semilla solo si se activa en *Opciones*; oculta por defecto). Debajo, el botón **ESC**, que abre la pausa.
+- ➕ **Brújula arriba en el centro** (oculta por defecto; se activa en *Opciones*):
+  - *Sala a sala:* `anterior — ACTUAL — siguiente`.
+  - *Salas y pasillos:* `anterior — pasillo — ACTUAL — pasillo — siguiente`; dentro de un pasillo, `anterior — PASILLO — siguiente`.
+  - «Anterior» es la sala de la que se viene; «siguiente», la próxima sala del camino más corto hacia la salida o el jefe. Cada sala lleva su color y el nombre de su tipo; la actual, un marco dorado.
+  - Salas y pasillos unidos sin huecos, dentro de un marco solo de borde (interior transparente).
+- ➕ **Escala de la interfaz** en *Opciones* (0,75–1,5×): agranda el HUD (semilla y piso, ESC, TAB/M y brújula) sin moverlo de su esquina.
+- ➕ **Abajo a la derecha:** **TAB** (mazo de la expedición; ⏳ de momento solo avisa de que no existe) y **M** (mapa). Se pueden pulsar con el ratón o con la tecla (GDD 10.4).
+- 🔄 **Mapa (M):** el minimapa deja el HUD y se abre centrado con M; se cierra con M o Esc y no pausa. Cambia con el modo de mapa (salas pegadas con puertas cortas, o separadas por pasillos largos con el actual resaltado). **Tesoro amarillo, jefe rojo** y el resto blanco; la actual con marco dorado y las no visitadas apagadas; la secreta aparece al entrar. Marco de tamaño fijo y esquinas rectas: la **escala** de *Opciones* solo amplía el contenido y la **opacidad** afecta a todo el mapa. Los colores por tipo se pueden cambiar en el inspector (⏳ falta el submenú de opciones).
+
+#### Guardado de la expedición ➕
+
+- Una sola partida en JSON (`run.json` en la carpeta de datos del juego), con copia de seguridad: un cierre a mitad de escritura no la estropea.
+- **Autoguardado:** al empezar cada piso, al entrar en cada sala y al ganar un duelo de pasillo (GDD 10.1: «al terminar cada sala»). Nunca durante un fundido.
+- **Se conserva:** semilla, piso actual, modo de mapa, el piso entero (salas, puertas, guardián), qué salas están visitadas y resueltas, y los pasillos con su estado. Los pisos siguientes salen de la misma semilla.
+- **No se conserva** la posición exacta: al continuar se aparece en la última sala; si se guardó dentro de un pasillo, en la sala de la que se venía. Tampoco hay todavía baraja, objetos ni garbanzos que guardar.
+- Abandonar borra la partida. Empezar una expedición nueva la sustituye.
+
+### 10.3 Perspectiva de cámara
+
+| | Antes | Ahora |
+|---|---|---|
+| Salas | Ortográfica, 20° en X | ✅ Igual en los dos modos (`RoomCamera`) |
+| ➕ Pasillos | — | **5° en X**, casi lateral, sigue al jugador en X sin salirse del pasillo (`CorridorCamera`). Misma cámara, sin girarla en Y, así que los controles no cambian |
+
+### 10.4 Modo de control y asignación de entradas
+
+- ➕ **Pasillos norte/sur:** W/S recorren el pasillo (además de A/D). Si se sale de una sala por la puerta sur, se sigue pulsando S en el pasillo y en la sala siguiente, y el personaje aparece mirando en el mismo sentido que en el mapa.
+- 🔄 **Diálogos y cambios de piso:** el personaje ya no corta la animación al bloquearse. Deja de leer las teclas, frena y pasa a idle con la animación mezclada.
+- ➕ Sandbox_Map: **P** cambia de modo y empieza la run otra vez. Con las flechas (sin jugador) se entra y se sale de los pasillos.
+
+### Localización
+
+- ➕ 41 claves nuevas en la tabla `UI` (es, en, ca-ES-valencia): `options.*`, `pause.*`, `menu.continue*`, `menu.newrun`, `ui.close`, `ui.cancel`, `ui.save.error`, `map.corridor.duel.*`.
+- ➕ El idioma elegido se guarda en `PlayerPrefs` (`GameplaySettings`) y se aplica antes de cargar la primera escena.
+
+### Arquitectura del código
+
+| Capa | Piezas nuevas |
+|---|---|
+| **Core** (`Core/Map`) | `MapLayoutMode`, `CorridorNode`, `CorridorEncounter`, `CorridorPlanner` (pasillos sin azar; duelo de sala), reglas nuevas en `MapGenerationSettings` (`linkMinNeighbors`, `guardianRoom`, `loopChance`), `RoomNode.guardian`, `MapValidator.RequiredLinks`, `GuardianSlot`, `EveryPathCrossesCombat` |
+| **Data** | `CorridorCatalog` (formas de pasillo y contenido del duelo y del guardián). `RoomCatalog`: contenido del guardián |
+| **Game · Map** | `IMapNavigator`, `CorridorNavigator`, `CorridorController`, `CorridorExitTrigger`, `CorridorCamera`, `ParallaxLayer`, `CorridorDuel`, `PlayerTeleport`. `MapBuilder` monta los pasillos y elige el navegador según el modo |
+| **Game · Map** (HUD) | `ExplorationHud` (semilla y piso, ESC, TAB, M), `CompassView` (brújula), `MinimapView` (mapa con M) y `PauseMenu` (Esc). Si la escena no los trae, `MapBuilder` los añade |
+| **Game · Run** | `SaveSystem` (JSON con copia de seguridad), `GameplaySettings` (modo, idioma y minimapa en `PlayerPrefs`), `RunState.mapLayout` / `currentCorridors`, `RunManager.TryContinue` / `Save` / `Reroll` / `Abandon`, `Bootstrapper.ContinueRun` / `AbandonRun` / `SaveAndQuit` |
+| **Game · MainMenu** | `OptionsPanel` (modo de mapa, idioma y minimapa), `MainMenuController.OpenOptions` y la pregunta de continuar |
+| **Game · Presentation/Hud** | `ConfirmDialog.Choose`: diálogo de 2–3 opciones |
+| **Editor** | *Balatruc > Mapa > Crear greybox de pasillo* y *Crear contenido del guardián*; *Balatruc > Menú > Crear prefab de opciones y enlazar en MainMenu*. *Preparar escena abierta* añade lo del modo pasillos |
+
+- El modo sala a sala no cambia: `RoomNavigator` se mantiene y solo deja de escuchar las puertas cuando la run es de pasillos.
+
+### 11.3 Plug-ins y herramientas utilizados
+
+| Herramienta | Cambio |
+|---|---|
+| 🔄 `Tools/MapConsole` | Opciones nuevas: `--type sala/pasillo`, `--adyacencia`, `--adyacencia-combate`, `--guardian`, `--duelo-sala`, `--ciclos`, `--max-ciclos`, `--callejones`, `--mapa-seguro`. Estadísticas nuevas: ciclos, pasillos, guardián y duelos en el camino más corto. Sin opciones, la salida es idéntica a la anterior |
+
+### 11.4 Complejidad general y nivel de acabado
+
+| Punto | Estado |
+|---|---|
+| Plan de pruebas | ➕ 34 tests de EditMode: 33 de Core (pasillos, ciclos, guardián, duelo de sala y mapa seguro con cada combinación de reglas), que pasan con `dotnet test`, y `SaveRoundTripTests` (el piso y los pasillos sobreviven al JSON), que solo corre en Unity. ⏳ Falta pasarlos en el Test Runner |
+| Criterio «guardar y continuar debe conservar… recursos» (11.4) | 🔄 Se conserva el mapa y su estado. Baraja, objetos y garbanzos aún no existen |
+| Errores corregidos | `MainMenuOptionsSetup` usaba un método de `EditorSceneManager` que no existe en Unity 6.3 (el proyecto entraba en Safe Mode) |
+| ✅ Verificación en Unity | Probado y funciona: Sandbox_Map y el recorrido Boot → MainMenu → Map, con los dos modos de mapa, puertas, pasillos, cambio de piso, pausa, minimapa y guardar/continuar |
+
+### Pendiente
+
+La fase de creación de mazmorras **no está cerrada**: falta el comportamiento de duelo, cofre, tienda y evento, y el duelo del pasillo aún se resuelve con un diálogo provisional. Tareas por prioridad:
+
+| # | Tarea | Qué hay que hacer | Depende de |
+|---|---|---|---|
+| ✅ 1 | Comprobarlo en Unity | **Hecho.** Sandbox_Map y Boot → MainMenu → Map: los dos modos, puertas, pasillos, cambio de piso, pausa, minimapa y guardar/continuar | — |
+| 2 | Cerrar las interacciones del mapa | Decidir cómo se descubre la sala secreta (y desde dónde, abriendo puertas a las salas pegadas) y que siga descubierta al guardar y cargar. Revisar que cada sala pase bien a `visited` y `resolved`, también al volver atrás | La forma de descubrir el secreto la decidimos nosotros o el equipo |
+| 3 | Preparar los tipos de sala | Flujo de **cofre, evento y tienda**: entrar, interactuar, mostrar opciones, registrar que se resolvió y conservar ese estado | Acordar con Ivan y Enrique qué datos representan recompensa, mazo y garbanzos antes de los efectos definitivos |
+| 4 | Contrato mapa ↔ combate | Definir qué entrega el mapa al iniciar un duelo y qué recibe: victoria, derrota, recompensa y sala resuelta. Preparar el punto de entrada con un resultado provisional para probar el mapa | Coordinación con Ivan y Enrique; el contrato se puede diseñar ya |
+| 5 | Poner al día la documentación | Pasar al GDD las decisiones tomadas: 7.1 (regla de adyacencia, guardián, una puerta en entrada y salida), 9.1, 10.1, 10.3 y el color del guardián en el Design System §3.5. Corregir en este changelog las entradas que dicen «aún sin commit» (24/10 y 26/10) | — |
+
+**Para la integración con el otro grupo (no hacerlo por nuestra cuenta):** el duelo real de Truc (sustituir el diálogo de `CorridorDuel` por la mesa y la derrota), las apuestas, la economía definitiva y las recompensas que modifican cartas. Implementarlo nosotros obligaría a rehacer trabajo.
+
+**Otras tareas:**
+
+| Tarea | Notas |
+|---|---|
+| Ajustar el greybox del pasillo | Largo, ancho visible de la cámara y factores de paralaje son provisionales |
+| Submenú de colores del mapa | Los colores ya son editables por código (`MinimapView.SetColor`); falta la UI en Opciones y guardarlos |
+| Mazo de la expedición (TAB) | El botón y la tecla existen; falta el panel del mazo |
+| Fin de la run | Al vencer al jefe o perder, borrar la partida guardada y liquidar los garbanzos (GDD 5.8) |
+| Recuento de «ramas» en la consola | Con ciclos sale más alto de lo real: redefinirlo |
+| Tests en el Test Runner | Pasar los 34 tests de EditMode en Unity (`SaveRoundTripTests` solo corre allí) |
+| PR de `feature/steven` | Commits hechos y subidos; falta abrir la PR |
+
+**Criterio para dar la fase por terminada:** una expedición se puede recorrer de principio a fin en Unity, las salas conservan su estado al volver y al cargar una partida, no hay errores de escena, y lo que espera al combate tiene una interfaz acordada.
+
+### Anexo A. Decisiones pendientes de validación (nuevas)
+
+| Decisión | Propuesta realizada | Qué debe validar el grupo |
+|---|---|---|
+| ➕ Dos jugabilidades de mapa | Se mantienen las dos, elegibles en Opciones | Cuál se queda tras probarlas |
+| ➕ Duelos en pasillos | El duelo pertenece a la sala y se juega en el primer pasillo hacia ella | Si se quiere un duelo propio por pasillo |
+| ➕ Guardián | Subjefe en la antesala de la salida de los pisos sin jefe | Rival, recompensa y si también debe haber algo especial antes del jefe |
+| ➕ Jefe como combate asegurado | Hoy el piso del jefe mantiene un combate obligatorio aparte | Si el jefe basta como combate asegurado de su piso |
+| 🔄 Bifurcaciones | Regla de adyacencia: sin máximo explícito | Si el 29 % de pisos con ciclos en los pisos de 8 salas es razonable |
+| 🔄 Tienda y tesoro | Prefieren callejón, pero pueden ganar puertas (≈ 16 % en pisos de 8) | Si deben ser siempre callejón |
+| ➕ Guardado | Una partida; autoguardado al entrar en cada sala, al ganar un duelo y al cambiar de piso; se reanuda en la última sala | Si basta con estos momentos de guardado (GDD 10.1) |
+| ➕ Crear otro mapa | Regenera el piso actual con otra semilla (pausa) | Si se queda en la versión final o es solo para pruebas |
+| ➕ Sala secreta | Existe en el generador, pero no hay forma de descubrirla | Qué ofrece y cómo se descubre |
+| ➕ Tutorial fijo | — | Cómo encaja con el mapa generado |
+| ➕ Tamaño de los pisos | El GDD propone un colegio de 2 pisos de 5 salas; el asset de generación está en 6–8 salas | Cuál se queda, como decisión consciente y escrita en el GDD |
+
+Conviene resolver estas decisiones entre los cuatro antes de pulir demasiado.
+
+---
+
+---
+
+## Steven Silva · sábado 24 de octubre de 2026
+
+**Integración en el proyecto de Unity (tarde)**
+
+> Hasta aquí el código vivía en una carpeta aparte (`BalatrucMazmorras`). Desde esta entrada está en el repositorio, en la rama `feature/steven` (**aún sin commit**), siguiendo las capas de `ARCHITECTURE.md`. La carpeta aparte queda obsoleta.
+> Esta entrada **actualiza el estado** de los apartados siguientes; lo que no se menciona sigue igual.
+
+### 2.2 Fases y tareas — Creación de mazmorras (estado actualizado)
+
+| Tarea del GDD | Estado |
+|---|---|
+| Creación de mapa único procedural | ✅ Generador en `Core/Map` (sin Unity), con tests de EditMode (4, pasan) y la consola `Tools/MapConsole` |
+| Creación de movimiento en entorno 3D | ✅ Personaje con `ChibiController`, cambio de sala por puertas con fundido y cámara por sala |
+| Creación de piso como conjunto de mapas | ✅ Bajar de piso con confirmación; `RunManager` genera cada piso; arranque Boot → MainMenu → Map |
+| Creación de los tipos de "salas" | 🔴 Solo marcadores de color por tipo; falta el comportamiento de duelo, cofre, tienda, evento y jefe |
+
+### Arquitectura del código
+
+| Capa | Piezas |
+|---|---|
+| **Core** (`Core/Map`, `Core/Common`) | `MapGenerator`, `MapValidator`, `MapGenerationSettings`, `RoomRule`, `FloorMap`, `RoomNode`, `RoomType`, `Direction`, `GridPos`, `SeededRng` |
+| **Data** | `MapGenerationConfig` (parámetros del generador), `RoomCatalog` (formas de sala, contenido por tipo y tamaño de celda) |
+| **Game · Map** | `MapBuilder`, `RoomController`, `RoomTransitionTrigger`, `RoomNavigator`, `RoomCamera`, `Interactable`, `PlayerInteractor`, `FloorExit`, `MapDebugTool` |
+| **Game · Run** | `SeedService`, `RngSystem`, `RunState`, `RunManager`, `Bootstrapper` |
+| **Game · Presentation/Hud** | `InteractionPromptView`, `ConfirmDialog` (provisionales, creados por código) |
+| **Editor** | Menú *Balatruc > Mapa*: crear greybox de salas, crear prefab de jugador y preparar escena (Map, Sandbox_Map o Boot) |
+
+- 🔄 `RoomType`: se quita `Empty` y se añaden `Event`, `Shop` y `Exit` (`Chest` = tesoro).
+- 🔄 Semilla por sistema: el mapa usa `SeedService.Create(RngSystem.Map, piso)`. Con la misma semilla sale el mismo mapa en el juego, en los tests y en la consola. Los mapas concretos de cada semilla **no coinciden** con los de la consola antigua, porque ahora cada piso usa un único rng.
+- ➕ `RunState` guarda el piso y la sala actuales: queda preparado para guardar y continuar.
+
+### 7.1 Estructura general y relación entre niveles
+
+| Regla del GDD | Estado |
+|---|---|
+| Salidas de piso de un solo sentido, con confirmación si quedan salas sin visitar | ✅ **Hecho** (antes ⏳). `FloorExit` pregunta si quedan salas sin visitar; las secretas sin descubrir no cuentan, para no delatarlas |
+
+### 9.1 Elementos del escenario
+
+| Elemento | Estado |
+|---|---|
+| ➕ Salida del piso | Acercarse y pulsar E («Bajar al siguiente piso») |
+| ➕ Sala del jefe | Aviso provisional: el duelo llega con la mesa de Truc |
+
+### 10.2 Interfaz en pantalla (HUD/OSD)
+
+- ➕ Aviso de interacción («[E] Bajar al siguiente piso») y diálogo de confirmación. Provisionales, creados por código; se sustituirán por prefabs de UI.
+
+### 10.3 Perspectiva de cámara
+
+- 🔄 La pared South **ya no se modela baja**: `RoomCamera` la oculta. Sigue haciendo sombra y chocando.
+- ➕ Fundido a negro al cambiar de sala y de piso.
+
+### 10.4 Modo de control y asignación de entradas
+
+- ➕ E (`Player/Interact`) para interactuar. Basta con pulsar, aunque la acción tenga *Hold*.
+- ➕ El movimiento se bloquea durante los diálogos y el cambio de piso.
+
+### Localización (➕ nuevo, no figura en el GDD)
+
+- Tabla `UI` con 14 claves en es, en y ca-ES-valencia (`menu.*`, `map.*`, `ui.*`, `interact.*`).
+- Localizados los avisos, los diálogos y el menú principal. `MainMenuController` refactorizado: estados, pistas y opciones del menú desde la tabla, y arranque mediante `Bootstrapper`.
+- El idioma del proyecto está en inglés. Traducciones al valenciano revisadas ✅.
+
+### 11.3 Plug-ins y herramientas utilizados
+
+| Herramienta | Cambio |
+|---|---|
+| 🔄 Consola de mapas | Ahora en el repositorio (`Tools/MapConsole`) y compila el código de `Core/Map` del juego. Excepción añadida en `.gitignore` |
+| ➕ Unity Localization | Referencia añadida al asmdef `Balatruc.Game` |
+
+### 11.4 Complejidad general y nivel de acabado
+
+| Punto | Estado |
+|---|---|
+| Rendimiento | El juego va a menos de 1 ms por fotograma. Las bajadas del Profiler venían del editor (`EditorLoop`), no del juego |
+| ⚠️ Personaje del niño | 21 materiales (el chibi tiene 1): pasa el renderizado de 0,5 a 2,9 ms. Hay que unificarlo en 1–2 materiales con una textura de paleta. Su prefab debe crearse con el menú, para que lleve Animator Controller |
+| ✅ Verificado en Unity | El proyecto compila con Localization en Unity 6 y `MapGeneratorTests` pasa 4/4 en el Test Runner (EditMode, 0,275 s) |
+| Errores corregidos | Cambio de piso: el jugador se soltaba durante el cambio, las salas viejas duraban un fotograma más y un error al construir dejaba al jugador en el vacío. Añadida red de seguridad contra caídas. Eliminada la basura por fotograma del minimapa de depuración |
+
+### Pendiente
+
+| Tarea | Notas |
+|---|---|
+| **Commit y PR** de `feature/steven` | Nada de lo integrado está todavía en Git |
+| **Tipos de sala** (2.2) | Duelo (cargar Combat; depende de la lógica del Truc de Ivan y Enrique), cofre, tienda, evento y jefe; marcar `resolved` al terminar |
+| Personaje del niño | Unificar materiales en Blender y recrear su prefab con el menú |
+| Sala secreta | Decidir cómo se descubre y qué ofrece |
+| Minimapa real (10.2, tecla M) | Hoy solo hay el de depuración |
+| Guardar y continuar | `SaveSystem` vacío; el mapa ya se puede guardar en JSON |
+| Tutorial con mapa fijo (7.2) | Sin empezar |
+| Actualizar el GDD y el Design System | Aplicar este changelog (Figura 2, 7.1, 9.1 y 10.3) y los puntos de «Otros documentos afectados» |
+
+---
+
+---
+
+## Steven Silva · viernes 23 de octubre de 2026
+
+**Generador de pisos y salas: primera versión (carpeta aparte `BalatrucMazmorras`)**
+
+> Trabajo del 23/10 y de la mañana del 24/10. Los nombres de código de esta entrada (`GeneradorPiso`, `ConfigGeneradorPiso`, `NavegadorSalas`…) son los de la carpeta aparte; la entrada del 24/10 los sustituye por los del repositorio.
+
+### 2. Planificación del desarrollo
+
+#### 2.2 Fases y tareas — Creación de mazmorras
+
+| Tarea del GDD | Estado |
+|---|---|
+| Creación de mapa único procedural | ✅ Lógica implementada y validada |
+| Creación de movimiento en entorno 3D con jugabilidad 3D | 🔄 Cambio de sala por puertas implementado (`NavegadorSalas`); falta el movimiento del personaje dentro de la sala |
+| Creación de piso como conjunto de mapas | 🔄 `ConstructorPiso` convierte un mapa en escena; falta encadenar los pisos de la expedición |
+| Creación de los tipos de "salas" (combate, evento, tienda, recompensa) | 🔄 Tipos y reglas definidos en datos; contenido por tipo en `CatalogoSalas`. Falta su comportamiento |
+
+---
+
+### 7. Diseño de niveles
+
+#### 7.1 Estructura general y relación entre niveles
+
+##### Tamaño del piso
+
+| | GDD v1.1 | Ahora |
+|---|---|---|
+| Salas por piso | 🔄 «cuatro, cinco o más»; demo: dos pisos de cinco salas | Mínimo **6**, crece al bajar: `6 + piso × 2 + random(0..1)`, **tope 8** |
+| Piso 1 / 2 / 3+ | — | 6–7 / 8 / 8 |
+| Posición de la salida o jefe | 🔄 «la quinta sala» | La última sala de la ruta principal |
+| Primera sala | ✅ Entrada | Entrada |
+
+##### Bifurcaciones y conexiones
+
+| | GDD v1.1 | Ahora |
+|---|---|---|
+| Número | 🔄 «como máximo una bifurcación por piso» | Hasta **1 por cada 4 salas** (6–7 → 1, 8 → 2), cada una con un 75 % de probabilidad |
+| Formas de rama | ➕ — | **Callejón** sin salida (1 sala) · **callejón largo** (2 salas, desde 8 salas) · **sala secreta** |
+| Desvíos (caminos que rodean una sala) | ➕ — | **Eliminados.** Conectaban en diagonal, así que no se podían convertir en puerta, y alargaban la expedición |
+| Conexiones | ➕ — | Toda conexión une dos celdas pegadas en horizontal o vertical: **cada conexión es una puerta Norte, Sur, Este u Oeste** |
+| Callejones garantizados | ➕ — | Al menos 1 en pisos de 6–7 salas y al menos 2 en pisos de 8 |
+| Longitud de la ruta principal | ➕ — | Al menos la mitad del piso y nunca menos de 4 salas |
+
+##### Tipos de sala
+
+Se sustituye la tabla de pesos del GDD (Duelo 45 · Evento 20 · Tesoro 20 · Tienda 15) por **reglas por tipo**, editables en el asset `ConfigGeneradorPiso`:
+
+| Tipo | Mín | Máx | Peso | Peso si ya hay una | Otras reglas |
+|---|---|---|---|---|---|
+| Combate (duelo) | **2** | sin límite | 30 | 30 | Uno siempre en la ruta obligatoria |
+| Tienda | **1** | **1** | 70 | — | 🔄 Fija en todos los pisos. Va en un callejón |
+| Tesoro | 0 | **1** | 20 | — | Aparece en el **99 %** de los pisos. Va en un callejón |
+| Evento | 0 | **2** | 25 | 0 | El 2º evento solo existe como **sala secreta** |
+
+Cómo se asignan:
+1. Entrada y salida/jefe fijas.
+2. Un duelo en una sala obligatoria (todas las de la ruta lo son, porque ya no hay desvíos).
+3. Mínimos de cada tipo, y la presencia del tesoro (dado del 99 %).
+4. Tienda y tesoro se colocan primero en callejones sin salida, como en *The Binding of Isaac*.
+5. El resto de huecos se sortea por pesos, sin superar los máximos.
+
+##### Sala secreta ➕
+
+- Es el **2º evento** del piso y se marca con el campo `candidataSecreta` (en la consola sale como `{EV}`).
+- Solo puede existir en pisos de **8 salas**, con una probabilidad del **5 %** (`probSalaSecreta`, `salasMinSecreta = 8`).
+- Tiene que ser un **callejón sin salida con al menos 2 salas pegadas** (`vecinasMinSecreta`), contando la que le da acceso. Nunca puede estar en una sala con dos caminos.
+- Desde la ruta, su puerta está **oculta** (parece pared) hasta que se revela. Desde dentro, la puerta de vuelta es normal.
+- Si hay sala secreta, el piso también tiene un 1er evento normal.
+- Si no cabe en ningún hueco rodeado de salas, esa sala pasa a ser un callejón normal.
+
+##### Garantías y restricciones
+
+| Regla del GDD 7.1 | Estado |
+|---|---|
+| Duelo garantizado en la ruta obligatoria | ✅ Se mantiene |
+| Recompensa accesible antes del jefe | 🔄 El tesoro sale en el 99 % de los pisos: 1 de cada 100 se queda sin tesoro, a propósito, como «mala suerte» |
+| Sin salas aisladas | ✅ Se mantiene |
+| Sin tiendas consecutivas | ✅ Se mantiene (ahora es redundante con un máximo de 1 tienda) |
+| No se llega al jefe sin pasar por el duelo obligatorio | ✅ Se mantiene |
+| ➕ Nueva | Ninguna celda con dos salas |
+| ➕ Nueva | Todas las conexiones son ortogonales (se pueden convertir en puerta) |
+| ➕ Nueva | Mínimos y máximos de cada tipo según el tamaño del piso |
+| ➕ Nueva | Sala secreta solo en un callejón rodeado de salas y solo con un 1er evento |
+
+##### Semilla, estado y mapa seguro
+
+| | GDD v1.1 | Ahora |
+|---|---|---|
+| Semilla | ✅ Recargar no cambia el contenido | Una sola semilla de run; cada piso e intento usa una subsemilla derivada. Misma semilla → mismo mapa **y mismas formas de sala** |
+| Estado de las salas | ✅ Rivales y cofres no se reinician | Campos `visitada` y `resuelta` en `Sala`; el mapa se puede serializar con `JsonUtility` |
+| Mapa seguro si falla el generador | ✅ Se mantiene | Lineal de 6 salas: Entrada · Combate · Tienda · Combate · Tesoro · Salida/Jefe. En 20 000 expediciones no se ha usado ni una vez |
+| Salidas de un solo sentido con confirmación | ⏳ Pendiente (escena) | — |
+| Tutorial con mapa fijo | ⏳ Pendiente | — |
+
+> ⏳ La **Figura 2** (estructura de niveles) del GDD ya no refleja la topología actual.
+
+#### 7.3 Nivel 2: El colegio
+
+| | GDD v1.1 | Ahora |
+|---|---|---|
+| Pisos de la demo | 🔄 Dos pisos de cinco salas | Piso 1 de 6–7 salas y piso 2 de 8 salas, con el jefe |
+| Sala secreta en la demo | ➕ — | Posible en el piso 2 (≈ 5 % de las runs) |
+
+---
+
+### 9. Elementos y recursos
+
+#### 9.1 Elementos del escenario
+
+| Elemento | Estado |
+|---|---|
+| 🔄 Puertas y pasillos | **Sin pasillos.** Al cruzar una puerta hay un fundido corto y el jugador aparece en la puerta opuesta de la sala vecina (como en *Isaac*). Solo la sala actual está activa |
+| ➕ Formas de sala | Prefabs reutilizables (decorado + 4 huecos de puerta). La misma forma sirve para cualquier tipo: el **contenido** (mesa de duelo, cofre, puesto…) se coloca aparte según el tipo. Las puertas que no llevan a ninguna sala se tapian |
+| ➕ Puerta oculta | Entrada a la sala secreta. ⏳ Falta definir cómo se descubre, su señal visual y su recompensa |
+| 🔄 Tienda y tesoro | Al fondo de callejones: el jugador tiene que desviarse de la ruta para llegar |
+
+---
+
+### 10. Interacción y navegación
+
+#### 10.2 Interfaz en pantalla (HUD/OSD)
+
+| | Estado |
+|---|---|
+| Minimapa | 🔄 Más sencillo: ruta recta con callejones, sin desvíos. Debe ocultar la sala secreta hasta descubrirla. Hay un minimapa de depuración en `PruebaExpedicion` |
+
+#### 10.3 Perspectiva de cámara
+
+| | GDD v1.1 | Ahora |
+|---|---|---|
+| Tipo de cámara | 🔄 «Tercera persona oblicua con seguimiento lateral» | **Fija por sala**, casi ortogonal (proyección ortográfica), **inclinada 20° en X**, mirando al fondo de la sala (Norte). Salta a la nueva sala al cruzar una puerta (`CamaraSala`) |
+| Límites por sala | ✅ Se mantiene | La sala entera cabe en pantalla |
+| Consecuencia para el arte | ➕ — | Con 20° de inclinación, la pared frontal (Sur) taparía la sala: debe ser baja o no tener geometría |
+
+---
+
+### 11. Otras consideraciones
+
+#### 11.2 Aspectos experimentales
+
+| Punto del GDD | Estado |
+|---|---|
+| «Si caminar entre salas no aporta, habrá que acortar distancias» | 🔄 Aplicado desde el principio: sin pasillos y con tope de 8 salas, para validar antes si el duelo es divertido |
+
+#### 11.3 Plug-ins y herramientas utilizados
+
+| Herramienta | Cambio |
+|---|---|
+| ➕ App de consola .NET 8 (`MazmorrasConsola`) | Prueba el generador sin abrir Unity: pinta mapas (`--lineas`) y valida en masa (`--validar N`). Compila los mismos `.cs` del juego con sustitutos de `UnityEngine`. No forma parte del build |
+| ➕ ScriptableObject `ConfigGeneradorPiso` | Todos los parámetros del generador. Datos de diseño separados del estado de la expedición, como pide la tabla de este apartado |
+| ➕ ScriptableObject `CatalogoSalas` | Formas de sala y contenido por tipo, uno por sector. Tamaño de celda de la retícula |
+| 🔄 Odin Inspector | **Descartado.** No aparecía en el GDD, pero sí en el ejemplo del Design System §12.2 |
+
+#### 11.4 Complejidad general y nivel de acabado
+
+| Punto | Estado |
+|---|---|
+| Criterio «los mapas deben tener salida alcanzable» | ✅ Verificado en 20 000 expediciones × 4 pisos: 0 mapas inválidos y 0 mapas seguros. Además, se llega a todas las salas cruzando solo puertas |
+| Criterio «mismo estado → mismo resultado» | ✅ Determinismo comprobado regenerando cada semilla |
+| ➕ Plan de pruebas | Tests de EditMode (`GeneradorPisoTests`): 1000 semillas válidas, determinismo, jefe en el piso final y guardado en JSON |
+| Riesgo «Run demasiado larga» | 🔄 Mitigado con el tope de 8 salas por piso y sin pasillos |
+
+Resultados de la validación (20 000 expediciones de 4 pisos):
+
+| | Piso 1 | Pisos 2+ |
+|---|---|---|
+| Salas | 6–7 | 8 |
+| Combates (lo habitual) | 2 | 3 (66 %) o 4 (29 %) |
+| Pisos con tienda | 100 % | 100 % |
+| Pisos con tesoro | 99 % | 99 % |
+| Tienda en callejón | 100 % | 100 % |
+| Tesoro en callejón | 0 % | 100 % |
+| Pisos con 1 evento | 23 % | 67 % |
+| Pisos con sala secreta `{EV}` | 0 % | ≈ 5 % |
+
+---
+
+### Anexo A. Decisiones pendientes de validación
+
+| Decisión | Propuesta realizada | Qué debe validar el grupo |
+|---|---|---|
+| 🔄 Jefes y pisos | Pisos de 6 a 8 salas que crecen al bajar; varias ramas | Número de pisos de la demo; si se acepta romper la regla de «una bifurcación por piso» |
+| 🔄 Exploración sin pasillos | Cambio de sala por puerta con fundido | Si se mantiene cuando la jugabilidad esté probada |
+| ➕ Desvíos | Eliminados | Si falta variedad, se puede añadir un bucle de 2 salas (ortogonal) |
+| ➕ Sala secreta | 2º evento, al 5 %, en un callejón rodeado de salas, en pisos de 8 | Cómo se descubre y qué ofrece |
+| ➕ Tesoro no garantizado | 99 % por piso | Si un 1 % de pisos sin tesoro es aceptable para el equilibrio |
+| ➕ Tesoro en el piso 1 | Va en la ruta, porque el único callejón es para la tienda | Si se garantizan 2 callejones también en el piso 1 (`callejonesMin = 2`) |
+| 🔄 Cámara | Fija por sala, ortográfica, 20° en X | Sustituye a la cámara de seguimiento lateral del 10.3 |
+
+---
+
+### Otros documentos afectados
+
+| Documento | Apartado | Cambio necesario |
+|---|---|---|
+| Design System | §12.2 | Reescribir el ejemplo de `BalatrucPalette` sin Odin (`ScriptableObject` normal con listas) |
+| Design System | §3.5 Tipos de sala | Añadir color e icono para la **sala secreta** y separar **Salida** de **Jefe**. La vista de depuración usa naranja `#EF7D1A` para la salida |

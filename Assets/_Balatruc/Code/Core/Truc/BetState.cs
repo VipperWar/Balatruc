@@ -1,0 +1,127 @@
+namespace Balatruc.Core.Truc
+{
+    /// <summary>
+    /// Nivel de apuesta actual y quién tiene derecho a subir.
+    /// </summary>
+    public sealed class BetState
+    {
+        private int openingSide;
+        private TrucLevel pendingLevel;
+
+        public BetState(int openingSide = ScoreBoard.Player)
+        {
+            ValidateSide(openingSide);
+            this.openingSide = openingSide;
+            Turn = openingSide;
+        }
+
+        public TrucLevel Level { get; private set; } = TrucLevel.None;
+        public TrucLevel PendingLevel => pendingLevel;
+        public int Turn { get; private set; }
+        public int Proposer { get; private set; } = -1;
+        public int Responder => Proposer < 0 ? -1 : 1 - Proposer;
+        public bool WaitingForResponse => pendingLevel != TrucLevel.None;
+        public bool CanRaise => !WaitingForResponse && Level != TrucLevel.JocFora;
+
+        public bool Offer(int side, TrucLevel level)
+        {
+            ValidateSide(side);
+            if (!CanRaise || side != Turn || !IsNext(Level, level)) return false;
+
+            pendingLevel = level;
+            Proposer = side;
+            return true;
+        }
+
+        public bool Accept(int side)
+        {
+            ValidateSide(side);
+            if (!WaitingForResponse || side != Responder) return false;
+
+            Level = pendingLevel;
+            pendingLevel = TrucLevel.None;
+            Turn = Proposer;
+            Proposer = -1;
+            return true;
+        }
+
+        /// <summary>
+        /// Rechazar termina la apuesta actual. El llamador recibe el valor anterior
+        /// (mínimo un tanto), por lo que el marcador puede usar ReturnedPoints.
+        /// </summary>
+        public BetDecision Reject(int side)
+        {
+            ValidateSide(side);
+            if (!WaitingForResponse || side != Responder) return BetDecision.Invalid;
+
+            int winner = Proposer;
+            int points = Level == TrucLevel.None ? 1 : PointsFor(Level);
+            ClearPending();
+            return new BetDecision(true, winner, points);
+        }
+
+        /// <summary>Conceder sin que haya una subida pendiente concede la apuesta aceptada.</summary>
+        public BetDecision Fold(int side)
+        {
+            ValidateSide(side);
+            if (WaitingForResponse || side != Turn) return BetDecision.Invalid;
+
+            int winner = 1 - side;
+            int points = PointsFor(Level);
+            return new BetDecision(true, winner, points);
+        }
+
+        public void Reset(int nextOpeningSide)
+        {
+            ValidateSide(nextOpeningSide);
+            openingSide = nextOpeningSide;
+            Level = TrucLevel.None;
+            ClearPending();
+            Turn = nextOpeningSide;
+        }
+
+        private void ClearPending()
+        {
+            pendingLevel = TrucLevel.None;
+            Proposer = -1;
+            Turn = openingSide;
+        }
+
+        private static int PointsFor(TrucLevel level) => level switch
+        {
+            TrucLevel.None => 1,
+            TrucLevel.Truc => 2,
+            TrucLevel.Retruc => 3,
+            TrucLevel.QuatreVal => 4,
+            TrucLevel.JocFora => 4,
+            _ => 1
+        };
+
+        private static bool IsNext(TrucLevel current, TrucLevel next) =>
+            (current == TrucLevel.None && next == TrucLevel.Truc) ||
+            (current == TrucLevel.Truc && next == TrucLevel.Retruc) ||
+            (current == TrucLevel.Retruc && next == TrucLevel.QuatreVal) ||
+            (current == TrucLevel.QuatreVal && next == TrucLevel.JocFora);
+
+        private static void ValidateSide(int side)
+        {
+            if (side != ScoreBoard.Player && side != ScoreBoard.Opponent)
+                throw new System.ArgumentOutOfRangeException(nameof(side));
+        }
+    }
+
+    public readonly struct BetDecision
+    {
+        public BetDecision(bool resolved, int winner, int points)
+        {
+            Resolved = resolved;
+            Winner = winner;
+            Points = points;
+        }
+
+        public bool Resolved { get; }
+        public int Winner { get; }
+        public int Points { get; }
+        public static BetDecision Invalid => new BetDecision(false, -1, 0);
+    }
+}

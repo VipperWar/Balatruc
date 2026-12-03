@@ -1,0 +1,16 @@
+{
+    "name": "Balatruc.Data",
+    "rootNamespace": "Balatruc.Data",
+    "references": [
+        "Balatruc.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

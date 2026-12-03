@@ -1,0 +1,747 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 9e2a37426ec07fb46ba9368e51cc44bf, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 10001
+    m_Localized: Interactuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10002
+    m_Localized: Haz clic en la pantalla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10003
+    m_Localized: Selecciona el laptop para iniciar partida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10004
+    m_Localized: Iniciar partida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10005
+    m_Localized: Crear mazo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10006
+    m_Localized: Opciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10007
+    m_Localized: Bajar al siguiente piso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10008
+    m_Localized: Desafiar al jefe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10009
+    m_Localized: "Aqu\xED ir\xE1 el duelo contra el jefe (pendiente de la mesa de
+      Truc)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10010
+    m_Localized: "Queda 1 sala sin visitar. Si bajas, no podr\xE1s volver a este
+      piso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10011
+    m_Localized: "Quedan {0} salas sin visitar. Si bajas, no podr\xE1s volver a este
+      piso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10012
+    m_Localized: Bajar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10013
+    m_Localized: Quedarme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10014
+    m_Localized: Aceptar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10015
+    m_Localized: "Exploraci\xF3n del mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Localized: Sala a sala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Localized: Salas y pasillos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Localized: "Al cruzar una puerta apareces en la sala vecina. Los duelos est\xE1n
+      en las salas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Localized: "Entre sala y sala recorres un pasillo. Los duelos est\xE1n en los
+      pasillos; las salas, para eventos y tesoros."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Localized: "El cambio se aplica a la pr\xF3xima partida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Localized: "Un rival te corta el paso. (Aqu\xED ir\xE1 el duelo de Truc.)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Localized: Ganar el duelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10025
+    m_Localized: Pausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10026
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10027
+    m_Localized: Crear otro mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10028
+    m_Localized: Guardar y salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10029
+    m_Localized: Abandonar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10030
+    m_Localized: "\xBFAbandonar la expedici\xF3n? Se perder\xE1 la partida guardada
+      y volver\xE1s al men\xFA principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032
+    m_Localized: No se ha podido guardar la partida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033
+    m_Localized: "Tienes una expedici\xF3n guardada. Si empiezas una nueva, se perder\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10034
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10035
+    m_Localized: "Nueva expedici\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10036
+    m_Localized: "La partida guardada est\xE1 da\xF1ada o es de otra versi\xF3n y
+      no se puede continuar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10037
+    m_Localized: "\xBFCrear otro mapa? El piso se genera de nuevo con otra semilla
+      y se pierde su progreso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10038
+    m_Localized: "Mapa (M)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10039
+    m_Localized: Opacidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10040
+    m_Localized: Escala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10042
+    m_Localized: Mostrar semilla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10043
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10044
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10047
+    m_Localized: "Br\u00fajula"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10048
+    m_Localized: "Entrada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10049
+    m_Localized: "Combate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10050
+    m_Localized: "Guardi\u00e1n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10051
+    m_Localized: "Evento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10052
+    m_Localized: "Tesoro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10053
+    m_Localized: "Tienda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10054
+    m_Localized: "Salida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10055
+    m_Localized: "Jefe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10056
+    m_Localized: "Pasillo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10057
+    m_Localized: "El mazo de la expedici\u00f3n a\u00fan no est\u00e1 disponible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10058
+    m_Localized: "Escala de la interfaz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10059
+    m_Localized: "El sue\u00f1o del Truc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10060
+    m_Localized: "Te has quedado dormido... En este sue\u00f1o las mesas son arenas de torneo y las cartas, tesoros. Sigue las puertas de luz y aprende a jugar al Truc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10061
+    m_Localized: "Empezar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10062
+    m_Localized: "Saltar tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10063
+    m_Localized: "\u00bfSaltar el tutorial y empezar la expedici\u00f3n? Puedes volver a verlo desde Opciones."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10064
+    m_Localized: "Mu\u00e9vete con WASD (Shift para correr). Ac\u00e9rcate a la carta que brilla y pulsa E."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10065
+    m_Localized: "Se ha abierto una puerta de luz: lleva a la siguiente parte del sue\u00f1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10066
+    m_Localized: "Un rival te espera. Ac\u00e9rcate y pulsa E para jugar tu primer duelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10067
+    m_Localized: "En los pasillos se juegan los duelos. Avanza hasta el rival."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10068
+    m_Localized: "Explora el pasillo y sigue hasta el otro extremo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10069
+    m_Localized: "Leer la carta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10070
+    m_Localized: "\u00abCada duelista quiere llegar a 15 garbanzos. Se consiguen ganando manos y apostando.\u00bb"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10071
+    m_Localized: "Jugar al Truc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10072
+    m_Localized: "Primer duelo (provisional). Cada uno recibe 3 cartas. Gana la mano quien gana 2 de las 3 bazas. Una mano vale 1 garbanzo, o m\u00e1s si se canta Truc. Quien llega antes a 15 gana el duelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10073
+    m_Localized: "Ganar el duelo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10074
+    m_Localized: "Perder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10075
+    m_Localized: "Has perdido, pero en el sue\u00f1o no pasa nada. Vuelve a intentarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10076
+    m_Localized: "\u00a1Duelo ganado! Sigue la luz hasta la siguiente sala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10077
+    m_Localized: "Aqu\u00ed se elige un Rey: un efecto pasivo para toda la expedici\u00f3n. Ac\u00e9rcate a la corona."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10078
+    m_Localized: "Elegir un Rey"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10079
+    m_Localized: "Elige tu Rey (provisional). Funciona como un comod\u00edn: un efecto pasivo que dura toda la expedici\u00f3n. Puedes llevar hasta dos distintos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10080
+    m_Localized: "Rey de Oros"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10081
+    m_Localized: "Rey de Copas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10082
+    m_Localized: "Rey equipado: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10083
+    m_Localized: "Antes del duelo de pr\u00e1ctica, alguien quiere ayudarte: busca el avi\u00f3n de papel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10084
+    m_Localized: "Con tu acompa\u00f1ante a tu lado, reta al rival de pr\u00e1ctica."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10085
+    m_Localized: "Coger el avi\u00f3n de papel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10086
+    m_Localized: "\u00a1Es la amiga estratega! Te acompa\u00f1ar\u00e1 en los duelos: una vez por duelo podr\u00e1 cambiar una de tus cartas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10087
+    m_Localized: "Duelo de pr\u00e1ctica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10088
+    m_Localized: "Duelo de pr\u00e1ctica (provisional). Ahora puedes pedir ayuda a tu acompa\u00f1ante y cantar Truc o Envit. Si rechazas una apuesta, el rival se lleva los garbanzos del escal\u00f3n anterior."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10089
+    m_Localized: "A\u00fan te falta algo... Busca el avi\u00f3n de papel antes del duelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10090
+    m_Localized: "Has despertado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10091
+    m_Localized: "\u00abEstas cartas han pasado por muchas manos. Ahora les toca conocer las tuyas. Cu\u00eddalas, aprende de quien se siente contigo y recuerda que siempre queda otra partida.\u00bb\n\u2014 La abuela"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10092
+    m_Localized: "Empezar la expedici\u00f3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10093
+    m_Localized: "Ver el tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10094
+    m_Localized: "Zoom con la rueda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10095
+    m_Localized: "General"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10096
+    m_Localized: "Jugabilidad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10097
+    m_Localized: "Sonido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10098
+    m_Localized: "Controles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10099
+    m_Localized: "Accesibilidad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10100
+    m_Localized: "A\u00fan no hay opciones en este apartado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10101
+    m_Localized: "Gr\u00e1ficos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10102
+    m_Localized: "Modo de pantalla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10103
+    m_Localized: "Pantalla completa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10104
+    m_Localized: "Ventana sin bordes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10105
+    m_Localized: "Ventana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10106
+    m_Localized: "Resoluci\u00f3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10107
+    m_Localized: "VSync"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10108
+    m_Localized: "L\u00edmite de FPS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10109
+    m_Localized: "Sin l\u00edmite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10110
+    m_Localized: "Lo marca el VSync"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10111
+    m_Localized: "Calidad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10112
+    m_Localized: "Muy baja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10113
+    m_Localized: "Baja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10114
+    m_Localized: "Media"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10115
+    m_Localized: "Alta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10116
+    m_Localized: "Muy alta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10117
+    m_Localized: "Ultra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10118
+    m_Localized: "Los niveles de calidad a\u00fan no cambian la imagen: se ajustar\u00e1n m\u00e1s adelante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10119
+    m_Localized: "Niebla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10120
+    m_Localized: "Densidad de la niebla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10121
+    m_Localized: "\u00bfMantener esta pantalla? Si no, vuelve a la anterior en 10 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10122
+    m_Localized: "Mantener"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10123
+    m_Localized: "Revertir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10124
+    m_Localized: "Reducir animaciones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10125
+    m_Localized: "Resaltar objetos interactuables"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10126
+    m_Localized: "¿Cambiar {0} por {1}? Perderás {0} durante el resto de la expedición."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10127
+    m_Localized: "Cambiar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10128
+    m_Localized: "Objetos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10129
+    m_Localized: "Mostrar objetos pasivos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10130
+    m_Localized: "Opacidad de los pasivos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10131
+    m_Localized: "M\xE1s adelante se podr\xE1n cambiar las teclas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10132
+    m_Localized: "Acci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10133
+    m_Localized: "Teclado y rat\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10134
+    m_Localized: "Mando"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10135
+    m_Localized: "Flechas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10136
+    m_Localized: "Exploraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10137
+    m_Localized: "Di\xE1logos y ventanas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10138
+    m_Localized: "Men\xFA principal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10139
+    m_Localized: "Pruebas (solo en desarrollo)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10140
+    m_Localized: "Moverse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10141
+    m_Localized: "Correr (mantener)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10142
+    m_Localized: "Interactuar con puertas y objetos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10143
+    m_Localized: "Usar el objeto activo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10144
+    m_Localized: "Abrir y cerrar el mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10145
+    m_Localized: "Mazo de la expedici\xF3n (pr\xF3ximamente)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10146
+    m_Localized: "Pausa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10147
+    m_Localized: "Zoom de la c\xE1mara (si est\xE1 activado)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10148
+    m_Localized: "Aceptar y continuar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10149
+    m_Localized: "Cancelar, volver y cerrar ventanas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10150
+    m_Localized: "Elegir un objeto de la habitaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10151
+    m_Localized: "Girar la c\xE1mara (mantener)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10152
+    m_Localized: "Acercar y alejar la c\xE1mara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10153
+    m_Localized: "Dar el siguiente objeto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10154
+    m_Localized: "Quitar todos los objetos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10155
+    m_Localized: "Simular una victoria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10156
+    m_Localized: "Victoria contra guardi\xE1n o jefe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10157
+    m_Localized: "Tutorial: cambiar de modo y reiniciar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10158
+    m_Localized: "Sandbox: cruzar puertas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10159
+    m_Localized: "Sandbox: siguiente piso"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10160
+    m_Localized: "Sandbox: partida nueva"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10161
+    m_Localized: "Sandbox: cambiar de modo de mapa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10162
+    m_Localized: "May\xFAs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10163
+    m_Localized: "Intro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10164
+    m_Localized: "Espacio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10165
+    m_Localized: "Clic izquierdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10166
+    m_Localized: "Clic derecho"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10167
+    m_Localized: "Rueda del rat\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10168
+    m_Localized: "Stick izquierdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10169
+    m_Localized: "Stick derecho"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170
+    m_Localized: "Pulsar el stick izquierdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10171
+    m_Localized: "Cruceta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10172
+    m_Localized: "Cr\xE9ditos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10173
+    m_Localized: "Salir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10174
+    m_Localized: "\xBFQuieres salir del juego?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10175
+    m_Localized: "Salir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10176
+    m_Localized: "Cr\xE9ditos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10177
+    m_Localized: "Equipo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10178
+    m_Localized: "Daniel Carracedo Rodr\xEDguez\nEnrique Castrillo Casado\nIvan Crespo Gadea\nSteven Jose Silva Gomez"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10179
+    m_Localized: "Proyecto acad\xE9mico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10180
+    m_Localized: "Entretenimiento y Videojuegos (EVI)\nM\xE1ster Universitario en Ingenier\xEDa Inform\xE1tica\nETSINF \xB7 Universitat Polit\xE8cnica de Val\xE8ncia\nCurso 2026/2027"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10181
+    m_Localized: "Recursos de terceros"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10182
+    m_Localized: "Vista de las cartas: CraftCards, de Ace Horizon Studios\nAnimaciones del ni\xF1o: Mixamo\nHecho con Unity"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

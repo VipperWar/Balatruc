@@ -1,0 +1,25 @@
+{
+    "name": "Balatruc.Editor",
+    "rootNamespace": "Balatruc.EditorTools",
+    "references": [
+        "Balatruc.Core",
+        "Balatruc.Data",
+        "Balatruc.Game",
+        "Unity.TextMeshPro",
+        "Unity.Localization",
+        "Unity.ResourceManager",
+        "Unity.Cinemachine",
+        "CraftCards.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

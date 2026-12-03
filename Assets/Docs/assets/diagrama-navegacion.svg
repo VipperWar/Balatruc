@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="612" viewBox="0 0 1010 612">
+<title>Diagrama de navegación entre pantallas</title>
+<rect x="0" y="0" width="1010" height="612" fill="#FFFFFF"/>
+<rect x="770" y="150" width="200" height="245" rx="10" ry="10" fill="#FFFBF2" stroke="#032027" stroke-width="1.7" stroke-dasharray="6 4"/>
+<text x="784" y="169" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-weight="bold" fill="#032027">Expedición</text>
+<polyline points="110.0,100.0 110.0,192.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="110.0,200.0 105.5,191.0 114.5,191.0" fill="#032027"/>
+<polygon points="110.0,92.0 114.5,101.0 105.5,101.0" fill="#032027"/>
+<polyline points="205.0,200.0 205.0,66.0 292.0,66.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="300.0,66.0 291.0,70.5 291.0,61.5" fill="#032027"/>
+<text x="213" y="150" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="start">1.ª vez</text>
+<polyline points="480.0,66.0 625.0,66.0 625.0,192.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="625.0,200.0 620.5,191.0 629.5,191.0" fill="#032027"/>
+<text x="552" y="58" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="middle">despertar</text>
+<polyline points="220.0,226.0 532.0,226.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="540.0,226.0 531.0,230.5 531.0,221.5" fill="#032027"/>
+<text x="380" y="217" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="middle">nueva expedición</text>
+<polyline points="710.0,226.0 782.0,226.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="790.0,226.0 781.0,230.5 781.0,221.5" fill="#032027"/>
+<text x="738" y="217" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="middle">empezar</text>
+<polyline points="850.0,252.0 850.0,302.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="850.0,310.0 845.5,301.0 854.5,301.0" fill="#032027"/>
+<polyline points="890.0,310.0 890.0,260.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="890.0,252.0 894.5,261.0 885.5,261.0" fill="#032027"/>
+<path d="M180,252 L180,285 L554,285 A6,6 0 0 1 566,285 L762,285" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="770.0,285.0 761.0,289.5 761.0,280.5" fill="#032027"/>
+<text x="380" y="278" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="middle">continuar</text>
+<polyline points="790.0,336.0 700.0,336.0 700.0,486.0 588.0,486.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="580.0,486.0 589.0,481.5 589.0,490.5" fill="#032027"/>
+<text x="708" y="420" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="start">fin de run</text>
+<text x="708" y="434" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="start">(derrota o jefe final)</text>
+<polyline points="560.0,470.0 560.0,260.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="560.0,252.0 564.5,261.0 555.5,261.0" fill="#032027"/>
+<text x="568" y="400" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="start">nueva run</text>
+<polyline points="870.0,403.0 870.0,462.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="870.0,470.0 865.5,461.0 874.5,461.0" fill="#032027"/>
+<polygon points="870.0,395.0 874.5,404.0 865.5,404.0" fill="#032027"/>
+<text x="878" y="436" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="start">pausar / reanudar</text>
+<polyline points="790.0,508.0 588.0,508.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="580.0,508.0 589.0,503.5 589.0,512.5" fill="#032027"/>
+<text x="685" y="524" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="middle">abandonar</text>
+<polyline points="910.0,522.0 910.0,578.0 22.0,578.0 22.0,226.0 32.0,226.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="40.0,226.0 31.0,230.5 31.0,221.5" fill="#032027"/>
+<text x="470" y="596" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="middle">guardar y salir</text>
+<polyline points="830.0,530.0 830.0,550.0 150.0,550.0 150.0,530.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="150.0,522.0 154.5,531.0 145.5,531.0" fill="#032027"/>
+<polygon points="830.0,522.0 834.5,531.0 825.5,531.0" fill="#032027"/>
+<polyline points="110.0,260.0 110.0,462.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="110.0,470.0 105.5,461.0 114.5,461.0" fill="#032027"/>
+<polygon points="110.0,252.0 114.5,261.0 105.5,261.0" fill="#032027"/>
+<polyline points="420.0,470.0 420.0,440.0 145.0,440.0 145.0,260.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="145.0,252.0 149.5,261.0 140.5,261.0" fill="#032027"/>
+<text x="282" y="433" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="middle">volver al menú</text>
+<polyline points="712.0,50.0 744.0,50.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="752.0,50.0 743.0,54.5 743.0,45.5" fill="#032027"/>
+<text x="760" y="54" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="start">un solo sentido</text>
+<polyline points="720.0,74.0 744.0,74.0" fill="none" stroke="#032027" stroke-width="1.9"/>
+<polygon points="752.0,74.0 743.0,78.5 743.0,69.5" fill="#032027"/>
+<polygon points="712.0,74.0 721.0,69.5 721.0,78.5" fill="#032027"/>
+<text x="760" y="78" font-family="Nunito, Calibri, Arial, sans-serif" font-size="11" font-style="italic" fill="#5A3E1D" text-anchor="start">ida y vuelta</text>
+<rect x="40" y="40" width="150" height="52" rx="5" ry="5" fill="#FFF4DC" stroke="#032027" stroke-width="1.9"/>
+<text x="115.0" y="62.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">Colección</text>
+<text x="115.0" y="78.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">y créditos</text>
+<rect x="40" y="200" width="180" height="52" rx="5" ry="5" fill="#FFF4DC" stroke="#032027" stroke-width="1.9"/>
+<text x="130.0" y="230.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">Menú principal</text>
+<rect x="40" y="470" width="180" height="52" rx="5" ry="5" fill="#FFF4DC" stroke="#032027" stroke-width="1.9"/>
+<text x="130.0" y="500.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">Opciones</text>
+<rect x="300" y="40" width="180" height="52" rx="5" ry="5" fill="#FFF4DC" stroke="#032027" stroke-width="1.9"/>
+<text x="390.0" y="62.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">Tutorial</text>
+<text x="390.0" y="78.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">(el sueño)</text>
+<rect x="540" y="200" width="170" height="52" rx="5" ry="5" fill="#FFF4DC" stroke="#032027" stroke-width="1.9"/>
+<text x="625.0" y="230.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">Preparación</text>
+<rect x="790" y="200" width="160" height="52" rx="5" ry="5" fill="#FFF4DC" stroke="#032027" stroke-width="1.9"/>
+<text x="870.0" y="230.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">Exploración</text>
+<rect x="790" y="310" width="160" height="52" rx="5" ry="5" fill="#FFF4DC" stroke="#032027" stroke-width="1.9"/>
+<text x="870.0" y="332.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">Duelo, evento,</text>
+<text x="870.0" y="348.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">tesoro o tienda</text>
+<rect x="400" y="470" width="180" height="52" rx="5" ry="5" fill="#FFF4DC" stroke="#032027" stroke-width="1.9"/>
+<text x="490.0" y="492.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">Resumen</text>
+<text x="490.0" y="508.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">de expedición</text>
+<rect x="790" y="470" width="160" height="52" rx="5" ry="5" fill="#FFF4DC" stroke="#032027" stroke-width="1.9"/>
+<text x="870.0" y="500.5" font-family="Nunito, Calibri, Arial, sans-serif" font-size="13" fill="#032027" text-anchor="middle">Pausa</text>
+</svg>

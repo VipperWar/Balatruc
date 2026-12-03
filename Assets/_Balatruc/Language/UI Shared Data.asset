@@ -1,0 +1,744 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 9e2a37426ec07fb46ba9368e51cc44bf
+  m_Entries:
+  - m_Id: 10001
+    m_Key: interact.default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10002
+    m_Key: menu.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10003
+    m_Key: menu.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10004
+    m_Key: menu.item.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10005
+    m_Key: menu.item.deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10006
+    m_Key: menu.item.options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10007
+    m_Key: map.exit.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10008
+    m_Key: map.boss.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10009
+    m_Key: map.boss.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10010
+    m_Key: map.exit.pending.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10011
+    m_Key: map.exit.pending.many
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10012
+    m_Key: map.exit.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10013
+    m_Key: map.exit.stay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10014
+    m_Key: ui.dialog.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10015
+    m_Key: options.map.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10016
+    m_Key: options.map.rooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10017
+    m_Key: options.map.corridors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10018
+    m_Key: options.map.rooms.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10019
+    m_Key: options.map.corridors.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10020
+    m_Key: options.map.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021
+    m_Key: ui.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10022
+    m_Key: map.corridor.duel.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10023
+    m_Key: map.corridor.duel.win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10024
+    m_Key: options.language.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10025
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10026
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10027
+    m_Key: pause.newmap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10028
+    m_Key: pause.savequit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10029
+    m_Key: pause.abandon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10030
+    m_Key: pause.abandon.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031
+    m_Key: ui.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032
+    m_Key: ui.save.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033
+    m_Key: menu.continue.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10034
+    m_Key: menu.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10035
+    m_Key: menu.newrun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10036
+    m_Key: menu.continue.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10037
+    m_Key: pause.newmap.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10038
+    m_Key: options.minimap.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10039
+    m_Key: options.minimap.opacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10040
+    m_Key: options.minimap.scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10042
+    m_Key: options.minimap.seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10043
+    m_Key: ui.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10044
+    m_Key: ui.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10047
+    m_Key: options.compass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10048
+    m_Key: map.room.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10049
+    m_Key: map.room.combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10050
+    m_Key: map.room.guardian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10051
+    m_Key: map.room.event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10052
+    m_Key: map.room.chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10053
+    m_Key: map.room.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10054
+    m_Key: map.room.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10055
+    m_Key: map.room.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10056
+    m_Key: map.corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10057
+    m_Key: hud.deck.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10058
+    m_Key: options.hud.scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10059
+    m_Key: tutorial.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10060
+    m_Key: tutorial.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10061
+    m_Key: tutorial.intro.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10062
+    m_Key: tutorial.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10063
+    m_Key: tutorial.skip.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10064
+    m_Key: tutorial.hint.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10065
+    m_Key: tutorial.hint.door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10066
+    m_Key: tutorial.hint.duel.room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10067
+    m_Key: tutorial.hint.duel.corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10068
+    m_Key: tutorial.hint.corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10069
+    m_Key: tutorial.sign.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10070
+    m_Key: tutorial.sign.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10071
+    m_Key: tutorial.duel1.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10072
+    m_Key: tutorial.duel1.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10073
+    m_Key: tutorial.duel.win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10074
+    m_Key: tutorial.duel.lose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10075
+    m_Key: tutorial.duel.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10076
+    m_Key: tutorial.duel.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10077
+    m_Key: tutorial.hint.crown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10078
+    m_Key: tutorial.king.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10079
+    m_Key: tutorial.king.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10080
+    m_Key: tutorial.king.a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10081
+    m_Key: tutorial.king.b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10082
+    m_Key: tutorial.king.chosen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10083
+    m_Key: tutorial.hint.practice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10084
+    m_Key: tutorial.hint.practice.duel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10085
+    m_Key: tutorial.companion.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10086
+    m_Key: tutorial.companion.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10087
+    m_Key: tutorial.duel2.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10088
+    m_Key: tutorial.duel2.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10089
+    m_Key: tutorial.duel2.needcompanion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10090
+    m_Key: tutorial.wake.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10091
+    m_Key: tutorial.wake.letter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10092
+    m_Key: tutorial.wake.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10093
+    m_Key: options.tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10094
+    m_Key: options.zoom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10095
+    m_Key: options.tab.general
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10096
+    m_Key: options.tab.gameplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10097
+    m_Key: options.tab.sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10098
+    m_Key: options.tab.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10099
+    m_Key: options.tab.accessibility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10100
+    m_Key: options.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10101
+    m_Key: options.tab.graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10102
+    m_Key: options.gfx.window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10103
+    m_Key: options.gfx.window.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10104
+    m_Key: options.gfx.window.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10105
+    m_Key: options.gfx.window.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10106
+    m_Key: options.gfx.resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10107
+    m_Key: options.gfx.vsync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10108
+    m_Key: options.gfx.fps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10109
+    m_Key: options.gfx.fps.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10110
+    m_Key: options.gfx.fps.vsync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10111
+    m_Key: options.gfx.quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10112
+    m_Key: options.gfx.quality.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10113
+    m_Key: options.gfx.quality.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10114
+    m_Key: options.gfx.quality.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10115
+    m_Key: options.gfx.quality.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10116
+    m_Key: options.gfx.quality.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10117
+    m_Key: options.gfx.quality.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10118
+    m_Key: options.gfx.quality.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10119
+    m_Key: options.gfx.fog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10120
+    m_Key: options.gfx.fog.density
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10121
+    m_Key: options.gfx.keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10122
+    m_Key: options.gfx.keep.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10123
+    m_Key: options.gfx.keep.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10124
+    m_Key: options.accessibility.motion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10125
+    m_Key: options.accessibility.highlight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10126
+    m_Key: hud.item.swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10127
+    m_Key: hud.item.swap.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10128
+    m_Key: options.items.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10129
+    m_Key: options.items.passives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10130
+    m_Key: options.items.opacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10131
+    m_Key: controls.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10132
+    m_Key: controls.header.action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10133
+    m_Key: controls.header.keyboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10134
+    m_Key: controls.header.gamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10135
+    m_Key: controls.key.arrows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10136
+    m_Key: controls.section.exploration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10137
+    m_Key: controls.section.windows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10138
+    m_Key: controls.section.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10139
+    m_Key: controls.section.debug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10140
+    m_Key: controls.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10141
+    m_Key: controls.sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10142
+    m_Key: controls.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10143
+    m_Key: controls.useitem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10144
+    m_Key: controls.map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10145
+    m_Key: controls.deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10146
+    m_Key: controls.pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10147
+    m_Key: controls.zoom.exploration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10148
+    m_Key: controls.accept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10149
+    m_Key: controls.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10150
+    m_Key: controls.menu.select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10151
+    m_Key: controls.menu.orbit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10152
+    m_Key: controls.zoom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10153
+    m_Key: controls.debug.give
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10154
+    m_Key: controls.debug.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10155
+    m_Key: controls.debug.victory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10156
+    m_Key: controls.debug.victory.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10157
+    m_Key: controls.debug.tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10158
+    m_Key: controls.debug.sandbox.doors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10159
+    m_Key: controls.debug.sandbox.floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10160
+    m_Key: controls.debug.sandbox.run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10161
+    m_Key: controls.debug.sandbox.mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10162
+    m_Key: controls.key.shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10163
+    m_Key: controls.key.enter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10164
+    m_Key: controls.key.space
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10165
+    m_Key: controls.key.lmb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10166
+    m_Key: controls.key.rmb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10167
+    m_Key: controls.key.wheel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10168
+    m_Key: controls.key.ls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10169
+    m_Key: controls.key.rs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170
+    m_Key: controls.key.l3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10171
+    m_Key: controls.key.dpad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10172
+    m_Key: menu.item.credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10173
+    m_Key: menu.item.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10174
+    m_Key: menu.exit.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10175
+    m_Key: menu.exit.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10176
+    m_Key: credits.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10177
+    m_Key: credits.team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10178
+    m_Key: credits.team.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10179
+    m_Key: credits.academic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10180
+    m_Key: credits.academic.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10181
+    m_Key: credits.thirdparty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10182
+    m_Key: credits.thirdparty.body
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 1007179414138519768
+  references:
+    version: 2
+    RefIds:
+    - rid: 1007179414138519768
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1792156445723

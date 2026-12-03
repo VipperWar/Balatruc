@@ -41,6 +41,22 @@ namespace CraftCards
         #region Public Properties
         public bool IsAnyCardDragging { get; set; } = false;
         public int CardCount => _cards.Count;
+        public IReadOnlyList<CardInteraction> Cards => _cards;
+        public float ArcAngle
+        {
+            get => _arcAngle;
+            set => _arcAngle = value;
+        }
+        public float Radius
+        {
+            get => _radius;
+            set => _radius = value;
+        }
+        public Vector3 CenterOffset
+        {
+            get => _centerOffset;
+            set => _centerOffset = value;
+        }
         #endregion
 
         #region Internal State
@@ -90,6 +106,12 @@ namespace CraftCards
         {
             if (!_cards.Contains(card)) return;
 
+            if (card != null && card.IsDragging)
+                IsAnyCardDragging = false;
+
+            if (_currentHoveredCard == card)
+                _currentHoveredCard = null;
+
             _cards.Remove(card);
             OnCardCountChanged?.Invoke(_cards.Count);
 
@@ -106,7 +128,29 @@ namespace CraftCards
             for (int i = _cards.Count - 1; i >= 0; i--)
             {
                 var card = _cards[i];
-                if (card != null) Destroy(card.gameObject);
+                if (card != null)
+                {
+                    card.gameObject.SetActive(false);
+                    card.transform.SetParent(null, false);
+                    if (Application.isPlaying)
+                        Destroy(card.gameObject);
+                    else
+                        DestroyImmediate(card.gameObject);
+                }
+            }
+
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                var child = transform.GetChild(i);
+                if (child != null && child.GetComponent<CardInteraction>() != null)
+                {
+                    child.gameObject.SetActive(false);
+                    child.SetParent(null, false);
+                    if (Application.isPlaying)
+                        Destroy(child.gameObject);
+                    else
+                        DestroyImmediate(child.gameObject);
+                }
             }
 
             _cards.Clear();
@@ -146,6 +190,38 @@ namespace CraftCards
         // LAYOUT MATH
         // ---------------------------------------------------------------
 
+        /// <summary>
+        /// Synchronizes child cards and recalculates the hand layout immediately.
+        /// </summary>
+        public void ForceUpdateLayout(bool snapImmediately = false)
+        {
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                var child = transform.GetChild(i);
+                if (child == null || !child.gameObject.activeSelf) continue;
+
+                var childCard = child.GetComponent<CardInteraction>();
+                if (childCard != null && !_cards.Contains(childCard))
+                {
+                    _cards.Add(childCard);
+                }
+            }
+
+            CalculateLayout();
+
+            if (snapImmediately)
+            {
+                for (int i = 0; i < _activeCardsCache.Count; i++)
+                {
+                    var card = _activeCardsCache[i];
+                    if (card != null)
+                    {
+                        card.SnapToHandTarget();
+                    }
+                }
+            }
+        }
+
         private void CalculateLayout()
         {
             for (int i = _cards.Count - 1; i >= 0; i--)
@@ -174,7 +250,7 @@ namespace CraftCards
         private void CalculateArcLayout(List<CardInteraction> cards, int count)
         {
             float angleStep = _arcAngle / (count > 1 ? count - 1 : 1);
-            float currentAngle = count == 1 ? 0f : -_arcAngle / 2f;
+            float currentAngle = count == 1 ? 0f : _arcAngle / 2f;
 
             for (int i = 0; i < count; i++)
             {
@@ -191,7 +267,7 @@ namespace CraftCards
                 cards[i].TargetHandRotation =
                     transform.rotation * Quaternion.Euler(0, 0, currentAngle);
 
-                currentAngle += angleStep;
+                currentAngle -= angleStep;
             }
         }
 

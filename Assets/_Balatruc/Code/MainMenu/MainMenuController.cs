@@ -1,0 +1,350 @@
+using System.Collections;
+using Balatruc.Presentation.Hud;
+using Balatruc.Run;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Localization;
+using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
+using UnityEngine.UI;
+
+namespace Balatruc.MainMenu
+{
+    /// <summary>
+    /// Flujo del menú principal: «Haz clic en la pantalla» → menú activo (etiqueta al pasar el ratón) → Iniciar partida
+    /// (portátil), Opciones (temporizador), Créditos (persiana) o Salir (cama; pide confirmación y cierra el juego).
+    /// Los textos salen de la tabla de localización UI y se actualizan solos si cambia el idioma.
+    /// Con Boot cargado, la partida la empieza el Bootstrapper (genera el mapa y carga Map en aditivo).
+    /// Si hay una expedición guardada, el portátil pregunta antes: continuar, nueva expedición o cancelar.
+    /// Una expedición nueva empieza con la cinemática de la puerta (NewRunCinematic); continuar y el tutorial, no.
+    /// </summary>
+    public sealed class MainMenuController : MonoBehaviour
+    {
+        private enum State { Intro, Menu, Options, Credits, Quitting, Starting }
+
+        [Header("Referencias")]
+        [Tooltip("La Main Camera (la que tiene RoomRaycaster).")]
+        [SerializeField] private RoomRaycaster raycaster;
+        [SerializeField] private Text hintText;
+        [SerializeField] private Text hoverLabel;
+
+        [Header("Textos (tabla UI)")]
+        [SerializeField] private LocalizedString introText = new LocalizedString("UI", "menu.intro");
+        [SerializeField] private LocalizedString menuText = new LocalizedString("UI", "menu.hint");
+        [SerializeField] private Vector2 labelOffset = new Vector2(24f, -24f);
+
+        [Header("Partida guardada (tabla UI)")]
+        [SerializeField] private LocalizedString continuePrompt = new LocalizedString("UI", "menu.continue.prompt");
+        [SerializeField] private LocalizedString continueLabel = new LocalizedString("UI", "menu.continue");
+        [SerializeField] private LocalizedString newRunLabel = new LocalizedString("UI", "menu.newrun");
+        [SerializeField] private LocalizedString cancelLabel = new LocalizedString("UI", "ui.cancel");
+        [SerializeField] private LocalizedString continueError = new LocalizedString("UI", "menu.continue.error");
+
+        [Header("Salir (tabla UI)")]
+        [SerializeField] private LocalizedString quitPrompt = new LocalizedString("UI", "menu.exit.prompt");
+        [SerializeField] private LocalizedString quitLabel = new LocalizedString("UI", "menu.exit.confirm");
+
+        [Header("Opciones")]
+        [Tooltip("Prefab UI_OptionsPanel. Vacío = se crea un panel por código. Lo asigna Balatruc > Menú > Crear prefab de opciones.")]
+        [SerializeField] private OptionsPanel optionsPanelPrefab;
+
+        [Header("Nueva expedición")]
+        [Tooltip("Cinemática de la puerta. Vacío = la expedición empieza sin cinemática. La asigna Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu.")]
+        [SerializeField] private NewRunCinematic cinematic;
+
+        [Header("Solo para pruebas sin Boot")]
+        [Tooltip("Escena que se carga al iniciar partida si se abre MainMenu sin Boot. Con Boot se ignora.")]
+        [FormerlySerializedAs("gameScene")]
+        [SerializeField] private string fallbackScene;
+
+        private State state = State.Intro;
+        private LocalizedString shownHint;
+        private OptionsPanel optionsPanel;
+
+        private void Awake()
+        {
+            if (hintText == null || hoverLabel == null) CreateUI();
+        }
+
+        private void Start()
+        {
+            if (raycaster == null)
+            {
+                Debug.LogError("[MainMenuController] Falta asignar el RoomRaycaster.", this);
+                enabled = false;
+                return;
+            }
+
+            raycaster.enabled = false;
+            raycaster.HoverChanged += OnHoverChanged;
+            hoverLabel.gameObject.SetActive(false);
+            ShowHint(introText);
+        }
+
+        private void OnDestroy()
+        {
+            if (raycaster != null) raycaster.HoverChanged -= OnHoverChanged;
+            if (optionsPanel != null) optionsPanel.Closed -= OnOptionsClosed;
+            ShowHint(null);
+        }
+
+        private void Update()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null) return;
+
+            switch (state)
+            {
+                case State.Intro:
+                    SetAlpha(hintText, 0.55f + 0.45f * Mathf.Sin(Time.time * 3f));
+                    if (mouse.leftButton.wasPressedThisFrame) StartCoroutine(EnterMenu());
+                    break;
+
+                case State.Menu:
+                    if (hoverLabel.gameObject.activeSelf)
+                        hoverLabel.rectTransform.position = mouse.position.ReadValue() + labelOffset;
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Asignado al On Click del portátil (prefab MainMenu_Room). No cambiar el nombre: lo referencia el prefab.
+        /// </summary>
+        public void StartGame()
+        {
+            if (state == State.Starting) return; // doble clic
+            state = State.Starting;
+            raycaster.enabled = false;
+            hoverLabel.gameObject.SetActive(false);
+
+            var boot = Bootstrapper.Instance;
+            if (boot != null)
+            {
+                if (RunManager.HasSavedRun) AskContinue(boot);
+                else if (!GameplaySettings.TutorialCompleted) boot.StartTutorial(); // obligatorio la primera vez (se puede saltar)
+                else StartNewRun(boot);
+                return;
+            }
+
+            // Sin Boot (MainMenu abierto solo en el editor): no hay RunManager. La cinemática sí se reproduce,
+            // para poder probarla desde esta escena; después se carga la escena de prueba o se vuelve al menú.
+            if (cinematic != null) cinematic.Play(FinishWithoutBoot);
+            else FinishWithoutBoot();
+        }
+
+        /// <summary>
+        /// Expedición nueva: primero la cinemática de la puerta y, cuando acaba, la run. Si no hay cinemática
+        /// asignada, o está activado «Reducir animaciones», la run empieza al momento.
+        /// </summary>
+        private void StartNewRun(Bootstrapper boot)
+        {
+            if (cinematic == null) { boot.StartRun(); return; }
+            cinematic.Play(() =>
+            {
+                if (boot != null) boot.StartRun();
+            });
+        }
+
+        private void FinishWithoutBoot()
+        {
+            if (!string.IsNullOrEmpty(fallbackScene))
+            {
+                SceneManager.LoadScene(fallbackScene);
+                return;
+            }
+
+            Debug.LogWarning("[MainMenuController] Sin Boot no se puede empezar una run. Dale a Play desde Boot " +
+                             "(o rellena Fallback Scene para cargar una escena de prueba).", this);
+            if (cinematic != null) cinematic.ResetToMenu();
+            StartCoroutine(EnterMenu());
+        }
+
+        /// <summary>
+        /// Asignado al On Click del objeto «Opciones» de la habitación (lo enlaza Balatruc > Menú > Crear prefab de opciones).
+        /// No cambiar el nombre: lo referencia la escena.
+        /// </summary>
+        public void OpenOptions()
+        {
+            if (state != State.Menu) return;
+            state = State.Options;
+            raycaster.enabled = false;
+            hoverLabel.gameObject.SetActive(false);
+
+            if (optionsPanel == null)
+            {
+                optionsPanel = optionsPanelPrefab != null ? Instantiate(optionsPanelPrefab) : OptionsPanel.CreateDefault();
+                optionsPanel.Closed += OnOptionsClosed;
+            }
+            optionsPanel.Open();
+        }
+
+        private void OnOptionsClosed()
+        {
+            if (state == State.Options) StartCoroutine(EnterMenu());
+        }
+
+        /// <summary>
+        /// Asignado al On Click de la persiana (shutter_lowpoly). Lo enlaza Balatruc > Menú > Montar créditos y salir.
+        /// No cambiar el nombre: lo referencia la escena.
+        /// </summary>
+        public void OpenCredits()
+        {
+            if (state != State.Menu) return;
+            state = State.Credits;
+            raycaster.enabled = false;
+            hoverLabel.gameObject.SetActive(false);
+            CreditsPanel.Open(() =>
+            {
+                if (this != null && state == State.Credits) StartCoroutine(EnterMenu());
+            });
+        }
+
+        /// <summary>
+        /// Asignado al On Click de la cama (grupo Bed). Pregunta y cierra el juego (en el editor, sale de Play).
+        /// Lo enlaza Balatruc > Menú > Montar créditos y salir. No cambiar el nombre: lo referencia la escena.
+        /// </summary>
+        public void QuitGame()
+        {
+            if (state != State.Menu) return;
+            state = State.Quitting;
+            raycaster.enabled = false;
+            hoverLabel.gameObject.SetActive(false);
+
+            bool quit = false;
+            ConfirmDialog.Ask(quitPrompt.GetLocalizedString(), quitLabel.GetLocalizedString(), cancelLabel.GetLocalizedString(),
+                onYes: () =>
+                {
+                    quit = true;
+                    Bootstrapper.Quit();
+                },
+                onClosed: () =>
+                {
+                    if (!quit && this != null) StartCoroutine(EnterMenu());
+                });
+        }
+
+        /// <summary>Hay partida guardada: continuar (0), nueva expedición (1) o cancelar (2, también Esc).</summary>
+        private void AskContinue(Bootstrapper boot)
+        {
+            ConfirmDialog.Choose(continuePrompt.GetLocalizedString(),
+                new[] { continueLabel.GetLocalizedString(), newRunLabel.GetLocalizedString(), cancelLabel.GetLocalizedString() },
+                choice =>
+                {
+                    if (choice == 0 && boot.ContinueRun()) return;
+                    if (choice == 0) { AskAfterBrokenSave(boot); return; }
+                    if (choice == 1) { StartNewRun(boot); return; }
+                    StartCoroutine(EnterMenu());
+                },
+                cancelIndex: 2);
+        }
+
+        // La partida no se puede cargar: se ofrece empezar otra (que la sustituye) sin borrarla antes.
+        private void AskAfterBrokenSave(Bootstrapper boot)
+        {
+            ConfirmDialog.Choose(continueError.GetLocalizedString(),
+                new[] { newRunLabel.GetLocalizedString(), cancelLabel.GetLocalizedString() },
+                choice =>
+                {
+                    if (choice == 0) StartNewRun(boot);
+                    else StartCoroutine(EnterMenu());
+                },
+                cancelIndex: 1);
+        }
+
+        // Espera un fotograma para que el mismo clic no seleccione ya un objeto.
+        private IEnumerator EnterMenu()
+        {
+            state = State.Menu;
+            ShowHint(menuText);
+            SetAlpha(hintText, 1f);
+            yield return null;
+            raycaster.enabled = true;
+        }
+
+        private void OnHoverChanged(InteractableObject target)
+        {
+            if (state != State.Menu) return;
+            hoverLabel.gameObject.SetActive(target != null);
+            if (target != null) hoverLabel.text = target.DisplayName;
+        }
+
+        // Cambia el texto de la pista. StringChanged se dispara al suscribirse (si la tabla ya está cargada),
+        // al terminar de cargar y al cambiar de idioma.
+        private void ShowHint(LocalizedString text)
+        {
+            if (ReferenceEquals(text, shownHint)) return;
+            if (shownHint != null) shownHint.StringChanged -= OnHintChanged;
+            shownHint = text;
+            if (shownHint != null && !shownHint.IsEmpty) shownHint.StringChanged += OnHintChanged;
+        }
+
+        private void OnHintChanged(string value)
+        {
+            if (hintText != null) hintText.text = value;
+        }
+
+        private static void SetAlpha(Text text, float alpha)
+        {
+            var color = text.color;
+            color.a = alpha;
+            text.color = color;
+        }
+
+        // ------------------------------------------------------------------ UI por defecto
+
+        /// <summary>
+        /// Crea un Canvas con los dos textos. Úsalo en el editor (menú ⋮ del componente) para poder editarlos luego
+        /// a mano; en Play solo se crea si faltan.
+        /// </summary>
+        [ContextMenu("Crear UI del menú")]
+        private void CreateUI()
+        {
+            if (hintText != null && hoverLabel != null) return;
+
+            var canvasGo = new GameObject("MenuCanvas", typeof(Canvas), typeof(CanvasScaler));
+            canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            if (hintText == null)
+                hintText = CreateText(canvasGo.transform, "Hint", 48, new Vector2(0.5f, 0f), new Vector2(0f, 90f), TextAnchor.MiddleCenter);
+            if (hoverLabel == null)
+                hoverLabel = CreateText(canvasGo.transform, "HoverLabel", 34, new Vector2(0f, 1f), Vector2.zero, TextAnchor.UpperLeft);
+
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                UnityEditor.Undo.RegisterCreatedObjectUndo(canvasGo, "Crear UI del menú");
+                UnityEditor.EditorUtility.SetDirty(this);
+            }
+#endif
+        }
+
+        private static Text CreateText(Transform parent, string name, int size, Vector2 anchor, Vector2 position, TextAnchor alignment)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(Outline));
+            go.transform.SetParent(parent, false);
+
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(1200f, 80f);
+
+            var text = go.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = size;
+            text.alignment = alignment;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+
+            var outline = go.GetComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            return text;
+        }
+    }
+}

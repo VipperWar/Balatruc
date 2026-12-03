@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8085e781498a9b644b609c2dc4ab7053, type: 3}
+  m_Name: Pool_Eventos
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.LootTable
+  entries:
+  - item: {fileID: 11400000, guid: e2176e6235054404ba48891874733108, type: 2}
+    weight: 1
+  priceMultiplier: 1

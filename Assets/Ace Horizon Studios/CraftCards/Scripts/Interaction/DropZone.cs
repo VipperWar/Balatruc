@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
@@ -29,16 +29,25 @@ namespace CraftCards
         [Tooltip("Rotation in degrees per card in the stack.")]
         [SerializeField] protected float _stackRotationOffset = 1.5f;
 
+        [Tooltip("Local scale applied to cards dropped into this zone.")]
+        [SerializeField] protected Vector3 _droppedCardScale = new Vector3(1.1f, 1.1f, 1f);
+
         [Header("Tag Validation")]
         [Tooltip("If empty, all cards are accepted.")]
         [SerializeField] protected List<string> _acceptedTags = new List<string>();
 
         [Header("Events")]
-        public UnityEvent<CardInteraction> OnCardDropped;
-        public UnityEvent<CardInteraction> OnCardRejected;
+        public UnityEvent<CardInteraction> OnCardDropped = new UnityEvent<CardInteraction>();
+        public UnityEvent<CardInteraction> OnCardRejected = new UnityEvent<CardInteraction>();
 
         public ZoneType Type => _type;
         public int CardCount => _droppedCards.Count;
+        public IReadOnlyList<CardInteraction> DroppedCards => _droppedCards;
+        public Vector3 DroppedCardScale
+        {
+            get => _droppedCardScale;
+            set => _droppedCardScale = value;
+        }
 
         protected readonly List<CardInteraction> _droppedCards =
             new List<CardInteraction>();
@@ -101,6 +110,12 @@ namespace CraftCards
 
             card.transform.SetParent(transform, true);
 
+            for (int i = _droppedCards.Count - 1; i >= 0; i--)
+            {
+                if (_droppedCards[i] == null)
+                    _droppedCards.RemoveAt(i);
+            }
+
             // Calculate stacked position and rotation in local space
             int index = _droppedCards.Count;
 
@@ -108,21 +123,95 @@ namespace CraftCards
             float localRot = _stackRotationOffset * index;
             if (index % 2 == 1) localRot = -localRot;
 
-            card.transform.localPosition = new Vector3(localOffset.x, localOffset.y, 0f);
-            card.transform.localRotation = Quaternion.Euler(0f, 0f, localRot);
-            card.transform.localScale = Vector3.one;
-
-            card.PlaceInZone();
-
-            var canvas = card.GetComponent<Canvas>();
-            if (canvas != null) canvas.sortingOrder = index + 1;
+            Vector3 targetLocalPos = new Vector3(localOffset.x, localOffset.y, 0f);
+            Quaternion targetLocalRot = Quaternion.Euler(0f, 0f, localRot);
 
             _droppedCards.Add(card);
+
+            card.PlaceInDropZoneStack(
+                targetLocalPos,
+                targetLocalRot,
+                _droppedCardScale,
+                isTopCard: true,
+                sortingOrder: index + 1,
+                upsideDown: false);
+
+            UpdateStackInteractionStates();
+        }
+
+        /// <summary>
+        /// Places a rival card into this zone starting from an off-screen local position above the board,
+        /// resting upside down (180 degrees) and rotating upright (0 degrees) when hovered if it is the top card.
+        /// </summary>
+        public void PlaceRivalCard(
+            CardInteraction card,
+            Vector3 startLocalPosition,
+            Vector3 startLocalScale)
+        {
+            if (card == null) return;
+
+            card.transform.SetParent(transform, false);
+            card.transform.localPosition = startLocalPosition;
+            card.transform.localRotation = Quaternion.identity;
+            card.transform.localScale = startLocalScale;
+
+            for (int i = _droppedCards.Count - 1; i >= 0; i--)
+            {
+                if (_droppedCards[i] == null)
+                    _droppedCards.RemoveAt(i);
+            }
+
+            int index = _droppedCards.Count;
+
+            Vector2 localOffset = _stackOffset * index;
+            float localRot = _stackRotationOffset * index;
+            if (index % 2 == 1) localRot = -localRot;
+
+            Vector3 targetLocalPos = new Vector3(localOffset.x, localOffset.y, 0f);
+            Quaternion targetLocalRot = Quaternion.Euler(0f, 0f, localRot);
+
+            _droppedCards.Add(card);
+
+            card.PlaceInDropZoneStack(
+                targetLocalPos,
+                targetLocalRot,
+                _droppedCardScale,
+                isTopCard: true,
+                sortingOrder: index + 1,
+                upsideDown: true);
+
+            if (!Application.isPlaying)
+            {
+                card.transform.localPosition = targetLocalPos;
+                card.transform.localRotation = targetLocalRot;
+                card.transform.localScale = _droppedCardScale;
+            }
+
+            UpdateStackInteractionStates();
+            OnCardDropped?.Invoke(card);
+        }
+
+        public void UpdateStackInteractionStates()
+        {
+            for (int i = _droppedCards.Count - 1; i >= 0; i--)
+            {
+                if (_droppedCards[i] == null)
+                    _droppedCards.RemoveAt(i);
+            }
+
+            int count = _droppedCards.Count;
+            for (int i = 0; i < count; i++)
+            {
+                CardInteraction c = _droppedCards[i];
+                bool isTopCard = (i == count - 1);
+                c.SetZoneStackState(isTopCard, i + 1);
+            }
         }
 
         public void RemoveCard(CardInteraction card)
         {
             _droppedCards.Remove(card);
+            UpdateStackInteractionStates();
         }
 
         public void ClearZone(bool destroyCards = false)
@@ -130,9 +219,74 @@ namespace CraftCards
             foreach (var card in _droppedCards)
             {
                 if (card == null) continue;
-                if (destroyCards) Destroy(card.gameObject);
+                if (destroyCards)
+                {
+                    card.gameObject.SetActive(false);
+                    card.transform.SetParent(null, false);
+                    if (Application.isPlaying)
+                        Destroy(card.gameObject);
+                    else
+                        DestroyImmediate(card.gameObject);
+                }
             }
             _droppedCards.Clear();
+        }
+
+        /// <summary>
+        /// Removes and destroys all rival cards (upside-down cards) currently in this zone,
+        /// and updates the stack positions and hover state of any remaining cards.
+        /// </summary>
+        public void ClearRivalCards()
+        {
+            for (int i = _droppedCards.Count - 1; i >= 0; i--)
+            {
+                var card = _droppedCards[i];
+                if (card == null)
+                {
+                    _droppedCards.RemoveAt(i);
+                    continue;
+                }
+
+                if (card.IsUpsideDownInZone)
+                {
+                    _droppedCards.RemoveAt(i);
+                    card.gameObject.SetActive(false);
+                    card.transform.SetParent(null, false);
+                    if (Application.isPlaying)
+                        Destroy(card.gameObject);
+                    else
+                        DestroyImmediate(card.gameObject);
+                }
+            }
+
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                var child = transform.GetChild(i);
+                var childCard = child != null ? child.GetComponent<CardInteraction>() : null;
+                if (childCard != null && childCard.IsUpsideDownInZone)
+                {
+                    child.gameObject.SetActive(false);
+                    child.SetParent(null, false);
+                    if (Application.isPlaying)
+                        Destroy(child.gameObject);
+                    else
+                        DestroyImmediate(child.gameObject);
+                }
+            }
+
+            for (int i = 0; i < _droppedCards.Count; i++)
+            {
+                var c = _droppedCards[i];
+                if (c == null) continue;
+                Vector2 localOffset = _stackOffset * i;
+                float localRot = _stackRotationOffset * i;
+                if (i % 2 == 1) localRot = -localRot;
+
+                c.TargetZoneLocalPosition = new Vector3(localOffset.x, localOffset.y, 0f);
+                c.TargetZoneLocalRotation = Quaternion.Euler(0f, 0f, localRot);
+            }
+
+            UpdateStackInteractionStates();
         }
 
 #if UNITY_EDITOR

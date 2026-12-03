@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c8788ec2ca65864683700560fd0435b, type: 3}
+  m_Name: Item_LentesDeLaVerdad
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
+  id: lentes_de_la_verdad
+  displayName: Lentes de la verdad
+  description: "Al pon\xE9rtelos, ves las salas secretas del piso."
+  icon: {fileID: 2598612155890901091, guid: b700af98be438cc44bd8b27c0d8da078, type: 3}
+  rarity: 1
+  basePrice: 20
+  kind: 1
+  singleUse: 0
+  charges: 2
+  recharge: 0
+  rechargeSeconds: 30
+  effects:
+  - rid: 8140215395471360000
+  references:
+    version: 2
+    RefIds:
+    - rid: 8140215395471360000
+      type: {class: RevealSecretRoomsEffect, ns: Balatruc.Data, asm: Balatruc.Data}
+      data: 

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
@@ -47,6 +47,11 @@ namespace CraftCards
 
         #region Properties
         public CardData Data { get; private set; }
+        public Vector2 FullArtSize
+        {
+            get => _fullArtSize;
+            set => _fullArtSize = value;
+        }
         #endregion
 
         // ---------------------------------------------------------------
@@ -160,8 +165,13 @@ namespace CraftCards
 
             if (_frameImage)
             {
-                _frameImage.sprite = targetFrame;
-                _frameImage.color = targetFrameTint;
+                bool hasFrame = targetFrame != null;
+                _frameImage.gameObject.SetActive(hasFrame);
+                if (hasFrame)
+                {
+                    _frameImage.sprite = targetFrame;
+                    _frameImage.color = targetFrameTint;
+                }
             }
 
             if (_backgroundImage)
