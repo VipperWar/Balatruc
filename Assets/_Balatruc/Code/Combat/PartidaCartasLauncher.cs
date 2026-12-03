@@ -1,0 +1,284 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using CraftCards;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+
+namespace Balatruc.Combat
+{
+    /// <summary>
+    /// Servicio encargado de lanzar la escena <c>PartidaCartas</c> de forma aditiva encima de las escenas
+    /// de mazmorra (<c>Map</c>, <c>Sandbox_Map</c>, <c>Tutorial</c>), pasarle los mazos (incluyendo los reyes)
+    /// de ambos participantes (usuario y rival) con fallback automático a la baraja española si no se especifican,
+    /// y al terminar la partida descargar <c>PartidaCartas</c>, volver a la mazmorra y devolver el resultado
+    /// (<c>true</c> = Victoria, <c>false</c> = Derrota).
+    /// </summary>
+    public sealed class PartidaCartasLauncher : MonoBehaviour
+    {
+        public const string SCENE_NAME = "PartidaCartas";
+
+        private static PartidaCartasLauncher _instance;
+
+        /// <summary>Configuración pendiente que consume <see cref="PartidaCartasManager"/> al arrancar la escena.</summary>
+        public static PartidaCartasSetup PendingSetup { get; private set; }
+
+        /// <summary>Indica si actualmente hay una partida de cartas activa o cargándose sobre la mazmorra.</summary>
+        public static bool IsActive { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _instance = null;
+            PendingSetup = null;
+            IsActive = false;
+        }
+
+        private readonly List<Camera> _disabledCameras = new List<Camera>();
+        private readonly List<AudioListener> _disabledAudioListeners = new List<AudioListener>();
+        private readonly List<EventSystem> _disabledEventSystems = new List<EventSystem>();
+        private readonly List<Canvas> _disabledOverlayCanvases = new List<Canvas>();
+        private Scene _previousActiveScene;
+        private bool _isTransitioning;
+
+        private static PartidaCartasLauncher EnsureInstance()
+        {
+            if (_instance != null) return _instance;
+
+            var go = new GameObject("[PartidaCartasLauncher]");
+            DontDestroyOnLoad(go);
+            _instance = go.AddComponent<PartidaCartasLauncher>();
+            return _instance;
+        }
+
+        /// <summary>
+        /// Lanza la escena <c>PartidaCartas</c> con los mazos y reyes opcionales del jugador y del rival.
+        /// Si alguno no se especifica (o sus listas están vacías), <see cref="PartidaCartasManager"/> usa la baraja española.
+        /// Al acabar la partida vuelve a la mazmorra e invoca <paramref name="onPartidaTerminada"/> con <c>true</c> (Victoria) o <c>false</c> (Derrota).
+        /// </summary>
+        public static void Launch(
+            ParticipantDeckConfig mazoJugador,
+            ParticipantDeckConfig mazoRival,
+            Action<bool> onPartidaTerminada)
+        {
+            Launch(new PartidaCartasSetup(mazoJugador, mazoRival, onPartidaTerminada));
+        }
+
+        /// <summary>
+        /// Sobrecarga directa pasando listas de cartas y reyes de ambos participantes.
+        /// </summary>
+        public static void Launch(
+            IEnumerable<CardData> cartasJugador,
+            IEnumerable<CardData> reyesJugador,
+            IEnumerable<CardData> cartasRival,
+            IEnumerable<CardData> reyesRival,
+            Action<bool> onPartidaTerminada)
+        {
+            var configJugador = new ParticipantDeckConfig(cartasJugador, reyesJugador);
+            var configRival = new ParticipantDeckConfig(cartasRival, reyesRival);
+            Launch(new PartidaCartasSetup(configJugador, configRival, onPartidaTerminada));
+        }
+
+        /// <summary>
+        /// Lanza la escena <c>PartidaCartas</c> con la configuración <paramref name="setup"/>.
+        /// </summary>
+        public static void Launch(PartidaCartasSetup setup)
+        {
+            if (IsActive)
+            {
+                Debug.LogWarning("[PartidaCartasLauncher] Ya hay una partida de cartas en curso.");
+                return;
+            }
+
+            var launcher = EnsureInstance();
+            launcher.StartCoroutine(launcher.LaunchRoutine(setup ?? new PartidaCartasSetup()));
+        }
+
+        /// <summary>
+        /// Notifica desde <see cref="PartidaCartasManager"/> que la partida ha finalizado,
+        /// espera unos instantes para que el jugador lea el anuncio de Victoria/Derrota,
+        /// descarga <c>PartidaCartas</c>, restaura la mazmorra y devuelve el resultado.
+        /// </summary>
+        public static void CompleteMatch(bool victoriaJugador, float delayBeforeUnload = 2.0f)
+        {
+            if (!IsActive || _instance == null)
+                return;
+
+            _instance.StartCoroutine(_instance.CompleteRoutine(victoriaJugador, delayBeforeUnload));
+        }
+
+        private IEnumerator LaunchRoutine(PartidaCartasSetup setup)
+        {
+            if (_isTransitioning) yield break;
+            _isTransitioning = true;
+            IsActive = true;
+            PendingSetup = setup;
+
+            _previousActiveScene = SceneManager.GetActiveScene();
+
+            // Desactivar cámaras, AudioListeners, EventSystems y HUDs de exploración de la mazmorra
+            // mientras se carga y se juega PartidaCartas
+            SuspendBackgroundScenes();
+
+            Scene partidaScene = SceneManager.GetSceneByName(SCENE_NAME);
+            if (!partidaScene.isLoaded)
+            {
+                AsyncOperation loadOp = SceneManager.LoadSceneAsync(SCENE_NAME, LoadSceneMode.Additive);
+                if (loadOp == null)
+                {
+                    Debug.LogError($"[PartidaCartasLauncher] No se pudo cargar la escena '{SCENE_NAME}'. Verifica que esté en Build Settings.");
+                    RestoreBackgroundScenes();
+                    PendingSetup = null;
+                    IsActive = false;
+                    _isTransitioning = false;
+                    setup?.OnPartidaTerminada?.Invoke(false);
+                    yield break;
+                }
+
+                while (!loadOp.isDone)
+                {
+                    yield return null;
+                }
+
+                partidaScene = SceneManager.GetSceneByName(SCENE_NAME);
+            }
+
+            if (partidaScene.IsValid() && partidaScene.isLoaded)
+            {
+                SceneManager.SetActiveScene(partidaScene);
+            }
+
+            _isTransitioning = false;
+        }
+
+        private IEnumerator CompleteRoutine(bool victoriaJugador, float delayBeforeUnload)
+        {
+            if (_isTransitioning) yield break;
+            _isTransitioning = true;
+
+            if (delayBeforeUnload > 0f)
+            {
+                yield return new WaitForSecondsRealtime(delayBeforeUnload);
+            }
+
+            PartidaCartasSetup completedSetup = PendingSetup;
+            PendingSetup = null;
+
+            Scene partidaScene = SceneManager.GetSceneByName(SCENE_NAME);
+            if (partidaScene.IsValid() && partidaScene.isLoaded)
+            {
+                // Solo descargamos si hay otra escena cargada (p. ej. la mazmorra)
+                if (SceneManager.sceneCount > 1)
+                {
+                    AsyncOperation unloadOp = SceneManager.UnloadSceneAsync(partidaScene);
+                    if (unloadOp != null)
+                    {
+                        while (!unloadOp.isDone)
+                        {
+                            yield return null;
+                        }
+                    }
+                }
+            }
+
+            RestoreBackgroundScenes();
+
+            if (_previousActiveScene.IsValid() && _previousActiveScene.isLoaded)
+            {
+                SceneManager.SetActiveScene(_previousActiveScene);
+            }
+
+            IsActive = false;
+            _isTransitioning = false;
+
+            try
+            {
+                completedSetup?.OnPartidaTerminada?.Invoke(victoriaJugador);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+            }
+        }
+
+        private void SuspendBackgroundScenes()
+        {
+            _disabledCameras.Clear();
+            _disabledAudioListeners.Clear();
+            _disabledEventSystems.Clear();
+            _disabledOverlayCanvases.Clear();
+
+            var cameras = FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < cameras.Length; i++)
+            {
+                Camera cam = cameras[i];
+                if (cam != null && cam.enabled && cam.gameObject.scene.name != SCENE_NAME)
+                {
+                    cam.enabled = false;
+                    _disabledCameras.Add(cam);
+                }
+            }
+
+            var listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < listeners.Length; i++)
+            {
+                AudioListener listener = listeners[i];
+                if (listener != null && listener.enabled && listener.gameObject.scene.name != SCENE_NAME)
+                {
+                    listener.enabled = false;
+                    _disabledAudioListeners.Add(listener);
+                }
+            }
+
+            var eventSystems = FindObjectsByType<EventSystem>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < eventSystems.Length; i++)
+            {
+                EventSystem es = eventSystems[i];
+                if (es != null && es.enabled && es.gameObject.scene.name != SCENE_NAME)
+                {
+                    es.enabled = false;
+                    _disabledEventSystems.Add(es);
+                }
+            }
+
+            var canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < canvases.Length; i++)
+            {
+                Canvas canvas = canvases[i];
+                if (canvas != null && canvas.enabled && canvas.isRootCanvas && canvas.gameObject.scene.name != SCENE_NAME)
+                {
+                    canvas.enabled = false;
+                    _disabledOverlayCanvases.Add(canvas);
+                }
+            }
+        }
+
+        private void RestoreBackgroundScenes()
+        {
+            for (int i = 0; i < _disabledCameras.Count; i++)
+            {
+                if (_disabledCameras[i] != null) _disabledCameras[i].enabled = true;
+            }
+            _disabledCameras.Clear();
+
+            for (int i = 0; i < _disabledAudioListeners.Count; i++)
+            {
+                if (_disabledAudioListeners[i] != null) _disabledAudioListeners[i].enabled = true;
+            }
+            _disabledAudioListeners.Clear();
+
+            for (int i = 0; i < _disabledEventSystems.Count; i++)
+            {
+                if (_disabledEventSystems[i] != null) _disabledEventSystems[i].enabled = true;
+            }
+            _disabledEventSystems.Clear();
+
+            for (int i = 0; i < _disabledOverlayCanvases.Count; i++)
+            {
+                if (_disabledOverlayCanvases[i] != null) _disabledOverlayCanvases[i].enabled = true;
+            }
+            _disabledOverlayCanvases.Clear();
+        }
+    }
+}

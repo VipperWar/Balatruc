@@ -125,9 +125,9 @@ namespace Balatruc.Map
             }
         }
 
-        // Ni en pausa ni con un diálogo abierto.
+        // Ni en pausa, ni con un diálogo abierto, ni durante una partida de cartas.
         private bool CanUseKeys() =>
-            Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame;
+            Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame && !Balatruc.Combat.PartidaCartasLauncher.IsActive;
 
         // Explorando: se puede jugar y el personaje no está bloqueado (duelo, diálogo, pausa) ni hay opciones abiertas.
         private bool IsExploring()

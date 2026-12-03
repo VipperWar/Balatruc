@@ -16,132 +16,132 @@ MonoBehaviour:
   m_GUID: 4c9e0c8a993a9de46aa0d85ccf5ec87d
   m_SerializeEntries:
   - m_GUID: 0f491df2e03a44399ac9c1bd79010bbb
-    m_Address: Assets/Cartas/espanyola/5_Bastos.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/5_Bastos.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 26e79a26bbd34576ba3bd3633b8a14bb
-    m_Address: Assets/Cartas/espanyola/3_Oros.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/3_Oros.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 27fe68b3e8524271b1e321a0f01dbf0a
-    m_Address: Assets/Cartas/espanyola/6_Espadas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/6_Espadas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 387772d9c25c42cdaa922b1a7354cb1e
-    m_Address: Assets/Cartas/espanyola/As_Bastos.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/As_Bastos.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3bc5bcd8376b4777bd673f1079e6b29c
-    m_Address: Assets/Cartas/espanyola/6_Oros.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/6_Oros.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 46f64f5034004d7bae68366cebd96dda
-    m_Address: Assets/Cartas/espanyola/4_Copas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/4_Copas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 48627ffd90c349ce8e5d509ac4a57e4c
-    m_Address: Assets/Cartas/espanyola/Rey_Copas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/Rey_Copas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 53a3752774f44799b73d0c23a8fc938a
-    m_Address: Assets/Cartas/espanyola/Rey_Espadas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/Rey_Espadas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 55536594f2c44e0fbe890142acd723bd
-    m_Address: Assets/Cartas/espanyola/7_Bastos.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/7_Bastos.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5f8842bad91a4f7d98d67e397beea6e8
-    m_Address: Assets/Cartas/espanyola/3_Copas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/3_Copas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6736709ce1bd4f028654584c0ef1632a
-    m_Address: Assets/Cartas/espanyola/5_Oros.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/5_Oros.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 734d33b5751248319243ec5d05fd74d9
-    m_Address: Assets/Cartas/espanyola/5_Espadas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/5_Espadas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7b811e419dc84410ac0bd38149805e5c
-    m_Address: Assets/Cartas/espanyola/4_Bastos.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/4_Bastos.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 810430c41d5547479a351a607db34582
-    m_Address: Assets/Cartas/espanyola/7_Oros.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/7_Oros.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 94754b99ee77443fb2afd54c9c5abe9a
-    m_Address: Assets/Cartas/espanyola/7_Espadas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/7_Espadas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 991c385f266eee9499003f18fd2b791d
-    m_Address: Assets/Cartas/espanyola/As_Espadas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/As_Espadas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9e3bad6fe9f64d35b1f418ff19fc735a
-    m_Address: Assets/Cartas/espanyola/6_Bastos.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/6_Bastos.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c1d99fbf517947239be3082da3310db4
-    m_Address: Assets/Cartas/espanyola/6_Copas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/6_Copas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d5f7be3f510b4515924ac8b913a0ee74
-    m_Address: Assets/Cartas/espanyola/5_Copas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/5_Copas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dcabcc315772400a8a5d802393e0f600
-    m_Address: Assets/Cartas/espanyola/Rey_Bastos.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/Rey_Bastos.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e14969d534794dbb90c676f130d33edf
-    m_Address: Assets/Cartas/espanyola/4_Espadas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/4_Espadas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ed507458ddef4b6fbcf90e29cec9bcce
-    m_Address: Assets/Cartas/espanyola/3_Bastos.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/3_Bastos.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eff5b69732fa482595b630dc94ee0ef7
-    m_Address: Assets/Cartas/espanyola/3_Espadas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/3_Espadas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f1116a415e28416a94a050abad5fe6a5
-    m_Address: Assets/Cartas/espanyola/Rey_Oros.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/Rey_Oros.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f61dbbb06cfb484390612f1e89f524b6
-    m_Address: Assets/Cartas/espanyola/7_Copas.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/7_Copas.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fdaee5bd3ec54068b5bf04834d5222e4
-    m_Address: Assets/Cartas/espanyola/4_Oros.asset
+    m_Address: Assets/_Balatruc/Content/Cards/espanyola/4_Oros.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

@@ -56,7 +56,28 @@ namespace CraftCards
         }
         public CardInteraction LastDrawnCard { get; protected set; }
         public CardData LastDrawnData { get; protected set; }
+        public IReadOnlyList<CardData> StartingDeck => _startingDeck;
         #endregion
+
+        /// <summary>
+        /// Replaces the starting deck with a custom card list and reinitializes/shuffles the runtime deck.
+        /// </summary>
+        public void SetStartingDeck(IEnumerable<CardData> newDeck, bool reinitialize = true)
+        {
+            _startingDeck.Clear();
+            if (newDeck != null)
+            {
+                foreach (var card in newDeck)
+                {
+                    if (card != null) _startingDeck.Add(card);
+                }
+            }
+
+            if (reinitialize)
+            {
+                InitializeDeck();
+            }
+        }
 
         // ---------------------------------------------------------------
         // UNITY LIFECYCLE

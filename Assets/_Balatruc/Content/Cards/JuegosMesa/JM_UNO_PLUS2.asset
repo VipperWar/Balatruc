@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: JM_UNO_PLUS2
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: JM_UNO_PLUS2
+  cardName: ¡Uno! +2 · Robo Forzado
+  rarity: {fileID: 0}
+  description: Toma Dos: Al jugarse, desconcierta al rival aplicando una penalización de -10 de fuerza a su próxima carta.
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: f52b8db276820de49cfe9d798da217aa, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.2, g: 0.4, b: 0.8, a: 1}
+  gemColor: {r: 0.3, g: 0.6, b: 1, a: 1}
+  gemIcon: {fileID: 0}
+  stats: []
+  tags:
+  - JuegosMesa
+  - Comun
+  - Copas
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

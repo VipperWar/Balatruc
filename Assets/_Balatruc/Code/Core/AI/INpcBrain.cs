@@ -1,3 +1,6 @@
+using Balatruc.Core.Cards;
+using Balatruc.Core.Truc;
+
 namespace Balatruc.Core.AI
 {
     /// <summary>
@@ -5,6 +8,6 @@ namespace Balatruc.Core.AI
     /// </summary>
     public interface INpcBrain
     {
-        // TODO: implementar
+        PlayerAction Decide(TrucHand hand, CardModel opponentPlayedCardInTrick = null);
     }
 }

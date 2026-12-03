@@ -1,4 +1,8 @@
+using System;
+using System.Collections.Generic;
+using Balatruc.Combat;
 using Balatruc.Map;
+using CraftCards;
 using UnityEngine;
 using UnityEngine.Localization;
 
@@ -6,7 +10,8 @@ namespace Balatruc.Tutorial
 {
     /// <summary>
     /// Duelo de sala del tutorial (sala a sala: primer duelo; los dos modos: duelo de práctica).
-    /// PROVISIONAL hasta tener la mesa de Truc: un diálogo explica las reglas y deja elegir ganar o perder.
+    /// Al interactuar lanza la escena <c>PartidaCartas</c> pasándole los mazos y reyes configurados
+    /// (o la baraja española por defecto).
     /// Perder no penaliza (GDD 7.2): el rival sigue ahí y se repite. Al ganar, la sala queda resuelta
     /// y se avisa con DuelEvents.Won (el guion abre la puerta o, en la práctica, despierta al niño).
     /// Con Requires Companion, el duelo no empieza hasta tener a la amiga estratega.
@@ -19,6 +24,13 @@ namespace Balatruc.Tutorial
         [Tooltip("Solo se puede jugar con acompañante (duelo de práctica).")]
         [SerializeField] private bool requiresCompanion;
 
+        [Header("Mazos y Reyes de la Partida (Opcional: vacío = Baraja Española)")]
+        [Tooltip("Mazo y reyes del jugador para este duelo. Si se deja vacío, se usa la baraja española.")]
+        [SerializeField] private ParticipantDeckConfig mazoJugador = new ParticipantDeckConfig();
+
+        [Tooltip("Mazo y reyes del rival para este duelo. Si se deja vacío, se usa la baraja española.")]
+        [SerializeField] private ParticipantDeckConfig mazoRival = new ParticipantDeckConfig();
+
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString duelPrompt = new LocalizedString("UI", "tutorial.duel1.prompt");
         [SerializeField] private LocalizedString rules = new LocalizedString("UI", "tutorial.duel1.text");
@@ -28,19 +40,27 @@ namespace Balatruc.Tutorial
         [SerializeField] private LocalizedString needCompanion = new LocalizedString("UI", "tutorial.duel2.needcompanion");
         [SerializeField] private LocalizedString okLabel = new LocalizedString("UI", "ui.dialog.ok");
 
+        private bool busy;
         private bool Resolved => Room != null && Room.Node != null && Room.Node.resolved;
 
+        public ParticipantDeckConfig MazoJugador => mazoJugador;
+        public ParticipantDeckConfig MazoRival => mazoRival;
+
         public override LocalizedString Prompt => duelPrompt;
-        public override bool CanInteract => !Resolved;
+        public override bool CanInteract => !Resolved && !busy && !PartidaCartasLauncher.IsActive;
 
         private void OnEnable()
         {
+            if (!PartidaCartasLauncher.IsActive)
+            {
+                busy = false;
+            }
             if (rival) rival.SetActive(!Resolved);
         }
 
         public override void Interact(PlayerInteractor player)
         {
-            if (Resolved) return;
+            if (Resolved || busy || PartidaCartasLauncher.IsActive) return;
 
             var director = TutorialDirector.Instance;
             if (requiresCompanion && director != null && !director.HasCompanion)
@@ -49,18 +69,48 @@ namespace Balatruc.Tutorial
                 return;
             }
 
-            // Esc cuenta como perder: nunca se gana sin elegirlo.
-            TutorialDialog.Choose(player, rules.GetLocalizedString(),
-                new[] { winLabel.GetLocalizedString(), loseLabel.GetLocalizedString() },
-                choice =>
-                {
-                    if (choice == 0) Win();
-                    else Lose(player);
-                },
-                cancelIndex: 1);
+            busy = true;
+            if (player != null) player.LockControls(true);
+
+            try
+            {
+                PartidaCartasLauncher.Launch(
+                    mazoJugador,
+                    mazoRival,
+                    victoria =>
+                    {
+                        busy = false;
+                        if (player != null) player.LockControls(false);
+
+                        if (victoria)
+                        {
+                            Win();
+                        }
+                        else
+                        {
+                            Lose(player);
+                        }
+                    });
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+                busy = false;
+                if (player != null) player.LockControls(false);
+            }
         }
 
-        // Aquí se conectará el resultado del duelo de Truc.
+        /// <summary>Permite configurar por código los mazos y reyes del jugador y del rival para este duelo.</summary>
+        public void SetDecks(
+            IEnumerable<CardData> cartasJugador,
+            IEnumerable<CardData> reyesJugador,
+            IEnumerable<CardData> cartasRival,
+            IEnumerable<CardData> reyesRival)
+        {
+            mazoJugador = new ParticipantDeckConfig(cartasJugador, reyesJugador);
+            mazoRival = new ParticipantDeckConfig(cartasRival, reyesRival);
+        }
+
         private void Win()
         {
             if (Room == null || Room.Node == null) return;
@@ -72,7 +122,10 @@ namespace Balatruc.Tutorial
         private void Lose(PlayerInteractor player)
         {
             if (Room != null && Room.Node != null) DuelEvents.RaiseLost(Room.Node.id);
-            TutorialDialog.Say(player, lostMessage.GetLocalizedString(), okLabel.GetLocalizedString());
+            if (lostMessage != null && !lostMessage.IsEmpty)
+            {
+                TutorialDialog.Say(player, lostMessage.GetLocalizedString(), okLabel.GetLocalizedString());
+            }
         }
 
         /// <summary>Lo usan las herramientas de editor.</summary>
