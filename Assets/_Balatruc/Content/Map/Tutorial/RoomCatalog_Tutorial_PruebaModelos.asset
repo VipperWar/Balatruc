@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91978e48aaf1ac8459217c769a190255, type: 3}
+  m_Name: RoomCatalog_Tutorial_PruebaModelos
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.RoomCatalog
+  cellSize: {x: 22.5, y: 15}
+  shapes:
+  - {fileID: 1464889335823316591, guid: 50aaa3f09c0e82f42905bf838d064f92, type: 3}
+  - {fileID: 1892210773778807025, guid: 75339dca65020a64f98d8c7b6b9504f6, type: 3}
+  - {fileID: 3388684739462854883, guid: 4d41391949a827d4da4f8efefe78d8a1, type: 3}
+  - {fileID: 874535591812590901, guid: cd5a349e20dab2648aaa6ef60af78beb, type: 3}
+  shapesByType: []
+  contents: []
+  guardianContent: {fileID: 0}
+  fixedRooms:
+  - roomId: 0
+    shape: {fileID: 1464889335823316591, guid: 50aaa3f09c0e82f42905bf838d064f92, type: 3}
+    content: {fileID: 5491889702479448782, guid: 619b3c61972cb924699a3f5c3e29c931, type: 3}
+    transitContent: {fileID: 0}
+  - roomId: 1
+    shape: {fileID: 1892210773778807025, guid: 75339dca65020a64f98d8c7b6b9504f6, type: 3}
+    content: {fileID: 1480746359308086485, guid: 5745cd1df8d58334cac11601f57d72a0, type: 3}
+    transitContent: {fileID: 8485485951056134235, guid: ad2bb57a9dfde9b4ba3f155cbeb16c65, type: 3}
+  - roomId: 2
+    shape: {fileID: 3388684739462854883, guid: 4d41391949a827d4da4f8efefe78d8a1, type: 3}
+    content: {fileID: 1708323470767865253, guid: 07a1e65286b81f14a9d4bea7962b1a08, type: 3}
+    transitContent: {fileID: 0}
+  - roomId: 3
+    shape: {fileID: 874535591812590901, guid: cd5a349e20dab2648aaa6ef60af78beb, type: 3}
+    content: {fileID: 7301058745523568436, guid: efeb16b73b9e5044c96cd17f0655f0a8, type: 3}
+    transitContent: {fileID: 0}

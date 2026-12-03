@@ -6,6 +6,7 @@ using Balatruc.Core.Common;
 using Balatruc.Core.Map;
 using Balatruc.Data;
 using Balatruc.Run;
+using Balatruc.Tutorial;
 using UnityEngine;
 
 namespace Balatruc.Map
@@ -21,6 +22,12 @@ namespace Balatruc.Map
     public sealed class MapBuilder : MonoBehaviour
     {
         [SerializeField] private RoomCatalog catalog;
+
+        [Tooltip("Marcos de oros, copas, espadas y bastos para las puertas con MarcoAnchor.")]
+        [SerializeField] private GameObject[] doorFrames = Array.Empty<GameObject>();
+
+        [Tooltip("Variantes de carta para el suelo de los pasillos del sueño.")]
+        [SerializeField] private GameObject[] corridorCards = Array.Empty<GameObject>();
 
         [Tooltip("Padre de las salas instanciadas. Si está vacío, este objeto.")]
         [SerializeField] private Transform roomsParent;
@@ -170,6 +177,12 @@ namespace Balatruc.Map
                 var room = Instantiate(prefab, PositionOf(node.pos), Quaternion.identity, Parent);
                 room.name = $"Room {node.id} · {node.type} {node.pos}";
                 room.Bind(node);
+                PlaceDoorFrames(room, directions, map.visualSeed, node.id);
+                
+                if (room.TryGetComponent<DreamDecorationGenerator>(out var decoration))
+                {
+                    decoration.Generate(map.visualSeed, node.id);
+                }
 
                 foreach (var direction in DirectionExtensions.All)
                 {
@@ -203,6 +216,36 @@ namespace Balatruc.Map
             }
 
             if (CorridorMode) BuildCorridors(map);
+        }
+
+        /// <summary>
+        /// Baraja los cuatro marcos con la semilla visual del piso y el id de la sala, de modo que
+        /// el reparto se repite al reconstruirla. Cada puerta con MarcoAnchor recibe un palo distinto.
+        /// </summary>
+        private void PlaceDoorFrames(RoomController room, List<Direction> directions, int visualSeed, int roomId)
+        {
+            if (doorFrames.Length == 0) return;
+
+            if (doorFrames.Length != 4 || doorFrames.Any(frame => frame == null)
+                || doorFrames.Distinct().Count() != 4)
+            {
+                Debug.LogWarning("Asigna cuatro prefabs de marco distintos en Door Frames.", this);
+                return;
+            }
+
+            var frames = new List<GameObject>(doorFrames);
+            var rng = new SeededRng(SeededRng.Derive(visualSeed, 2, roomId));
+            rng.Shuffle(frames);
+
+            for (int i = 0; i < directions.Count; i++)
+            {
+                var door = room.Door(directions[i]);
+                if (door == null) continue;
+
+                var anchor = door.transform.Find("Open/MarcoAnchor");
+                if (anchor != null)
+                    Instantiate(frames[i], anchor, false);
+            }
         }
 
         /// <summary>
@@ -251,6 +294,14 @@ namespace Balatruc.Map
                 corridor.name = $"Corridor {node.id} · {node.fromId}→{node.toId}" +
                                 (node.encounter == CorridorEncounter.Combat ? (toGuardian ? " · guardián" : " · duelo") : "");
                 corridor.Bind(node);
+                PlaceCorridorCards(corridor, map.visualSeed, node.id);
+
+                // Genera la decoración flotante una vez al construir este pasillo.
+                if (corridor.TryGetComponent<DreamDecorationGenerator>(out var decoration))
+                {
+                    int corridorVisualSeed = SeededRng.Derive(map.visualSeed, 5);
+                    decoration.Generate(corridorVisualSeed, node.id);
+                }
 
                 // Duelo de sala: lo lleva todo pasillo que entra en una sala de combate. CorridorDuel decide al entrar
                 // si se juega (sala de destino de combate y sin resolver) y lo resuelve en la sala.
@@ -265,6 +316,49 @@ namespace Balatruc.Map
                 corridor.ExitReached += ForwardCorridorExit;
                 corridor.gameObject.SetActive(false); // CorridorNavigator activa el pasillo actual
                 corridors[node.id] = corridor;
+            }
+        }
+
+        /// <summary>
+        /// Reparte las cartas de suelo de izquierda a derecha usando la semilla del piso y el id del pasillo.
+        /// Cada tramo puede recibir cualquier carta salvo la anterior. Al volver se conserva el mismo puente.
+        /// </summary>
+        private void PlaceCorridorCards(CorridorController corridor, int visualSeed, int corridorId)
+        {
+            if (corridorCards.Length == 0) return;
+
+            if (corridorCards.Length < 2 || corridorCards.Any(card => card == null)
+                || corridorCards.Distinct().Count() != corridorCards.Length)
+            {
+                Debug.LogWarning("Asigna al menos dos cartas distintas y rellena todas las casillas de Corridor Cards.", this);
+                return;
+            }
+
+            var rng = new SeededRng(SeededRng.Derive(visualSeed, 3, corridorId));
+            int previous = -1;
+
+            for (int i = 0; ; i++)
+            {
+                var floor = corridor.transform.Find($"Floor_{i}");
+                if (floor == null) break;
+
+                // Tras la primera carta, sorteamos entre los índices que quedan al excluir la anterior.
+                int index = rng.Next(previous < 0 ? corridorCards.Length : corridorCards.Length - 1);
+                if (previous >= 0 && index >= previous) index++;
+
+                var card = Instantiate(corridorCards[index], corridor.transform, false);
+                var position = floor.localPosition;
+                position.y += floor.localScale.y * 0.5f;
+                card.transform.localPosition = position;
+
+                // La carta mide 1,6 m en X y 2,4 m en Z. Cada losa deja 0,06 m de junta.
+                card.transform.localScale = new Vector3(
+                    (floor.localScale.x + 0.06f) / 1.6f,
+                    0.3f,
+                    floor.localScale.z / 2.4f);
+
+                floor.GetComponent<MeshRenderer>().enabled = false;
+                previous = index;
             }
         }
 

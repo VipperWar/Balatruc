@@ -33,6 +33,11 @@ namespace Balatruc.Map
         [Tooltip("Piezas del lado de la cámara (pared South) que RoomCamera oculta. Si está vacío, se detectan solas.")]
         [SerializeField] private Renderer[] cameraSideRenderers = Array.Empty<Renderer>();
 
+        [Tooltip("Suelo cuyos límites usa la cámara para seguir al jugador en esta sala.")]
+        [SerializeField] private Collider cameraFloor;
+
+        public Collider CameraFloor => cameraFloor;
+
         /// <summary>Profundidad (m) desde el borde South en la que una pieza cuenta como pared del lado de la cámara.</summary>
         private const float CameraSideDepth = 1f;
         /// <summary>Altura mínima (m) para considerarla pared y no una marca en el suelo.</summary>
