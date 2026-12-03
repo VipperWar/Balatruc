@@ -19,7 +19,7 @@ namespace Balatruc.Run
         [SerializeField] private string mainMenuScene = "MainMenu";
         [SerializeField] private string mapScene = "Map";
         [SerializeField] private string combatScene = "Combat";
-        [SerializeField] private string tutorialScene = "Tutorial";
+        [SerializeField] private string tutorialScene = "Tutorial_PruebaModelos";
 
         public bool IsBusy { get; private set; }
 

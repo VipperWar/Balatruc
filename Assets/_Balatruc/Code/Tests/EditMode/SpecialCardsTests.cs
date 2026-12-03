@@ -399,8 +399,8 @@ namespace Balatruc.Tests
         [Test]
         public void NadalComeback_GanaBonoSiVaPerdiendoMarcador()
         {
-            var scoreBoard = new ScoreBoard(maxPoints: 24);
-            scoreBoard.AddPoints(ScoreBoard.Opponent, 5); // Rival va 5 a 0
+            var scoreBoard = new ScoreBoard(target: 24);
+            scoreBoard.Add(ScoreBoard.Opponent, 5); // Rival va 5 a 0
             var context = new TrickContext(scoreBoard);
 
             var nadal = SpecialCardCatalog.CreateNadal(); // Base 110 + 25 = 135

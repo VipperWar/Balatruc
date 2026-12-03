@@ -23,6 +23,11 @@ namespace Balatruc.Core.Cards
             return currentPower;
         }
 
+        public virtual int ModifyEnvitPoints(CardModel self, int selfSide, TrickContext context, int currentPoints)
+        {
+            return currentPoints;
+        }
+
         public virtual void BeforeTrickComparison(CardModel self, CardModel opponentCard, int selfSide, TrickContext context)
         {
         }

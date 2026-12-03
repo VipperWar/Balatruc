@@ -234,14 +234,6 @@ namespace Balatruc.MainMenu
         }
 
         /// <summary>
-        /// Finaliza la ejecución del videojuego (rúbrica apartado c).
-        /// </summary>
-        public void QuitGame()
-        {
-            Bootstrapper.Quit();
-        }
-
-        /// <summary>
         /// Muestra la caja de texto con los créditos y los nombres de los desarrolladores (rúbrica apartado b).
         /// </summary>
         public void ShowCredits()
