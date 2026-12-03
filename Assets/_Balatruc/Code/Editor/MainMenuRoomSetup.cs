@@ -45,7 +45,7 @@ namespace Balatruc.EditorTools
         private const string ScenePath = "Assets/_Balatruc/Scenes/MainMenu.unity";
 
         private const string CharacterDir = "Assets/_Balatruc/Art/Characters/Nino";
-        private const string AnimationsPath = CharacterDir + "/nino_unity_mixamo_anims.fbx";
+        private const string AnimationsPath = CharacterDir + "/nino_unity_mejorado_anims.fbx";
         private const string ControllerPath = CharacterDir + "/Nino_MainMenu.controller";
         private const string WindowSkyName = "WindowSky";
         private const string LightProbesName = "LightProbes_Room";
@@ -458,7 +458,7 @@ namespace Balatruc.EditorTools
         // ------------------------------------------------------------------ Animaciones del niño
 
         /// <summary>
-        /// Import de nino_unity_mixamo_anims.fbx. El movimiento lo pone la cinemática (applyRootMotion = false), así
+        /// Import de nino_unity_mejorado_anims.fbx. El movimiento lo pone la cinemática (applyRootMotion = false), así
         /// que los clips llevan la rotación y la altura dentro de la pose (Bake Into Pose, Original) para no girar,
         /// flotar ni hundirse. Sentado, Idle y Walk van en bucle y también fijan XZ. OpenDoor_Unity no fija XZ: el
         /// clip acaba cruzando la puerta (medio metro) y ese avance se descarta.

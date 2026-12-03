@@ -12,6 +12,73 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · jueves 3 de diciembre de 2026
+
+**Niño: un solo modelo, `nino_unity_mejorado_anims`**
+
+> Todo en `feature/steven`. Modelo nuevo hecho en Blender (texturas pintadas en vez de colores planos) con las cinco animaciones dentro.
+
+### Arte y prefabs
+
+| Elemento | Cambio |
+|---|---|
+| `nino_unity_mejorado_anims.fbx` | ➕ Único modelo del niño. Import: rig **Humanoid** (venía como Generic), avatar propio y los clips con los ajustes que pide la cinemática (Sitting_Unity, Idle y Walk en bucle con Bake Into Pose de rotación, Y y XZ; OpenDoor_Unity sin bucle, con rotación e Y; Run como estaba) |
+| `Prefabs/Characters/Nino.prefab` | 🔄 Su modelo pasa de `nino_unity.fbx` al FBX nuevo. Tienen el mismo esqueleto (56 huesos con los mismos nombres) y los mismos identificadores internos, así que se ha cambiado solo el FBX de origen: los ajustes del prefab (controller, sin root motion) y los de las escenas siguen valiendo. Afecta a todas las escenas con el niño: **Map, Tutorial, Sandbox_Map y la cinemática del menú principal** (que lo crea desde este prefab) |
+| Materiales del niño | ➕ `Art/Characters/Nino/Materials/` con `M_Nino`, `M_Pelo` y `M_Mochila` (URP Lit, suavidad 0,15 como los de antes) y las texturas de `Texturas/`. El FBX trae los materiales sin textura; se enlazan desde su import (*remap*) |
+| `Nino_MainMenu.controller` | 🔄 Usa los clips del FBX nuevo (Idle, Walk, Run, Sitting_Unity, OpenDoor_Unity) |
+| Compresión de las animaciones | 🔄 En el import del FBX, de *Keyframe Reduction* con error 0,5 a **Optimal con error 0,1** (rotación, posición y escala): quita menos fotogramas clave y evita temblores en manos y pies |
+| Duración de los clips | ✅ El FBX se ha vuelto a exportar a **30 fps**, como venían de Mixamo: los clips duran lo mismo que antes (Idle 2,40 s, Walk 0,67 s, Run 0,47 s, Sitting_Unity 2,70 s, OpenDoor_Unity 5,40 s). Una primera exportación a 24 fps los dejaba un 25 % más lentos y desajustaba la cinemática (la puerta se abre a un tiempo fijo) |
+| Borrados | 🗑 `nino_unity.fbx`, `nino_unity_mixamo_anims.fbx`, `nino_unity_mejorado.fbx` (versión sin animaciones) y `Prefabs/Characters/nino_unity_mixamo_anims.prefab` (no lo usaba nada) |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `MainMenuRoomSetup` | Editor | 🔄 Las animaciones del niño las toma de `nino_unity_mejorado_anims.fbx` |
+
+### Validación
+
+- Recompilado en Unity sin errores ni avisos.
+- Map, Tutorial y Sandbox_Map: el niño usa el avatar y los materiales nuevos, sin prefabs perdidos, scripts perdidos ni referencias rotas. MainMenu: `NewRunCinematic` apunta a `Nino.prefab` y a `Nino_MainMenu`, y el controller no tiene clips perdidos.
+- En Play, desde Boot: en el menú el niño aparece sentado en la cama con el modelo, las texturas y la animación nuevos.
+- Tras reexportar a 30 fps: el import conserva el rig Humanoid, los materiales y los ajustes de los clips; las cuatro escenas siguen sin nada perdido.
+
+### Pendiente
+
+- ⏳ No se ha visto la cinemática de nueva partida entera (levantarse, andar, abrir la puerta) para no empezar una partida nueva. El jugador de Map y del tutorial tampoco se ha probado andando con el modelo nuevo.
+- ⏳ El jugador de las salas sigue usando `Chibi.controller`, con las animaciones del FBX del Chibi (Idle, Walk y Run).
+
+---
+
+---
+
+## Steven Silva · jueves 3 de diciembre de 2026
+
+**Tutorial: el jugador es el niño en vez del Chibi**
+
+> Todo en `feature/steven`.
+
+### Escena del tutorial
+
+| Elemento | Cambio |
+|---|---|
+| Jugador | 🔄 En `Scenes/Tutorial.unity`, la instancia de `Chibi.prefab` pasa a ser `Nino.prefab` (el mismo jugador que en Map y Sandbox_Map), en la misma posición y orden. Lleva los mismos ajustes que en Map: andar 3, correr 6, radio del collider 0,2 y centro Y 0,76. Conserva `LastSafeGround` (que el Chibi tenía añadido) y `RoomNavigator.player` apunta al niño |
+| Ajuste del collider del Chibi (entrada del 2/12) | 🔄 Desaparece con el Chibi: el niño usa sus propios valores, los de Map |
+
+### Validación
+
+- Probado en Play: el niño aparece en la primera sala, apoyado en el suelo (Y = 0, igual que el suelo), con su Animator (controller Chibi, avatar del niño) y acepta el movimiento tras la intro.
+- Diff de la escena: solo cambian el prefab de origen y los ajustes de arriba.
+
+### Pendiente
+
+- ⏳ `Prefabs/Characters/Chibi.prefab` ya no lo usa ninguna escena. Se puede borrar o guardar como alternativa.
+- ⏳ No se ha jugado el tutorial entero con el niño (duelo, pedestal del rey, puertas de luz).
+
+---
+
+---
+
 ## Steven Silva · miércoles 2 de diciembre de 2026
 
 **Pasillos sin profundidad, y Créditos y Salir en el menú principal**
