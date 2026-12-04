@@ -19,7 +19,7 @@ namespace Balatruc.Run
         [SerializeField] private string mainMenuScene = "MainMenu";
         [SerializeField] private string mapScene = "Map";
         [SerializeField] private string combatScene = "Combat";
-        [SerializeField] private string tutorialScene = "Tutorial";
+        [SerializeField] private string tutorialScene = "Tutorial_PruebaModelos";
 
         public bool IsBusy { get; private set; }
 
@@ -150,6 +150,8 @@ namespace Balatruc.Run
         {
             IsBusy = true;
             yield return Unload(combatScene);
+            yield return Unload(Balatruc.Combat.PartidaCartasLauncher.SCENE_NAME);
+            yield return Unload(Balatruc.Deck.DeckManagementLauncher.SCENE_NAME);
             yield return Unload(mapScene);
             yield return Unload(tutorialScene);
             yield return Load(mainMenuScene);

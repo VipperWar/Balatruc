@@ -1,3 +1,4 @@
+using Balatruc.Deck;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -106,6 +107,7 @@ namespace Balatruc.Map
 
         private void Update()
         {
+            if (DeckManagementLauncher.IsActive) return;
             Vector2 input = moveAction != null && !InputLocked ? moveAction.action.ReadValue<Vector2>() : Vector2.zero;
             bool sprinting = !InputLocked && sprintAction != null && sprintAction.action.IsPressed();
             Step(input, sprinting, Time.deltaTime);

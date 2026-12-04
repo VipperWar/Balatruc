@@ -29,7 +29,8 @@ namespace Balatruc.Core.Truc
         public int Value { get; }
 
         public static PlayerAction PlayCard(int side, int cardIndex) => Create(PlayerActionType.PlayCard, side, cardIndex);
-        public static PlayerAction CallEnvit(int side) => Create(PlayerActionType.CallEnvit, side, 0);
+        public static PlayerAction CallEnvit(int side) => Create(PlayerActionType.CallEnvit, side, (int)EnvitLevel.Envit);
+        public static PlayerAction CallEnvit(int side, EnvitLevel level) => Create(PlayerActionType.CallEnvit, side, (int)level);
         public static PlayerAction CallTruc(int side) => Create(PlayerActionType.CallTruc, side, 0);
         public static PlayerAction Accept(int side) => Create(PlayerActionType.Accept, side, 0);
         public static PlayerAction Reject(int side) => Create(PlayerActionType.Reject, side, 0);

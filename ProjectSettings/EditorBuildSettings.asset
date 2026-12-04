@@ -23,6 +23,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Balatruc/Scenes/Tutorial.unity
     guid: b92996dd63ae9e147b3aff2948224088
+  - enabled: 1
+    path: Assets/_Balatruc/Scenes/Tutorial_PruebaModelos.unity
+    guid: 9216dfaa146ed1b46b0b4abbb737beb7
+  - enabled: 1
+    path: Assets/_Balatruc/Scenes/GestionMazo.unity
+    guid: 8dcafca5c3bdcb648a0dd9d7dfcc683d
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: df819edede26808448f37f41d589ad9d, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

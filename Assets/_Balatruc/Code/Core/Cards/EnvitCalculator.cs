@@ -2,6 +2,7 @@ namespace Balatruc.Core.Cards
 {
     /// <summary>
     /// Envit: dos cartas del mismo palo = 20 + suma; con tres del mismo palo, las dos más altas; si no, la carta más alta. El As vale 1.
+    /// Ignora cartas que no cuenten para el envit según las especificaciones de cartas especiales.
     /// </summary>
     public static class EnvitCalculator
     {
@@ -20,7 +21,7 @@ namespace Balatruc.Core.Cards
                 int second = 0;
                 for (int i = 0; i < hand.Count; i++)
                 {
-                    if (hand[i] == null || hand[i].Suit != suit) continue;
+                    if (hand[i] == null || !hand[i].CountsForEnvit || !hand[i].HasSuit || hand[i].Suit != suit) continue;
                     count++;
                     int value = hand[i].EnvitValue;
                     if (value >= highest) { second = highest; highest = value; }
@@ -33,7 +34,12 @@ namespace Balatruc.Core.Cards
             if (best > 0) return best;
             int highCard = 0;
             for (int i = 0; i < hand.Count; i++)
-                if (hand[i] != null) highCard = System.Math.Max(highCard, hand[i].EnvitValue);
+            {
+                if (hand[i] != null && hand[i].CountsForEnvit)
+                {
+                    highCard = System.Math.Max(highCard, hand[i].EnvitValue);
+                }
+            }
             return highCard;
         }
 

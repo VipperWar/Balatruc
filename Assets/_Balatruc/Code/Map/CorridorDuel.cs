@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
+using Balatruc.Combat;
 using Balatruc.Core.Map;
 using Balatruc.Presentation.Hud;
+using CraftCards;
 using UnityEngine;
 using UnityEngine.Localization;
 
@@ -12,8 +15,9 @@ namespace Balatruc.Map
     /// así que en un pasillo entre dos salas de combate el duelo depende del sentido. Se juega en el primer pasillo
     /// que se cruce hacia esa sala; al ganarlo se resuelve la sala (RoomNode.resolved) y los demás pasillos quedan libres.
     ///
-    /// PROVISIONAL hasta tener la mesa de Truc: al entrar en su trigger, bloquea al jugador y abre un diálogo;
-    /// al cerrarlo, el duelo cuenta como ganado y desaparecen el rival y la barrera que cortaba el paso.
+    /// Al entrar en su trigger, bloquea al jugador y lanza la escena <c>PartidaCartas</c> pasándole los mazos (y reyes)
+    /// del jugador y del rival (o usando la baraja española si no se especifican). Al acabar la partida se vuelve a la
+    /// mazmorra y se aplica el resultado de Victoria o Derrota.
     /// </summary>
     public sealed class CorridorDuel : MonoBehaviour
     {
@@ -22,6 +26,13 @@ namespace Balatruc.Map
 
         [Tooltip("Rival (marcador visual). Se coloca del lado por el que llega el jugador y se oculta al ganar.")]
         [SerializeField] private GameObject rival;
+
+        [Header("Mazos y Reyes de la Partida (Opcional: vacío = Baraja Española)")]
+        [Tooltip("Mazo y reyes del jugador para este duelo. Si se deja vacío, se usa la baraja española.")]
+        [SerializeField] private ParticipantDeckConfig mazoJugador = new ParticipantDeckConfig();
+
+        [Tooltip("Mazo y reyes del rival para este duelo. Si se deja vacío, se usa la baraja española.")]
+        [SerializeField] private ParticipantDeckConfig mazoRival = new ParticipantDeckConfig();
 
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString pendingMessage = new LocalizedString("UI", "map.corridor.duel.pending");
@@ -39,6 +50,9 @@ namespace Balatruc.Map
         private bool busy;
         private float rivalOffset = float.NaN;
 
+        public ParticipantDeckConfig MazoJugador => mazoJugador;
+        public ParticipantDeckConfig MazoRival => mazoRival;
+
         /// <summary>Sala que se disputa ahora mismo (según el sentido de entrada), o -1 si no hay duelo.</summary>
         public int DuelRoomId =>
             corridor != null && map != null && corridor.EnteredFromRoomId >= 0
@@ -54,7 +68,10 @@ namespace Balatruc.Map
 
         private void OnEnable()
         {
-            busy = false;
+            if (!PartidaCartasLauncher.IsActive)
+            {
+                busy = false;
+            }
             Refresh();
         }
 
@@ -75,7 +92,7 @@ namespace Balatruc.Map
 
         private void OnTriggerEnter(Collider other)
         {
-            if (busy) return;
+            if (busy || PartidaCartasLauncher.IsActive) return;
             int roomId = DuelRoomId;
             if (roomId < 0) return;
             var player = other.GetComponentInParent<PlayerInteractor>();
@@ -85,64 +102,77 @@ namespace Balatruc.Map
             player.LockControls(true);
             try
             {
-                if (loseLabel == null || loseLabel.IsEmpty)
-                {
-                    ConfirmDialog.Show(pendingMessage.GetLocalizedString(), winLabel.GetLocalizedString(), onClosed: () =>
+                PartidaCartasLauncher.Launch(
+                    mazoJugador,
+                    mazoRival,
+                    victoria =>
                     {
-                        Resolve(roomId);
-                        player.LockControls(false);
-                        busy = false;
-                    });
-                }
-                else
-                {
-                    // Esc (cancelar) cuenta como perder: nunca se gana sin elegirlo.
-                    ConfirmDialog.Choose(pendingMessage.GetLocalizedString(),
-                        new[] { winLabel.GetLocalizedString(), loseLabel.GetLocalizedString() },
-                        choice =>
+                        if (victoria)
                         {
-                            if (choice == 0)
-                            {
-                                Resolve(roomId);
-                                player.LockControls(false);
-                                busy = false;
-                            }
-                            else Lose(roomId, player);
-                        },
-                        cancelIndex: 1);
-                }
+                            Resolve(roomId);
+                            if (player != null) player.LockControls(false);
+                            busy = false;
+                        }
+                        else
+                        {
+                            Lose(roomId, player);
+                        }
+                    });
             }
             catch (Exception e)
             {
-                // Que un fallo del diálogo no deje al jugador congelado.
+                // Que un fallo al lanzar la partida no deje al jugador congelado.
                 Debug.LogException(e, this);
                 player.LockControls(false);
                 busy = false;
             }
         }
 
-        // Aquí se conectará el resultado del duelo de Truc (y la derrota, que termina la run).
+        /// <summary>Permite configurar por código los mazos y reyes del jugador y del rival para este duelo.</summary>
+        public void SetDecks(
+            IEnumerable<CardData> cartasJugador,
+            IEnumerable<CardData> reyesJugador,
+            IEnumerable<CardData> cartasRival,
+            IEnumerable<CardData> reyesRival)
+        {
+            mazoJugador = new ParticipantDeckConfig(cartasJugador, reyesJugador);
+            mazoRival = new ParticipantDeckConfig(cartasRival, reyesRival);
+        }
+
         private void Resolve(int roomId)
         {
-            map.Get(roomId).resolved = true;
+            if (map != null) map.Get(roomId).resolved = true;
             if (corridor != null && corridor.Node != null) corridor.Node.resolved = true; // informativo: aquí se jugó
             Refresh();
             if (Balatruc.Run.RunManager.Instance != null) Balatruc.Run.RunManager.Instance.Save(); // autoguardado tras el duelo
             DuelEvents.RaiseWon(roomId);
         }
 
-        /// <summary>Derrota repetible: mensaje, el jugador vuelve a la entrada del pasillo y el duelo sigue pendiente.</summary>
+        /// <summary>Derrota repetible: el jugador vuelve a la entrada del pasillo y el duelo sigue pendiente.</summary>
         private void Lose(int roomId, PlayerInteractor player)
         {
             DuelEvents.RaiseLost(roomId);
-            ConfirmDialog.Show(lostMessage.GetLocalizedString(), okLabel.GetLocalizedString(), onClosed: () =>
+
+            void ReturnToCorridorEntrance()
             {
-                if (corridor != null && corridor.EnteredFromRoomId >= 0)
-                    PlayerTeleport.Move(player.transform, corridor.SpawnAt(corridor.EndFor(corridor.EnteredFromRoomId)).position,
-                                        player.transform.rotation);
-                player.LockControls(false);
+                if (player != null)
+                {
+                    if (corridor != null && corridor.EnteredFromRoomId >= 0)
+                        PlayerTeleport.Move(player.transform, corridor.SpawnAt(corridor.EndFor(corridor.EnteredFromRoomId)).position,
+                                            player.transform.rotation);
+                    player.LockControls(false);
+                }
                 busy = false;
-            });
+            }
+
+            if (lostMessage != null && !lostMessage.IsEmpty)
+            {
+                ConfirmDialog.Show(lostMessage.GetLocalizedString(), okLabel.GetLocalizedString(), onClosed: ReturnToCorridorEntrance);
+            }
+            else
+            {
+                ReturnToCorridorEntrance();
+            }
         }
 
         /// <summary>Lo usan las herramientas de editor al montar el contenido.</summary>

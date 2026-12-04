@@ -5,10 +5,13 @@
         "Balatruc.Core",
         "Balatruc.Data",
         "Balatruc.Game",
+        "UnityEngine.UI",
         "Unity.TextMeshPro",
+        "Unity.InputSystem",
         "Unity.Localization",
         "Unity.ResourceManager",
         "Unity.Cinemachine",
+        "Unity.RenderPipelines.Universal.Runtime",
         "CraftCards.Runtime"
     ],
     "includePlatforms": [

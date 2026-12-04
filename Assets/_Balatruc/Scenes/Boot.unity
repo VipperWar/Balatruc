@@ -167,7 +167,7 @@ MonoBehaviour:
   mainMenuScene: MainMenu
   mapScene: Map
   combatScene: Combat
-  tutorialScene: Tutorial
+  tutorialScene: Tutorial_PruebaModelos
 --- !u!4 &125752682
 Transform:
   m_ObjectHideFlags: 0

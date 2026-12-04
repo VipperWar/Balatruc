@@ -45,6 +45,29 @@ namespace Balatruc.Core.Truc
             return true;
         }
 
+        public bool Subtract(int side, int points)
+        {
+            if (GetSide(side) < 0) throw InvalidSide();
+            if (points < 0) throw new System.ArgumentOutOfRangeException(nameof(points));
+            if (points == 0) return false;
+
+            scores[side] = System.Math.Max(0, scores[side] - points);
+            return true;
+        }
+
+        public void SetInstantWin(int winningSide)
+        {
+            if (GetSide(winningSide) < 0) throw InvalidSide();
+            scores[winningSide] = target;
+        }
+
+        public void SetInstantLoss(int losingSide)
+        {
+            if (GetSide(losingSide) < 0) throw InvalidSide();
+            int otherSide = 1 - losingSide;
+            scores[otherSide] = target;
+        }
+
         public void Reset()
         {
             scores[Player] = 0;

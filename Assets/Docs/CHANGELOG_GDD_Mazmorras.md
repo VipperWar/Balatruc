@@ -1,12 +1,30 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 12/11/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 02/12/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 error corregido
 
 **Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Merge: traer a `feature/steven` la integración de todas las ramas**
+
+> `origin/main` no ha cambiado (sigue en el 8/10). La integración de todas las ramas está en `origin/feature/Ivan`, que incluye Daniel, Enrique, Enrique-cartas, partida y `feature/steven` hasta el 2/12. Se ha traído esa rama.
+
+| Archivo en conflicto | Resolución |
+|---|---|
+| `Scenes/Boot.unity` | Versión de Ivan: el tutorial que arranca el juego es `Tutorial_PruebaModelos`, que también es el valor por defecto de `Bootstrapper.tutorialScene`. Esa escena ya usa `Nino.prefab`, así que tiene el modelo nuevo |
+| `Scenes/Tutorial.unity` | Versión de Ivan. Las dos ramas habían cambiado el Chibi por el niño de la misma forma; solo cambiaban los identificadores internos |
+| Este changelog | Se conservan las entradas de Steven del 12/11 al 4/12, que se habían borrado al resolver el merge en `feature/Ivan`. Se mantiene la fecha de la cabecera puesta por Ivan |
+
+**Validación:** sin marcas de conflicto en el proyecto; nada apunta a los modelos del niño que se borraron (`nino_unity`, `nino_unity_mixamo_anims`). Unity estaba cerrado: falta abrirlo, dejar que reimporte y compilar.
 
 ---
 

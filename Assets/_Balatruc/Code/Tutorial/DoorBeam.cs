@@ -1,3 +1,4 @@
+using Balatruc.Deck;
 using UnityEngine;
 
 namespace Balatruc.Tutorial
@@ -25,6 +26,7 @@ namespace Balatruc.Tutorial
 
         private MaterialPropertyBlock block;
         private float phase;
+        private float elapsed;
 
         private void OnEnable()
         {
@@ -32,10 +34,16 @@ namespace Balatruc.Tutorial
             // Desfase por posición: las puertas no laten a la vez (sin azar, siempre igual).
             var p = transform.position;
             phase = (p.x * 0.37f + p.z * 0.61f) % (Mathf.PI * 2f);
+            elapsed = 0f;
             Apply(1f);
         }
 
-        private void Update() => Apply(1f + Mathf.Sin(Time.time * speed + phase) * pulse);
+        private void Update()
+        {
+            if (DeckManagementLauncher.IsActive) return;
+            elapsed += Time.deltaTime;
+            Apply(1f + Mathf.Sin(elapsed * speed + phase) * pulse);
+        }
 
         private void Apply(float factor)
         {

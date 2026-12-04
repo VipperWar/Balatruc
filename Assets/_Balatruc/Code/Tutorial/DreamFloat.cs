@@ -1,3 +1,4 @@
+using Balatruc.Deck;
 using UnityEngine;
 
 namespace Balatruc.Tutorial
@@ -19,18 +20,23 @@ namespace Balatruc.Tutorial
 
         private Vector3 origin;
         private float phase;
+        private float elapsed;
 
         private void OnEnable()
         {
             origin = transform.localPosition;
             var p = transform.position;
             phase = (p.x * 0.53f + p.y * 0.29f + p.z * 0.71f) % (Mathf.PI * 2f);
+            elapsed = 0f;
         }
 
         private void OnDisable() => transform.localPosition = origin;
 
         private void Update()
         {
+            if (DeckManagementLauncher.IsActive) return;
+
+            elapsed += Time.deltaTime;
             if (drift != 0f)
             {
                 origin.x += drift * Time.deltaTime;
@@ -41,7 +47,7 @@ namespace Balatruc.Tutorial
                     else if (origin.x < -half) origin.x += wrapWidth;
                 }
             }
-            transform.localPosition = origin + Vector3.up * (Mathf.Sin(Time.time * speed + phase) * amplitude);
+            transform.localPosition = origin + Vector3.up * (Mathf.Sin(elapsed * speed + phase) * amplitude);
             if (spin != 0f) transform.Rotate(0f, spin * Time.deltaTime, 0f, Space.World);
         }
 

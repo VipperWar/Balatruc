@@ -1,3 +1,4 @@
+using Balatruc.Deck;
 using Balatruc.Run;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -39,6 +40,7 @@ namespace Balatruc.Map
 
         private void Update()
         {
+            if (DeckManagementLauncher.IsActive) return;
             if (!GameplaySettings.WheelZoom) targetOffset = 0f;
             else if (Time.timeScale > 0f && Mouse.current != null)
             {
