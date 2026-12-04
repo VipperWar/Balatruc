@@ -12,6 +12,25 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Menú principal: cama de Salir rehecha, Boot y modelo `chibi_unity_suave`**
+
+> Todo en `feature/steven`. Cambios hechos en el editor y guardados tal cual.
+
+| Elemento | Cambio |
+|---|---|
+| `Prefabs/Rooms/MainMenu_Room.prefab` | 🔄 El grupo `Bed` (la cama que sirve de botón **Salir**) se ha vuelto a crear, con identificadores internos nuevos, y sigue enlazado a Salir |
+| `Scenes/MainMenu.unity` | 🔄 Guarda la sala con la cama nueva. ⏳ Quedan seis ajustes de la escena que apuntan al `Bed` anterior; no hacen nada, pero conviene quitarlos |
+| `Scenes/Boot.unity` | 🔄 Unity guarda el campo `tutorialScene` del `Bootstrapper` con su valor por defecto (`Tutorial`). No cambia nada en el juego |
+| `Art/Characters/Chibi/chibi_unity_suave.fbx` | ➕ Nueva versión del modelo del Chibi. Aún no la usa ningún prefab ni escena |
+
+**Validación:** solo revisión del diff; no se ha probado en Play.
+
+---
+
+---
+
 ## Steven Silva · jueves 3 de diciembre de 2026
 
 **Niño: un solo modelo, `nino_unity_mejorado_anims`**
