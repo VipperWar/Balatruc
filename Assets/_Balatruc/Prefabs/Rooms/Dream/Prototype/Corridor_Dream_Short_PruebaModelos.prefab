@@ -1448,7 +1448,7 @@ Transform:
   m_GameObject: {fileID: 1638793421184582770}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 11}
+  m_LocalPosition: {x: 0, y: 0, z: 15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1637,6 +1637,7 @@ GameObject:
   - component: {fileID: 203618106825143526}
   - component: {fileID: 4609606317251718820}
   - component: {fileID: 2350621883785031127}
+  - component: {fileID: 7401772712388771034}
   m_Layer: 0
   m_Name: Corridor_Dream_Short_PruebaModelos
   m_TagString: Untagged
@@ -1673,6 +1674,7 @@ Transform:
   - {fileID: 4179446308226539493}
   - {fileID: 5581671051396881407}
   - {fileID: 2591953882208363340}
+  - {fileID: 7727831560387255821}
   - {fileID: 1251268821703838044}
   - {fileID: 5797605643394772966}
   - {fileID: 844438501469873561}
@@ -1759,6 +1761,27 @@ MonoBehaviour:
   - {fileID: 7646628465139599682, guid: 62b5e8d89b7a9524996cf42948c0c316, type: 3}
   clearance: 0.4
   cardSpinChance: 1
+  castShadows: 0
+--- !u!114 &7401772712388771034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2399055513928380803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a92bbbef19df27847bbe5598a79c113b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Tutorial.DreamFlyingCards
+  cards: []
+  interval: {x: 15, y: 30}
+  duration: {x: 1.2, y: 2.2}
+  distance: {x: 4, y: 6}
+  screenHeight: {x: 0.2, y: 0.26}
+  bottomBand: {x: 0.04, y: 0.1}
+  topBand: {x: 0.8, y: 0.92}
+  spin: {x: 0.4, y: 1.1}
 --- !u!1 &2538533711868028010
 GameObject:
   m_ObjectHideFlags: 0
@@ -1991,6 +2014,100 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3038671118773280178
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6043519033609821490}
+  - component: {fileID: 8162733959914933534}
+  m_Layer: 0
+  m_Name: Objetos_Abajo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6043519033609821490
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3038671118773280178}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7727831560387255821}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8162733959914933534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3038671118773280178}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ff2089b17bf7a94c85f6436cc8bf927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Tutorial.DreamDecorationZone
+  center: {x: 0, y: 2.5, z: -11.75}
+  size: {x: 28, y: 1.8, z: 2.5}
+  objectCount: 3
+--- !u!1 &3054117641681346040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7727831560387255821}
+  - component: {fileID: 8758073178944502707}
+  m_Layer: 0
+  m_Name: Delante
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7727831560387255821
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3054117641681346040}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7113958688757687611}
+  - {fileID: 2974747861148739878}
+  - {fileID: 6043519033609821490}
+  m_Father: {fileID: 6940079781247611781}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8758073178944502707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3054117641681346040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 517da96af84c68445a2c206750b6d09e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.CorridorZoomFollow
 --- !u!1 &3092274892260438059
 GameObject:
   m_ObjectHideFlags: 0
@@ -2639,7 +2756,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ff2089b17bf7a94c85f6436cc8bf927, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Tutorial.DreamDecorationZone
-  center: {x: 0, y: 0, z: 23.5}
+  center: {x: 0, y: 0, z: 30}
   size: {x: 26, y: 10, z: 8}
   objectCount: 10
 --- !u!1 &4609182253730903030
@@ -8856,6 +8973,53 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5905871967808107835
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2974747861148739878}
+  - component: {fileID: 5183474538891090186}
+  m_Layer: 0
+  m_Name: Objetos_Arriba
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2974747861148739878
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5905871967808107835}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7727831560387255821}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5183474538891090186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5905871967808107835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ff2089b17bf7a94c85f6436cc8bf927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Tutorial.DreamDecorationZone
+  center: {x: 0, y: 6.5, z: -11.75}
+  size: {x: 28, y: 1.8, z: 2.5}
+  objectCount: 5
 --- !u!1 &5955738368795365590
 GameObject:
   m_ObjectHideFlags: 0
@@ -9076,7 +9240,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ff2089b17bf7a94c85f6436cc8bf927, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Tutorial.DreamDecorationZone
-  center: {x: 0, y: 0, z: 15.5}
+  center: {x: 0, y: 0, z: 22}
   size: {x: 26, y: 10, z: 8}
   objectCount: 15
 --- !u!1 &6040573922898534748
@@ -10652,6 +10816,55 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.CorridorExitTrigger
   end: 1
+--- !u!1 &8525810188240090304
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7113958688757687611}
+  - component: {fileID: 1586581567159766899}
+  m_Layer: 0
+  m_Name: Nubes
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7113958688757687611
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8525810188240090304}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7727831560387255821}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1586581567159766899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8525810188240090304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be658dcf774f7ff4a93c8bf0ff75668f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Tutorial.DreamCloudField
+  settings: {fileID: 11400000, guid: 3bdab715de674f34c8b7c539b2018461, type: 2}
+  kind: 3
+  size: {x: 28, y: 0}
+  pitch: 15
+  seed: 517
 --- !u!1 &8573710771707366454
 GameObject:
   m_ObjectHideFlags: 0

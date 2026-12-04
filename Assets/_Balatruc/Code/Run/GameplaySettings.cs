@@ -17,6 +17,7 @@ namespace Balatruc.Run
     ///   · Cámara: zoom con la rueda del ratón (desactivado por defecto). Al momento.
     ///   · Accesibilidad: reducir animaciones (desactivado por defecto; hoy deja quieta la niebla) y resaltar los
     ///     objetos interactuables con un contorno (activado por defecto). Al momento.
+    ///   · Sonido: volumen general, de la música y de los efectos (0–1). Al momento.
     /// Los ajustes de la pestaña Gráficos están en DisplayOptions.
     /// </summary>
     public static class GameplaySettings
@@ -34,6 +35,10 @@ namespace Balatruc.Run
         private const string TutorialCompletedKey = "Balatruc.Tutorial.Completed";
         private const string ShowPassiveItemsKey = "Balatruc.Hud.PassiveItems";
         private const string PassiveItemsOpacityKey = "Balatruc.Hud.PassiveItems.Opacity";
+        private const string MasterVolumeKey = "Balatruc.Sound.Master";
+        private const string MusicVolumeKey = "Balatruc.Sound.Music";
+        private const string SfxVolumeKey = "Balatruc.Sound.Sfx";
+        public const float MasterVolumeDefault = 1f, MusicVolumeDefault = 0.6f, SfxVolumeDefault = 0.8f;
         public const float HudScaleMin = 0.75f, HudScaleMax = 1.5f, HudScaleDefault = 1f;
         public const float PassiveItemsOpacityMin = 0.3f, PassiveItemsOpacityMax = 1f, PassiveItemsOpacityDefault = 0.7f;
 
@@ -182,6 +187,27 @@ namespace Balatruc.Run
                 PlayerPrefs.Save();
                 Changed?.Invoke();
             }
+        }
+
+        /// <summary>Volumen general (0–1): multiplica la música y los efectos. Por defecto, 1.</summary>
+        public static float MasterVolume
+        {
+            get => Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolumeKey, MasterVolumeDefault));
+            set => SetFloat(MasterVolumeKey, Mathf.Clamp01(value));
+        }
+
+        /// <summary>Volumen de la música (0–1). Por defecto, 0,6.</summary>
+        public static float MusicVolume
+        {
+            get => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, MusicVolumeDefault));
+            set => SetFloat(MusicVolumeKey, Mathf.Clamp01(value));
+        }
+
+        /// <summary>Volumen de los efectos de sonido (0–1). Por defecto, 0,8.</summary>
+        public static float SfxVolume
+        {
+            get => Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumeKey, SfxVolumeDefault));
+            set => SetFloat(SfxVolumeKey, Mathf.Clamp01(value));
         }
 
         private static void SetFloat(string key, float value)

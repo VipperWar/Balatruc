@@ -740,6 +740,18 @@ MonoBehaviour:
     m_Localized: "Card display: CraftCards by Ace Horizon Studios\nBoy's animations: Mixamo\nMade with Unity"
     m_Metadata:
       m_Items: []
+  - m_Id: 10183
+    m_Localized: "Master volume"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10184
+    m_Localized: "Music"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10185
+    m_Localized: "Sound effects"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

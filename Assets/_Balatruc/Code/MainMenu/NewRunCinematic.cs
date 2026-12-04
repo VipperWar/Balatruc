@@ -309,7 +309,7 @@ namespace Balatruc.MainMenu
 
         /// <summary>
         /// Instancia el prefab bajo un objeto inactivo para quitarle, antes de que despierten, los scripts de juego de
-        /// la raíz (ChibiController, PlayerInteractor) y el CharacterController: aquí lo mueve la cinemática y no
+        /// la raíz (ChibiController, PlayerInteractor; no los pasos) y el CharacterController: aquí lo mueve la cinemática y no
         /// tiene que estorbar al RoomRaycaster. Cuelga de este objeto, no de la habitación, para no cambiar el centro
         /// de la órbita.
         /// </summary>
@@ -326,7 +326,9 @@ namespace Balatruc.MainMenu
 
             GameObject instance = Instantiate(characterPrefab, actorHolder.transform);
             instance.name = characterPrefab.name;
-            foreach (var behaviour in instance.GetComponents<MonoBehaviour>()) DestroyImmediate(behaviour);
+            // Los pasos (ChibiFootsteps) se quedan: siguen los pies del Animator y no necesitan el ChibiController.
+            foreach (var behaviour in instance.GetComponents<MonoBehaviour>())
+                if (behaviour is not Balatruc.Presentation.Audio.ChibiFootsteps) DestroyImmediate(behaviour);
             foreach (var body in instance.GetComponentsInChildren<Collider>(true)) DestroyImmediate(body);
             instance.transform.localScale = characterPrefab.transform.localScale * characterScale;
             actor = instance.transform;

@@ -26,6 +26,11 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 6e7193282eab6e145bed56606fc1694c, type: 2}
   - {fileID: 2100000, guid: cf1b6c20e87ace143ab7ca4686ae0e1e, type: 2}
   - {fileID: 2100000, guid: 77604fbbd7b68d2448a09770e3a9ee07, type: 2}
+  frameMaterials:
+  - {fileID: 2100000, guid: c2198e4dcb868dd418865c9b9e7f0aa4, type: 2}
+  - {fileID: 2100000, guid: 2894e09b41292fe4a96a291ea84fe065, type: 2}
+  - {fileID: 2100000, guid: 82b228544ca8cb64f8a8f06e7e634a7b, type: 2}
+  - {fileID: 2100000, guid: 82feff00893dd5b438909eff754d43d8, type: 2}
   hazeMaterial: {fileID: 2100000, guid: 80b48392f78fa4e4283802971e95d39f, type: 2}
   seed: 0
   roomCount: 87
@@ -36,19 +41,84 @@ MonoBehaviour:
   roomColorB: {r: 0.7842353, g: 0.72039217, b: 0.88517654, a: 1}
   roomAlpha: {x: 0.6, y: 0.9}
   roomBlurred: 0
-  corridorSeaPer10m: 2.99
+  corridorSeaLayers:
+  - name: Cerca
+    z: 5
+    top: -0.6
+    width: {x: 10, y: 15}
+    per10m: 3
+    lightColors: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+    blurred: 0
+    drift: 0.12
+    veil: 0
+    veilTop: 0
+    veilFade: 4
+  - name: Media
+    z: 16
+    top: -3.5
+    width: {x: 13, y: 19}
+    per10m: 2
+    lightColors: 0
+    color: {r: 0.9, g: 0.87, b: 0.98, a: 1}
+    blurred: 1
+    drift: -0.08
+    veil: 0.45
+    veilTop: -4.5
+    veilFade: 6
+  - name: Honda
+    z: 32
+    top: -6.5
+    width: {x: 17, y: 25}
+    per10m: 1.5
+    lightColors: 0
+    color: {r: 0.84, g: 0.81, b: 0.95, a: 1}
+    blurred: 1
+    drift: 0.05
+    veil: 0.6
+    veilTop: -8
+    veilFade: 8
+  - name: Abismo
+    z: 55
+    top: -10
+    width: {x: 24, y: 34}
+    per10m: 1
+    lightColors: 0
+    color: {r: 0.8, g: 0.77, b: 0.92, a: 1}
+    blurred: 1
+    drift: -0.03
+    veil: 1
+    veilTop: -12
+    veilFade: 10
   corridorSeaSize: 1
-  corridorSeaMid: {r: 0.6967058, g: 0.6547059, b: 0.8165294, a: 1}
-  corridorSeaDeep: {r: 0.5647059, g: 0.56078434, b: 0.72352946, a: 1}
-  corridorFrontHaze: 0.85
-  corridorFrontHazeTop: -1
-  corridorFrontHazeFade: 4
-  corridorHazeColor: {r: 0.52, g: 0.53, b: 0.7, a: 1}
-  corridorSeaBlurredRows: 2
-  corridorSeaDrift: 0.12
+  corridorHazeColor: {r: 0.74, g: 0.71, b: 0.87, a: 1}
   corridorSeaParallax: -0.12
+  corridorFrontLayers:
+  - name: Lila
+    distance: 14
+    bottomTops: {x: 0.18, y: 0.23}
+    bottomPerScreen: 2
+    topBottoms: {x: 0.9, y: 1}
+    topPerScreen: 0
+    width: {x: 0.3, y: 0.5}
+    color: {r: 0.8, g: 0.74, b: 0.92, a: 0.75}
+    blurred: 0
+    frame: 0
+    drift: 0.05
+  - name: Marco
+    distance: 7
+    bottomTops: {x: 0.14, y: 0.2}
+    bottomPerScreen: 3
+    topBottoms: {x: 0.84, y: 0.93}
+    topPerScreen: 0.35
+    width: {x: 0.45, y: 0.7}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    blurred: 0
+    frame: 1
+    drift: 0
   corridorBackgroundPer10m: 1.6
   corridorBackgroundWidth: {x: 9, y: 15}
+  corridorBackgroundBlurred: 1
   lightColors:
   - {r: 1.0870589, g: 1.0141177, b: 1.0705882, a: 1}
   - {r: 1.0465883, g: 0.9468236, b: 1.0009413, a: 1}

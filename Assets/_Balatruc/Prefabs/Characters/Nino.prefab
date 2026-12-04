@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6313626710678540897}
   - component: {fileID: 2934551759463937801}
   - component: {fileID: 6806404042853797727}
+  - component: {fileID: 3196363145918195561}
   m_Layer: 0
   m_Name: Nino
   m_TagString: Untagged
@@ -95,6 +96,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.PlayerInteractor
   interactAction: {fileID: 1781555164194001046, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+--- !u!114 &3196363145918195561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2566048258545015908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0652d347156eda46bb40df60cec847f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Audio.ChibiFootsteps
+  surface: 0
+  volume: 0.7
+  runBoost: 1.25
+  pitchJitter: 0.06
+  volumeJitter: 0.15
+  minSpeed: 1
+  walkRunSpeed: {x: 2.5, y: 5}
+  plantLevel: 0.2
+  maxDropPerFrame: 0.65
+  startStepAfterStill: 0.25
+  strideLength: 0.7
 --- !u!1001 &191558523880324741
 PrefabInstance:
   m_ObjectHideFlags: 0

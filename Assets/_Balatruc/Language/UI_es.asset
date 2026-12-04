@@ -742,6 +742,18 @@ MonoBehaviour:
     m_Localized: "Vista de las cartas: CraftCards, de Ace Horizon Studios\nAnimaciones del ni\xF1o: Mixamo\nHecho con Unity"
     m_Metadata:
       m_Items: []
+  - m_Id: 10183
+    m_Localized: "Volumen general"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10184
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10185
+    m_Localized: "Efectos"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

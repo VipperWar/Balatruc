@@ -23,7 +23,14 @@ namespace Balatruc.Tutorial
         [Tooltip("Probabilidad de que una carta decorativa gire despacio.")]
         [SerializeField, Range(0f, 1f)] private float cardSpinChance = 0.35f;
 
+        [Tooltip("Los objetos proyectan sombra. En los pasillos flotan en el vacío y su sombra no cae sobre nada: " +
+                 "apagarla ahorra que cada objeto se dibuje otra vez en el mapa de sombras.")]
+        [SerializeField] private bool castShadows = true;
+
         private const int AttemptsPerObject = 24;
+
+        /// <summary>Las cartas decorativas (también las usa DreamFlyingCards).</summary>
+        public IReadOnlyList<GameObject> Cards => cards;
 
         /// <summary>
         /// Genera una composición reproducible por sala y conserva las instancias al regresar.
@@ -80,6 +87,9 @@ namespace Balatruc.Tutorial
                 Destroy(item);
                 return;
             }
+
+            if (!castShadows)
+                foreach (var r in renderers) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             // Medimos una sola vez. Cada intento posterior solo desplaza esta caja.
             var bounds = renderers[0].bounds;

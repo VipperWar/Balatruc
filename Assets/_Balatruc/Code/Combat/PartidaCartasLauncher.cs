@@ -122,8 +122,8 @@ namespace Balatruc.Combat
 
             _previousActiveScene = SceneManager.GetActiveScene();
 
-            // Desactivar cámaras, AudioListeners, EventSystems y HUDs de exploración de la mazmorra
-            // mientras se carga y se juega PartidaCartas
+            // Desactivar cámaras, EventSystems y HUDs de exploración de la mazmorra mientras se carga y se juega
+            // PartidaCartas (los AudioListeners, después de cargarla: ver SuspendBackgroundListeners)
             SuspendBackgroundScenes();
 
             Scene partidaScene = SceneManager.GetSceneByName(SCENE_NAME);
@@ -152,6 +152,7 @@ namespace Balatruc.Combat
             if (partidaScene.IsValid() && partidaScene.isLoaded)
             {
                 SceneManager.SetActiveScene(partidaScene);
+                SuspendBackgroundListeners(partidaScene);
             }
 
             _isTransitioning = false;
@@ -245,17 +246,6 @@ namespace Balatruc.Combat
                 }
             }
 
-            var listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            for (int i = 0; i < listeners.Length; i++)
-            {
-                AudioListener listener = listeners[i];
-                if (listener != null && listener.enabled && listener.gameObject.scene.name != SCENE_NAME)
-                {
-                    listener.enabled = false;
-                    _disabledAudioListeners.Add(listener);
-                }
-            }
-
             var eventSystems = FindObjectsByType<EventSystem>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < eventSystems.Length; i++)
             {
@@ -275,6 +265,30 @@ namespace Balatruc.Combat
                 {
                     canvas.enabled = false;
                     _disabledOverlayCanvases.Add(canvas);
+                }
+            }
+        }
+
+        // Los AudioListener de fondo solo se apagan si PartidaCartas trae uno propio: hoy no lo tiene y, sin
+        // ninguno, no se oía nada (ni la música de combate de MusicPlayer). Con uno propio, se evita tener dos.
+        private void SuspendBackgroundListeners(Scene partidaScene)
+        {
+            var listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            bool partidaHasListener = false;
+            for (int i = 0; i < listeners.Length; i++)
+            {
+                if (listeners[i] != null && listeners[i].enabled && listeners[i].gameObject.scene == partidaScene)
+                    partidaHasListener = true;
+            }
+            if (!partidaHasListener) return;
+
+            for (int i = 0; i < listeners.Length; i++)
+            {
+                AudioListener listener = listeners[i];
+                if (listener != null && listener.enabled && listener.gameObject.scene != partidaScene)
+                {
+                    listener.enabled = false;
+                    _disabledAudioListeners.Add(listener);
                 }
             }
         }

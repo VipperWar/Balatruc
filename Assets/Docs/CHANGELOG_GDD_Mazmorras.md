@@ -12,6 +12,188 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Nubes del sueño: sin saltos en el fondo, el marco aguanta al redimensionar y se aleja con el zoom**
+
+| Pieza | Cambio |
+|---|---|
+| `CorridorCamera` | 🐛 Las nubes del fondo (mar de nubes y `Clouds_Fondo`) parecían tener z-fighting. Unity ordenaba los transparentes por la distancia en línea recta a la cámara y, como la cámara recorre el pasillo de lado, dos nubes solapadas cambiaban de orden al pasar. En el pasillo la cámara ordena ahora por profundidad a lo largo de la vista (`transparencySortMode = Orthographic`), que no cambia al moverse de lado. Al acabar el pasillo vuelve a `Default` |
+| `DreamCloudField` (`CorridorFront`) | 🐛 Las nubes de delante se colocaban una vez, con la forma de la pantalla de ese momento. La cámara se acerca o se aleja según esa forma para ver siempre 16 m de pasillo: al ensanchar la ventana avanzaba unos metros y atravesaba las capas de 7 y 14 m, que desaparecían. Ahora se recolocan solas cuando la forma de la pantalla cambia y lleva 0,15 s quieta |
+| `CorridorZoomFollow` | 🔄 Con el zoom, las nubes y objetos de delante acompañaban del todo a la cámara y parecían pegados a ella. Ahora la acompañan a medias (`follow` = 0,5): al alejar del todo, el marco pasa de 7 a unos 12 m y encoge. Calculado con la cámara del tutorial: su borde queda justo por debajo del puente (a 0,33 del alto de pantalla, con el borde del puente a 0,36); con 0 llegaría a taparlo (0,38) |
+
+**Validación:** compila sin errores. URP respeta `transparencySortMode`: comprobado con dos planos en una escena de previsualización, el orden se invierte como debe. Barrido del pasillo largo con solo las nubes del fondo: la cámara recorre 30 m en pasos de 10 cm y se mide cuánto cambia la imagen en cada paso. Por distancia hay 11 saltos (hasta 6,25 % de píxeles, frente al 1,9 % de un paso normal); por profundidad, ninguno (máximo 2,01 %). **No se ha probado en Play** el cambio de tamaño de la ventana ni el zoom.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Correcciones: paso de más al parar, nubes delanteras que saltaban, cinemática antes del tutorial y sonido en la partida de cartas**
+
+| Pieza | Cambio |
+|---|---|
+| `ChibiFootsteps` | 🐛 Sonaba un paso de más al soltar la tecla: contaba como «andando» con una velocidad suavizada que tardaba 0,2 s en caer, y el pie que baja al volver a Idle sonaba como pisada. Ahora el suavizado es de unos 25 ms y el umbral, 1 m/s (en el prefab había quedado guardado 0,4). Simulado: el paso tardío pasa de 133 de 300 paradas a ninguna. Un salto a más de 20 m/s cuenta como teletransporte |
+| `DreamCloudField` (capas de delante) | 🐛 Las nubes de una fila están en el mismo plano y se solapan (en el marco, 62 abajo a unos 0,8 m de distancia y de 2 a 3 m de ancho). Unity ordena los transparentes por distancia y cuál iba delante cambiaba de golpe al pasar la cámara: parecía un choque en z. Ahora cada nube tiene un `sortingOrder` fijo y las capas cercanas van encima de las lejanas. Son lo más cercano a la cámara (7 y 14 m; los objetos de Dani están a más de 30 m), así que van por encima del resto de transparentes |
+| `MainMenuController` | 🔄 La cinemática de la puerta también se reproduce antes del tutorial. Antes solo en una expedición nueva y, mientras el tutorial no estaba completado, «Nueva partida» iba directo al sueño sin cinemática |
+| `NewRunCinematic` | 🔄 El niño de la cinemática conserva `ChibiFootsteps` (antes se borraban todos sus scripts y andaba en silencio): pasos de casa al ir a la puerta y al salir |
+| `Nino.prefab` | 🔄 Valores de `ChibiFootsteps` actualizados (había campos de la versión en bucle) |
+| `PartidaCartasLauncher` | 🐛 En la partida de cartas no se oía nada, tampoco la música de combate: al abrirla se apagaban los `AudioListener` del mapa y la escena `PartidaCartas` no tiene ninguno. Ahora solo se apagan, ya cargada la escena, si trae uno propio. `MusicPlayer` ya elegía `combat` para `PartidaCartas` |
+
+**Validación:** compila sin errores. El orden de las nubes se ha comprobado en el prefab largo: 69 órdenes distintos en el marco y 22 en la capa lila. **No se ha probado en Play** (el editor sin foco no avanza). Falta oír la parada, ver las nubes con la cámara en marcha, ver la cinemática antes del tutorial y oír la música de combate en la partida de cartas.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Primer sonido del juego: música por escena, pasos del niño y volúmenes en Opciones**
+
+> Hasta ahora el juego no tenía ningún sonido y la pestaña Sonido de Opciones estaba vacía. Se añaden tres pistas de música y pasos sueltos sincronizados con la animación del niño.
+
+### Recursos
+
+| Archivo | Uso |
+|---|---|
+| `Audio/Music/Cafe-bar-music-pack-by-Tomu/Menus.wav` (60 s) | Menú principal |
+| `…/tutorial.wav` (55 s) | Tutorial y, por ahora, exploración del mapa (no hay pista propia) |
+| `…/combat.wav` (60 s) | Combate |
+| `Audio/SFX/Casa/step_casa_01…05.wav` (0,22–0,41 s) | Pasos en la habitación del menú |
+| `Audio/SFX/Madera/step_madera_01…07.wav` (0,18–0,22 s) | Pasos en el mapa y en el sueño |
+
+Los pasos son pisadas sueltas, recortadas de las grabaciones y normalizadas a −3 dB. Las carpetas `_descartes/` no se usan.
+
+Importación: la música, en *Streaming* (Vorbis 70 %, carga en segundo plano), para no tener 60 s descomprimidos en memoria. Los pasos, en mono, PCM y precargados, para que suenen sin retraso en el instante de la pisada. Licencia de la música (`readme.txt` del pack): gratis para uso no comercial; el crédito a Tom1J es opcional.
+
+### Código
+
+| Pieza | Cambio |
+|---|---|
+| `AudioLibrary` (`Presentation/Audio/`, `Resources/AudioLibrary.asset`) | ➕ Qué música suena en el menú, el tutorial, la exploración y el combate, el fundido entre pistas (1,5 s) y las listas de pasos de casa y de madera |
+| `MusicPlayer` | ➕ Se crea solo al arrancar y no se destruye al cambiar de escena. Elige la pista por las escenas cargadas (combate > tutorial > menú > exploración), con fundido cruzado en tiempo real. Al cerrar el combate vuelve la del mapa |
+| `ChibiFootsteps` (en `Nino.prefab`) | ➕ Un paso cada vez que un pie toca el suelo en la animación: sigue los huesos de los pies del rig humanoide, así que va a tiempo al andar, al correr y en la cinemática del menú. Cada paso es uno al azar de la lista, sin repetir el anterior, con una pequeña variación de tono y volumen; al correr suena un poco más fuerte. Sin pasos al pararse, en el aire, en la gestión del mazo o con el juego en pausa. La animación de correr no cierra bien el bucle (un pie baja de golpe al reiniciarse) y se ignora ese salto para no dar un paso de más. Al echar a andar suena un paso en el acto (la primera pisada de la animación llega medio paso después, 0,3–0,7 s, y parecía ir con retraso) y la siguiente espera 0,25 s para no sonar doble. Sin rig humanoide, da los pasos por distancia. Suelo automático: casa en `MainMenu`, madera en el resto |
+| `ProjectSettings/AudioManager` | 🔄 Búfer DSP de 1024 a 256 muestras («Best latency»): el retardo de salida baja de unos 85 ms a unos 21 ms |
+| `GameplaySettings` | ➕ `MasterVolume` (100 %), `MusicVolume` (60 %) y `SfxVolume` (80 %), guardados en PlayerPrefs |
+| `OptionsPanel` | 🔄 Pestaña Sonido: deslizadores de volumen general, música y efectos (0–100 %), al momento. Se quita el texto «Aún no hay opciones» |
+| Tabla `UI` | ➕ `options.sound.master`, `options.sound.music` y `options.sound.sfx` en castellano, inglés y valenciano |
+
+**Validación:** compila sin errores. En Play, con `Tutorial_PruebaModelos`: suena `tutorial` al 60 %. Pasos: con un niño de prueba andando y corriendo, suena un paso cada 0,41 s al andar y cada 0,29 s al correr, justo dos por ciclo de animación (0,83 s y 0,58 s), y ninguno al pararse; una simulación con las curvas de los pies da lo mismo a 165, 60 y 30 fps. Retardo de la tecla al primer paso, simulado con la aceleración del `ChibiController`, el damping del Animator y la mezcla del Blend Tree: de 0,48 s de media (hasta 0,70) a 0,04 s con el paso de arranque. La pestaña Sonido muestra las tres filas con sus textos y valores, y bajar la música al 30 % baja la pista al momento (captura). El volumen de prueba se dejó como estaba. **No se ha probado** el paso por menú, mapa y combate seguidos, ni el sonido en una build.
+
+### Pendiente
+
+- ⏳ Una pista propia para la exploración del mapa (ahora repite la del tutorial; se cambia en `AudioLibrary`).
+- ⏳ Poner el crédito de la música (Tom1J) en Créditos y revisar la licencia si el juego llega a ser comercial.
+- ⏳ `DeckManagementLauncher` pausa todos los `AudioSource` al abrir la gestión del mazo, también la música.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Pasillos del sueño en 7 planos: nubes oscuras de marco delante, nubes claras y borrosas detrás, y cartas que cruzan la cámara**
+
+> Boceto de partida, de fondo a cámara: fondo → objetos → nubes → objetos → puente (z 0) → nubes → objetos → nubes. Las nubes más cercanas a la cámara son oscuras y hacen de marco del encuadre; las blancas y borrosas van al fondo. Decisiones: claras atrás y oscuras delante; marco fuerte abajo y suave arriba; una carta cruza volando cada 15–30 s; las zonas de objetos de Daniel se reorganizan en los planos nuevos.
+
+### 9.1 Elementos del escenario: planos de los pasillos del sueño (`*_PruebaModelos`)
+
+| Plano | Qué hay |
+|---|---|
+| 1. Fondo | Mar de nubes (`CloudSea`), ahora más claro, y con su bruma lila |
+| 2. Objetos lejanos | `SegundaCapa` (z 15,5 → 22) y `TerceraCapa` (z 23,5 → 30) |
+| 3. Nubes del horizonte | `Clouds_Fondo` (z 11 → 15), ahora borrosas |
+| 4. Objetos | `PrimeraCapa` (z 7,5) y `CapaAbajo` (sin cambios) |
+| 5. Puente | z 0 |
+| 6. Nubes lila | Semitransparentes, a 14 m de la cámara, solo abajo |
+| 7. Objetos cercanos | Zonas nuevas `Objetos_Arriba` y `Objetos_Abajo` (8 y 4 objetos en el largo; 5 y 3 en el corto) |
+| 8. Marco | Nubes morado oscuro desenfocadas, a 7 m de la cámara: muchas abajo y alguna arriba |
+
+Lo de delante del puente (planos 6 a 8) va en un objeto nuevo `Delante` de cada prefab.
+
+| Pieza | Cambio |
+|---|---|
+| `DreamCloudField` | ➕ Tipo `CorridorFront`: coloca los planos de `corridorFrontLayers` por su altura en pantalla, a partir del encuadre sin zoom de `CorridorCamera`. Las nubes de abajo se colocan por su borde de arriba y las de arriba por su borde de abajo, así nunca suben hasta el puente. A lo largo del pasillo están quietas: al andar pasan más deprisa que el puente porque están más cerca. 🔄 `CorridorBackground` puede ir desenfocado |
+| `DreamCloudSettings` | ➕ `corridorFrontLayers` (**Lila** y **Marco**: distancia a la cámara, alturas en pantalla, densidad, ancho en anchos de pantalla, color, desenfoque y deriva) y `corridorBackgroundBlurred`. 🔄 Mar y bruma más claros (bruma 0,74/0,71/0,87) |
+| `CorridorZoomFollow` | ➕ Nuevo. Mueve su objeto con la cámara cuando se aleja con el zoom, para que lo de delante guarde su sitio en pantalla |
+| `CorridorCamera` | ➕ `TryGetDefaultView` (encuadre sin zoom) y `ZoomOffset`. 🔄 En perspectiva el zoom de la rueda solo aleja: al acercarse, el puente bajaba en pantalla y el marco lo tapaba. Las salas no cambian |
+| `DreamFlyingCards` | ➕ Nuevo, en la raíz del pasillo. Cada 15–30 s una carta de la decoración cruza la pantalla en 1–2 s, girando, a 4–6 m de la cámara, por la franja de arriba o la de abajo; ocupa un 20–26 % del alto de la pantalla y no tapa el puente. Solo en juego, en perspectiva, fuera de la gestión del mazo y sin *Reducir movimiento* |
+| `DreamDecorationGenerator` | ➕ `Cards`, de solo lectura, para que `DreamFlyingCards` use las mismas cartas |
+
+### Nubes del marco hechas en Blender
+
+Las nubes de **Marco** eran las texturas blancas de siempre teñidas de morado, y por dentro quedaban grises. Ahora tienen arte propio: 4 siluetas a contraluz, de cuerpo morado oscuro y filo lila arriba, con el desenfoque ya hecho.
+
+| Pieza | Cambio |
+|---|---|
+| `Textures/CloudsFrame/T_Dream_CloudFrame_01–04.png` | ➕ 4 nubes anchas (1244–1392 × 512, unos 2,5:1). Hechas como las otras: mallas, *Mesh to Volume*, el mismo ruido y Cycles. Sol a contraluz, luz ambiente morada, desenfoque gaussiano de 9 px y recorte a lo ancho. Se importan sin escalar a potencia de dos (`npotScale = None`), para que no se deforme la proporción |
+| `M_Dream_CloudFrame_01–04.mat` | ➕ Unlit transparente blanco, uno por textura |
+| `DreamCloudSettings` | ➕ `frameMaterials`. ➕ `FrontLayer.frame`: el plano usa las nubes del marco. **Marco**: `frame` activado, color blanco, sin `blurred` (el color y el desenfoque vienen en la textura), ancho 0,45–0,7 pantallas y borde de arriba a 0,14–0,2 |
+| `DreamCloudField` | 🔄 `Spawn` acepta una lista de materiales propia. `CorridorFront` le pasa `frameMaterials` en los planos con `frame` |
+| `TutorialDreamBuilder` | 🔄 Crea también los materiales de `Textures/CloudsFrame` y los guarda en `frameMaterials`. Van en su propia carpeta para que no se mezclen con las nubes normales ni con sus copias borrosas |
+
+### Rendimiento: sin sombras en la decoración flotante de los pasillos
+
+Medido en el pasillo largo: 82 objetos de decoración, unos 25 600 triángulos (el niño solo tiene unos 33 000), 195 renderers y 221 materiales. Los triángulos no son el problema, así que no se pasan a sprites. Lo que costaba era que todos proyectaban sombra: cada uno se dibujaba otra vez en el mapa de sombras (distancia de sombras de 50 m), y esas sombras no caen sobre nada.
+
+| Pieza | Cambio |
+|---|---|
+| `DreamDecorationGenerator` | ➕ `castShadows` (activado por defecto: las islas siguen igual). Desactivado, los objetos que coloca no proyectan sombra |
+| `Corridor_Dream_{Short,Long}_PruebaModelos` | 🔄 `castShadows` desactivado: 221 → 0 dibujos de la decoración en el mapa de sombras |
+
+**Validación:** la misma vista renderizada con y sin sombras en la misma llamada, en dos puntos del pasillo. Cambia el 0,05–0,31 % de los píxeles: solo la sombra del mantel sobre las patas de la mesa y un poco en un pedestal. El puente y las nubes no cambian.
+
+Archivos de Blender (fuera del repositorio): `Documents/Projects Blender/nubes_marco.blend` es una copia de `nubes_respaldo.blend` con la escena `Nubes_Marco`. Los renders están en `Nubes_Unity/Marco/`: `nube_marco_0X_nitida.png` sin desenfocar y `nube_marco_0X.png` la versión final.
+
+**Validación:** compila sin errores. En el editor, con el puente de cartas, la decoración y la cámara real de la escena, capturas de los dos pasillos: en el centro y en los extremos, sin zoom y con el zoom alejado, más el perfil, y con dos cartas volando simuladas en su posición. El marco y las nubes lila no tapan el puente y cubren todo el ancho. Con las nubes del marco nuevas se repitió la captura del pasillo largo, sin zoom y con el zoom alejado. **No se ha probado en Play** (cartas volando de verdad, deriva, zoom con la rueda).
+
+### Pendiente
+
+- ⏳ Probar en Play las cartas que cruzan (frecuencia, giro, que se vean de cara) y el zoom.
+- ⏳ Algunas cartas flotantes siguen viéndose grises por detrás.
+- ⏳ Si se quiere más marco arriba, subir `topPerScreen` de **Marco** en `DreamCloudSettings.asset`.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Pasillos del sueño en perspectiva y mar de nubes por capas (profundidad al estilo Hollow Knight)**
+
+> Hollow Knight no simula el paralaje: coloca sus decorados planos a distintas profundidades y usa una cámara de perspectiva, así que lo lejano se mueve menos y se ve más pequeño. Nuestra cámara de pasillo era ortográfica: las capas de objetos flotantes (`PrimeraCapa` a z 7,5, `SegundaCapa` a 15,5, `TerceraCapa` a 23,5) se movían igual que el puente y se veían del mismo tamaño, como un único decorado plano.
+
+### Cámara de los pasillos
+
+| Pieza | Cambio |
+|---|---|
+| `CorridorCamera` | ➕ Modo perspectiva (`orthographic` desactivado) con `fieldOfView` (22° por defecto). La distancia se calcula para ver `visibleWidth` (16 m) en el plano del pasillo, así que encuadra lo mismo que antes. El zoom de la rueda acerca o aleja la cámara sin cambiar el ángulo. En ortográfica funciona como antes |
+| `ParallaxLayer` | 🔄 Con cámara de perspectiva no hace nada (la capa se queda en su sitio): si no, el paralaje se sumaría dos veces |
+| `Tutorial_PruebaModelos.unity` | 🔄 La cámara de los pasillos pasa a perspectiva (inclinación 15°, la que ya tenía; 22° de ángulo de visión). Las salas siguen en ortográfica con `RoomCamera` |
+
+### 9.1 Elementos del escenario: mar de nubes por capas
+
+Con la cámara en perspectiva mirando hacia abajo (de 4° a 26° bajo la horizontal), lo que hay delante y por debajo del puente queda fuera de cuadro, y la mitad de abajo de la pantalla enseña lo que hay detrás y por debajo de él. Las tres filas del mar estaban delante del puente: con la perspectiva se veía el fondo azul marino vacío.
+
+| Pieza | Cambio |
+|---|---|
+| `DreamCloudSettings` | 🔄 `corridorSeaLayers`: lista de capas (nombre, distancia detrás del puente, altura, ancho de las nubes, densidad, color, desenfoque, deriva y velo de bruma). Por defecto: **Cerca** (z 5, claras, nítidas), **Media** (z 16), **Honda** (z 32, desenfocadas) y **Abismo** (z 55, casi del color de la bruma, con un velo opaco que hace de fondo). Cuanto más lejos, más arriba en pantalla, más pequeña y más tenue. Se quitan `corridorSeaPer10m`, `corridorSeaMid`, `corridorSeaDeep`, `corridorFrontHaze*`, `corridorSeaBlurredRows` y `corridorSeaDrift`, que ahora van por capa |
+| `DreamCloudField.BuildSea` | 🔄 Coloca cada capa y su velo. Las capas lejanas son más anchas (unos 0,8 m más por metro de fondo), porque la vista se abre con la distancia. El velo de detrás de cada capa tapa las capas de detrás por debajo de su borde y deja ver sus cimas |
+| `TutorialDreamBuilder` | 🔄 Ya no escribe los dos colores del mar que se han quitado |
+
+**Validación:** compila sin errores. Probado en el editor con el pasillo largo, el puente de cartas (`MapBuilder.PlaceCorridorCards`), la decoración flotante (`DreamDecorationGenerator`) y la cámara real de la escena. Capturas a 16 m de ancho y con el zoom al máximo (Size 6,5), en el principio, el centro y los extremos del pasillo, más una vista de perfil con el campo de visión. Ya no se ve el fondo vacío y las capas cubren los lados con el zoom alejado. **No se ha probado en Play.**
+
+### Pendiente
+
+- ⏳ Ver en Play el paso de sala a pasillo y vuelta (la cámara cambia de ortográfica a perspectiva), el zoom con la rueda y la deriva de las nubes.
+- ⏳ `TerceraCapa` (z 23,5): en perspectiva sus objetos se ven muy pequeños; conviene que sean más grandes o solo siluetas. Algunas cartas flotantes se ven grises (parece la cara de atrás sin textura).
+- ⏳ El tutorial viejo (`Tutorial.unity`, cámara ortográfica) usa los mismos ajustes de nubes, y su mar ya no le encaja. No se usa desde el merge (Boot carga `Tutorial_PruebaModelos`).
+
+---
+
+---
+
 ## Steven Silva · viernes 4 de diciembre de 2026
 
 **Tutorial nuevo (`Tutorial_PruebaModelos`): las nubes y la niebla del sueño, con los mismos valores**
