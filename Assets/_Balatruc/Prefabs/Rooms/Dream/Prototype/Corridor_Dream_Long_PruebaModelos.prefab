@@ -196,6 +196,98 @@ MonoBehaviour:
   amplitude: 0.25
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
+--- !u!1 &159039295572221576
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3359909392595627234}
+  - component: {fileID: 6133076201465796922}
+  - component: {fileID: 4076653159406853055}
+  m_Layer: 0
+  m_Name: Haze
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3359909392595627234
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159039295572221576}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.043619387, y: 0, z: 0, w: 0.99904823}
+  m_LocalPosition: {x: 0, y: -8.8, z: -4.5}
+  m_LocalScale: {x: 70, y: 16, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5865885775010167261}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &6133076201465796922
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159039295572221576}
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &4076653159406853055
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159039295572221576}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 80b48392f78fa4e4283802971e95d39f, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &160889144135044654
 GameObject:
   m_ObjectHideFlags: 0
@@ -243,6 +335,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e77b965218b8b94d97cb6908da29a2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.FogLayers
+  density: 1
+  speed: 1
+  overrideColor: 0
+  color: {r: 0.8117647, g: 0.7176471, b: 0.85882354, a: 1}
   layers:
   - speed: -0.7
     noiseScale: 1.4
@@ -466,6 +562,7 @@ Transform:
   - {fileID: 621103589429248334}
   - {fileID: 2925897539380668905}
   - {fileID: 142389777850869770}
+  - {fileID: 5865885775010167261}
   - {fileID: 1030316142435746387}
   - {fileID: 1517353447541037379}
   - {fileID: 1544138899762941450}
@@ -747,6 +844,8 @@ MonoBehaviour:
   amplitude: 0.23438068
   speed: 0.40563676
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &965169194892735773
 GameObject:
   m_ObjectHideFlags: 0
@@ -1312,6 +1411,8 @@ MonoBehaviour:
   amplitude: 0.19113752
   speed: 0.61001235
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &1445664959619700327
 GameObject:
   m_ObjectHideFlags: 0
@@ -1361,6 +1462,8 @@ MonoBehaviour:
   amplitude: 0.27943084
   speed: 0.6817894
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &1547390796916053114
 GameObject:
   m_ObjectHideFlags: 0
@@ -2401,6 +2504,8 @@ MonoBehaviour:
   amplitude: 0.21549143
   speed: 0.5422157
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &1957151682910969523
 GameObject:
   m_ObjectHideFlags: 0
@@ -2513,6 +2618,70 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2008937202948529346
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5865885775010167261}
+  - component: {fileID: 747944646894698611}
+  - component: {fileID: 7086456145174993494}
+  m_Layer: 0
+  m_Name: CloudSea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5865885775010167261
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2008937202948529346}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3359909392595627234}
+  m_Father: {fileID: 5054902572885793403}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &747944646894698611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2008937202948529346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e81cc5c3f59109449af8c30638da7a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.ParallaxLayer
+  factor: -0.12
+--- !u!114 &7086456145174993494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2008937202948529346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be658dcf774f7ff4a93c8bf0ff75668f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Tutorial.DreamCloudField
+  settings: {fileID: 11400000, guid: 3bdab715de674f34c8b7c539b2018461, type: 2}
+  kind: 1
+  size: {x: 46, y: 3}
+  pitch: 5
+  seed: 276794121
 --- !u!1 &2052773512074162346
 GameObject:
   m_ObjectHideFlags: 0
@@ -3271,6 +3440,8 @@ MonoBehaviour:
   amplitude: 0.25
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &3267439307465361934
 GameObject:
   m_ObjectHideFlags: 0
@@ -3467,6 +3638,8 @@ MonoBehaviour:
   amplitude: 0.25
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &3475630919998677077
 GameObject:
   m_ObjectHideFlags: 0
@@ -4465,6 +4638,69 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4726078245388795868
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4903286687513326213}
+  - component: {fileID: 828112719830951373}
+  - component: {fileID: 602241138350697099}
+  m_Layer: 0
+  m_Name: Clouds_Fondo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4903286687513326213
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4726078245388795868}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 11}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 621103589429248334}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &828112719830951373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4726078245388795868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e81cc5c3f59109449af8c30638da7a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.ParallaxLayer
+  factor: 0.5
+--- !u!114 &602241138350697099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4726078245388795868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be658dcf774f7ff4a93c8bf0ff75668f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Tutorial.DreamCloudField
+  settings: {fileID: 11400000, guid: 3bdab715de674f34c8b7c539b2018461, type: 2}
+  kind: 2
+  size: {x: 82.799995, y: 0}
+  pitch: 5
+  seed: 787061812
 --- !u!1 &4801752356711491287
 GameObject:
   m_ObjectHideFlags: 0
@@ -5710,6 +5946,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2134509843133174632}
+  - {fileID: 4903286687513326213}
   - {fileID: 970029679615189067}
   m_Father: {fileID: 5054902572885793403}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6111,6 +6348,8 @@ MonoBehaviour:
   amplitude: 0.25
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &7130580193603495964
 GameObject:
   m_ObjectHideFlags: 0
@@ -11143,6 +11382,8 @@ MonoBehaviour:
   amplitude: 0.25
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &7268662677881657813
 GameObject:
   m_ObjectHideFlags: 0
@@ -11414,6 +11655,8 @@ MonoBehaviour:
   amplitude: 0.25
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &7385916224119319648
 GameObject:
   m_ObjectHideFlags: 0
@@ -11776,6 +12019,8 @@ MonoBehaviour:
   amplitude: 0.25706103
   speed: 0.3612023
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &8054810201844448160
 GameObject:
   m_ObjectHideFlags: 0
@@ -12015,6 +12260,8 @@ MonoBehaviour:
   amplitude: 0.1536556
   speed: 0.416771
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &8492642504602690616
 GameObject:
   m_ObjectHideFlags: 0
@@ -12514,6 +12761,8 @@ MonoBehaviour:
   amplitude: 0.28416294
   speed: 0.6197743
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1001 &1325063956972090661
 PrefabInstance:
   m_ObjectHideFlags: 0

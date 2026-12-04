@@ -14,6 +14,29 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · viernes 4 de diciembre de 2026
 
+**Tutorial nuevo (`Tutorial_PruebaModelos`): las nubes y la niebla del sueño, con los mismos valores**
+
+> Los prefabs `Prefabs/Rooms/Dream/Prototype/*_PruebaModelos` se copiaron de los originales antes de añadir las nubes (2/12), así que no tenían nubes y su niebla no tenía los ajustes generales.
+
+### 9.1 Elementos del escenario
+
+| Prefab | Cambio |
+|---|---|
+| `Island_{Dream,FirstDuel,Crown,Practice}_PruebaModelos` | ➕ `Decor/Clouds` con `DreamCloudField` (nubes lejanas de la isla), copiado del original: mismos ajustes (`DreamCloudSettings.asset`), tamaño 22,5 × 15, inclinación 35 y la misma semilla |
+| `Corridor_Dream_{Short,Long}_PruebaModelos` | ➕ `CloudSea` (mar de nubes bajo el puente, con la bruma `Haze` y paralaje 0), copiado tal cual del original |
+| ″ | ➕ `Decor/Clouds_Fondo`: nubes del horizonte (`DreamCloudField` de tipo fondo, `ParallaxLayer` 0,5, z = 11). En el original iban en `Background/Layer_Mid`, que en estos prefabs está dentro de `Decor/DecoAnterior`, desactivado; por eso van en un objeto propio |
+| Niebla (`VFX_Niebla_Pasillo`) | ✅ Ya tenía las mismas tres capas. Los ajustes generales (densidad 1, velocidad 1, color lavanda sin forzar) no estaban guardados, pero Unity los cargaba con esos mismos valores por defecto; ahora quedan escritos en el prefab |
+
+Al guardar, Unity también escribe `drift` y `wrapWidth` (0) de `DreamFloat` en los objetos que no los tenían, con el valor que ya usaban.
+
+**Validación:** las nubes se generan al abrir los prefabs en el editor y no se guardan en ellos (ninguna `~Cloud_` en los archivos). No se ha probado en Play.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
 **Merge: traer a `feature/steven` la integración de todas las ramas**
 
 > `origin/main` no ha cambiado (sigue en el 8/10). La integración de todas las ramas está en `origin/feature/Ivan`, que incluye Daniel, Enrique, Enrique-cartas, partida y `feature/steven` hasta el 2/12. Se ha traído esa rama.
