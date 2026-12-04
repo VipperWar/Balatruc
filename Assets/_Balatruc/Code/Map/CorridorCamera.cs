@@ -1,3 +1,4 @@
+using Balatruc.Deck;
 using UnityEngine;
 
 namespace Balatruc.Map
@@ -59,6 +60,7 @@ namespace Balatruc.Map
 
         private void LateUpdate()
         {
+            if (DeckManagementLauncher.IsActive) return;
             if (corridor == null) return;
             if (target != null)
             {

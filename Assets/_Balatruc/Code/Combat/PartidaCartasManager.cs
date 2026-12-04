@@ -974,9 +974,26 @@ namespace Balatruc.Combat
                 }
 
                 Transform art = visuals.Find("Illustration");
-                if (art != null && art.TryGetComponent<Image>(out var artImg))
+                if (art != null)
                 {
-                    artImg.raycastTarget = true;
+                    if (art.TryGetComponent<RectTransform>(out var artRect))
+                    {
+                        artRect.sizeDelta = new Vector2(89f, 128f);
+                        artRect.anchoredPosition = Vector2.zero;
+                    }
+                    if (art.TryGetComponent<Image>(out var artImg))
+                    {
+                        artImg.raycastTarget = true;
+                    }
+                }
+
+                for (int i = 0; i < ElementosVisualesOcultos.Length; i++)
+                {
+                    Transform elem = visuals.Find(ElementosVisualesOcultos[i]);
+                    if (elem != null)
+                    {
+                        elem.gameObject.SetActive(false);
+                    }
                 }
             }
         }
@@ -1001,8 +1018,18 @@ namespace Balatruc.Combat
             CardData reyEspadasDefault = _reyEspadasData;
             CardData reyOrosDefault = _reyOrosData;
 
-            // 1. Mazo y reyes del Jugador (fallback a baraja española si no se especifica)
+            // 1. Mazo y reyes del Jugador (primero setup explícito; si no especifica, mazo activo guardado en PlayerCardCollection; si no, baraja española)
             ParticipantDeckConfig mazoJugador = setup?.MazoJugador;
+            if (mazoJugador == null || !mazoJugador.TieneCartasPersonalizadas || !mazoJugador.TieneReyesPersonalizados)
+            {
+                ParticipantDeckConfig mazoGuardado = Balatruc.Deck.PlayerCardCollection.GetActiveDeckConfig();
+                if (mazoGuardado != null)
+                {
+                    mazoJugador = new ParticipantDeckConfig(
+                        (mazoJugador != null && mazoJugador.TieneCartasPersonalizadas) ? mazoJugador.cartas : mazoGuardado.cartas,
+                        (mazoJugador != null && mazoJugador.TieneReyesPersonalizados) ? mazoJugador.reyes : mazoGuardado.reyes);
+                }
+            }
             if (mazoJugador != null && mazoJugador.TieneCartasPersonalizadas)
             {
                 if (_barajaJugador != null)
@@ -1118,14 +1145,12 @@ namespace Balatruc.Combat
             if (slotIndex == 0)
             {
                 _reyEspadasData = nuevoRey;
-                if (_reyEspadasRenderer != null)
-                    _reyEspadasRenderer.Initialize(nuevoRey);
+                ConfigurarReyPasivo(_reyEspadasRenderer, nuevoRey);
             }
             else if (slotIndex == 1)
             {
                 _reyOrosData = nuevoRey;
-                if (_reyOrosRenderer != null)
-                    _reyOrosRenderer.Initialize(nuevoRey);
+                ConfigurarReyPasivo(_reyOrosRenderer, nuevoRey);
             }
         }
 
@@ -1720,49 +1745,6 @@ namespace Balatruc.Combat
             }
 
             OnScoreChanged?.Invoke(_scoreBoard);
-        }
-
-        /// <summary>
-        /// Método auxiliar de pruebas: suma <paramref name="puntos"/> directamente al jugador
-        /// y dispara la resolución de victoria si alcanza la puntuación objetivo.
-        /// </summary>
-        public void SumarPuntosJugadorPrueba(int puntos = 15)
-        {
-            if (puntos <= 0 || ScoreBoard.IsFinished)
-                return;
-
-            CancelarCorutinasPartida();
-
-            if (!ScoreBoard.Add(ScoreBoard.Player, puntos))
-                return;
-
-            _puntosJugadorEnManoActual += puntos;
-
-            if (_marcadorGarbanzosView != null)
-                _marcadorGarbanzosView.ActualizarDesdeScoreBoard(ScoreBoard);
-
-            OnScoreChanged?.Invoke(ScoreBoard);
-            ActualizarPermisosArrastreManoJugador();
-            ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
-
-            if (ScoreBoard.IsFinished)
-            {
-                if (_anunciosPartidaView != null)
-                {
-                    _anunciosPartidaView.AnunciarFinDePartida(
-                        ScoreBoard.Winner,
-                        _puntosJugadorEnManoActual,
-                        _puntosRivalEnManoActual,
-                        false,
-                        -1);
-                }
-
-                OnMatchFinished?.Invoke(ScoreBoard.Winner);
-                if (Application.isPlaying && PartidaCartasLauncher.IsActive)
-                {
-                    PartidaCartasLauncher.CompleteMatch(ScoreBoard.Winner == ScoreBoard.Player);
-                }
-            }
         }
 
         private void CancelarCorutinasPartida()

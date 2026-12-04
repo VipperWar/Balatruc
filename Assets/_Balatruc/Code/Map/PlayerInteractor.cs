@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Balatruc.Deck;
 using Balatruc.Presentation.Hud;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -73,6 +74,8 @@ namespace Balatruc.Map
 
         private void Update()
         {
+            if (DeckManagementLauncher.IsActive) return;
+
             // Al cambiar de sala, la anterior se desactiva sin avisar (OnTriggerExit no llega).
             inRange.RemoveAll(i => i == null || !i.isActiveAndEnabled);
 

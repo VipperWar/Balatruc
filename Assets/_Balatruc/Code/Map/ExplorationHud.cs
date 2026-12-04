@@ -1,5 +1,6 @@
 using System;
 using Balatruc.Data;
+using Balatruc.Deck;
 using Balatruc.Presentation.Hud;
 using Balatruc.Run;
 using UnityEngine;
@@ -125,9 +126,10 @@ namespace Balatruc.Map
             }
         }
 
-        // Ni en pausa, ni con un diálogo abierto, ni durante una partida de cartas.
+        // Ni en pausa, ni con un diálogo abierto, ni durante una partida de cartas o la gestión de mazo.
         private bool CanUseKeys() =>
-            Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame && !Balatruc.Combat.PartidaCartasLauncher.IsActive;
+            Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame &&
+            !Balatruc.Combat.PartidaCartasLauncher.IsActive && !DeckManagementLauncher.IsActive && !DeckManagementLauncher.ClosedThisFrame;
 
         // Explorando: se puede jugar y el personaje no está bloqueado (duelo, diálogo, pausa) ni hay opciones abiertas.
         private bool IsExploring()
@@ -151,15 +153,20 @@ namespace Balatruc.Map
             if (map != null) map.Toggle();
         }
 
-        // Pendiente: el mazo de la expedición (GDD 10.4, Tab). De momento solo avisa.
+        // Abre la escena 2D de gestión de mazo (GDD 10.4, Tab) congelando la exploración actual.
         private void OpenDeck()
         {
-            if (!CanUseKeys()) return;
-            if (map != null) map.Close();
-            var player = Player();
-            if (player != null) player.LockControls(true);
-            ConfirmDialog.Show(deckPending.GetLocalizedString(), okLabel.GetLocalizedString(),
-                               onClosed: () => { if (player != null) player.LockControls(false); });
+            if (!CanOpenDeck()) return;
+            DeckManagementLauncher.Launch();
+        }
+
+        private bool CanOpenDeck()
+        {
+            if (!CanUseKeys()) return false;
+            if (UiLayers.OptionsOpen || UiLayers.InSequence) return false;
+            if (builder != null && builder.Navigator != null && builder.Navigator.IsTransitioning) return false;
+            if (Bootstrapper.Instance != null && Bootstrapper.Instance.IsBusy) return false;
+            return true;
         }
 
         private void UseActiveItem()

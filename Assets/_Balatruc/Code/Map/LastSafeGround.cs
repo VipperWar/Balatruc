@@ -1,3 +1,4 @@
+using Balatruc.Deck;
 using UnityEngine;
 
 namespace Balatruc.Map
@@ -28,6 +29,7 @@ namespace Balatruc.Map
 
         private void Update()
         {
+            if (DeckManagementLauncher.IsActive) return;
             if (Time.time < next || controller == null || !controller.enabled || !controller.isGrounded) return;
             next = Time.time + interval;
 

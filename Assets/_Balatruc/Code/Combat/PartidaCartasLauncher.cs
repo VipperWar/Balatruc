@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Balatruc.Deck;
 using CraftCards;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -113,7 +114,11 @@ namespace Balatruc.Combat
             if (_isTransitioning) yield break;
             _isTransitioning = true;
             IsActive = true;
-            PendingSetup = setup;
+
+            // Resolver el mazo activo del jugador desde PlayerCardCollection para reflejar siempre
+            // los cambios realizados en GestionMazo sin mutar el ParticipantDeckConfig del llamante.
+            ParticipantDeckConfig resolvedPlayerDeck = ResolvePlayerDeck(setup?.MazoJugador);
+            PendingSetup = new PartidaCartasSetup(resolvedPlayerDeck, setup?.MazoRival, setup?.OnPartidaTerminada);
 
             _previousActiveScene = SceneManager.GetActiveScene();
 
@@ -200,6 +205,26 @@ namespace Balatruc.Combat
             {
                 Debug.LogException(e, this);
             }
+        }
+
+        private static ParticipantDeckConfig ResolvePlayerDeck(ParticipantDeckConfig requestedDeck)
+        {
+            bool hasExplicitCards = requestedDeck != null && requestedDeck.TieneCartasPersonalizadas;
+            bool hasExplicitKings = requestedDeck != null && requestedDeck.TieneReyesPersonalizados;
+            if (hasExplicitCards && hasExplicitKings)
+            {
+                return requestedDeck;
+            }
+
+            ParticipantDeckConfig savedPlayerDeck = PlayerCardCollection.GetActiveDeckConfig();
+            if (savedPlayerDeck == null)
+            {
+                return requestedDeck;
+            }
+
+            return new ParticipantDeckConfig(
+                hasExplicitCards ? requestedDeck.cartas : savedPlayerDeck.cartas,
+                hasExplicitKings ? requestedDeck.reyes : savedPlayerDeck.reyes);
         }
 
         private void SuspendBackgroundScenes()

@@ -1,3 +1,4 @@
+using Balatruc.Deck;
 using UnityEngine;
 
 namespace Balatruc.Map
@@ -105,6 +106,7 @@ namespace Balatruc.Map
 
         private void LateUpdate()
         {
+            if (DeckManagementLauncher.IsActive) return;
             if (framed == null) return;
             if (orthographic) cam.orthographicSize = ZoomedSize;
             if (target == null) return;

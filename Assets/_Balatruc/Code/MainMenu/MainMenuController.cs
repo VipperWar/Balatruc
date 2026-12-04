@@ -1,4 +1,5 @@
 using System.Collections;
+using Balatruc.Deck;
 using Balatruc.Presentation.Hud;
 using Balatruc.Run;
 using UnityEngine;
@@ -22,7 +23,7 @@ namespace Balatruc.MainMenu
     /// </summary>
     public sealed class MainMenuController : MonoBehaviour
     {
-        private enum State { Intro, Menu, Options, Credits, Quitting, Starting }
+        private enum State { Intro, Menu, Options, Credits, Deck, Quitting, Starting }
 
         [Header("Referencias")]
         [Tooltip("La Main Camera (la que tiene RoomRaycaster).")]
@@ -191,6 +192,23 @@ namespace Balatruc.MainMenu
         private void OnOptionsClosed()
         {
             if (state == State.Options) StartCoroutine(EnterMenu());
+        }
+
+        /// <summary>
+        /// Asignado al On Click del objeto «Crear mazo» de la habitación (MainMenu_Room).
+        /// No cambiar el nombre: lo referencia la escena.
+        /// </summary>
+        public void OpenDeck()
+        {
+            if (state != State.Menu) return;
+            state = State.Deck;
+            raycaster.enabled = false;
+            hoverLabel.gameObject.SetActive(false);
+
+            DeckManagementLauncher.Launch(() =>
+            {
+                if (this != null && state == State.Deck) StartCoroutine(EnterMenu());
+            });
         }
 
         /// <summary>

@@ -1,3 +1,4 @@
+using Balatruc.Deck;
 using Balatruc.Map;
 using UnityEngine;
 
@@ -37,6 +38,7 @@ namespace Balatruc.Tutorial
 
         private void Update()
         {
+            if (DeckManagementLauncher.IsActive) return;
             foreach (var veil in veils)
             {
                 if (veil == null) continue;
