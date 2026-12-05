@@ -35,3 +35,5 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 80116e0811cb46342bff66fdf769042b, type: 3}
   - {fileID: 8300000, guid: a8c3efa1dab5bca448f85cab579f645b, type: 3}
   - {fileID: 8300000, guid: e3437ea7f9a5b2c43933fdf9c2bc5444, type: 3}
+  doorOpen: {fileID: 8300000, guid: e184b46865572e34cb73f1b163e13aa5, type: 3}
+  doorOpenVolume: 0.8

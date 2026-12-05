@@ -14,6 +14,22 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · sábado 5 de diciembre de 2026
 
+**Opción de depuración para ganar los duelos y sonido de la puerta**
+
+| Pieza | Cambio |
+|---|---|
+| `GameplaySettings` + `PartidaCartasLauncher` | ➕ **Ganar los duelos sin jugar** (depuración, para avanzar rápido): con `DebugAutoWinDuels`, `Launch` no carga `PartidaCartas` y devuelve victoria un fotograma después. Vale para todos los duelos (pasillo, tutorial y jefe), porque pasan por el launcher. ➕ Durante una partida, **F9** la gana (salida en 0,3 s). Las dos cosas solo existen en el editor y en builds de desarrollo (`DebugToolsAvailable` = `Debug.isDebugBuild`) |
+| `OptionsPanel` + tabla UI | ➕ Fila *Jugabilidad > Ganar los duelos sin jugar (depuración)* (Sí/No), que se crea sola y no se ve en una build normal. Texto nuevo `options.debug.autowin` («Ganar los duelos sin jugar (depuración)» / «Win duels without playing (debug)» / «Guanyar els duels sense jugar (depuració)») |
+| `AudioLibrary` + `NewRunCinematic` | ➕ Sonido de la puerta (`Audio/SFX/Casa/door_open.wav`) al abrirla en la cinemática de nueva partida, justo cuando empieza a girar la hoja. Clip en `AudioLibrary.doorOpen` con su volumen (`doorOpenVolume` 0,8), multiplicado por el general y el de efectos de Opciones. Sin posición en el espacio |
+
+**Validación:** compila sin errores. En Play: la cinemática de MainMenu suena con la puerta en el momento de abrirse (AudioSource sonando en `onDoorOpening`). En el pasillo del duelo del tutorial, con la opción activa, E delante del rival da la sala por ganada sin cargar `PartidaCartas` y el jugador sigue con el control. Con la opción apagada, una partida lanzada y F9 vuelve a la mazmorra con victoria. La fila sale en Jugabilidad con su texto y «No». **No se ha probado** en una build de desarrollo ni con el jefe (`FloorExit`).
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
 **Marco de nubes sin vacío al alejar, Tab abre y cierra el mazo y los duelos de pasillo empiezan con E**
 
 | Pieza | Cambio |

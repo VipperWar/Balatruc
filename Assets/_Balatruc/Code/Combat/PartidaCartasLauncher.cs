@@ -2,9 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Balatruc.Deck;
+using Balatruc.Run;
 using CraftCards;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace Balatruc.Combat
@@ -15,10 +17,16 @@ namespace Balatruc.Combat
     /// de ambos participantes (usuario y rival) con fallback automático a la baraja española si no se especifican,
     /// y al terminar la partida descargar <c>PartidaCartas</c>, volver a la mazmorra y devolver el resultado
     /// (<c>true</c> = Victoria, <c>false</c> = Derrota).
+    /// Depuración (solo en el editor y en builds de desarrollo, GameplaySettings.DebugToolsAvailable): con
+    /// GameplaySettings.DebugAutoWinDuels los duelos se ganan al instante sin cargar la partida, y durante una partida
+    /// F9 la gana.
     /// </summary>
     public sealed class PartidaCartasLauncher : MonoBehaviour
     {
         public const string SCENE_NAME = "PartidaCartas";
+
+        /// <summary>Tecla de depuración que gana la partida en curso.</summary>
+        public const Key DebugWinKey = Key.F9;
 
         private static PartidaCartasLauncher _instance;
 
@@ -93,7 +101,42 @@ namespace Balatruc.Combat
             }
 
             var launcher = EnsureInstance();
+            if (GameplaySettings.DebugAutoWinDuels)
+            {
+                launcher.StartCoroutine(launcher.DebugWinRoutine(setup));
+                return;
+            }
             launcher.StartCoroutine(launcher.LaunchRoutine(setup ?? new PartidaCartasSetup()));
+        }
+
+        /// <summary>
+        /// Depuración: victoria sin jugar. Espera un fotograma (como una partida de verdad, el resultado no llega dentro
+        /// de Launch) y mientras tanto cuenta como partida activa, para que no se lance otra.
+        /// </summary>
+        private IEnumerator DebugWinRoutine(PartidaCartasSetup setup)
+        {
+            IsActive = true;
+            yield return null;
+            IsActive = false;
+            Debug.Log("[PartidaCartasLauncher] Depuración: duelo ganado sin jugar (Opciones > Jugabilidad).");
+            try
+            {
+                setup?.OnPartidaTerminada?.Invoke(true);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+            }
+        }
+
+        // Depuración: F9 gana la partida en curso (una vez cargada; no durante la carga ni la salida).
+        private void Update()
+        {
+            if (!IsActive || _isTransitioning || PendingSetup == null || !GameplaySettings.DebugToolsAvailable) return;
+            var keyboard = Keyboard.current;
+            if (keyboard == null || !keyboard[DebugWinKey].wasPressedThisFrame) return;
+            Debug.Log($"[PartidaCartasLauncher] Depuración: partida ganada con {DebugWinKey}.");
+            CompleteMatch(true, 0.3f);
         }
 
         /// <summary>

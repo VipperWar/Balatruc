@@ -747,6 +747,10 @@ MonoBehaviour:
     m_Key: map.corridor.duel.prompt
     m_Metadata:
       m_Items: []
+  - m_Id: 10187
+    m_Key: options.debug.autowin
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

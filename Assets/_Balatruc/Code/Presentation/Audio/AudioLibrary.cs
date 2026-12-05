@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Balatruc.Presentation.Audio
 {
     /// <summary>
-    /// Qué música suena en cada parte del juego y qué pasos tiene el niño. Vive en Resources/AudioLibrary.asset:
+    /// Qué música suena en cada parte del juego, qué pasos tiene el niño y otros efectos (la puerta). Vive en Resources/AudioLibrary.asset:
     /// para cambiar una pista basta arrastrar otro clip aquí. La usan MusicPlayer y ChibiFootsteps.
     /// </summary>
     [CreateAssetMenu(fileName = "AudioLibrary", menuName = "Balatruc/Audio/Biblioteca de audio")]
@@ -50,6 +50,13 @@ namespace Balatruc.Presentation.Audio
 
         [Tooltip("Suelo de madera: el mapa y el sueño (Audio/SFX/Madera).")]
         public AudioClip[] woodSteps = System.Array.Empty<AudioClip>();
+
+        [Header("Efectos")]
+        [Tooltip("La puerta de la habitación al abrirse en la cinemática de nueva partida (NewRunCinematic).")]
+        public AudioClip doorOpen;
+
+        [Tooltip("Volumen de la puerta (antes del de Opciones).")]
+        [Range(0f, 1f)] public float doorOpenVolume = 0.8f;
 
         /// <summary>Volumen de normalización de una pista de música (1 si no es ninguna de las de arriba).</summary>
         public float MusicVolumeOf(AudioClip clip)

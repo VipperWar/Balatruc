@@ -757,6 +757,10 @@ MonoBehaviour:
     m_Localized: "Reptar el rival"
     m_Metadata:
       m_Items: []
+  - m_Id: 10187
+    m_Localized: "Guanyar els duels sense jugar (depuraci\u00f3)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -756,6 +756,10 @@ MonoBehaviour:
     m_Localized: "Challenge the rival"
     m_Metadata:
       m_Items: []
+  - m_Id: 10187
+    m_Localized: "Win duels without playing (debug)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
