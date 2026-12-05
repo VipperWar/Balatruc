@@ -93,6 +93,18 @@ namespace Balatruc.Tutorial
                            color: Color.white, blurred: false, drift: 0f, frame: true),
         };
 
+        [Tooltip("Cuerpo del marco: un degradado del color de las nubes del marco, delante de su parte de abajo, que baja muy por " +
+                 "debajo de la pantalla. Sin zoom apenas se ve; al alejar, el marco se queda atrás y encoge (no va pegado " +
+                 "a la cámara) y lo que asoma por debajo es este cuerpo en vez del vacío. Alfa 0 = sin cuerpo.")]
+        [ColorUsage(true, false)] public Color corridorFrameFillColor = new Color(0.13f, 0.1f, 0.25f, 1f);
+
+        [Tooltip("Altura en pantalla (sin zoom) donde empieza el cuerpo del marco, transparente (0 = borde de abajo). " +
+                 "Con 0 no se ve sin zoom; si sube mucho, tapa la parte de arriba de las nubes del marco y se ve su borde recto.")]
+        [Range(-0.5f, 0.5f)] public float corridorFrameFillTop = 0f;
+
+        [Tooltip("Cuánto tarda en volverse opaco desde su borde de arriba, en altos de pantalla.")]
+        [Range(0.02f, 0.5f)] public float corridorFrameFillFade = 0.08f;
+
         [Header("Pasillos: nubes del fondo (con paralaje)")]
         [Tooltip("Nubes por cada 10 m de la capa del fondo (mide 1,8 veces el pasillo).")]
         [Range(0f, 10f)] public float corridorBackgroundPer10m = 1.6f;

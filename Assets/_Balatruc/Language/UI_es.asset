@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10067
-    m_Localized: "En los pasillos se juegan los duelos. Avanza hasta el rival."
+    m_Localized: "En los pasillos se juegan los duelos. Ac\u00e9rcate al rival y pulsa E para retarle."
     m_Metadata:
       m_Items: []
   - m_Id: 10068
@@ -752,6 +752,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10185
     m_Localized: "Efectos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10186
+    m_Localized: "Retar al rival"
     m_Metadata:
       m_Items: []
   references:

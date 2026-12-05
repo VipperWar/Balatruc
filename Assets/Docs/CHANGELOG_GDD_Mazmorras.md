@@ -14,6 +14,42 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · sábado 5 de diciembre de 2026
 
+**Marco de nubes sin vacío al alejar, Tab abre y cierra el mazo y los duelos de pasillo empiezan con E**
+
+| Pieza | Cambio |
+|---|---|
+| `DreamCloudField` (`CorridorFront`) + `DreamCloudSettings` | 🐛 Al alejar con la rueda, el marco de nubes se quedaba atrás y encogía (no va pegado a la cámara, `CorridorZoomFollow` con `follow` 0,5) y por debajo de sus nubes se veía el vacío. ➕ **Cuerpo del marco:** un degradado del color de sus nubes (`hazeMaterial`, el de los velos del mar) que empieza en el borde de abajo de la pantalla y baja 1,5 pantallas. Sin zoom no se ve; al alejar, lo que asoma bajo el marco es cuerpo de nube. Va delante de sus nubes para tapar el ribete claro de su borde de abajo, que sobre el cuerpo se veía como una raya. Ajustes nuevos: `corridorFrameFillColor` (alfa 0 = sin cuerpo), `corridorFrameFillTop` (0) y `corridorFrameFillFade` (0,08). ✅ Se mantienen el zoom y el marco sin pegar a la cámara |
+| `DeckManagementController` | 🔄 Tab abría la gestión de mazo (`ExplorationHud`) pero solo se cerraba con «Salir». Ahora Tab también la cierra. Como «Salir», no hace nada con un intercambio de cartas a medias. No se vuelve a abrir en el mismo fotograma (`DeckManagementLauncher.ClosedThisFrame`) |
+| `CorridorDuel` | 🔄 El duelo empezaba solo al entrar en el trigger del pasillo. Ahora es un `Interactable`: el trigger es el radio de interacción y el duelo empieza al pulsar E delante del rival, con el aviso «[E] Retar al rival». La barrera sigue cortando el paso hasta ganarlo. `TutorialDuel` y el jefe (`FloorExit`) ya funcionaban así |
+| Tabla UI | ➕ `map.corridor.duel.prompt` («Retar al rival» / «Challenge the rival» / «Reptar el rival»). 🔄 `tutorial.hint.duel.corridor`: «Avanza hasta el rival» → «Acércate al rival y pulsa E para retarle» (y en inglés y valenciano) |
+
+**Validación:** compila sin errores. En Play, en el pasillo del duelo del tutorial (`Tutorial_PruebaModelos`): renders sin zoom (igual que antes) y con el zoom al máximo (sin vacío ni raya bajo el marco). Con pulsaciones simuladas en el Input System: Tab abre el mazo, Tab lo cierra y no se reabre; junto al rival el duelo no empieza solo, sale el aviso «[E] Retar al rival» y con E se carga `PartidaCartas`. Consola sin errores. **No se ha probado** con mando ni el cuerpo del marco al cambiar la forma de la ventana.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Sonido normalizado y niebla de las islas que deja ver al personaje**
+
+| Pieza | Cambio |
+|---|---|
+| Música (`AudioLibrary`, `MusicPlayer`) | 🔄 Las pistas no sonaban igual de fuertes. Medidas en RMS: menú −17,7 dBFS, combate −20,4 y tutorial −21,0. El menú, lo primero que se oye, iba 3 dB por encima. ➕ Cada pista tiene ahora su volumen de normalización en `AudioLibrary` (menú 0,68, combate 0,93, tutorial y exploración 1), sin tocar los WAV. `MusicPlayer` lo aplica también durante el fundido. Si se cambia una pista, hay que volver a medirla |
+| Volumen de la música por defecto (`GameplaySettings`) | 🔄 0,6 → 0,45. Solo afecta a quien no lo haya cambiado en Opciones (se guarda en PlayerPrefs) |
+| Pasos (`Audio/SFX/Casa`, `Audio/SFX/Madera`) | 🔄 Entre un paso y otro había hasta 7 dB de diferencia (`step_casa_04` mucho más flojo que `step_casa_05`). Los 12 WAV, reescalados a −15 dBFS en su ventana de 50 ms más fuerte, sin saturar (el pico más alto queda en −1,2 dBFS). Los de casa quedan unos 3 dB más bajos que antes |
+| Prefab `VFX_Niebla` | 🔄 Las capas a 0,5 y 0,9 m tapaban al niño (mide 1,25 m), que se veía gris y lavado, igual que el pedestal. Capas a 0,15 / 0,5 / 0,9 → **0,08 / 0,25 / 0,45 m**. `FogLayers` › *Densidad ×* 1,25 → 0,8 |
+| `SG_Niebla` + `NieblaDepthFade.hlsl` | ➕ Máscara de centro (`NieblaCenterMask`): la niebla se aclara hacia el centro del plano y se queda espesa junto a los bordes. Propiedades nuevas `_CenterDensity` (1 = sin efecto, valor por defecto, así que pasillos y colegio no cambian) y `_CenterStart` |
+| `M_Niebla_Sueno` | 🔄 La niebla cubría la isla por igual y parecía un estampado de camuflaje en el suelo. `_Contrast` (0,05, 0,55) → (0,15, 0,6): jirones con huecos. `_CenterDensity` 0,35 y `_CenterStart` 0,12: centro despejado. `_EdgeSoftness` 0,25 → 0,06: con 0,25 la niebla desaparecía en el cuarto exterior de la isla y quedaba una franja en el medio, al revés de lo buscado |
+
+**Validación:** compila sin errores y el shader importa sin errores ni avisos. Renders de la primera sala del tutorial (`Tutorial_PruebaModelos`) en Play, antes y después, con la cámara del juego y con una vista de toda la isla: el niño recupera sus colores, el centro se ve despejado y la niebla enmarca los bordes. Volúmenes medidos antes y después con un script propio (RMS y ventana de 50 ms). **No se ha escuchado en el juego** el nuevo equilibrio entre música y pasos.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
 **Nubes del sueño: sin saltos en el fondo, el marco aguanta al redimensionar y se aleja con el zoom**
 
 | Pieza | Cambio |

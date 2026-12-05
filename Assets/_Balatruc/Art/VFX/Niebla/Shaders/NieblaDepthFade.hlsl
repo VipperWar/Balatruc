@@ -50,3 +50,13 @@ void NieblaPlaneCoords_float(float3 PositionWS, out float2 Coords)
     float3 axisY = normalize(float3(UNITY_MATRIX_M._m01, UNITY_MATRIX_M._m11, UNITY_MATRIX_M._m21));
     Coords = float2(dot(PositionWS, axisX), dot(PositionWS, axisY));
 }
+
+// Máscara de centro: la niebla se aclara hacia el centro del quad y se queda espesa junto a los bordes, para que el
+// centro de la isla (por donde se anda) se vea despejado. EdgeDist es la distancia al borde más cercano en UV
+// (0 en el borde, 0,5 en el centro). Desde CenterStart hacia dentro baja hasta CenterDensity en 0,2 de UV.
+// CenterDensity = 1 no cambia nada (así siguen igual los materiales que no lo usan).
+void NieblaCenterMask_float(float EdgeDist, float CenterDensity, float CenterStart, out float Mask)
+{
+    float t = smoothstep(CenterStart, min(CenterStart + 0.2, 0.5), EdgeDist);
+    Mask = lerp(1.0, CenterDensity, t);
+}

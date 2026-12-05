@@ -9,7 +9,7 @@ namespace Balatruc.Presentation.Audio
     /// escena. Elige la pista según las escenas cargadas, de más a menos prioridad: combate (Combat o PartidaCartas,
     /// que van encima del mapa), tutorial (Tutorial*), menú (MainMenu) y exploración (Map). Si no hay ninguna de
     /// esas, sigue la que sonaba. Cambia de pista con un fundido cruzado, y el volumen es el general por el de la
-    /// música (GameplaySettings), al momento. Los fundidos usan el tiempo real: siguen con el juego en pausa.
+    /// música (GameplaySettings) por el de normalización de cada pista (AudioLibrary), al momento. Los fundidos usan el tiempo real: siguen con el juego en pausa.
     /// </summary>
     public sealed class MusicPlayer : MonoBehaviour
     {
@@ -118,9 +118,10 @@ namespace Balatruc.Presentation.Audio
 
         private void ApplyVolume()
         {
+            // Cada pista lleva además su volumen de normalización (AudioLibrary), para que todas suenen igual.
             float volume = GameplaySettings.MasterVolume * GameplaySettings.MusicVolume;
-            current.volume = volume * fade;
-            previous.volume = previous.isPlaying ? volume * (1f - fade) : 0f;
+            current.volume = volume * library.MusicVolumeOf(current.clip) * fade;
+            previous.volume = previous.isPlaying ? volume * library.MusicVolumeOf(previous.clip) * (1f - fade) : 0f;
         }
     }
 }

@@ -743,6 +743,10 @@ MonoBehaviour:
     m_Key: options.sound.sfx
     m_Metadata:
       m_Items: []
+  - m_Id: 10186
+    m_Key: map.corridor.duel.prompt
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

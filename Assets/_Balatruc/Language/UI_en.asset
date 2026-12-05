@@ -277,7 +277,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10067
-    m_Localized: "Duels are played in the corridors. Walk on to the rival."
+    m_Localized: "Duels are played in the corridors. Walk up to the rival and press E to challenge them."
     m_Metadata:
       m_Items: []
   - m_Id: 10068
@@ -750,6 +750,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10185
     m_Localized: "Sound effects"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10186
+    m_Localized: "Challenge the rival"
     m_Metadata:
       m_Items: []
   references:

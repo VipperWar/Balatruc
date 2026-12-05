@@ -278,7 +278,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10067
-    m_Localized: "Als corredors es juguen els duels. Avan\u00e7a fins al rival."
+    m_Localized: "Als corredors es juguen els duels. Acosta't al rival i prem E per a reptar-lo."
     m_Metadata:
       m_Items: []
   - m_Id: 10068
@@ -751,6 +751,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10185
     m_Localized: "Efectes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10186
+    m_Localized: "Reptar el rival"
     m_Metadata:
       m_Items: []
   references:

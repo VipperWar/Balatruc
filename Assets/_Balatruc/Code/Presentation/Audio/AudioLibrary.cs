@@ -28,12 +28,39 @@ namespace Balatruc.Presentation.Audio
         [Tooltip("Segundos del fundido entre dos pistas.")]
         [Min(0f)] public float crossfade = 1.5f;
 
+        // Volumen propio de cada pista para que todas suenen igual de fuertes (normalización sin tocar los WAV).
+        // Medido en RMS: menú −17,7 dBFS, combate −20,4 y tutorial −21,0; se igualan a la del tutorial.
+        // Si se cambia una pista, hay que volver a medirla y ajustar su valor aquí.
+        [Header("Normalización de la música (0–1)")]
+        [Tooltip("Volumen de la pista del menú. 0,68 ≈ −3,3 dB.")]
+        [Range(0f, 1f)] public float menuMusicVolume = 0.68f;
+
+        [Tooltip("Volumen de la pista del tutorial.")]
+        [Range(0f, 1f)] public float tutorialMusicVolume = 1f;
+
+        [Tooltip("Volumen de la pista de exploración.")]
+        [Range(0f, 1f)] public float explorationMusicVolume = 1f;
+
+        [Tooltip("Volumen de la pista de combate. 0,93 ≈ −0,6 dB.")]
+        [Range(0f, 1f)] public float combatMusicVolume = 0.93f;
+
         [Header("Pasos del niño (uno al azar por pisada)")]
         [Tooltip("Dentro de casa: la habitación del menú (Audio/SFX/Casa).")]
         public AudioClip[] indoorSteps = System.Array.Empty<AudioClip>();
 
         [Tooltip("Suelo de madera: el mapa y el sueño (Audio/SFX/Madera).")]
         public AudioClip[] woodSteps = System.Array.Empty<AudioClip>();
+
+        /// <summary>Volumen de normalización de una pista de música (1 si no es ninguna de las de arriba).</summary>
+        public float MusicVolumeOf(AudioClip clip)
+        {
+            if (clip == null) return 1f;
+            if (clip == combatMusic) return combatMusicVolume;
+            if (clip == tutorialMusic) return tutorialMusicVolume;
+            if (clip == menuMusic) return menuMusicVolume;
+            if (clip == explorationMusic) return explorationMusicVolume;
+            return 1f;
+        }
 
         private static AudioLibrary loaded;
 

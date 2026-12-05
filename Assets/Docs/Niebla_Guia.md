@@ -31,9 +31,11 @@ Propiedades del shader:
 | `_Density` | Opacidad general | 0,4–0,8 suele ir bien |
 | `_NoiseScale` | Tamaño de las manchas («manchas por metro») | Más alto = manchas más pequeñas. 0,3 ≈ manchas de 3 m |
 | `_Speed` (X, Y) | Velocidad del movimiento en m/s, en cada eje del plano | 0,2–0,5. (0, 0) = quieta |
-| `_Contrast` (X, Y) | Límites del *smoothstep* del ruido | Bajar X = más superficie cubierta y menos huecos. Subir Y = bordes más suaves. Cuanto más separados, más uniforme: (0,15, 0,55) da manchas con huecos («lámpara de lava»); (−1,2, 1,8), un velo casi liso (el de los pasillos) |
-| `_DepthFade` | Distancia (m) en la que la niebla se funde con lo que toca, medida **en perpendicular al plano** (da igual cómo de cenital sea la cámara) | Que no pase de la altura de la capa más baja: con 0,25 m, la capa a 0,15 m se ve al 60 % sobre el suelo. Si se ve un corte duro donde la niebla cruza al jugador o a un objeto, súbelo un poco. Salas: 0,25; pasillos (capas de pie): 1,5 |
-| `_EdgeSoftness` | Cuánto se desvanece hacia los bordes del quad (0–0,5) | Si se ve el borde del plano, súbelo |
+| `_Contrast` (X, Y) | Límites del *smoothstep* del ruido | Bajar X = más superficie cubierta y menos huecos. Subir Y = bordes más suaves. Cuanto más separados, más uniforme: (0,15, 0,6) da jirones con huecos (el de las islas); (−1,2, 1,8), un velo casi liso (el de los pasillos) |
+| `_DepthFade` | Distancia (m) en la que la niebla se funde con lo que toca, medida **en perpendicular al plano** (da igual cómo de cenital sea la cámara) | Cuanto más alto respecto a la capa más baja, más se apaga esa capa sobre el suelo: con 0,25 m, la capa a 0,08 m se ve al 32 % (buscado: es un velo a ras de suelo). Si se ve un corte duro donde la niebla cruza al jugador o a un objeto, súbelo un poco. Salas: 0,25; pasillos (capas de pie): 1,5 |
+| `_EdgeSoftness` | Cuánto se desvanece hacia los bordes del quad (0–0,5) | Solo para que no se vea el corte del plano: 0,06 en las islas. Si es alto (0,25), la niebla desaparece en el cuarto exterior de la isla y anula `_CenterDensity` |
+| `_CenterDensity` | Densidad que queda en el centro del quad (0–1). La niebla se aclara hacia el centro y se queda espesa junto a los bordes | 1 = igual en todo el plano (pasillos). Islas: 0,35, para que el centro, por donde se anda, se vea despejado |
+| `_CenterStart` | Distancia al borde (en UV, 0–0,5) donde empieza a aclararse; llega a `_CenterDensity` 0,2 más adentro | Islas: 0,12. Más bajo = centro despejado más grande |
 
 El shader está en `Art/VFX/Niebla/Shaders/SG_Niebla.shadergraph`, con sus funciones en `NieblaDepthFade.hlsl`. **Necesita *Depth Texture* activada** en `Assets/Settings/UniversalRP.asset` (ya lo está). Si la niebla deja de fundirse con el suelo, es lo primero que hay que mirar.
 
@@ -66,7 +68,7 @@ La herramienta *Balatruc > Tutorial > Crear o actualizar el sueño* coloca la ni
 
 | Dónde | Qué pone |
 |---|---|
-| Cada isla | Una instancia de `VFX_Niebla` (tres capas tumbadas a 0,15, 0,5 y 0,9 m), escalada a la isla |
+| Cada isla | Una instancia de `VFX_Niebla` (tres capas tumbadas a 0,08, 0,25 y 0,45 m), escalada a la isla. Las capas no deben pasar de medio metro: el niño mide 1,25 m y, con capas a 0,5 y 0,9 m, quedaba gris y lavado |
 | Cada pasillo | `VFX_Niebla_Pasillo`: tres capas **de pie** (`Fog_Front`, `Fog_Near`, `Fog_Far`) con `M_Niebla_Pasillo`. Van de pie porque la cámara del pasillo va casi lateral (5°) |
 
 En `TutorialDreamBuilder.cs`:

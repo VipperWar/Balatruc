@@ -17,6 +17,10 @@ MonoBehaviour:
   explorationMusic: {fileID: 8300000, guid: dd04c43df60128d46bbc6153e25255c7, type: 3}
   combatMusic: {fileID: 8300000, guid: 5a654a1b823c20d469ec9dde8b573468, type: 3}
   crossfade: 1.5
+  menuMusicVolume: 0.68
+  tutorialMusicVolume: 1
+  explorationMusicVolume: 1
+  combatMusicVolume: 0.93
   indoorSteps:
   - {fileID: 8300000, guid: cf918dc2e74ab0542bea5cf71da0a4a3, type: 3}
   - {fileID: 8300000, guid: 0d0e18e31d952424abce1c240055727d, type: 3}

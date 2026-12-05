@@ -122,6 +122,20 @@ namespace Balatruc.Deck
         {
             ClearSelectionImmediate(restoreDrawer: false);
             RebuildDisplay(DeckManagementLauncher.PendingDeck);
+            _openedFrame = Time.frameCount;
+        }
+
+        // Fotograma en que se abrió: el Tab que la abre no la cierra en el mismo fotograma.
+        private int _openedFrame = -1;
+
+        // Tab cierra la gestión de mazo, igual que la abre en exploración (ExplorationHud). Como «Salir»: no hace nada
+        // con un intercambio a medias, ni si se ha abierto la escena sola (sin escena previa a la que volver).
+        private void Update()
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard == null || !keyboard.tabKey.wasPressedThisFrame) return;
+            if (Time.frameCount == _openedFrame || !DeckManagementLauncher.IsActive) return;
+            Exit();
         }
 
         private void OnCollectionChanged()

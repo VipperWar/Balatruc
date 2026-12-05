@@ -299,7 +299,41 @@ namespace Balatruc.Tutorial
                               layer.bottomPerScreen, layer.bottomTops, fromTop: false);
                 PlaceFrontRow(rng, ref index, layer, center, up, halfHeight, screenWidth, span,
                               layer.topPerScreen, layer.topBottoms, fromTop: true);
+                if (layer.frame) BuildFrameFill(layer, l, center, up, halfHeight, span);
             }
+        }
+
+        /// <summary>
+        /// Cuerpo del marco: degradado del color de sus nubes (hazeMaterial, transparente arriba y opaco abajo) desde la
+        /// mitad de abajo de sus nubes hasta muy por debajo de la pantalla. Las nubes del marco son manchas sueltas; con
+        /// el zoom se alejan y encogen hacia el centro (CorridorZoomFollow solo las acompaña en parte) y por debajo
+        /// quedaba el vacío. Así lo que asoma es el cuerpo de la nube. Va delante de sus nubes: tapa el ribete claro de
+        /// su borde de abajo, que sobre el cuerpo se veía como una raya. Sin zoom queda fuera de la pantalla.
+        /// </summary>
+        private void BuildFrameFill(DreamCloudSettings.FrontLayer layer, int layerIndex, Vector3 center, Vector3 up,
+                                    float halfHeight, float span)
+        {
+            var color = settings.corridorFrameFillColor;
+            if (color.a <= 0f || settings.hazeMaterial == null) return;
+            float screenHeight = 2f * halfHeight;
+            // Hasta 1,5 pantallas por debajo del borde: de sobra aunque el marco se aleje al triple de su distancia.
+            float top = (settings.corridorFrameFillTop * 2f - 1f) * halfHeight;
+            float height = (settings.corridorFrameFillTop + 1.5f) * screenHeight;
+            float fade = Mathf.Max(0.05f, settings.corridorFrameFillFade * screenHeight);
+            var go = SpawnPlane(CloudPrefix + "FrameFill_" + layerIndex, center + up * (top - height * 0.5f),
+                                new Vector3(span + 8f, height, 1f), settings.hazeMaterial);
+
+            // Como en los velos: la textura es opaca hasta el 65 % de su alto; se estira para que el degradado mida 'fade'.
+            float scale = 0.35f * height / fade;
+            var r = go.GetComponent<MeshRenderer>();
+            var block = new MaterialPropertyBlock();
+            r.GetPropertyBlock(block);
+            block.SetVector(BaseMapStId, new Vector4(1f, scale, 0f, 1f - scale));
+            r.SetPropertyBlock(block);
+            // Delante de todas las nubes de su capa (las filas suman hasta 201) y detrás de las capas más cercanas.
+            r.sortingOrder = FrontSortingBase - Mathf.RoundToInt(layer.distance * 100f) + 250;
+            // Mira a la cámara como las nubes del marco, para que su borde de arriba no se mueva respecto a ellas.
+            go.AddComponent<DreamCloud>().SetUp(color);
         }
 
         private void PlaceFrontRow(Random rng, ref int index, DreamCloudSettings.FrontLayer layer, Vector3 center,

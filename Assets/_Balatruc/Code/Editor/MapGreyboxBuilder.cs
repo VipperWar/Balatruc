@@ -342,7 +342,7 @@ namespace Balatruc.EditorTools
             }
         }
 
-        /// <summary>Duelo de pasillo provisional: rival, barrera que corta el paso y trigger que lanza el diálogo.</summary>
+        /// <summary>Duelo de pasillo provisional: rival, barrera que corta el paso y trigger que es el radio para retarle (E).</summary>
         private static GameObject CreateCorridorDuelPrefab(string name, Material rivalMat, Material barrierMat, Vector3 rivalSize)
         {
             var root = new GameObject(name);

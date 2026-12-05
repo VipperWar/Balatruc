@@ -18,7 +18,8 @@ namespace Balatruc.Map
     ///   · Arriba a la derecha: los objetos (ItemsHudView): el recuadro del activo con su barra de carga y, debajo,
     ///     los pasivos (si están activados en Opciones). Player/UseItem (Q o gatillo derecho) usa el activo.
     ///     ActiveItemCharger lo recarga con las victorias y, mientras se explora, con el tiempo.
-    ///   · Abajo a la derecha: TAB (mazo de la expedición; aún no existe, avisa) y M (abre el mapa, MinimapView).
+    ///   · Abajo a la derecha: TAB (abre la gestión de mazo; con ella abierta, Tab la cierra: DeckManagementController) y
+    ///     M (abre el mapa, MinimapView).
     /// Las teclas funcionan igual que los botones. Pruebas (editor y development build): I da el siguiente objeto
     /// del catálogo que pueda salir (con la confirmación si cambia el activo), O los quita todos, V simula una
     /// victoria contra un rival normal y B contra el guardián o el jefe. Monta también el mapa y la brújula si la escena no los trae.
