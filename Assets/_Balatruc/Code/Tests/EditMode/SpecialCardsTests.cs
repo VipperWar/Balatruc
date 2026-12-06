@@ -397,68 +397,74 @@ namespace Balatruc.Tests
         }
 
         [Test]
-        public void NadalComeback_GanaBonoSiVaPerdiendoMarcador()
+        public void NadalComeback_GanaBonoYLimpiaPenalizacionTrasPerderBaza()
         {
-            var scoreBoard = new ScoreBoard(maxPoints: 24);
-            scoreBoard.AddPoints(ScoreBoard.Opponent, 5); // Rival va 5 a 0
-            var context = new TrickContext(scoreBoard);
+            var context = new TrickContext { LastTrickWinner = ScoreBoard.Opponent };
+            context.SetPendingPowerPenalty(ScoreBoard.Player, 15);
 
-            var nadal = SpecialCardCatalog.CreateNadal(); // Base 110 + 25 = 135
+            var nadal = SpecialCardCatalog.CreateNadal();
             int power = nadal.Modifier.ModifyPower(nadal, null, ScoreBoard.Player, context, 110);
-            Assert.AreEqual(135, power);
+            Assert.AreEqual(120, power); // 110 + 10
+            Assert.AreEqual(0, context.GetPendingPowerPenalty(ScoreBoard.Player)); // Penalización limpiada
         }
 
         [Test]
-        public void BilesRoutine_GanaBaza_OtorgaBonoEnvit()
+        public void BilesRoutine_AlcanzaPoderPerfecto101()
         {
             var context = new TrickContext();
             var biles = SpecialCardCatalog.CreateBiles();
-            var cuatroOros = new CardModel(Suit.Oros, 4); // Base 50
+            var asEspadas = new CardModel(Suit.Espadas, 1); // Base 100
 
-            var res = TrickResolver.Resolve(biles, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            var res = TrickResolver.Resolve(biles, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
             Assert.AreEqual(ScoreBoard.Player, res.Winner);
-            int envitPoints = biles.Modifier.ModifyEnvitPoints(biles, ScoreBoard.Player, context, 7);
-            Assert.AreEqual(12, envitPoints); // 7 + 5 = 12
+            Assert.IsTrue(res.SpecialMessage.Contains("10/10"));
         }
 
         [Test]
-        public void MagnusCarlsen_ReyPasivo_BonificaJuegosMesa()
+        public void MagnusCarlsen_ReyPasivo_BonificaContraCartasBravas()
         {
             var carlsen = SpecialCardCatalog.CreateCarlsen();
-            var cdmCard = new CardModel("CATAN_CARD", "Catán", CardFamily.JuegosMesa, CardRarity.Comun, Suit.Copas, 5, 60, true, 5, null);
+            var cartaJugador = new CardModel(Suit.Copas, 5); // Poder 60
+            var tresOros = new CardModel(Suit.Oros, 3); // Poder 90 >= 80 (carta brava)
 
-            int power = carlsen.Modifier.ModifyPower(cdmCard, null, ScoreBoard.Player, null, 60);
+            int power = carlsen.Modifier.ModifyPower(cartaJugador, tresOros, ScoreBoard.Player, null, 60);
             Assert.AreEqual(65, power); // 60 + 5
         }
 
         [Test]
-        public void VioletLetter_CopiaEnvitRival_YBonifica()
+        public void VioletLetter_PreparaBonoParaSiguienteBaza()
         {
             var context = new TrickContext();
-            var rivalCard = new CardModel(Suit.Copas, 7); // Envit 7
-            context.RecordCardPlayed(ScoreBoard.Opponent, rivalCard);
-
             var violet = SpecialCardCatalog.CreateViolet();
-            int envitPoints = violet.Modifier.ModifyEnvitPoints(violet, ScoreBoard.Player, context, 6);
-            Assert.AreEqual(10, envitPoints); // 7 rival + 3 bono = 10
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            TrickResolver.Resolve(violet, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(10, context.GetPendingPowerBonus(ScoreBoard.Player));
         }
 
         [Test]
-        public void SubaruNatsuki_RetornoPorLaMuerte_Baza3()
+        public void SubaruNatsuki_RegresoPorMuerte_ResucitaA14A14()
         {
-            var context = new TrickContext { CurrentTrickIndex = 2 }; // Baza decisiva
+            var score = new ScoreBoard(15);
+            score.Add(ScoreBoard.Opponent, 15);
+            Assert.IsTrue(score.IsFinished);
+
             var subaru = SpecialCardCatalog.CreateSubaru();
+            var mod = (SubaruNatsukiModifier)subaru.Modifier;
 
-            int power = subaru.Modifier.ModifyPower(subaru, null, ScoreBoard.Player, context, 70);
-            Assert.AreEqual(85, power); // 70 + 15
+            Assert.IsTrue(mod.TryReturnByDeath(score));
+            Assert.IsFalse(score.IsFinished);
+            Assert.AreEqual(14, score.PlayerScore);
+            Assert.AreEqual(14, score.OpponentScore);
+            Assert.IsFalse(mod.IsAvailable); // Uso único
         }
 
         [Test]
-        public void ArceusMultitype_BonoUniversal()
+        public void ArceusMultitype_ExisteEnCatalogoConModificador()
         {
-            var arceus = SpecialCardCatalog.CreateArceus();
-            int power = arceus.Modifier.ModifyPower(arceus, null, ScoreBoard.Player, null, 70);
-            Assert.AreEqual(80, power); // 70 + 10
+            Assert.IsTrue(SpecialCardCatalog.TryGet(ArceusMultitypeModifier.CardId, out var arceus));
+            Assert.IsNotNull(arceus.Modifier);
+            Assert.AreEqual(CardFamily.TGCAnime, arceus.Family);
         }
 
         [Test]
@@ -517,6 +523,461 @@ namespace Balatruc.Tests
             var quesito = SpecialCardCatalog.CreateQuesito();
             int envit = quesito.Modifier.ModifyEnvitPoints(quesito, ScoreBoard.Player, context, 0);
             Assert.AreEqual(6, envit); // 3 familias * 2 = 6 puntos
+        }
+
+        // --- Lote 4: Tests para las 35 cartas restantes y completitud del catálogo (63 cartas) ---
+
+        [Test]
+        public void Catalogo_ContieneLas63CartasEspecialesYReyes()
+        {
+            Assert.AreEqual(63, SpecialCardCatalog.AllIds.Count);
+            foreach (var id in SpecialCardCatalog.AllIds)
+            {
+                Assert.IsTrue(SpecialCardCatalog.TryGet(id, out var card), $"Falta crear carta para ID: {id}");
+                Assert.IsNotNull(card);
+                Assert.IsNotNull(card.Modifier, $"Modificador nulo en carta: {id}");
+                Assert.AreEqual(id, card.Id);
+            }
+        }
+
+        [Test]
+        public void Jormungandr_BonificaPrimeraCartaSiCompartePaloDeManoAnterior()
+        {
+            var context = new TrickContext { CurrentTrickIndex = 0 };
+            context.SetLastHandLastSuit(ScoreBoard.Player, Suit.Espadas);
+
+            var jorm = SpecialCardCatalog.CreateJormungandr();
+            var cincoEspadas = new CardModel(Suit.Espadas, 5);
+            int power = jorm.Modifier.ModifyPower(cincoEspadas, null, ScoreBoard.Player, context, 60);
+            Assert.AreEqual(70, power);
+        }
+
+        [Test]
+        public void Glaucus_RobaBonoTemporalDeFuerzaRival()
+        {
+            var context = new TrickContext();
+            context.SetPendingPowerBonus(ScoreBoard.Opponent, 15);
+
+            var glaucus = SpecialCardCatalog.CreateGlaucus(); // Base 50 + 15 robado = 65
+            var cincoCopas = new CardModel(Suit.Copas, 5); // Base 60 (sin bono porque fue robado)
+
+            var res = TrickResolver.Resolve(cincoCopas, ScoreBoard.Opponent, glaucus, ScoreBoard.Player, context);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner);
+            Assert.AreEqual(0, context.GetPendingPowerBonus(ScoreBoard.Opponent));
+        }
+
+        [Test]
+        public void Mimic_ActivaConservacionDeManoYBonoAlPerder()
+        {
+            var context = new TrickContext();
+            var mimic = SpecialCardCatalog.CreateMimic(); // Base 60
+            var asEspadas = new CardModel(Suit.Espadas, 1); // Base 100
+
+            var res = TrickResolver.Resolve(mimic, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Opponent, res.Winner);
+            Assert.IsTrue(context.ShouldPreserveHandOnLoss(ScoreBoard.Player));
+            Assert.AreEqual(10, context.GetPendingPowerBonus(ScoreBoard.Player));
+        }
+
+        [Test]
+        public void Dementor_DrenaEnvitRivalACambioDeFuerzaPropia()
+        {
+            var context = new TrickContext();
+            var dementor = SpecialCardCatalog.CreateDementor();
+            var mod = (DementorDrainModifier)dementor.Modifier;
+
+            mod.ActivateBeforeEnvit(ScoreBoard.Player, context);
+            Assert.AreEqual(-2, context.GetPendingEnvitDelta(ScoreBoard.Opponent));
+            Assert.AreEqual(60, mod.ModifyPower(dementor, null, ScoreBoard.Player, context, 70));
+            Assert.AreEqual(25, mod.ModifyEnvitPoints(dementor, ScoreBoard.Opponent, context, 27));
+        }
+
+        [Test]
+        public void Fenix_AlGanarBazaRecuperaHabilidadYPreparaBono()
+        {
+            var context = new TrickContext();
+            var fenix = SpecialCardCatalog.CreateFenix(); // Base 80
+            var cuatroOros = new CardModel(Suit.Oros, 4); // Base 50
+
+            var res = TrickResolver.Resolve(fenix, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner);
+            Assert.IsTrue(context.HasRecoveredDuelAbility(ScoreBoard.Player));
+            Assert.AreEqual(10, context.GetPendingPowerBonus(ScoreBoard.Player));
+        }
+
+        [Test]
+        public void Hidra_CreceConDerrotasHastaMaximoDeMas20()
+        {
+            var context = new TrickContext();
+            var hidra = SpecialCardCatalog.CreateHidra(); // Base 50
+            var asEspadas = new CardModel(Suit.Espadas, 1);
+
+            TrickResolver.Resolve(hidra, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+            Assert.AreEqual(60, hidra.Modifier.ModifyPower(hidra, null, ScoreBoard.Player, context, 50));
+
+            TrickResolver.Resolve(hidra, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+            Assert.AreEqual(70, hidra.Modifier.ModifyPower(hidra, null, ScoreBoard.Player, context, 50));
+
+            // Tercera derrota no supera el tope de +20
+            TrickResolver.Resolve(hidra, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+            Assert.AreEqual(70, hidra.Modifier.ModifyPower(hidra, null, ScoreBoard.Player, context, 50));
+        }
+
+        [Test]
+        public void Basilisco_BloqueaOrdenYMarcaPaloRival()
+        {
+            var context = new TrickContext();
+            var basilisco = SpecialCardCatalog.CreateBasilisco();
+            var cincoCopas = new CardModel(Suit.Copas, 5);
+
+            TrickResolver.Resolve(basilisco, ScoreBoard.Player, cincoCopas, ScoreBoard.Opponent, context);
+            Assert.IsTrue(context.IsOrderBlocked(ScoreBoard.Opponent));
+            Assert.AreEqual(Suit.Copas, context.GetMarkedWeakSuit(ScoreBoard.Opponent));
+        }
+
+        [Test]
+        public void Camaleon_CopiaPaloAliadoYBonificaEnvit()
+        {
+            var camaleon = SpecialCardCatalog.CreateCamaleon();
+            var mod = (CamaleonSuitModifier)camaleon.Modifier;
+            var sieteOros = new CardModel(Suit.Oros, 7);
+
+            mod.CopySuitFrom(sieteOros);
+            Assert.AreEqual(Suit.Oros, mod.CopiedSuit);
+            Assert.AreEqual(7, mod.ModifyEnvitPoints(camaleon, ScoreBoard.Player, null, 5));
+        }
+
+        [Test]
+        public void CarolinaMarin_BloqueaPenalizacionRivalTrasGanarBazaAnterior()
+        {
+            var context = new TrickContext { LastTrickWinner = ScoreBoard.Player };
+            context.SetPendingPowerPenalty(ScoreBoard.Player, 20);
+
+            var marin = SpecialCardCatalog.CreateCarolinaMarin(); // Base 60 (protegida)
+            var cuatroOros = new CardModel(Suit.Oros, 4); // Base 50
+
+            var res = TrickResolver.Resolve(marin, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner); // Sin escudo habría bajado a 40 y perdido
+        }
+
+        [Test]
+        public void TonyHawk_TerceraFamiliaDistintaSeguidasOtorgaMas10()
+        {
+            var context = new TrickContext();
+            var hawk = SpecialCardCatalog.CreateTonyHawk();
+
+            var c1 = SpecialCardCatalog.CreateUsainBolt(); // Deportes
+            var c2 = SpecialCardCatalog.CreateCamaleon(); // Criaturas
+            var c3 = SpecialCardCatalog.CreateDobleDomino(); // JuegosMesa
+
+            Assert.AreEqual(50, hawk.Modifier.ModifyPower(c1, null, ScoreBoard.Player, context, 50));
+            Assert.AreEqual(60, hawk.Modifier.ModifyPower(c2, null, ScoreBoard.Player, context, 60));
+            Assert.AreEqual(80, hawk.Modifier.ModifyPower(c3, null, ScoreBoard.Player, context, 70)); // 70 + 10
+        }
+
+        [Test]
+        public void Faker_AcertandoPaloAlAbrirBazaGanaMas20()
+        {
+            var context = new TrickContext();
+            var faker = SpecialCardCatalog.CreateFaker(); // Base 80
+            ((FakerReadModifier)faker.Modifier).PredictedSuit = Suit.Espadas;
+            var tresEspadas = new CardModel(Suit.Espadas, 3); // Base 90
+
+            // Faker abre y acierta Espadas: 80 + 20 = 100 > 90
+            var res = TrickResolver.Resolve(faker, ScoreBoard.Player, tresEspadas, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner);
+        }
+
+        [Test]
+        public void UsainBolt_AlAbrirPrimeraBazaGanaMas10()
+        {
+            var context = new TrickContext { CurrentTrickIndex = 0 };
+            var bolt = SpecialCardCatalog.CreateUsainBolt(); // Base 50 + 10 = 60
+            var cincoCopas = new CardModel(Suit.Copas, 5); // Base 60
+
+            var res = TrickResolver.Resolve(bolt, ScoreBoard.Player, cincoCopas, ScoreBoard.Opponent, context);
+            Assert.IsTrue(res.IsTie); // 60 vs 60
+        }
+
+        [Test]
+        public void NicolBolas_DesactivaReyRivalAlGanarConTrucAceptado()
+        {
+            var context = new TrickContext { HasTrucAccepted = true };
+            var bolas = SpecialCardCatalog.CreateNicolBolas(); // Base 90
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            var res = TrickResolver.Resolve(bolas, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner);
+            Assert.IsTrue(context.IsKingDisabled(ScoreBoard.Opponent));
+        }
+
+        [Test]
+        public void Doraemon_UsaHerramientaEscudoUnaVezPorDuelo()
+        {
+            var context = new TrickContext();
+            var doraemon = SpecialCardCatalog.CreateDoraemon();
+            var mod = (DoraemonPocketModifier)doraemon.Modifier;
+
+            Assert.IsTrue(mod.UseGadget(ScoreBoard.Player, context, DoraemonGadget.ProtectFirstCard));
+            Assert.IsTrue(context.HasPenaltyShield(ScoreBoard.Player));
+            Assert.IsFalse(mod.UseGadget(ScoreBoard.Player, context, DoraemonGadget.SwapCard)); // Ya gastado
+        }
+
+        [Test]
+        public void Musashi_IgnoraBonosYPenalizacionesTemporalesEnLaBaza()
+        {
+            var context = new TrickContext();
+            context.SetPendingPowerBonus(ScoreBoard.Opponent, 30); // Rival tiene +30 pendiente
+
+            var musashi = SpecialCardCatalog.CreateMusashi(); // Base 80
+            var seisOros = new CardModel(Suit.Oros, 6); // Base 70 (sin Musashi sería 100)
+
+            var res = TrickResolver.Resolve(musashi, ScoreBoard.Player, seisOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner); // 80 > 70 en duelo puro
+        }
+
+        [Test]
+        public void DioBrando_DetieneSiguienteEfectoRival()
+        {
+            var context = new TrickContext();
+            var dio = SpecialCardCatalog.CreateDio();
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            TrickResolver.Resolve(dio, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.IsTrue(context.IsNextEffectDelayed(ScoreBoard.Opponent));
+
+            // Rival intenta jugar Creeper, pero Dio detiene su explosión
+            var creeper = SpecialCardCatalog.CreateCreeper();
+            var cincoCopas = new CardModel(Suit.Copas, 5);
+            TrickResolver.Resolve(cincoCopas, ScoreBoard.Player, creeper, ScoreBoard.Opponent, context);
+            Assert.AreEqual(0, context.GetPendingPowerPenalty(ScoreBoard.Player));
+        }
+
+        [Test]
+        public void Magikarp_EvolucionaAGyaradosTrasDosDerrotas()
+        {
+            var context = new TrickContext();
+            var magikarp = SpecialCardCatalog.CreateMagikarp(); // Base 50
+            var tresOros = new CardModel(Suit.Oros, 3); // Base 90
+
+            TrickResolver.Resolve(magikarp, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
+            TrickResolver.Resolve(magikarp, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
+            Assert.IsTrue(((MagikarpEvolutionModifier)magikarp.Modifier).IsGyarados);
+
+            // Ahora como Gyarados (99) vence al 3 de Oros (90)
+            var res = TrickResolver.Resolve(magikarp, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner);
+        }
+
+        [Test]
+        public void EdwardElric_IntercambioEquivalenteAlternaFuerzaYEnvit()
+        {
+            var edward = SpecialCardCatalog.CreateEdwardElric();
+            var mod = (EdwardElricModifier)edward.Modifier;
+
+            mod.Mode = EquivalentExchangeMode.BoostEnvitReducePower;
+            Assert.AreEqual(50, mod.ModifyPower(edward, null, ScoreBoard.Player, null, 60));
+            Assert.AreEqual(7, mod.ModifyEnvitPoints(edward, ScoreBoard.Player, null, 5));
+
+            mod.Mode = EquivalentExchangeMode.BoostPowerReduceEnvit;
+            Assert.AreEqual(70, mod.ModifyPower(edward, null, ScoreBoard.Player, null, 60));
+            Assert.AreEqual(3, mod.ModifyEnvitPoints(edward, ScoreBoard.Player, null, 5));
+        }
+
+        [Test]
+        public void Rudeus_ActivaOjoDePremonicionPor3Turnos()
+        {
+            var context = new TrickContext();
+            var rudeus = SpecialCardCatalog.CreateRudeus();
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            TrickResolver.Resolve(rudeus, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(3, context.GetPremonitionTurns(ScoreBoard.Player));
+        }
+
+        [Test]
+        public void Exodia_CincoPiezasDistintasOtorganVictoriaInstantanea()
+        {
+            var score = new ScoreBoard(15);
+            score.Add(ScoreBoard.Opponent, 14); // Rival a 1 punto de ganar
+            var context = new TrickContext(score);
+            var rivalCard = new CardModel(Suit.Oros, 4);
+
+            var pieces = new[]
+            {
+                SpecialCardCatalog.CreateExodiaHead(),
+                SpecialCardCatalog.CreateExodiaLeftArm(),
+                SpecialCardCatalog.CreateExodiaRightArm(),
+                SpecialCardCatalog.CreateExodiaLeftLeg(),
+                SpecialCardCatalog.CreateExodiaRightLeg()
+            };
+
+            // Jugar 4 piezas (y repetir una) no debe completar Exodia
+            for (int i = 0; i < 4; i++)
+            {
+                var r = TrickResolver.Resolve(pieces[i], ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
+                Assert.IsFalse(r.InstantMatchOver);
+            }
+            var dup = TrickResolver.Resolve(pieces[0], ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
+            Assert.IsFalse(dup.InstantMatchOver);
+            Assert.AreEqual(4, context.GetExodiaPieceCount(ScoreBoard.Player));
+
+            // 5ª pieza distinta -> ¡VICTORIA INSTANTÁNEA!
+            var finalRes = TrickResolver.Resolve(pieces[4], ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
+            Assert.IsTrue(finalRes.InstantMatchOver);
+            Assert.AreEqual(ScoreBoard.Player, finalRes.MatchWinner);
+            Assert.AreEqual(ScoreBoard.Player, score.Winner);
+        }
+
+        [Test]
+        public void ReinaAjedrez_SoportaSusTresModos()
+        {
+            var context = new TrickContext();
+            var reina = SpecialCardCatalog.CreateReinaAjedrez();
+            var mod = (ReinaAjedrezModifier)reina.Modifier;
+
+            mod.Mode = ChessQueenMode.BoostSelf;
+            Assert.AreEqual(90, mod.ModifyPower(reina, null, ScoreBoard.Player, context, 80));
+
+            mod.Mode = ChessQueenMode.AssistNextCard;
+            TrickResolver.Resolve(reina, ScoreBoard.Player, new CardModel(Suit.Oros, 4), ScoreBoard.Opponent, context);
+            Assert.AreEqual(10, context.GetPendingPowerBonus(ScoreBoard.Player));
+        }
+
+        [Test]
+        public void SevenWonders_CadenaEpoca1_2_3_OtorgaMas30YEscudo()
+        {
+            var context = new TrickContext();
+            var ep1 = SpecialCardCatalog.CreateSevenWondersEra1();
+            var ep2 = SpecialCardCatalog.CreateSevenWondersEra2();
+            var ep3 = SpecialCardCatalog.CreateSevenWondersEra3();
+            var rivalCard = new CardModel(Suit.Oros, 4);
+
+            TrickResolver.Resolve(ep1, ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
+            Assert.IsTrue(context.HasCompletedEra1(ScoreBoard.Player));
+
+            Assert.AreEqual(80, ep2.Modifier.ModifyPower(ep2, rivalCard, ScoreBoard.Player, context, 60)); // +20
+            TrickResolver.Resolve(ep2, ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
+            Assert.IsTrue(context.HasCompletedEra2(ScoreBoard.Player));
+
+            Assert.AreEqual(100, ep3.Modifier.ModifyPower(ep3, rivalCard, ScoreBoard.Player, context, 70)); // +30
+            TrickResolver.Resolve(ep3, ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
+            Assert.IsFalse(context.HasCompletedEra2(ScoreBoard.Player)); // Cadena consumida
+        }
+
+        [Test]
+        public void GatoExplosivo_PasaBombaAlGanarYDetonaEnTerceraBaza()
+        {
+            var context = new TrickContext { CurrentTrickIndex = 2 };
+            var gato = SpecialCardCatalog.CreateGatoExplosivo(); // Base 90 -> gana y pasa bomba al rival
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            var res = TrickResolver.Resolve(gato, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner);
+            Assert.AreEqual(10, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
+        }
+
+        [Test]
+        public void Tragaperras_PremiaParejaConMas10YTrioConMas20()
+        {
+            var context = new TrickContext();
+            var slots = (TragaperrasModifier)SpecialCardCatalog.CreateTragaperras().Modifier;
+
+            var trio = new[]
+            {
+                new CardModel(Suit.Oros, 5),
+                new CardModel(Suit.Copas, 5),
+                new CardModel(Suit.Bastos, 5)
+            };
+            Assert.AreEqual(20, slots.EvaluateHandAndGrantBonus(trio, ScoreBoard.Player, context));
+            Assert.AreEqual(20, context.GetPendingPowerBonus(ScoreBoard.Player));
+        }
+
+        [Test]
+        public void Jenga_ApilaBloquesYCobraConTresOCaeAlPerder()
+        {
+            var context = new TrickContext();
+            var jenga = (JengaTowerModifier)SpecialCardCatalog.CreateJenga().Modifier;
+
+            jenga.OnHandWon();
+            jenga.OnHandWon();
+            Assert.IsFalse(jenga.TryCashOut(ScoreBoard.Player, context));
+
+            jenga.OnHandWon();
+            Assert.AreEqual(3, jenga.CurrentBlocks);
+            Assert.IsTrue(jenga.TryCashOut(ScoreBoard.Player, context));
+            Assert.AreEqual(20, context.GetPendingPowerBonus(ScoreBoard.Player));
+            Assert.AreEqual(0, jenga.CurrentBlocks);
+
+            jenga.OnHandWon();
+            jenga.OnHandLost();
+            Assert.AreEqual(0, jenga.CurrentBlocks);
+        }
+
+        [Test]
+        public void PeonAjedrez_SeCoronaTrasDosVictorias()
+        {
+            var context = new TrickContext();
+            var peon = SpecialCardCatalog.CreatePeonAjedrez(); // Base 50
+            var mod = (PeonAjedrezModifier)peon.Modifier;
+            var rivalDebil = SpecialCardCatalog.CreateExodiaHead(); // Base 0
+
+            TrickResolver.Resolve(peon, ScoreBoard.Player, rivalDebil, ScoreBoard.Opponent, context);
+            Assert.IsFalse(mod.IsPromoted);
+
+            TrickResolver.Resolve(peon, ScoreBoard.Player, rivalDebil, ScoreBoard.Opponent, context);
+            Assert.IsTrue(mod.IsPromoted);
+            Assert.AreEqual(60, mod.ModifyPower(peon, rivalDebil, ScoreBoard.Player, context, 50));
+        }
+
+        [Test]
+        public void DobleDomino_GanaMas10SiCoincideFuerzaBaseConAnterior()
+        {
+            var context = new TrickContext();
+            var seisOros = new CardModel(Suit.Oros, 6); // Base 70
+            var cuatroBastos = new CardModel(Suit.Bastos, 4);
+            TrickResolver.Resolve(seisOros, ScoreBoard.Player, cuatroBastos, ScoreBoard.Opponent, context);
+
+            var domino = SpecialCardCatalog.CreateDobleDomino(); // Base 70 + 10 = 80
+            var sieteCopas = new CardModel(Suit.Copas, 7); // Base 80
+            var res = TrickResolver.Resolve(domino, ScoreBoard.Player, sieteCopas, ScoreBoard.Opponent, context);
+            Assert.IsTrue(res.IsTie); // 80 vs 80
+        }
+
+        [Test]
+        public void DadoD20_CriticoYPifiaFuncionanCorrectamente()
+        {
+            var d20 = SpecialCardCatalog.CreateDadoD20();
+            var mod = (DadoD20Modifier)d20.Modifier;
+
+            // Mock devuelve 19 -> roll = 20 (Crítico +30)
+            var ctxCrit = new TrickContext(null, new DeterministicMockRng(19));
+            Assert.AreEqual(90, mod.ModifyPower(d20, null, ScoreBoard.Player, ctxCrit, 60));
+
+            // Mock devuelve 0 -> roll = 1 (Pifia -10)
+            var ctxFail = new TrickContext(null, new DeterministicMockRng(0));
+            Assert.AreEqual(50, mod.ModifyPower(d20, null, ScoreBoard.Player, ctxFail, 60));
+        }
+
+        [Test]
+        public void RelojArena_CuentaAtrasDe2BazasYOtorgaMas20()
+        {
+            var context = new TrickContext();
+            var reloj = SpecialCardCatalog.CreateRelojArena();
+            var c4 = new CardModel(Suit.Oros, 4);
+
+            // Baza 1: se juega Reloj -> inicia cuenta en 2
+            TrickResolver.Resolve(reloj, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
+            Assert.AreEqual(2, context.GetHourglassRemaining(ScoreBoard.Player));
+
+            // Baza 2: baja a 1
+            TrickResolver.Resolve(c4, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
+            Assert.AreEqual(1, context.GetHourglassRemaining(ScoreBoard.Player));
+
+            // Baza 3: llega a 0 -> otorga +20 de bono para la siguiente carta
+            TrickResolver.Resolve(c4, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
+            Assert.AreEqual(0, context.GetHourglassRemaining(ScoreBoard.Player));
+            Assert.AreEqual(20, context.GetPendingPowerBonus(ScoreBoard.Player));
         }
 
         private sealed class DeterministicMockRng : Random

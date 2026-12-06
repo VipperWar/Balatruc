@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: KING_SONIC_RING
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: KING_SONIC_RING
-  cardName: Sonic Â· Ãšltimo anillo
+  cardName: Sonic · Último anillo
   rarity: {fileID: 0}
-  description: Â¡AÃºn te queda un anillo! Una vez por expediciÃ³n, si pierdes un duelo, repÃ­telo desde 0â€“0 contra el mismo rival.
+  description: ¡Aún te queda un anillo! Una vez por expedición, si pierdes un duelo, repítelo desde 0–0 contra el mismo rival.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: ea0b0d6340301059548d6d8c51191316, type: 3}

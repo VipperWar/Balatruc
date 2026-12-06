@@ -24,58 +24,45 @@ namespace Balatruc.Core.Truc
             ValidateSide(firstSide);
             ValidateSide(secondSide);
 
-            // Registrar cartas jugadas en el contexto
-            context?.RecordCardPlayed(firstSide, firstCard);
-            context?.RecordCardPlayed(secondSide, secondCard);
+            if (context != null)
+            {
+                context.TrickLeaderSide = firstSide;
+                context.IgnoreTemporaryPowerModifiers = false;
+                context.InvertPowerComparison = false;
+                context.RecordCardPlayed(firstSide, firstCard);
+                context.RecordCardPlayed(secondSide, secondCard);
+            }
 
-            // Hook BeforeTrickComparison
+            // Hook BeforeTrickComparison (ej. UNO Reverse, Musashi, Gato Explosivo)
             firstCard?.Modifier?.BeforeTrickComparison(firstCard, secondCard, firstSide, context);
             secondCard?.Modifier?.BeforeTrickComparison(secondCard, firstCard, secondSide, context);
 
             // Obtener poderes base
-            int firstPower = TrickPowerTable.GetPower(firstCard);
-            int secondPower = TrickPowerTable.GetPower(secondCard);
+            int firstBasePower = TrickPowerTable.GetPower(firstCard);
+            int secondBasePower = TrickPowerTable.GetPower(secondCard);
+            int firstPower = firstBasePower;
+            int secondPower = secondBasePower;
 
-            // Modificaciones específicas de carta
-            if (firstCard?.Modifier != null)
-            {
-                firstPower = firstCard.Modifier.ModifyPower(firstCard, secondCard, firstSide, context, firstPower);
-            }
+            bool ignoreTemp = context != null && context.IgnoreTemporaryPowerModifiers;
 
-            if (secondCard?.Modifier != null)
+            if (!ignoreTemp)
             {
-                secondPower = secondCard.Modifier.ModifyPower(secondCard, firstCard, secondSide, context, secondPower);
-            }
-
-            // Aplicar penalizaciones y bonificaciones pendientes de turnos previos (ej. Creeper, Loto Negro)
-            if (context != null)
-            {
-                int penaltyFirst = context.GetPendingPowerPenalty(firstSide);
-                if (penaltyFirst > 0)
+                // Modificaciones específicas de carta
+                if (firstCard?.Modifier != null)
                 {
-                    firstPower = System.Math.Max(0, firstPower - penaltyFirst);
-                    context.ConsumePowerPenalty(firstSide);
+                    firstPower = firstCard.Modifier.ModifyPower(firstCard, secondCard, firstSide, context, firstPower);
                 }
 
-                int bonusFirst = context.GetPendingPowerBonus(firstSide);
-                if (bonusFirst > 0)
+                if (secondCard?.Modifier != null)
                 {
-                    firstPower += bonusFirst;
-                    context.ConsumePowerBonus(firstSide);
+                    secondPower = secondCard.Modifier.ModifyPower(secondCard, firstCard, secondSide, context, secondPower);
                 }
 
-                int penaltySecond = context.GetPendingPowerPenalty(secondSide);
-                if (penaltySecond > 0)
+                // Aplicar penalizaciones y bonificaciones pendientes de turnos previos
+                if (context != null)
                 {
-                    secondPower = System.Math.Max(0, secondPower - penaltySecond);
-                    context.ConsumePowerPenalty(secondSide);
-                }
-
-                int bonusSecond = context.GetPendingPowerBonus(secondSide);
-                if (bonusSecond > 0)
-                {
-                    secondPower += bonusSecond;
-                    context.ConsumePowerBonus(secondSide);
+                    firstPower = ApplyPendingModifiers(firstCard, firstSide, firstPower, context);
+                    secondPower = ApplyPendingModifiers(secondCard, secondSide, secondPower, context);
                 }
             }
 
@@ -98,9 +85,16 @@ namespace Balatruc.Core.Truc
                 ? TrickResult.Tie
                 : (comparison > 0 ? new TrickResult(firstSide, false) : new TrickResult(secondSide, false));
 
-            // Hook OnTrickResolved
-            firstCard?.Modifier?.OnTrickResolved(firstCard, secondCard, firstSide, context, ref result);
-            secondCard?.Modifier?.OnTrickResolved(secondCard, firstCard, secondSide, context, ref result);
+            // Pasar bomba de Gato Explosivo si el portador ganó la baza
+            context?.PassBombOnTrickWin(result.Winner);
+
+            // Tick del Reloj de Arena antes de nuevos efectos de esta baza
+            context?.TickHourglass(firstSide);
+            context?.TickHourglass(secondSide);
+
+            // Hook OnTrickResolved (respetando aplazamiento de Dio Brando si procede)
+            InvokeOnTrickResolved(firstCard, secondCard, firstSide, context, ref result);
+            InvokeOnTrickResolved(secondCard, firstCard, secondSide, context, ref result);
 
             if (context != null)
             {
@@ -108,6 +102,51 @@ namespace Balatruc.Core.Truc
             }
 
             return result;
+        }
+
+        private static int ApplyPendingModifiers(CardModel card, int side, int power, TrickContext context)
+        {
+            // Comprobar marca de palo debilitado (Dullahan / Basilisco)
+            var markedSuit = context.GetMarkedWeakSuit(side);
+            if (markedSuit.HasValue && card != null && card.HasSuit && card.Suit == markedSuit.Value)
+            {
+                context.ConsumeMarkedWeakSuit(side);
+                if (!context.ConsumePenaltyShield(side))
+                {
+                    power = System.Math.Max(0, power - 10);
+                }
+            }
+
+            int penalty = context.GetPendingPowerPenalty(side);
+            if (penalty > 0)
+            {
+                context.ConsumePowerPenalty(side);
+                if (!context.ConsumePenaltyShield(side))
+                {
+                    power = System.Math.Max(0, power - penalty);
+                }
+            }
+
+            int bonus = context.GetPendingPowerBonus(side);
+            if (bonus > 0)
+            {
+                power += bonus;
+                context.ConsumePowerBonus(side);
+            }
+
+            return power;
+        }
+
+        private static void InvokeOnTrickResolved(CardModel self, CardModel opponent, int side, TrickContext context, ref TrickResult result)
+        {
+            if (self?.Modifier == null) return;
+            if (context != null && context.ConsumeDelayedEffect(side))
+            {
+                result = new TrickResult(result.Winner, result.IsTie, "El Mundo Detenido: efecto rival aplazado por Dio Brando.", result.InstantMatchOver, result.MatchWinner);
+                return;
+            }
+
+            self.Modifier.OnTrickResolved(self, opponent, side, context, ref result);
         }
 
         private static void ValidateSide(int side)
@@ -133,11 +172,13 @@ namespace Balatruc.Core.Truc
             MatchWinner = matchWinner;
         }
 
+        public static TrickResult Tie => new TrickResult(-1, true);
+
+        /// <summary>0 = jugador, 1 = rival, -1 = parda.</summary>
         public int Winner { get; }
         public bool IsTie { get; }
         public string SpecialMessage { get; }
         public bool InstantMatchOver { get; }
         public int MatchWinner { get; }
-        public static TrickResult Tie => new TrickResult(-1, true);
     }
 }

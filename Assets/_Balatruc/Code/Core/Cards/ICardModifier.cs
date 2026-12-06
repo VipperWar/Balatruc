@@ -17,6 +17,11 @@ namespace Balatruc.Core.Cards
         int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower);
 
         /// <summary>
+        /// Permite modificar la puntuación de Envit aportada o ajustada por esta carta o Rey.
+        /// </summary>
+        int ModifyEnvitPoints(CardModel self, int selfSide, TrickContext context, int currentPoints);
+
+        /// <summary>
         /// Hook invocado justo antes de comparar cartas (ej. inversión de comparación como UNO Reverse).
         /// </summary>
         void BeforeTrickComparison(CardModel self, CardModel opponentCard, int selfSide, TrickContext context);

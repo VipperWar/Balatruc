@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: JM_DADO_D20
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: JM_DADO_D20
+  cardName: Dado de veinte caras · Tirada decisiva
+  rarity: {fileID: 0}
+  description: Al jugar elige +10 seguro o lanza un d20: 1-5 (-10 fuerza), 6-15 (+10 fuerza) o 16-20 (+30 fuerza crítica).
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: 31a68aa3ad183db20fb3aa37a21172ac, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.3, g: 0.14, b: 0.55, a: 1}
+  gemColor: {r: 0.75, g: 0.35, b: 1, a: 1}
+  gemIcon: {fileID: 0}
+  stats: []
+  tags:
+  - JuegosMesa
+  - Rara
+  - Copas
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

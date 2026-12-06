@@ -43,7 +43,44 @@ namespace Balatruc.Core.Cards
                 [QuetzalcoatlRenewalModifier.CardId] = CreateQuetzalcoatl,
                 [SirenHeadModifier.CardId] = CreateSirenHead,
                 [UnoPlusTwoModifier.CardId] = CreateUnoPlusTwo,
-                [QuesitoTrivialModifier.CardId] = CreateQuesito
+                [QuesitoTrivialModifier.CardId] = CreateQuesito,
+
+                // Lote 4 (Completar catálogo completo de brainstorming: 35 cartas restantes)
+                [JormungandrCycleModifier.CardId] = CreateJormungandr,
+                [GlaucusStealModifier.CardId] = CreateGlaucus,
+                [MimicAdaptModifier.CardId] = CreateMimic,
+                [DementorDrainModifier.CardId] = CreateDementor,
+                [FenixRebirthModifier.CardId] = CreateFenix,
+                [HidraGrowthModifier.CardId] = CreateHidra,
+                [BasiliscoGazeModifier.CardId] = CreateBasilisco,
+                [CamaleonSuitModifier.CardId] = CreateCamaleon,
+                [CarolinaMarinModifier.CardId] = CreateCarolinaMarin,
+                [TonyHawkComboModifier.CardId] = CreateTonyHawk,
+                [FakerReadModifier.CardId] = CreateFaker,
+                [UsainBoltStartModifier.CardId] = CreateUsainBolt,
+                [NicolBolasModifier.CardId] = CreateNicolBolas,
+                [DoraemonPocketModifier.CardId] = CreateDoraemon,
+                [MusashiDuelModifier.CardId] = CreateMusashi,
+                [DioTheWorldModifier.CardId] = CreateDio,
+                [MagikarpEvolutionModifier.CardId] = CreateMagikarp,
+                [EdwardElricModifier.CardId] = CreateEdwardElric,
+                [RudeusPremonitionModifier.CardId] = CreateRudeus,
+                [ExodiaPieceModifier.HeadId] = CreateExodiaHead,
+                [ExodiaPieceModifier.LeftArmId] = CreateExodiaLeftArm,
+                [ExodiaPieceModifier.RightArmId] = CreateExodiaRightArm,
+                [ExodiaPieceModifier.LeftLegId] = CreateExodiaLeftLeg,
+                [ExodiaPieceModifier.RightLegId] = CreateExodiaRightLeg,
+                [ReinaAjedrezModifier.CardId] = CreateReinaAjedrez,
+                [SevenWondersEra1Modifier.CardId] = CreateSevenWondersEra1,
+                [SevenWondersEra2Modifier.CardId] = CreateSevenWondersEra2,
+                [SevenWondersEra3Modifier.CardId] = CreateSevenWondersEra3,
+                [GatoExplosivoModifier.CardId] = CreateGatoExplosivo,
+                [TragaperrasModifier.CardId] = CreateTragaperras,
+                [JengaTowerModifier.CardId] = CreateJenga,
+                [PeonAjedrezModifier.CardId] = CreatePeonAjedrez,
+                [DobleDominoModifier.CardId] = CreateDobleDomino,
+                [DadoD20Modifier.CardId] = CreateDadoD20,
+                [RelojArenaModifier.CardId] = CreateRelojArena
             };
 
         public static CardModel CreateCoinFlip() =>
@@ -411,6 +448,463 @@ namespace Balatruc.Core.Cards
                 countsForEnvit: true,
                 envitValue: 0,
                 modifier: new QuesitoTrivialModifier());
+
+        // --- Lote 4: Resto del catálogo completo del brainstorming ---
+
+        public static CardModel CreateJormungandr() =>
+            new CardModel(
+                JormungandrCycleModifier.CardId,
+                "Jörmungandr · El ciclo",
+                CardFamily.Criaturas,
+                CardRarity.Rara,
+                suit: Suit.Espadas,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new JormungandrCycleModifier());
+
+        public static CardModel CreateGlaucus() =>
+            new CardModel(
+                GlaucusStealModifier.CardId,
+                "Dragón azul · Glaucus atlanticus",
+                CardFamily.Criaturas,
+                CardRarity.Rara,
+                suit: Suit.Espadas,
+                number: 4,
+                basePower: 50,
+                countsForEnvit: true,
+                envitValue: 4,
+                modifier: new GlaucusStealModifier());
+
+        public static CardModel CreateMimic() =>
+            new CardModel(
+                MimicAdaptModifier.CardId,
+                "Mimic · Aprender de la derrota",
+                CardFamily.Criaturas,
+                CardRarity.Especial,
+                suit: Suit.Espadas,
+                number: 5,
+                basePower: 60,
+                countsForEnvit: true,
+                envitValue: 5,
+                modifier: new MimicAdaptModifier());
+
+        public static CardModel CreateDementor() =>
+            new CardModel(
+                DementorDrainModifier.CardId,
+                "Dementor · Drenar la esperanza",
+                CardFamily.Criaturas,
+                CardRarity.Rara,
+                suit: Suit.Espadas,
+                number: 6,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 6,
+                modifier: new DementorDrainModifier());
+
+        public static CardModel CreateFenix() =>
+            new CardModel(
+                FenixRebirthModifier.CardId,
+                "Fénix · Una oportunidad más",
+                CardFamily.Criaturas,
+                CardRarity.Especial,
+                suit: Suit.Espadas,
+                number: 7,
+                basePower: 80,
+                countsForEnvit: true,
+                envitValue: 7,
+                modifier: new FenixRebirthModifier());
+
+        public static CardModel CreateHidra() =>
+            new CardModel(
+                HidraGrowthModifier.CardId,
+                "Hidra · Dos cabezas más",
+                CardFamily.Criaturas,
+                CardRarity.Rara,
+                suit: Suit.Espadas,
+                number: 4,
+                basePower: 50,
+                countsForEnvit: true,
+                envitValue: 4,
+                modifier: new HidraGrowthModifier());
+
+        public static CardModel CreateBasilisco() =>
+            new CardModel(
+                BasiliscoGazeModifier.CardId,
+                "Basilisco · Mirada petrificante",
+                CardFamily.Criaturas,
+                CardRarity.Rara,
+                suit: Suit.Espadas,
+                number: 6,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 6,
+                modifier: new BasiliscoGazeModifier());
+
+        public static CardModel CreateCamaleon() =>
+            new CardModel(
+                CamaleonSuitModifier.CardId,
+                "Camaleón · El color adecuado",
+                CardFamily.Criaturas,
+                CardRarity.Comun,
+                suit: Suit.Espadas,
+                number: 5,
+                basePower: 60,
+                countsForEnvit: true,
+                envitValue: 5,
+                modifier: new CamaleonSuitModifier());
+
+        public static CardModel CreateCarolinaMarin() =>
+            new CardModel(
+                CarolinaMarinModifier.CardId,
+                "Carolina Marín · Mantener la iniciativa",
+                CardFamily.Deportes,
+                CardRarity.Comun,
+                suit: Suit.Bastos,
+                number: 5,
+                basePower: 60,
+                countsForEnvit: true,
+                envitValue: 5,
+                modifier: new CarolinaMarinModifier());
+
+        public static CardModel CreateTonyHawk() =>
+            new CardModel(
+                TonyHawkComboModifier.CardId,
+                "Tony Hawk · Cadena de trucos",
+                CardFamily.Deportes,
+                CardRarity.Especial,
+                suit: Suit.Bastos,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new TonyHawkComboModifier());
+
+        public static CardModel CreateFaker() =>
+            new CardModel(
+                FakerReadModifier.CardId,
+                "Faker · Lectura perfecta",
+                CardFamily.Deportes,
+                CardRarity.Rara,
+                suit: Suit.Bastos,
+                number: 7,
+                basePower: 80,
+                countsForEnvit: true,
+                envitValue: 7,
+                modifier: new FakerReadModifier());
+
+        public static CardModel CreateUsainBolt() =>
+            new CardModel(
+                UsainBoltStartModifier.CardId,
+                "Usain Bolt · Salida explosiva",
+                CardFamily.Deportes,
+                CardRarity.Comun,
+                suit: Suit.Bastos,
+                number: 4,
+                basePower: 50,
+                countsForEnvit: true,
+                envitValue: 4,
+                modifier: new UsainBoltStartModifier());
+
+        public static CardModel CreateNicolBolas() =>
+            new CardModel(
+                NicolBolasModifier.CardId,
+                "Nicol Bolas · Someter al Rey",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: Suit.Oros,
+                number: 3,
+                basePower: 90,
+                countsForEnvit: true,
+                envitValue: 3,
+                modifier: new NicolBolasModifier());
+
+        public static CardModel CreateDoraemon() =>
+            new CardModel(
+                DoraemonPocketModifier.CardId,
+                "Doraemon · Bolsillo de herramientas",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: Suit.Oros,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new DoraemonPocketModifier());
+
+        public static CardModel CreateMusashi() =>
+            new CardModel(
+                MusashiDuelModifier.CardId,
+                "Musashi Miyamoto · Duelo puro",
+                CardFamily.TGCAnime,
+                CardRarity.Rara,
+                suit: Suit.Oros,
+                number: 7,
+                basePower: 80,
+                countsForEnvit: true,
+                envitValue: 7,
+                modifier: new MusashiDuelModifier());
+
+        public static CardModel CreateDio() =>
+            new CardModel(
+                DioTheWorldModifier.CardId,
+                "Dio Brando · El mundo detenido",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: Suit.Oros,
+                number: 6,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 6,
+                modifier: new DioTheWorldModifier());
+
+        public static CardModel CreateMagikarp() =>
+            new CardModel(
+                MagikarpEvolutionModifier.CardId,
+                "Magikarp · Potencial escondido",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: Suit.Oros,
+                number: 4,
+                basePower: 50,
+                countsForEnvit: true,
+                envitValue: 4,
+                modifier: new MagikarpEvolutionModifier());
+
+        public static CardModel CreateEdwardElric() =>
+            new CardModel(
+                EdwardElricModifier.CardId,
+                "Edward Elric · Intercambio equivalente",
+                CardFamily.TGCAnime,
+                CardRarity.Rara,
+                suit: Suit.Oros,
+                number: 5,
+                basePower: 60,
+                countsForEnvit: true,
+                envitValue: 5,
+                modifier: new EdwardElricModifier());
+
+        public static CardModel CreateRudeus() =>
+            new CardModel(
+                RudeusPremonitionModifier.CardId,
+                "Rudeus Greyrat · Ojo de Premonición",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 4,
+                basePower: 50,
+                countsForEnvit: true,
+                envitValue: 4,
+                modifier: new RudeusPremonitionModifier());
+
+        public static CardModel CreateExodiaHead() =>
+            new CardModel(
+                ExodiaPieceModifier.HeadId,
+                "Exodia · Cabeza del Prohibido",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: null,
+                number: 0,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.HeadId, "Exodia · Cabeza del Prohibido"));
+
+        public static CardModel CreateExodiaLeftArm() =>
+            new CardModel(
+                ExodiaPieceModifier.LeftArmId,
+                "Exodia · Brazo Izquierdo",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: null,
+                number: 0,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.LeftArmId, "Exodia · Brazo Izquierdo"));
+
+        public static CardModel CreateExodiaRightArm() =>
+            new CardModel(
+                ExodiaPieceModifier.RightArmId,
+                "Exodia · Brazo Derecho",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: null,
+                number: 0,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.RightArmId, "Exodia · Brazo Derecho"));
+
+        public static CardModel CreateExodiaLeftLeg() =>
+            new CardModel(
+                ExodiaPieceModifier.LeftLegId,
+                "Exodia · Pierna Izquierda",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: null,
+                number: 0,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.LeftLegId, "Exodia · Pierna Izquierda"));
+
+        public static CardModel CreateExodiaRightLeg() =>
+            new CardModel(
+                ExodiaPieceModifier.RightLegId,
+                "Exodia · Pierna Derecha",
+                CardFamily.TGCAnime,
+                CardRarity.Especial,
+                suit: null,
+                number: 0,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.RightLegId, "Exodia · Pierna Derecha"));
+
+        public static CardModel CreateReinaAjedrez() =>
+            new CardModel(
+                ReinaAjedrezModifier.CardId,
+                "Reina de ajedrez · Libertad de movimiento",
+                CardFamily.JuegosMesa,
+                CardRarity.Rara,
+                suit: Suit.Copas,
+                number: 7,
+                basePower: 80,
+                countsForEnvit: true,
+                envitValue: 7,
+                modifier: new ReinaAjedrezModifier());
+
+        public static CardModel CreateSevenWondersEra1() =>
+            new CardModel(
+                SevenWondersEra1Modifier.CardId,
+                "7 Wonders · Época I",
+                CardFamily.JuegosMesa,
+                CardRarity.Comun,
+                suit: Suit.Copas,
+                number: 4,
+                basePower: 50,
+                countsForEnvit: true,
+                envitValue: 4,
+                modifier: new SevenWondersEra1Modifier());
+
+        public static CardModel CreateSevenWondersEra2() =>
+            new CardModel(
+                SevenWondersEra2Modifier.CardId,
+                "7 Wonders · Época II",
+                CardFamily.JuegosMesa,
+                CardRarity.Rara,
+                suit: Suit.Copas,
+                number: 5,
+                basePower: 60,
+                countsForEnvit: true,
+                envitValue: 5,
+                modifier: new SevenWondersEra2Modifier());
+
+        public static CardModel CreateSevenWondersEra3() =>
+            new CardModel(
+                SevenWondersEra3Modifier.CardId,
+                "7 Wonders · Época III",
+                CardFamily.JuegosMesa,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 6,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 6,
+                modifier: new SevenWondersEra3Modifier());
+
+        public static CardModel CreateGatoExplosivo() =>
+            new CardModel(
+                GatoExplosivoModifier.CardId,
+                "Gato explosivo · Pásalo",
+                CardFamily.JuegosMesa,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 3,
+                basePower: 90,
+                countsForEnvit: true,
+                envitValue: 3,
+                modifier: new GatoExplosivoModifier());
+
+        public static CardModel CreateTragaperras() =>
+            new CardModel(
+                TragaperrasModifier.CardId,
+                "Máquina tragaperras · Línea premiada",
+                CardFamily.JuegosMesa,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new TragaperrasModifier());
+
+        public static CardModel CreateJenga() =>
+            new CardModel(
+                JengaTowerModifier.CardId,
+                "Jenga · Una planta más",
+                CardFamily.JuegosMesa,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new JengaTowerModifier());
+
+        public static CardModel CreatePeonAjedrez() =>
+            new CardModel(
+                PeonAjedrezModifier.CardId,
+                "Peón de ajedrez · Coronación",
+                CardFamily.JuegosMesa,
+                CardRarity.Rara,
+                suit: Suit.Copas,
+                number: 4,
+                basePower: 50,
+                countsForEnvit: true,
+                envitValue: 4,
+                modifier: new PeonAjedrezModifier());
+
+        public static CardModel CreateDobleDomino() =>
+            new CardModel(
+                DobleDominoModifier.CardId,
+                "Doble de dominó · Encajar",
+                CardFamily.JuegosMesa,
+                CardRarity.Comun,
+                suit: Suit.Copas,
+                number: 6,
+                basePower: 70,
+                countsForEnvit: true,
+                envitValue: 6,
+                modifier: new DobleDominoModifier());
+
+        public static CardModel CreateDadoD20() =>
+            new CardModel(
+                DadoD20Modifier.CardId,
+                "Dado de veinte caras · Tirada decisiva",
+                CardFamily.JuegosMesa,
+                CardRarity.Rara,
+                suit: Suit.Copas,
+                number: 5,
+                basePower: 60,
+                countsForEnvit: true,
+                envitValue: 5,
+                modifier: new DadoD20Modifier());
+
+        public static CardModel CreateRelojArena() =>
+            new CardModel(
+                RelojArenaModifier.CardId,
+                "Reloj de arena · A su tiempo",
+                CardFamily.JuegosMesa,
+                CardRarity.Rara,
+                suit: Suit.Copas,
+                number: 5,
+                basePower: 60,
+                countsForEnvit: true,
+                envitValue: 5,
+                modifier: new RelojArenaModifier());
 
         public static bool TryGet(string id, out CardModel card)
         {

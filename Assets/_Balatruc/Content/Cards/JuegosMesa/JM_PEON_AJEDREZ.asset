@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: JM_PEON_AJEDREZ
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: JM_PEON_AJEDREZ
+  cardName: Peón de ajedrez · Coronación
+  rarity: {fileID: 0}
+  description: Tras ganar 2 bazas con este Peón en el duelo, se corona: elige +10 de fuerza o escudo frente a reducciones rivales.
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: 3b38a122066f5e6700b238253aaf5f23, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.45, g: 0.45, b: 0.5, a: 1}
+  gemColor: {r: 0.85, g: 0.85, b: 0.92, a: 1}
+  gemIcon: {fileID: 0}
+  stats: []
+  tags:
+  - JuegosMesa
+  - Rara
+  - Copas
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 
