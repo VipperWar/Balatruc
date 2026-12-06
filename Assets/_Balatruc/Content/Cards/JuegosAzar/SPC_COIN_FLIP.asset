@@ -18,7 +18,7 @@ MonoBehaviour:
   description: Lanza una moneda. Cara: ganas el duelo al instante. Cruz: pierdes la expedición.
   playEffects: []
   requiresTarget: 0
-  illustration: {fileID: 21300000, guid: eecd134c9249507c0c153b6652c9a928, type: 3}
+  illustration: {fileID: 21300000, guid: f29eade97cfecec88e6971575217cd5a, type: 3}
   isFullArt: 1
   baseFrame: {fileID: 0}
   useRarityTintColor: 0

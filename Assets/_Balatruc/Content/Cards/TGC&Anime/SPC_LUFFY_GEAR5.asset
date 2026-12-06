@@ -18,7 +18,7 @@ MonoBehaviour:
   description: ¡Gear Fifth! Juega esta carta y vuelve a jugar una de tus cartas normales ya utilizadas en esta mano. Al terminar, ambas cartas quedan descartadas.
   playEffects: []
   requiresTarget: 0
-  illustration: {fileID: 0}
+  illustration: {fileID: 21300000, guid: a6b7bb66f06e98b13431b72514049e54, type: 3}
   isFullArt: 1
   baseFrame: {fileID: 0}
   useRarityTintColor: 0

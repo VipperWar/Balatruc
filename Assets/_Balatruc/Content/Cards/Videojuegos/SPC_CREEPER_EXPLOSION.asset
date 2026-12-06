@@ -18,7 +18,7 @@ MonoBehaviour:
   description: Pierdes esta baza, pero la siguiente carta del rival recibe −3 de fuerza.
   playEffects: []
   requiresTarget: 0
-  illustration: {fileID: 0}
+  illustration: {fileID: 21300000, guid: e178212aeba8bf55eba8f4e3a7e31b3c, type: 3}
   isFullArt: 1
   baseFrame: {fileID: 0}
   useRarityTintColor: 0

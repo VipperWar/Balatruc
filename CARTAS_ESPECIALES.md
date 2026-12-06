@@ -354,7 +354,7 @@ El sistema añade:
 
 ## 3. Estructura de Archivos Añadidos y Modificados
 
-- **Ilustraciones:** 58 sprites 2D (`.png` + `.png.meta`) en `Assets/_Balatruc/Art/Cards/Special/`, todos enlazados.
+- **Ilustraciones:** **63 sprites 2D únicos (`300×450`)** (`.png` + `.png.meta`) en `Assets/_Balatruc/Art/Cards/Special/`, todos enlazados 1-a-1 (58 del brainstorming + 5 ilustraciones estilizadas creadas para `luffy-gear5.png`, `blue-shell.png`, `creeper.png`, `coin-flip.png` y `sonic-ring.png`).
 - **Núcleo lógico (`Assets/_Balatruc/Code/Core/`):**
   - `Cards/SpecialCardCatalog.cs` — Catálogo completo con **63 cartas especiales y Reyes**.
   - `Cards/ICardModifier.cs` y `CardModifierBase.cs` — Incluyen `ModifyPower`, `ModifyEnvitPoints`, `BeforeTrickComparison` y `OnTrickResolved`.

@@ -18,7 +18,7 @@ MonoBehaviour:
   description: ¡Aún te queda un anillo! Una vez por expedición, si pierdes un duelo, repítelo desde 0–0 contra el mismo rival.
   playEffects: []
   requiresTarget: 0
-  illustration: {fileID: 21300000, guid: ea0b0d6340301059548d6d8c51191316, type: 3}
+  illustration: {fileID: 21300000, guid: ed81661ac2a6476ba603a64c89d3ec10, type: 3}
   isFullArt: 1
   baseFrame: {fileID: 0}
   useRarityTintColor: 0

@@ -109,9 +109,9 @@ Se han incorporado **63 cartas especiales y Reyes** (completando el 100 % de las
 
 ## 3. Integración con CraftCards, Ilustraciones y Assets
 
-- **Ilustraciones Oficiales (`Assets/_Balatruc/Art/Cards/Special/`)**:
-  - Incorporadas las 58 ilustraciones extraídas del Brainstorming con metadatos `.png.meta` (Sprite 2D y UI, `spriteMode: 1`, `textureType: 8`).
-  - Todas las cartas especiales poseen su campo `illustration` enlazado con su `guid` correspondiente.
+- **Ilustraciones Oficiales y Personalizadas (`Assets/_Balatruc/Art/Cards/Special/`)**:
+  - Incorporadas las 58 ilustraciones del Brainstorming más 5 ilustraciones originales `300×450` (`luffy-gear5.png`, `blue-shell.png`, `creeper.png`, `coin-flip.png`, `sonic-ring.png`), totalizando **63 sprites 2D únicos** con sus `.png.meta` (`spriteMode: 1`, `textureType: 8`).
+  - Las 63 cartas especiales y Reyes poseen su campo `illustration` enlazado 1-a-1 con su `guid` exclusivo.
 - **`PartidaCartasManager.TryConvertirCardDataAModelo`**:
   - Consulta `SpecialCardCatalog.TryGet(data.id)` y `data.name` para instanciar el modelo lógico correspondiente.
 - **Creación de ScriptableObjects `CardData` (`.asset` y `.meta`)**:
