@@ -356,7 +356,7 @@ namespace Balatruc.Presentation.Hud
         private void ActualizarBazasVisual(TrucHand hand)
         {
             Sprite spriteCirculo = ObtenerSpriteCirculo();
-            IReadOnlyList<int> ganadores = hand != null ? hand.TrickWinners : null;
+            IReadOnlyList<int> ganadores = hand != null ? hand.TrucWinners : null;
 
             for (int i = 0; i < TotalBazas; i++)
             {

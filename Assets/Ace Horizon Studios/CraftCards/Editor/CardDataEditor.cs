@@ -339,6 +339,42 @@ namespace CraftCards.Editor
                 titleRect.position -= Vector2.one;
                 GUI.Label(titleRect, card.cardName, _previewLabelStyle);
             }
+
+            if (card.stats != null && card.stats.Count > 0)
+            {
+                float scaleX = rect.width / 178f;
+                float scaleY = rect.height / 256f;
+                float badgeW = 30f * scaleX;
+                float badgeH = 30f * scaleY;
+                float marginX = 7f * scaleX;
+                float marginY = 7f * scaleY;
+                float spacing = 4f * scaleX;
+
+                var statLabelStyle = new GUIStyle(GUI.skin.label)
+                {
+                    alignment = TextAnchor.MiddleCenter,
+                    fontStyle = FontStyle.Bold,
+                    fontSize = Mathf.Max(9, Mathf.RoundToInt(17f * Mathf.Min(scaleX, scaleY)))
+                };
+                statLabelStyle.normal.textColor = new Color32(20, 32, 38, 255);
+
+                for (int i = 0; i < card.stats.Count; i++)
+                {
+                    var stat = card.stats[i];
+                    Rect badgeRect = new Rect(
+                        rect.x + marginX + i * (badgeW + spacing),
+                        rect.y + marginY,
+                        badgeW,
+                        badgeH);
+
+                    if (stat.icon != null && stat.icon.texture != null)
+                    {
+                        GUI.DrawTexture(badgeRect, stat.icon.texture, ScaleMode.ScaleToFit);
+                    }
+
+                    GUI.Label(badgeRect, stat.value.ToString(), statLabelStyle);
+                }
+            }
         }
 
         // ---------------------------------------------------------------

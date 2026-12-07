@@ -16,7 +16,7 @@ namespace Balatruc.Core.Cards
             EnvitValue = number;
             Family = CardFamily.Clasica;
             IsSpecial = false;
-            BasePower = TrickPowerTable.GetBasePower(suit, number);
+            BasePower = TrucPowerTable.GetBasePower(suit, number);
             Rarity = ((number == 1 && (suit == Suit.Espadas || suit == Suit.Bastos)) ||
                       (number == 7 && (suit == Suit.Espadas || suit == Suit.Oros)) ||
                       number == 3 ||

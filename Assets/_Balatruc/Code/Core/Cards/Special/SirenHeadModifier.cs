@@ -17,7 +17,7 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
             if (self != null && self.Family == CardFamily.Criaturas)
             {

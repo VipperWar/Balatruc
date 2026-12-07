@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Balatruc.Combat;
+using Balatruc.Core.AI;
 using Balatruc.Core.Map;
 using Balatruc.Presentation.Hud;
+using Balatruc.Run;
 using CraftCards;
 using UnityEngine;
 using UnityEngine.Localization;
@@ -33,6 +35,11 @@ namespace Balatruc.Map
 
         [Tooltip("Mazo y reyes del rival para este duelo. Si se deja vacío, se usa la baraja española.")]
         [SerializeField] private ParticipantDeckConfig mazoRival = new ParticipantDeckConfig();
+
+        [Header("Dificultad de la IA")]
+        [Tooltip("Si está activo, usa la dificultad fija indicada abajo en lugar de escalar por piso y combates resueltos.")]
+        [SerializeField] private bool forzarDificultad;
+        [SerializeField] private NpcDifficulty dificultadForzada = NpcDifficulty.Standard;
 
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString pendingMessage = new LocalizedString("UI", "map.corridor.duel.pending");
@@ -117,7 +124,8 @@ namespace Balatruc.Map
                         {
                             Lose(roomId, player);
                         }
-                    });
+                    },
+                    ResolverPersonalidadRival());
             }
             catch (Exception e)
             {
@@ -137,6 +145,34 @@ namespace Balatruc.Map
         {
             mazoJugador = new ParticipantDeckConfig(cartasJugador, reyesJugador);
             mazoRival = new ParticipantDeckConfig(cartasRival, reyesRival);
+        }
+
+        private NpcPersonality ResolverPersonalidadRival()
+        {
+            if (forzarDificultad)
+            {
+                return NpcPersonality.ForDifficulty(dificultadForzada);
+            }
+
+            var runState = RunManager.Instance != null ? RunManager.Instance.State : null;
+            if (runState != null && runState.tutorial)
+            {
+                return NpcPersonality.Novice;
+            }
+
+            int floorIndex = runState != null ? runState.floorIndex : 0;
+            int resolvedCombats = 0;
+            if (map != null && map.rooms != null)
+            {
+                for (int i = 0; i < map.rooms.Count; i++)
+                {
+                    var room = map.rooms[i];
+                    if (room != null && room.type == RoomType.Combat && room.resolved)
+                        resolvedCombats++;
+                }
+            }
+
+            return NpcPersonality.ForProgression(floorIndex, isBoss: false, resolvedCombats);
         }
 
         private void Resolve(int roomId)

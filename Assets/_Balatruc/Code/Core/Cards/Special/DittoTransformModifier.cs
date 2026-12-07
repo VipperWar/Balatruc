@@ -16,16 +16,16 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
             if (opponentCard == null) return 0;
-            return TrickPowerTable.GetPower(opponentCard);
+            return TrucPowerTable.GetPower(opponentCard);
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
-            int copiedPower = opponentCard != null ? TrickPowerTable.GetPower(opponentCard) : 0;
-            result = new TrickResult(result.Winner, result.IsTie, $"Ditto copia fuerza {copiedPower}.");
+            int copiedPower = opponentCard != null ? TrucPowerTable.GetPower(opponentCard) : 0;
+            result = new TrucResult(result.Winner, result.IsTie, $"Ditto copia fuerza {copiedPower}.");
         }
     }
 }

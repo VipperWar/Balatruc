@@ -318,7 +318,7 @@ namespace Balatruc.Presentation.Hud
         /// <summary>
         /// Anuncia en el rectángulo verde quién ha ganado la baza actual (o si ha sido parda).
         /// </summary>
-        public void AnunciarResultadoBaza(TrickResult resultado, int numeroBaza1Based)
+        public void AnunciarResultadoBaza(TrucResult resultado, int numeroBaza1Based)
         {
             AsegurarEstructuraVisual();
             if (_textoAnuncioGanador == null) return;
@@ -412,6 +412,78 @@ namespace Balatruc.Presentation.Hud
 
             MostrarAnuncioGanador(msgPartida, colorPartida, _duracionAnuncioPartida);
             MostrarPuntuacionFinalMano(puntosJugadorMano, puntosRivalMano, _duracionAnuncioPartida);
+        }
+
+        /// <summary>
+        /// Muestra brevemente en el banner central una apuesta o respuesta del rival
+        /// (por ejemplo, cuando canta Envit, Torne, Truc o Retruc) para que el jugador lo vea al instante.
+        /// </summary>
+        public void AnunciarApuestaRival(
+            PlayerAction accion,
+            bool eraRespuestaEnvit,
+            EnvitLevel envitPendienteAntes,
+            TrucLevel trucPendienteAntes)
+        {
+            if (accion == null || accion.Side != ScoreBoard.Opponent || accion.Type == PlayerActionType.PlayCard)
+                return;
+
+            string mensaje;
+            Color color;
+
+            switch (accion.Type)
+            {
+                case PlayerActionType.CallEnvit:
+                    EnvitLevel nivelEnvit = (EnvitLevel)accion.Value;
+                    mensaje = nivelEnvit == EnvitLevel.Torne
+                        ? "¡El Rival sube a TORNE!"
+                        : "¡El Rival canta ENVIT!";
+                    color = _colorTextoEmpate;
+                    break;
+
+                case PlayerActionType.CallTruc:
+                    mensaje = "¡El Rival canta TRUC!";
+                    color = _colorTextoGanadorRival;
+                    break;
+
+                case PlayerActionType.Raise:
+                    TrucLevel nivelSubido = (TrucLevel)accion.Value;
+                    mensaje = nivelSubido switch
+                    {
+                        TrucLevel.Retruc => "¡El Rival sube a RETRUC!",
+                        TrucLevel.QuatreVal => "¡El Rival sube a QUATRE VAL!",
+                        TrucLevel.JocFora => "¡El Rival canta JOC FORA!",
+                        _ => "¡El Rival canta TRUC!"
+                    };
+                    color = _colorTextoGanadorRival;
+                    break;
+
+                case PlayerActionType.Accept:
+                    if (eraRespuestaEnvit)
+                    {
+                        mensaje = envitPendienteAntes == EnvitLevel.Torne
+                            ? "El Rival acepta el Torne (Vull)"
+                            : "El Rival acepta el Envit (Vull)";
+                        color = _colorTextoEmpate;
+                    }
+                    else
+                    {
+                        mensaje = "El Rival acepta (Vull)";
+                        color = _colorTextoEmpate;
+                    }
+                    break;
+
+                case PlayerActionType.Reject:
+                    mensaje = eraRespuestaEnvit
+                        ? "El Rival rechaza el Envit (No vull)"
+                        : "El Rival rechaza (No vull)";
+                    color = _colorTextoGanadorJugador;
+                    break;
+
+                default:
+                    return;
+            }
+
+            MostrarAnuncioGanador(mensaje, color, _duracionAnuncioBaza);
         }
 
         /// <summary>

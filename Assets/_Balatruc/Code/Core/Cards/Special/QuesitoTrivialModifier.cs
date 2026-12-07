@@ -19,7 +19,7 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override int ModifyEnvitPoints(CardModel self, int selfSide, TrickContext context, int currentPoints)
+        public override int ModifyEnvitPoints(CardModel self, int selfSide, TrucContext context, int currentPoints)
         {
             if (context == null) return currentPoints;
 

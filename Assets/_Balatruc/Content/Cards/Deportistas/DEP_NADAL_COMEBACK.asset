@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: DEP_NADAL_COMEBACK
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: DEP_NADAL_COMEBACK
-  cardName: Rafa Nadal · Fuerza en tierra batida
+  cardName: "Rafa Nadal \xB7 Fuerza en tierra batida"
   rarity: {fileID: 0}
-  description: Si juegas a Nadal y vas perdiendo en el marcador de la partida, su fuerza aumenta en +25.
+  description: Si juegas a Nadal y vas perdiendo en el marcador de la partida, su
+    fuerza aumenta en +25.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 5558835b1c8599b7f9ed298e3b027135, type: 3}
@@ -25,7 +26,10 @@ MonoBehaviour:
   backgroundColor: {r: 0.85, g: 0.35, b: 0.1, a: 1}
   gemColor: {r: 1, g: 0.5, b: 0.1, a: 1}
   gemIcon: {fileID: 0}
-  stats: []
+  stats:
+  - statName: Numero
+    value: 1
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
   tags:
   - Deportes
   - Especial

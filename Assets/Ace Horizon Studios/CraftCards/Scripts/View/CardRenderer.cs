@@ -234,7 +234,7 @@ namespace CraftCards
                 if (iconImg == null) iconImg = statObj.GetComponentInChildren<Image>();
                 if (valueTxt == null) valueTxt = statObj.GetComponentInChildren<TMP_Text>();
 
-                if (iconImg) iconImg.sprite = stat.icon;
+                if (iconImg && stat.icon != null) iconImg.sprite = stat.icon;
                 if (valueTxt) valueTxt.text = stat.value.ToString();
             }
         }

@@ -17,9 +17,9 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
-            if (context != null && context.CurrentTrickIndex == 0)
+            if (context != null && context.CurrentTrucIndex == 0)
             {
                 return currentPower + BonusPower;
             }
@@ -27,11 +27,11 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
-            if (context != null && context.CurrentTrickIndex == 0)
+            if (context != null && context.CurrentTrucIndex == 0)
             {
-                result = new TrickResult(result.Winner, result.IsTie, "¡LEEEEROY JENKINS! Entrada devastadora en primera baza.");
+                result = new TrucResult(result.Winner, result.IsTie, "¡LEEEEROY JENKINS! Entrada devastadora en primera baza.");
             }
         }
     }

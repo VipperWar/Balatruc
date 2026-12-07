@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: JM_LADRON_CATAN
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: JM_LADRON_CATAN
-  cardName: LadrÃ³n de CatÃ¡n Â· Interferencia
+  cardName: "Ladr\xC3\xB3n de Cat\xC3\xA1n \xC2\xB7 Interferencia"
   rarity: {fileID: 0}
-  description: Bloquea cualquier bonificaciÃ³n o mejora de fuerza de la carta rival en esta baza.
+  description: "Bloquea cualquier bonificaci\xC3\xB3n o mejora de fuerza de la carta
+    rival en esta baza."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 953404283d9e76d97dec478538e7314f, type: 3}
@@ -25,11 +26,13 @@ MonoBehaviour:
   backgroundColor: {r: 0.45, g: 0.35, b: 0.25, a: 1}
   gemColor: {r: 0.7, g: 0.5, b: 0.3, a: 1}
   gemIcon: {fileID: 0}
-  stats: []
+  stats:
+  - statName: Numero
+    value: 3
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
   tags:
   - JuegosMesa
   - Rara
   - Copas
   rewardNodeTypes: []
   rewardRarityOverrideKey: 
-

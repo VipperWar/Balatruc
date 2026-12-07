@@ -6,12 +6,12 @@ namespace Balatruc.Core.Truc
     /// Resuelve una baza (incluida la parda) y decide el ganador de la mano.
     /// Soporta reglas estándar del Truc valencià y resolución de efectos de cartas especiales.
     /// </summary>
-    public static class TrickResolver
+    public static class TrucResolver
     {
         /// <summary>
         /// Resuelve una baza de dos cartas estándar. Si tienen la misma fuerza, la baza es parda.
         /// </summary>
-        public static TrickResult Resolve(CardModel firstCard, int firstSide, CardModel secondCard, int secondSide)
+        public static TrucResult Resolve(CardModel firstCard, int firstSide, CardModel secondCard, int secondSide)
         {
             return Resolve(firstCard, firstSide, secondCard, secondSide, null);
         }
@@ -19,7 +19,7 @@ namespace Balatruc.Core.Truc
         /// <summary>
         /// Resuelve una baza de dos cartas teniendo en cuenta el contexto del combate y cartas especiales.
         /// </summary>
-        public static TrickResult Resolve(CardModel firstCard, int firstSide, CardModel secondCard, int secondSide, TrickContext context)
+        public static TrucResult Resolve(CardModel firstCard, int firstSide, CardModel secondCard, int secondSide, TrucContext context)
         {
             ValidateSide(firstSide);
             ValidateSide(secondSide);
@@ -28,13 +28,13 @@ namespace Balatruc.Core.Truc
             context?.RecordCardPlayed(firstSide, firstCard);
             context?.RecordCardPlayed(secondSide, secondCard);
 
-            // Hook BeforeTrickComparison
-            firstCard?.Modifier?.BeforeTrickComparison(firstCard, secondCard, firstSide, context);
-            secondCard?.Modifier?.BeforeTrickComparison(secondCard, firstCard, secondSide, context);
+            // Hook BeforeTrucComparison
+            firstCard?.Modifier?.BeforeTrucComparison(firstCard, secondCard, firstSide, context);
+            secondCard?.Modifier?.BeforeTrucComparison(secondCard, firstCard, secondSide, context);
 
             // Obtener poderes base
-            int firstPower = TrickPowerTable.GetPower(firstCard);
-            int secondPower = TrickPowerTable.GetPower(secondCard);
+            int firstPower = TrucPowerTable.GetPower(firstCard);
+            int secondPower = TrucPowerTable.GetPower(secondCard);
 
             // Modificaciones específicas de carta
             if (firstCard?.Modifier != null)
@@ -94,17 +94,17 @@ namespace Balatruc.Core.Truc
                 }
             }
 
-            TrickResult result = comparison == 0
-                ? TrickResult.Tie
-                : (comparison > 0 ? new TrickResult(firstSide, false) : new TrickResult(secondSide, false));
+            TrucResult result = comparison == 0
+                ? TrucResult.Tie
+                : (comparison > 0 ? new TrucResult(firstSide, false) : new TrucResult(secondSide, false));
 
-            // Hook OnTrickResolved
-            firstCard?.Modifier?.OnTrickResolved(firstCard, secondCard, firstSide, context, ref result);
-            secondCard?.Modifier?.OnTrickResolved(secondCard, firstCard, secondSide, context, ref result);
+            // Hook OnTrucResolved
+            firstCard?.Modifier?.OnTrucResolved(firstCard, secondCard, firstSide, context, ref result);
+            secondCard?.Modifier?.OnTrucResolved(secondCard, firstCard, secondSide, context, ref result);
 
             if (context != null)
             {
-                context.LastTrickWinner = result.Winner;
+                context.LastTrucWinner = result.Winner;
             }
 
             return result;
@@ -117,9 +117,9 @@ namespace Balatruc.Core.Truc
         }
     }
 
-    public readonly struct TrickResult
+    public readonly struct TrucResult
     {
-        public TrickResult(
+        public TrucResult(
             int winner,
             bool isTie,
             string specialMessage = null,
@@ -138,6 +138,6 @@ namespace Balatruc.Core.Truc
         public string SpecialMessage { get; }
         public bool InstantMatchOver { get; }
         public int MatchWinner { get; }
-        public static TrickResult Tie => new TrickResult(-1, true);
+        public static TrucResult Tie => new TrucResult(-1, true);
     }
 }

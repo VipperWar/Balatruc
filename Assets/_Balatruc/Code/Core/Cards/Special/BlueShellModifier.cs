@@ -16,13 +16,13 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (context != null && context.GetScoreDifference(selfSide) >= 3)
             {
                 int opponentSide = 1 - selfSide;
                 context.ScoreBoard?.Subtract(opponentSide, 2);
-                result = new TrickResult(result.Winner, result.IsTie, "Caparazón azul: el rival pierde 2 tantos.");
+                result = new TrucResult(result.Winner, result.IsTie, "Caparazón azul: el rival pierde 2 tantos.");
             }
         }
     }

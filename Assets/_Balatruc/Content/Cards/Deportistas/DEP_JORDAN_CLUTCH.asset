@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: DEP_JORDAN_CLUTCH
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: DEP_JORDAN_CLUTCH
-  cardName: Michael Jordan Â· El Ãºltimo tiro
+  cardName: "Michael Jordan \xC2\xB7 El \xC3\xBAltimo tiro"
   rarity: {fileID: 0}
-  description: Si juegas a Jordan en la tercera baza, gana +2 escalones de fuerza (+20 puntos de poder) para esa comparaciÃ³n.
+  description: "Si juegas a Jordan en la tercera baza, gana +2 escalones de fuerza
+    (+20 puntos de poder) para esa comparaci\xC3\xB3n."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 2e5b456e19e254134c480483e64d30cf, type: 3}
@@ -25,11 +26,13 @@ MonoBehaviour:
   backgroundColor: {r: 0.8, g: 0.1, b: 0.1, a: 1}
   gemColor: {r: 1, g: 0.3, b: 0.1, a: 1}
   gemIcon: {fileID: 0}
-  stats: []
+  stats:
+  - statName: Numero
+    value: 7
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
   tags:
   - Deportes
   - Rara
   - Bastos
   rewardNodeTypes: []
   rewardRarityOverrideKey: 
-

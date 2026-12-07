@@ -7,6 +7,7 @@ using TMPro;
 using CraftCards;
 using Balatruc.Core.AI;
 using Balatruc.Core.Cards;
+using Balatruc.Core.Common;
 using Balatruc.Core.Truc;
 using Balatruc.Presentation.Hud;
 #if UNITY_EDITOR
@@ -134,10 +135,16 @@ namespace Balatruc.Combat
         [Tooltip("Segundos de espera al terminar una mano antes de limpiar la mesa y repartir la siguiente.")]
         [SerializeField] private float _retardoSiguienteMano = 1.6f;
 
+        [Header("Dificultad de la IA (Fija durante toda la partida)")]
+        [Tooltip("Dificultad por defecto cuando la escena se inicia directamente sin PartidaCartasSetup.")]
+        [SerializeField] private NpcDifficulty _dificultadPorDefecto = NpcDifficulty.Standard;
+
         private MatchRules _matchRules;
         private ScoreBoard _scoreBoard;
         private TrucHand _currentHand;
         private INpcBrain _npcBrain;
+        private NpcPersonality _personalidadRivalActiva;
+        private int? _semillaIaActiva;
         private int _nextOpeningSide = ScoreBoard.Player;
         private bool _envitScoredForCurrentHand;
         private bool _envitDescartadoEnManoActual;
@@ -149,7 +156,7 @@ namespace Balatruc.Combat
 
         public event Action<TrucHand> OnHandStateChanged;
         public event Action<ScoreBoard> OnScoreChanged;
-        public event Action<TrickResult, int> OnTrickResolved;
+        public event Action<TrucResult, int> OnTrucResolved;
         public event Action<int, int> OnHandFinished;
         public event Action<int> OnMatchFinished;
 
@@ -162,9 +169,7 @@ namespace Balatruc.Combat
             "Gem",
             "Gem Icon",
             "Frame",
-            "HoloOverlay",
-            "StatsContainer ",
-            "StatsContainer"
+            "HoloOverlay"
         };
 
         public DeckManager BarajaJugador => _barajaJugador;
@@ -182,7 +187,8 @@ namespace Balatruc.Combat
         public MatchRules Rules => _matchRules ??= new MatchRules(_puntosObjetivoPartida > 0 ? _puntosObjetivoPartida : 15);
         public ScoreBoard ScoreBoard => _scoreBoard ??= new ScoreBoard(Rules.TargetScore);
         public TrucHand CurrentHand => _currentHand;
-        public INpcBrain NpcBrain => _npcBrain ??= new HeuristicNpcBrain();
+        public INpcBrain NpcBrain => _npcBrain ??= CrearCerebroNpc();
+        public NpcPersonality PersonalidadRivalActiva => _personalidadRivalActiva ?? NpcPersonality.ForDifficulty(_dificultadPorDefecto);
         public int NextOpeningSide => _nextOpeningSide;
         public int PlayerScore => ScoreBoard.PlayerScore;
         public int OpponentScore => ScoreBoard.OpponentScore;
@@ -707,6 +713,11 @@ namespace Balatruc.Combat
                         elem.gameObject.SetActive(false);
                     }
                 }
+
+                Transform statsTrim = visuals.Find("StatsContainer");
+                if (statsTrim != null) statsTrim.gameObject.SetActive(false);
+                Transform statsSpace = visuals.Find("StatsContainer ");
+                if (statsSpace != null) statsSpace.gameObject.SetActive(false);
             }
 
             return cartaObj;
@@ -784,11 +795,12 @@ namespace Balatruc.Combat
                 return _cartasEnManoRival.Count > 0 ? UnityEngine.Random.Range(0, _cartasEnManoRival.Count) : -1;
             }
 
-            CardModel cartaJugadorEnBaza = (_currentHand.CurrentTrickFirstSide == ScoreBoard.Player)
-                ? _currentHand.CurrentTrickFirstCard
+            CardModel cartaJugadorEnBaza = (_currentHand.CurrentTrucFirstSide == ScoreBoard.Player)
+                ? _currentHand.CurrentTrucFirstCard
                 : null;
 
-            PlayerAction decision = NpcBrain.Decide(_currentHand, cartaJugadorEnBaza);
+            PlayerAction decision = NpcBrain.Decide(
+                NpcDecisionContext.FromScoreBoard(_currentHand, ScoreBoard, cartaJugadorEnBaza));
             int maxCount = Mathf.Min(_cartasEnManoRival.Count, _currentHand.GetHand(ScoreBoard.Opponent).Count);
             if (maxCount <= 0) return -1;
 
@@ -806,7 +818,7 @@ namespace Balatruc.Combat
 
             if (_currentHand != null)
             {
-                int bazasAntes = _currentHand.TrickWinners.Count;
+                int bazasAntes = _currentHand.TrucWinners.Count;
                 bool aplicada = _currentHand.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, indiceCarta));
                 if (!aplicada)
                 {
@@ -1015,6 +1027,9 @@ namespace Balatruc.Combat
         /// </summary>
         public void AplicarConfiguracionPartidaSiExiste(PartidaCartasSetup setup)
         {
+            _personalidadRivalActiva = setup?.PersonalidadRival ?? NpcPersonality.ForDifficulty(_dificultadPorDefecto);
+            _semillaIaActiva = setup?.SemillaIA;
+
             CardData reyEspadasDefault = _reyEspadasData;
             CardData reyOrosDefault = _reyOrosData;
 
@@ -1488,9 +1503,15 @@ namespace Balatruc.Combat
                     _anunciosPartidaView.OcultarAvisoTurnoJugador();
                 }
 
-                int bazasAntes = _currentHand.TrickWinners.Count;
+                int bazasAntes = _currentHand.TrucWinners.Count;
+                IReadOnlyList<CardModel> manoLogicaActual = _currentHand.GetHand(ScoreBoard.Player);
+                CardModel cartaModeloJugada = indiceJugado < manoLogicaActual.Count ? manoLogicaActual[indiceJugado] : null;
                 if (_currentHand.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, indiceJugado)))
                 {
+                    if (cartaModeloJugada != null)
+                    {
+                        NpcBrain.ObserveCardPlayed(ScoreBoard.Player, cartaModeloJugada);
+                    }
                     ProcesarCambioEstadoMano(bazasAntes);
                 }
             }
@@ -1724,12 +1745,19 @@ namespace Balatruc.Combat
             RobarCartas();
         }
 
+        private INpcBrain CrearCerebroNpc()
+        {
+            NpcPersonality personalidad = PersonalidadRivalActiva;
+            int semilla = _semillaIaActiva ?? Environment.TickCount ^ GetInstanceID();
+            return new HeuristicNpcBrain(personalidad, new SeededRng(semilla));
+        }
+
         private void InicializarPartidaCore()
         {
             int objetivo = _puntosObjetivoPartida > 0 ? _puntosObjetivoPartida : 15;
             _matchRules = new MatchRules(objetivo);
             _scoreBoard = new ScoreBoard(objetivo);
-            _npcBrain = new HeuristicNpcBrain();
+            _npcBrain = CrearCerebroNpc();
             _nextOpeningSide = ScoreBoard.Player;
             _envitScoredForCurrentHand = false;
             _envitDescartadoEnManoActual = false;
@@ -1827,7 +1855,12 @@ namespace Balatruc.Combat
             int manoActual = _nextOpeningSide;
             _nextOpeningSide = 1 - _nextOpeningSide;
 
-            _currentHand = new TrucHand(manoLogicaJugador, manoLogicaRival, manoActual, Rules);
+            _currentHand = new TrucHand(
+                manoLogicaJugador,
+                manoLogicaRival,
+                manoActual,
+                Rules,
+                new TrucContext(ScoreBoard));
 
             ActualizarPermisosArrastreManoJugador();
             ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: true);
@@ -1948,7 +1981,7 @@ namespace Balatruc.Combat
             if (_currentHand == null || accion == null || ScoreBoard.IsFinished)
                 return false;
 
-            int bazasAntes = _currentHand.TrickWinners.Count;
+            int bazasAntes = _currentHand.TrucWinners.Count;
             bool eraRespuestaEnvit = _currentHand.WaitingForEnvitResponse;
             EnvitLevel envitPendienteAntes = _currentHand.PendingEnvitLevel;
             TrucLevel trucPendienteAntes = _currentHand.Bets.PendingLevel;
@@ -1957,13 +1990,25 @@ namespace Balatruc.Combat
             if (!exito)
                 return false;
 
-            if (accion.Side == ScoreBoard.Opponent && accion.Type != PlayerActionType.PlayCard && _panelInfoPartidaView != null)
+            if (accion.Side == ScoreBoard.Opponent && accion.Type != PlayerActionType.PlayCard)
             {
-                _panelInfoPartidaView.RegistrarAccionRival(
-                    accion,
-                    eraRespuestaEnvit,
-                    envitPendienteAntes,
-                    trucPendienteAntes);
+                if (_panelInfoPartidaView != null)
+                {
+                    _panelInfoPartidaView.RegistrarAccionRival(
+                        accion,
+                        eraRespuestaEnvit,
+                        envitPendienteAntes,
+                        trucPendienteAntes);
+                }
+
+                if (_anunciosPartidaView != null && _currentHand.Phase != HandPhase.Finished)
+                {
+                    _anunciosPartidaView.AnunciarApuestaRival(
+                        accion,
+                        eraRespuestaEnvit,
+                        envitPendienteAntes,
+                        trucPendienteAntes);
+                }
             }
 
             ProcesarCambioEstadoMano(bazasAntes);
@@ -2022,54 +2067,36 @@ namespace Balatruc.Combat
         {
             if (_currentHand == null) return;
 
-            bool huboBazaResuelta = _currentHand.TrickWinners.Count > bazasAntes;
+            bool huboBazaResuelta = _currentHand.TrucWinners.Count > bazasAntes;
             if (huboBazaResuelta)
             {
-                int indiceBaza = _currentHand.TrickWinners.Count - 1;
+                int indiceBaza = _currentHand.TrucWinners.Count - 1;
                 if (_anunciosPartidaView != null && _currentHand.Phase != HandPhase.Finished)
                 {
-                    _anunciosPartidaView.AnunciarResultadoBaza(_currentHand.LastTrick, indiceBaza + 1);
+                    _anunciosPartidaView.AnunciarResultadoBaza(_currentHand.LastTruc, indiceBaza + 1);
                 }
-                OnTrickResolved?.Invoke(_currentHand.LastTrick, indiceBaza);
+                OnTrucResolved?.Invoke(_currentHand.LastTruc, indiceBaza);
             }
 
             if (_currentHand.Phase == HandPhase.Finished)
             {
-                bool huboCambiosMarcador = false;
+                NpcBrain.ObserveHandFinished(_currentHand);
 
-                // 1. Resolver y puntuar el Envit al final de la mano si se jugó
-                if (_currentHand.EnvitResolved && !_envitScoredForCurrentHand)
+                // Puntuar respetando el orden oficial: primero Envit, después Truc (si el Envit
+                // ya decide la partida al llegar al objetivo, el Truc no se suma).
+                HandScoreSummary resumenPuntuacion = ScoreBoard.ApplyHand(
+                    _currentHand,
+                    includeEnvit: !_envitScoredForCurrentHand);
+
+                if (_currentHand.EnvitResolved)
                 {
                     _envitScoredForCurrentHand = true;
-                    if (_currentHand.EnvitWinner >= 0 && _currentHand.EnvitPointsAwarded > 0)
-                    {
-                        if (_currentHand.EnvitWinner == ScoreBoard.Player)
-                            _puntosJugadorEnManoActual += _currentHand.EnvitPointsAwarded;
-                        else if (_currentHand.EnvitWinner == ScoreBoard.Opponent)
-                            _puntosRivalEnManoActual += _currentHand.EnvitPointsAwarded;
-
-                        if (!ScoreBoard.IsFinished)
-                        {
-                            ScoreBoard.Add(_currentHand.EnvitWinner, _currentHand.EnvitPointsAwarded);
-                            huboCambiosMarcador = true;
-                        }
-                    }
                 }
 
-                // 2. Resolver y puntuar la mano (Truc)
-                if (_currentHand.Winner >= 0 && _currentHand.PointsAwarded > 0)
-                {
-                    if (_currentHand.Winner == ScoreBoard.Player)
-                        _puntosJugadorEnManoActual += _currentHand.PointsAwarded;
-                    else if (_currentHand.Winner == ScoreBoard.Opponent)
-                        _puntosRivalEnManoActual += _currentHand.PointsAwarded;
+                _puntosJugadorEnManoActual += resumenPuntuacion.PointsFor(ScoreBoard.Player);
+                _puntosRivalEnManoActual += resumenPuntuacion.PointsFor(ScoreBoard.Opponent);
 
-                    if (!ScoreBoard.IsFinished)
-                    {
-                        ScoreBoard.Add(_currentHand.Winner, _currentHand.PointsAwarded);
-                        huboCambiosMarcador = true;
-                    }
-                }
+                bool huboCambiosMarcador = resumenPuntuacion.EnvitPointsApplied > 0 || resumenPuntuacion.TrucPointsApplied > 0;
 
                 if (huboCambiosMarcador)
                 {
@@ -2233,6 +2260,11 @@ namespace Balatruc.Combat
                     StopCoroutine(_corutinaTurnoRival);
                 _corutinaTurnoRival = StartCoroutine(EjecutarTurnoRivalTrasPausaCoroutine());
             }
+            else if (_corutinaTurnoRival != null)
+            {
+                StopCoroutine(_corutinaTurnoRival);
+                _corutinaTurnoRival = null;
+            }
         }
 
         private IEnumerator EjecutarTurnoRivalTrasPausaCoroutine()
@@ -2264,11 +2296,12 @@ namespace Balatruc.Combat
 
             if (_currentHand.Phase == HandPhase.AwaitingAction && _currentHand.Turn == ScoreBoard.Opponent)
             {
-                CardModel cartaJugadorEnBaza = (_currentHand.CurrentTrickFirstSide == ScoreBoard.Player)
-                    ? _currentHand.CurrentTrickFirstCard
+                CardModel cartaJugadorEnBaza = (_currentHand.CurrentTrucFirstSide == ScoreBoard.Player)
+                    ? _currentHand.CurrentTrucFirstCard
                     : null;
 
-                PlayerAction decision = NpcBrain.Decide(_currentHand, cartaJugadorEnBaza);
+                PlayerAction decision = NpcBrain.Decide(
+                    NpcDecisionContext.FromScoreBoard(_currentHand, ScoreBoard, cartaJugadorEnBaza));
                 if (decision != null && decision.Type != PlayerActionType.PlayCard)
                 {
                     IntentarAplicarAccion(decision);
@@ -2291,7 +2324,12 @@ namespace Balatruc.Combat
             if (_currentHand == null || _currentHand.Phase != HandPhase.AwaitingBetResponse)
                 return;
 
-            PlayerAction decision = NpcBrain.Decide(_currentHand, _currentHand.CurrentTrickFirstCard);
+            CardModel cartaJugadorEnBaza = (_currentHand.CurrentTrucFirstSide == ScoreBoard.Player)
+                ? _currentHand.CurrentTrucFirstCard
+                : null;
+
+            PlayerAction decision = NpcBrain.Decide(
+                NpcDecisionContext.FromScoreBoard(_currentHand, ScoreBoard, cartaJugadorEnBaza));
             if (decision == null)
             {
                 decision = PlayerAction.Accept(ScoreBoard.Opponent);

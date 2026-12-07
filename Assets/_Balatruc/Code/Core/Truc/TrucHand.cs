@@ -10,8 +10,8 @@ namespace Balatruc.Core.Truc
     public sealed class TrucHand
     {
         private readonly List<CardModel>[] hands = { new List<CardModel>(), new List<CardModel>() };
-        private readonly int[] trickWins = new int[2];
-        private readonly List<int> trickWinners = new List<int>(3);
+        private readonly int[] trucWins = new int[2];
+        private readonly List<int> trucWinners = new List<int>(3);
         private readonly MatchRules rules;
         private readonly int initialPlayerEnvit;
         private readonly int initialOpponentEnvit;
@@ -20,14 +20,14 @@ namespace Balatruc.Core.Truc
         private int openingSide;
         private EnvitLevel pendingEnvitLevel;
         private int envitProposer = -1;
-        private readonly TrickContext context;
+        private readonly TrucContext context;
 
         public TrucHand(
             IReadOnlyList<CardModel> playerHand,
             IReadOnlyList<CardModel> opponentHand,
             int openingSide = ScoreBoard.Player,
             MatchRules rules = null,
-            TrickContext context = null)
+            TrucContext context = null)
         {
             ValidateHand(playerHand, nameof(playerHand));
             ValidateHand(opponentHand, nameof(opponentHand));
@@ -38,7 +38,7 @@ namespace Balatruc.Core.Truc
 
             this.openingSide = openingSide;
             this.rules = rules ?? MatchRules.Default;
-            this.context = context ?? new TrickContext();
+            this.context = context ?? new TrucContext();
             this.initialPlayerEnvit = EnvitCalculator.Calculate(hands[ScoreBoard.Player]);
             this.initialOpponentEnvit = EnvitCalculator.Calculate(hands[ScoreBoard.Opponent]);
             Bets = new BetState(openingSide);
@@ -46,21 +46,21 @@ namespace Balatruc.Core.Truc
             Turn = openingSide;
         }
 
-        public TrickContext Context => context;
+        public TrucContext Context => context;
 
         public HandPhase Phase { get; private set; }
         public int Turn { get; private set; }
         public int OpeningSide => openingSide;
         public BetState Bets { get; }
         public MatchRules Rules => rules;
-        public IReadOnlyList<int> TrickWinners => trickWinners;
-        public int PlayerTrickWins => trickWins[ScoreBoard.Player];
-        public int OpponentTrickWins => trickWins[ScoreBoard.Opponent];
+        public IReadOnlyList<int> TrucWinners => trucWinners;
+        public int PlayerTrucWins => trucWins[ScoreBoard.Player];
+        public int OpponentTrucWins => trucWins[ScoreBoard.Opponent];
         public int Winner { get; private set; } = -1;
         public int PointsAwarded { get; private set; }
-        public TrickResult LastTrick { get; private set; }
-        public CardModel CurrentTrickFirstCard => firstCard;
-        public int CurrentTrickFirstSide => firstCardSide;
+        public TrucResult LastTruc { get; private set; }
+        public CardModel CurrentTrucFirstCard => firstCard;
+        public int CurrentTrucFirstSide => firstCardSide;
         public int PlayerEnvit => initialPlayerEnvit;
         public int OpponentEnvit => initialOpponentEnvit;
         public EnvitLevel EnvitLevel { get; private set; } = EnvitLevel.None;
@@ -69,13 +69,14 @@ namespace Balatruc.Core.Truc
         public int EnvitResponder => envitProposer < 0 ? -1 : 1 - envitProposer;
         public bool WaitingForEnvitResponse => pendingEnvitLevel != EnvitLevel.None;
         public bool EnvitResolved { get; private set; }
+        public bool EnvitWasRejected { get; private set; }
         public int EnvitWinner { get; private set; } = -1;
         public int EnvitPointsAwarded { get; private set; }
         public bool CanCallEnvit =>
             Phase == HandPhase.AwaitingAction &&
             !EnvitResolved &&
             !WaitingForEnvitResponse &&
-            trickWinners.Count == 0;
+            trucWinners.Count == 0;
 
         public IReadOnlyList<CardModel> GetHand(int side)
         {
@@ -125,7 +126,7 @@ namespace Balatruc.Core.Truc
                 ? (EnvitLevel)value
                 : (WaitingForEnvitResponse ? EnvitLevel.Torne : EnvitLevel.Envit);
 
-            if (EnvitResolved || trickWinners.Count > 0) return false;
+            if (EnvitResolved || trucWinners.Count > 0) return false;
 
             if (!WaitingForEnvitResponse)
             {
@@ -155,6 +156,8 @@ namespace Balatruc.Core.Truc
         {
             if (Phase != HandPhase.AwaitingAction || side != Turn || cardIndex < 0 || cardIndex >= hands[side].Count)
                 return false;
+            if (firstCard != null && firstCardSide == side)
+                return false;
 
             CardModel card = hands[side][cardIndex];
             hands[side].RemoveAt(cardIndex);
@@ -167,36 +170,36 @@ namespace Balatruc.Core.Truc
                 return true;
             }
 
-            Phase = HandPhase.ResolvingTrick;
-            context.CurrentTrickIndex = trickWinners.Count;
-            LastTrick = TrickResolver.Resolve(firstCard, firstCardSide, card, side, context);
+            Phase = HandPhase.ResolvingTruc;
+            context.CurrentTrucIndex = trucWinners.Count;
+            LastTruc = TrucResolver.Resolve(firstCard, firstCardSide, card, side, context);
 
-            if (LastTrick.InstantMatchOver)
+            if (LastTruc.InstantMatchOver)
             {
-                Finish(LastTrick.MatchWinner, rules.PointsFor(Bets.Level));
+                Finish(LastTruc.MatchWinner, rules.PointsFor(Bets.Level));
                 return true;
             }
 
-            int trickWinner = LastTrick.IsTie ? -1 : LastTrick.Winner;
-            trickWinners.Add(trickWinner);
+            int trucWinner = LastTruc.IsTie ? -1 : LastTruc.Winner;
+            trucWinners.Add(trucWinner);
 
-            if (trickWinner >= 0)
+            if (trucWinner >= 0)
             {
-                trickWins[trickWinner]++;
-                if (trickWins[trickWinner] >= 2)
+                trucWins[trucWinner]++;
+                if (trucWins[trucWinner] >= 2)
                 {
-                    Finish(trickWinner, rules.PointsFor(Bets.Level));
+                    Finish(trucWinner, rules.PointsFor(Bets.Level));
                     return true;
                 }
             }
 
-            if (trickWinners.Count == 3)
+            if (trucWinners.Count == 3)
             {
                 Finish(ResolveHandWinner(), rules.PointsFor(Bets.Level));
                 return true;
             }
 
-            Turn = LastTrick.IsTie ? firstCardSide : LastTrick.Winner;
+            Turn = LastTruc.IsTie ? firstCardSide : LastTruc.Winner;
             firstCard = null;
             firstCardSide = -1;
             Phase = HandPhase.AwaitingAction;
@@ -205,7 +208,7 @@ namespace Balatruc.Core.Truc
 
         private bool TryOfferTruc(int side)
         {
-            if (Phase != HandPhase.AwaitingAction) return false;
+            if (Phase != HandPhase.AwaitingAction || side != Turn) return false;
             bool offered = Bets.Offer(side, TrucLevel.Truc);
             if (offered) Phase = HandPhase.AwaitingBetResponse;
             return offered;
@@ -221,6 +224,7 @@ namespace Balatruc.Core.Truc
             // podemos aceptar implícitamente y subir inmediatamente al siguiente nivel (ej. Retruc).
             if (Phase == HandPhase.AwaitingBetResponse && !WaitingForEnvitResponse && Bets.Responder == side)
             {
+                if (!Bets.CanRaiseFromPending(side, level)) return false;
                 if (!Bets.Accept(side)) return false;
                 bool raised = Bets.Offer(side, level);
                 if (raised)
@@ -232,7 +236,7 @@ namespace Balatruc.Core.Truc
                 return false;
             }
 
-            if (Phase != HandPhase.AwaitingAction) return false;
+            if (Phase != HandPhase.AwaitingAction || side != Turn) return false;
 
             bool offered = Bets.Offer(side, level);
             if (offered) Phase = HandPhase.AwaitingBetResponse;
@@ -250,6 +254,7 @@ namespace Balatruc.Core.Truc
                 pendingEnvitLevel = EnvitLevel.None;
                 envitProposer = -1;
                 EnvitResolved = true;
+                EnvitWasRejected = false;
                 EnvitWinner = ResolveEnvit();
                 EnvitPointsAwarded = rules.PointsFor(EnvitLevel);
                 Phase = HandPhase.AwaitingAction;
@@ -257,8 +262,8 @@ namespace Balatruc.Core.Truc
             }
 
             if (!Bets.Accept(side)) return false;
+            // Mantener intacto Turn: aceptar una apuesta de Truc nunca debe alterar a quién le toca tirar carta.
             Phase = HandPhase.AwaitingAction;
-            Turn = Bets.Turn;
             return true;
         }
 
@@ -274,6 +279,7 @@ namespace Balatruc.Core.Truc
                 pendingEnvitLevel = EnvitLevel.None;
                 envitProposer = -1;
                 EnvitResolved = true;
+                EnvitWasRejected = true;
                 EnvitWinner = winner;
                 EnvitPointsAwarded = points;
                 Phase = HandPhase.AwaitingAction;
@@ -288,8 +294,8 @@ namespace Balatruc.Core.Truc
 
         private bool TryFold(int side)
         {
-            if (Phase != HandPhase.AwaitingAction) return false;
-            BetDecision decision = Bets.Fold(side);
+            if (Phase != HandPhase.AwaitingAction || side != Turn) return false;
+            BetDecision decision = Bets.Concede(side);
             if (!decision.Resolved) return false;
             Finish(decision.Winner, decision.Points);
             return true;
@@ -299,8 +305,8 @@ namespace Balatruc.Core.Truc
         {
             // La primera baza no empatada decide cualquier secuencia de pardas sin dos
             // victorias del mismo lado. Si todas son pardas, gana quien era mano.
-            for (int i = 0; i < trickWinners.Count; i++)
-                if (trickWinners[i] >= 0) return trickWinners[i];
+            for (int i = 0; i < trucWinners.Count; i++)
+                if (trucWinners[i] >= 0) return trucWinners[i];
             return openingSide;
         }
 

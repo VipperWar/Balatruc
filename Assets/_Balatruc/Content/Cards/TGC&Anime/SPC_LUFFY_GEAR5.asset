@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: SPC_LUFFY_GEAR5
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: SPC_LUFFY_GEAR5
-  cardName: Luffy · Gear Fifth
+  cardName: "Luffy \xB7 Gear Fifth"
   rarity: {fileID: 0}
-  description: ¡Gear Fifth! Juega esta carta y vuelve a jugar una de tus cartas normales ya utilizadas en esta mano. Al terminar, ambas cartas quedan descartadas.
+  description: "\xA1Gear Fifth! Juega esta carta y vuelve a jugar una de tus cartas
+    normales ya utilizadas en esta mano. Al terminar, ambas cartas quedan descartadas."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 0}
@@ -25,7 +26,10 @@ MonoBehaviour:
   backgroundColor: {r: 0.95, g: 0.95, b: 0.95, a: 1}
   gemColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   gemIcon: {fileID: 0}
-  stats: []
+  stats:
+  - statName: Numero
+    value: 4
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
   tags:
   - TGCAnime
   - Especial

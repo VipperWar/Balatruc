@@ -16,7 +16,7 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override void BeforeTrickComparison(CardModel self, CardModel opponentCard, int selfSide, TrickContext context)
+        public override void BeforeTrucComparison(CardModel self, CardModel opponentCard, int selfSide, TrucContext context)
         {
             if (context != null)
             {
@@ -24,11 +24,11 @@ namespace Balatruc.Core.Cards.Special
             }
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (context != null)
             {
-                result = new TrickResult(result.Winner, result.IsTie, "UNO Reverse: ¡ahora gana la carta más débil!");
+                result = new TrucResult(result.Winner, result.IsTie, "UNO Reverse: ¡ahora gana la carta más débil!");
             }
         }
     }

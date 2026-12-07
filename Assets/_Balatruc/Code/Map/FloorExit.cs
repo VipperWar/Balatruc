@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Balatruc.Combat;
+using Balatruc.Core.AI;
 using Balatruc.Core.Map;
 using Balatruc.Presentation.Hud;
 using Balatruc.Run;
@@ -26,6 +27,11 @@ namespace Balatruc.Map
 
         [Tooltip("Mazo y reyes del jefe rival. Si se deja vacío, se usa la baraja española.")]
         [SerializeField] private ParticipantDeckConfig mazoRival = new ParticipantDeckConfig();
+
+        [Header("Dificultad de la IA del Jefe")]
+        [Tooltip("Si está activo, usa la dificultad fija indicada abajo en lugar de escalar según el piso.")]
+        [SerializeField] private bool forzarDificultadJefe;
+        [SerializeField] private NpcDifficulty dificultadJefeForzada = NpcDifficulty.Master;
 
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString exitPrompt = new LocalizedString("UI", "map.exit.prompt");
@@ -92,7 +98,8 @@ namespace Balatruc.Map
                             {
                                 if (roomId >= 0) DuelEvents.RaiseLost(roomId);
                             }
-                        });
+                        },
+                        ResolverPersonalidadJefe());
                 }
                 catch (Exception e)
                 {
@@ -125,6 +132,19 @@ namespace Balatruc.Map
         {
             mazoJugador = new ParticipantDeckConfig(cartasJugador, reyesJugador);
             mazoRival = new ParticipantDeckConfig(cartasRival, reyesRival);
+        }
+
+        private NpcPersonality ResolverPersonalidadJefe()
+        {
+            if (forzarDificultadJefe)
+            {
+                return NpcPersonality.ForDifficulty(dificultadJefeForzada);
+            }
+
+            int floorIndex = RunManager.Instance != null && RunManager.Instance.State != null
+                ? RunManager.Instance.State.floorIndex
+                : 0;
+            return NpcPersonality.ForProgression(floorIndex, isBoss: true);
         }
 
         // Las salas secretas sin descubrir no cuentan: avisar de ellas las delataría.

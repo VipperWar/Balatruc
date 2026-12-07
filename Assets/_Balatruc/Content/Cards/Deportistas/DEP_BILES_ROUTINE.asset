@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: DEP_BILES_ROUTINE
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: DEP_BILES_ROUTINE
-  cardName: Simone Biles · Rutina perfecta
+  cardName: "Simone Biles \xB7 Rutina perfecta"
   rarity: {fileID: 0}
-  description: Al ganar una baza con Biles, otorga +5 puntos de Envit de bonificación adicional.
+  description: "Al ganar una baza con Biles, otorga +5 puntos de Envit de bonificaci\xF3n
+    adicional."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 65dda260d90de76ebda867c9f6d7d66c, type: 3}
@@ -25,7 +26,10 @@ MonoBehaviour:
   backgroundColor: {r: 0.2, g: 0.4, b: 0.8, a: 1}
   gemColor: {r: 0.3, g: 0.6, b: 1, a: 1}
   gemIcon: {fileID: 0}
-  stats: []
+  stats:
+  - statName: Numero
+    value: 7
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
   tags:
   - Deportes
   - Rara

@@ -154,7 +154,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4723836830742342911
 RectTransform:
   m_ObjectHideFlags: 0
@@ -164,16 +164,16 @@ RectTransform:
   m_GameObject: {fileID: 1835117544000382221}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.6, y: 1.6, z: 1.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 28037636790230910}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -22, y: -33}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -82, y: 121}
+  m_SizeDelta: {x: 30, y: 30}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &8481256308572809371
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -191,10 +191,10 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 4
-  m_Spacing: 25
-  m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
+  m_ChildAlignment: 0
+  m_Spacing: 4
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
   m_ChildControlHeight: 0
   m_ChildScaleWidth: 0
@@ -1022,7 +1022,7 @@ MonoBehaviour:
   _holoOverlayImage: {fileID: 430315714869267354}
   _holoController: {fileID: 7091046941743072391}
   _statsContainer: {fileID: 4723836830742342911}
-  _statPrefab: {fileID: 4402930537047461529, guid: 030f9a7539f2957489ba80f59ff050a3, type: 3}
+  _statPrefab: {fileID: 8301455343336282710, guid: 1b0a7e8c47f763f469fa1b0c0a2bbde5, type: 3}
   _regularArtSize: {x: 72, y: 56}
   _regularArtPosition: {x: 0, y: 40}
   _fullArtSize: {x: 74, y: 108}

@@ -18,9 +18,9 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
-            if (context != null && (context.CurrentTrickIndex >= 2 || context.IsSideLosing(selfSide)))
+            if (context != null && (context.CurrentTrucIndex >= 2 || context.IsSideLosing(selfSide)))
             {
                 return currentPower + BonusPower;
             }
@@ -28,9 +28,9 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override int ModifyEnvitPoints(CardModel self, int selfSide, TrickContext context, int currentPoints)
+        public override int ModifyEnvitPoints(CardModel self, int selfSide, TrucContext context, int currentPoints)
         {
-            if (context != null && (context.CurrentTrickIndex >= 2 || context.IsSideLosing(selfSide)))
+            if (context != null && (context.CurrentTrucIndex >= 2 || context.IsSideLosing(selfSide)))
             {
                 return currentPoints + BonusEnvit;
             }

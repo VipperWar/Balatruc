@@ -17,9 +17,9 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
-            if (context != null && context.LastTrickWinner >= 0 && context.LastTrickWinner != selfSide)
+            if (context != null && context.LastTrucWinner >= 0 && context.LastTrucWinner != selfSide)
             {
                 // Limpia penalización de fuerza si la hubiera
                 context.ConsumePowerPenalty(selfSide);
@@ -29,11 +29,11 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
-            if (context != null && context.LastTrickWinner >= 0 && context.LastTrickWinner != selfSide)
+            if (context != null && context.LastTrucWinner >= 0 && context.LastTrucWinner != selfSide)
             {
-                result = new TrickResult(result.Winner, result.IsTie, "Nadal: ¡remontada épica punto a punto!");
+                result = new TrucResult(result.Winner, result.IsTie, "Nadal: ¡remontada épica punto a punto!");
             }
         }
     }

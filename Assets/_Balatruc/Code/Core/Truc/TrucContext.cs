@@ -8,26 +8,26 @@ namespace Balatruc.Core.Truc
     /// Contexto de resolución de baza que proporciona información del duelo,
     /// marcador, historial de la mano y modificadores temporales.
     /// </summary>
-    public sealed class TrickContext
+    public sealed class TrucContext
     {
         private readonly List<CardModel> playerPlayedCards = new List<CardModel>(3);
         private readonly List<CardModel> opponentPlayedCards = new List<CardModel>(3);
         private readonly int[] pendingPowerPenalty = new int[2];
         private readonly int[] pendingPowerBonus = new int[2];
 
-        public TrickContext(ScoreBoard scoreBoard = null, Random rng = null)
+        public TrucContext(ScoreBoard scoreBoard = null, Random rng = null)
         {
             ScoreBoard = scoreBoard;
             Rng = rng ?? new Random();
-            LastTrickWinner = -1;
+            LastTrucWinner = -1;
         }
 
         public ScoreBoard ScoreBoard { get; }
         public Random Rng { get; }
 
-        public int CurrentTrickIndex { get; set; }
+        public int CurrentTrucIndex { get; set; }
         public bool InvertPowerComparison { get; set; }
-        public int LastTrickWinner { get; set; }
+        public int LastTrucWinner { get; set; }
 
         public IReadOnlyList<CardModel> PlayerPlayedCards => playerPlayedCards;
         public IReadOnlyList<CardModel> OpponentPlayedCards => opponentPlayedCards;

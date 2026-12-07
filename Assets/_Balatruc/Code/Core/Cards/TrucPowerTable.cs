@@ -4,7 +4,7 @@ namespace Balatruc.Core.Cards
     /// Jerarquía base del Truc valencià: As de espadas > As de bastos > 7 de espadas > 7 de oros > treses > 7 de copas y bastos > seises > cincos > cuatros.
     /// También gestiona la fuerza base de cartas especiales y arquetipos.
     /// </summary>
-    public static class TrickPowerTable
+    public static class TrucPowerTable
     {
         /// <summary>
         /// Devuelve la fuerza base de una carta. Una fuerza mayor gana la baza.

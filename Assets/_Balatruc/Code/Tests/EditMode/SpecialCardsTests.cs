@@ -95,12 +95,12 @@ namespace Balatruc.Tests
         {
             var score = new ScoreBoard(15);
             score.Add(ScoreBoard.Opponent, 2); // Jugador: 0, Rival: 2 -> Jugador va perdiendo
-            var context = new TrickContext(score);
+            var context = new TrucContext(score);
 
             var messi = SpecialCardCatalog.CreateMessi();
             var asEspadas = new CardModel(Suit.Espadas, 1); // La carta más fuerte del juego (100)
 
-            var result = TrickResolver.Resolve(messi, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(messi, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
 
             Assert.IsFalse(result.IsTie);
             Assert.AreEqual(ScoreBoard.Player, result.Winner);
@@ -112,12 +112,12 @@ namespace Balatruc.Tests
         {
             var score = new ScoreBoard(15);
             score.Add(ScoreBoard.Player, 2); // Jugador va ganando
-            var context = new TrickContext(score);
+            var context = new TrucContext(score);
 
             var messi = SpecialCardCatalog.CreateMessi(); // Fuerza base equivalente a un 4 (50)
             var sieteEspadas = new CardModel(Suit.Espadas, 7); // Poder 98
 
-            var result = TrickResolver.Resolve(messi, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(messi, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
 
             Assert.IsFalse(result.IsTie);
             Assert.AreEqual(ScoreBoard.Opponent, result.Winner);
@@ -126,12 +126,12 @@ namespace Balatruc.Tests
         [Test]
         public void Creeper_AplicaPenalizacionDeFuerzaALaSiguienteCartaRival()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var creeper = SpecialCardCatalog.CreateCreeper();
             var asBastos = new CardModel(Suit.Bastos, 1);
 
             // Baza 1: Creeper pierde
-            var res1 = TrickResolver.Resolve(creeper, ScoreBoard.Player, asBastos, ScoreBoard.Opponent, context);
+            var res1 = TrucResolver.Resolve(creeper, ScoreBoard.Player, asBastos, ScoreBoard.Opponent, context);
             Assert.AreEqual(ScoreBoard.Opponent, res1.Winner);
             Assert.AreEqual(15, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
 
@@ -139,7 +139,7 @@ namespace Balatruc.Tests
             // Jugador juega 3 de Oros (poder base 90). 90 > 84 -> ¡Jugador gana la baza!
             var tresOros = new CardModel(Suit.Oros, 3);
             var segundoAsBastos = new CardModel(Suit.Bastos, 1);
-            var res2 = TrickResolver.Resolve(tresOros, ScoreBoard.Player, segundoAsBastos, ScoreBoard.Opponent, context);
+            var res2 = TrucResolver.Resolve(tresOros, ScoreBoard.Player, segundoAsBastos, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Player, res2.Winner);
             Assert.AreEqual(0, context.GetPendingPowerPenalty(ScoreBoard.Opponent)); // Consumida
@@ -148,12 +148,12 @@ namespace Balatruc.Tests
         [Test]
         public void UnoReverse_InvierteLaComparacionDeFuerzaHaciendoGanarALaCartaMenor()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var unoReverse = SpecialCardCatalog.CreateUnoReverse();
             var asEspadas = new CardModel(Suit.Espadas, 1); // Poder 100
 
             // Al jugar UNO Reverse contra As de Espadas, la carta más baja gana (UNO Reverse tiene poder 0 vs 100)
-            var result = TrickResolver.Resolve(unoReverse, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(unoReverse, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Player, result.Winner);
             Assert.IsTrue(result.SpecialMessage.Contains("UNO Reverse"));
@@ -162,11 +162,11 @@ namespace Balatruc.Tests
         [Test]
         public void Ditto_CopiaLaFuerzaBaseDeLaCartaRivalYProduceParda()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var ditto = SpecialCardCatalog.CreateDitto();
             var sieteEspadas = new CardModel(Suit.Espadas, 7); // Poder 98
 
-            var result = TrickResolver.Resolve(ditto, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(ditto, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
 
             Assert.IsTrue(result.IsTie);
             Assert.AreEqual(-1, result.Winner);
@@ -179,12 +179,12 @@ namespace Balatruc.Tests
             var score = new ScoreBoard(15);
             score.Add(ScoreBoard.Opponent, 5);
             score.Add(ScoreBoard.Player, 1); // Diferencia: 4 (>= 3)
-            var context = new TrickContext(score);
+            var context = new TrucContext(score);
 
             var blueShell = SpecialCardCatalog.CreateBlueShell();
             var tresCopas = new CardModel(Suit.Copas, 3);
 
-            var result = TrickResolver.Resolve(blueShell, ScoreBoard.Player, tresCopas, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(blueShell, ScoreBoard.Player, tresCopas, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Opponent, result.Winner); // Pierde la baza
             Assert.AreEqual(3, score.OpponentScore); // 5 - 2 = 3
@@ -196,12 +196,12 @@ namespace Balatruc.Tests
             var score = new ScoreBoard(15);
             score.Add(ScoreBoard.Opponent, 2);
             score.Add(ScoreBoard.Player, 1); // Diferencia: 1 (< 3)
-            var context = new TrickContext(score);
+            var context = new TrucContext(score);
 
             var blueShell = SpecialCardCatalog.CreateBlueShell();
             var tresCopas = new CardModel(Suit.Copas, 3);
 
-            TrickResolver.Resolve(blueShell, ScoreBoard.Player, tresCopas, ScoreBoard.Opponent, context);
+            TrucResolver.Resolve(blueShell, ScoreBoard.Player, tresCopas, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(2, score.OpponentScore); // No cambia
         }
@@ -212,12 +212,12 @@ namespace Balatruc.Tests
             var score = new ScoreBoard(15);
             // Mock de RNG que devuelve 0 (Cara)
             var deterministicRng = new DeterministicMockRng(0);
-            var context = new TrickContext(score, deterministicRng);
+            var context = new TrucContext(score, deterministicRng);
 
             var coinFlip = SpecialCardCatalog.CreateCoinFlip();
             var cuatroOros = new CardModel(Suit.Oros, 4);
 
-            var result = TrickResolver.Resolve(coinFlip, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(coinFlip, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
 
             Assert.IsTrue(result.InstantMatchOver);
             Assert.AreEqual(ScoreBoard.Player, result.MatchWinner);
@@ -231,12 +231,12 @@ namespace Balatruc.Tests
             var score = new ScoreBoard(15);
             // Mock de RNG que devuelve 1 (Cruz)
             var deterministicRng = new DeterministicMockRng(1);
-            var context = new TrickContext(score, deterministicRng);
+            var context = new TrucContext(score, deterministicRng);
 
             var coinFlip = SpecialCardCatalog.CreateCoinFlip();
             var cuatroOros = new CardModel(Suit.Oros, 4);
 
-            var result = TrickResolver.Resolve(coinFlip, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(coinFlip, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
 
             Assert.IsTrue(result.InstantMatchOver);
             Assert.AreEqual(ScoreBoard.Opponent, result.MatchWinner);
@@ -247,18 +247,18 @@ namespace Balatruc.Tests
         [Test]
         public void LuffyGearFifth_ReutilizaLaFuerzaDeUnaCartaNormalJugadaEnLaMismaMano()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
 
             // En la baza 1, el jugador jugó As de Espadas (fuerza 100)
             var asEspadas = new CardModel(Suit.Espadas, 1);
             var sieteOros = new CardModel(Suit.Oros, 7);
-            TrickResolver.Resolve(asEspadas, ScoreBoard.Player, sieteOros, ScoreBoard.Opponent, context);
+            TrucResolver.Resolve(asEspadas, ScoreBoard.Player, sieteOros, ScoreBoard.Opponent, context);
 
             // En la baza 2, el jugador juega Luffy Gear Fifth contra un 3 (fuerza 90)
             // Luffy reutiliza la fuerza del As de Espadas (100) y supera al 3 (90)
             var luffy = SpecialCardCatalog.CreateLuffy();
             var tresCopas = new CardModel(Suit.Copas, 3);
-            var result = TrickResolver.Resolve(luffy, ScoreBoard.Player, tresCopas, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(luffy, ScoreBoard.Player, tresCopas, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Player, result.Winner);
             Assert.IsTrue(result.SpecialMessage.Contains("Gear Fifth"));
@@ -293,11 +293,11 @@ namespace Balatruc.Tests
         [Test]
         public void Jordan_GanaBonoEnTerceraBaza()
         {
-            var context = new TrickContext { CurrentTrickIndex = 2 }; // Tercera baza
+            var context = new TrucContext { CurrentTrucIndex = 2 }; // Tercera baza
             var jordan = SpecialCardCatalog.CreateJordan(); // Poder base 80 -> con bono +20 pasa a 100
             var sieteEspadas = new CardModel(Suit.Espadas, 7); // Poder 98
 
-            var result = TrickResolver.Resolve(jordan, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(jordan, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Player, result.Winner);
             Assert.IsTrue(result.SpecialMessage.Contains("Jordan"));
@@ -306,12 +306,12 @@ namespace Balatruc.Tests
         [Test]
         public void Alcaraz_GanaBonoAlJugarAlResto()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var alcaraz = SpecialCardCatalog.CreateAlcaraz(); // Poder base 70
             var seisOros = new CardModel(Suit.Oros, 6); // Poder base 70
 
             // Rival juega primero seis de oros, Alcaraz responde de segundo: +10 bono (70 -> 80)
-            var result = TrickResolver.Resolve(seisOros, ScoreBoard.Opponent, alcaraz, ScoreBoard.Player, context);
+            var result = TrucResolver.Resolve(seisOros, ScoreBoard.Opponent, alcaraz, ScoreBoard.Player, context);
 
             Assert.AreEqual(ScoreBoard.Player, result.Winner);
             Assert.IsTrue(result.SpecialMessage.Contains("Alcaraz"));
@@ -320,11 +320,11 @@ namespace Balatruc.Tests
         [Test]
         public void UnoPlusFour_AplicaPenalizacionDeFuerzaAlRival()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var uno4 = SpecialCardCatalog.CreateUnoPlusFour();
             var tresOros = new CardModel(Suit.Oros, 3);
 
-            var res1 = TrickResolver.Resolve(uno4, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
+            var res1 = TrucResolver.Resolve(uno4, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Opponent, res1.Winner);
             Assert.AreEqual(20, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
@@ -333,19 +333,19 @@ namespace Balatruc.Tests
         [Test]
         public void BlackLotus_OtorgaBonoAlRestoDeLaMano()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var lotus = SpecialCardCatalog.CreateBlackLotus();
             var tresOros = new CardModel(Suit.Oros, 3);
 
             // Baza 1: Loto se sacrifica
-            var res1 = TrickResolver.Resolve(lotus, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
+            var res1 = TrucResolver.Resolve(lotus, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
             Assert.AreEqual(ScoreBoard.Opponent, res1.Winner);
             Assert.AreEqual(15, context.GetPendingPowerBonus(ScoreBoard.Player));
 
             // Baza 2: Jugador juega 6 de Oros (poder 70 + 15 bono = 85) contra 7 de Copas (poder 80) -> ¡Gana!
             var seisOros = new CardModel(Suit.Oros, 6);
             var sieteCopas = new CardModel(Suit.Copas, 7);
-            var res2 = TrickResolver.Resolve(seisOros, ScoreBoard.Player, sieteCopas, ScoreBoard.Opponent, context);
+            var res2 = TrucResolver.Resolve(seisOros, ScoreBoard.Player, sieteCopas, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Player, res2.Winner);
         }
@@ -353,11 +353,11 @@ namespace Balatruc.Tests
         [Test]
         public void LeeroyJenkins_GanaBonoEnPrimeraBaza()
         {
-            var context = new TrickContext { CurrentTrickIndex = 0 }; // Primera baza
+            var context = new TrucContext { CurrentTrucIndex = 0 }; // Primera baza
             var leeroy = SpecialCardCatalog.CreateLeeroy(); // 80 + 15 = 95
             var tresOros = new CardModel(Suit.Oros, 3); // Poder 90
 
-            var result = TrickResolver.Resolve(leeroy, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(leeroy, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Player, result.Winner);
             Assert.IsTrue(result.SpecialMessage.Contains("LEEEEROY"));
@@ -366,13 +366,13 @@ namespace Balatruc.Tests
         [Test]
         public void MuhammadAli_GanaFuerzaTrasPerderBaza()
         {
-            var context = new TrickContext { LastTrickWinner = ScoreBoard.Opponent }; // Perdió la baza previa
+            var context = new TrucContext { LastTrucWinner = ScoreBoard.Opponent }; // Perdió la baza previa
             var aliCard = SpecialCardCatalog.CreateMuhammadAli();
             var cuatroOros = new CardModel(Suit.Oros, 4); // Poder 50
             var cincoCopas = new CardModel(Suit.Copas, 5); // Poder 60
 
             // Cuatro de Oros con Ali como Rey / pasivo: 50 + 10 = 60 -> Parda contra cincoCopas
-            var res = TrickResolver.Resolve(cuatroOros, ScoreBoard.Player, cincoCopas, ScoreBoard.Opponent, context);
+            var res = TrucResolver.Resolve(cuatroOros, ScoreBoard.Player, cincoCopas, ScoreBoard.Opponent, context);
             // El modificador de Ali se puede invocar en ModifyPower
             int powerWithAli = aliCard.Modifier.ModifyPower(cuatroOros, cincoCopas, ScoreBoard.Player, context, 50);
             Assert.AreEqual(60, powerWithAli);
@@ -381,18 +381,18 @@ namespace Balatruc.Tests
         [Test]
         public void AlonsoPitstop_SacrificaPrimeraBaza_YOtorgaBonoEnSegunda()
         {
-            var context = new TrickContext { CurrentTrickIndex = 0 };
+            var context = new TrucContext { CurrentTrucIndex = 0 };
             var alonso = SpecialCardCatalog.CreateAlonso();
             var cuatroOros = new CardModel(Suit.Oros, 4);
 
-            var res1 = TrickResolver.Resolve(alonso, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            var res1 = TrucResolver.Resolve(alonso, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
             Assert.AreEqual(ScoreBoard.Opponent, res1.Winner);
             Assert.AreEqual(10, context.GetPendingPowerBonus(ScoreBoard.Player));
 
-            context.CurrentTrickIndex = 1;
+            context.CurrentTrucIndex = 1;
             var cincoOros = new CardModel(Suit.Oros, 5); // Base 60 + 10 = 70
             var seisCopas = new CardModel(Suit.Copas, 6); // Base 70
-            var res2 = TrickResolver.Resolve(cincoOros, ScoreBoard.Player, seisCopas, ScoreBoard.Opponent, context);
+            var res2 = TrucResolver.Resolve(cincoOros, ScoreBoard.Player, seisCopas, ScoreBoard.Opponent, context);
             Assert.IsTrue(res2.IsTie); // 70 vs 70 parda
         }
 
@@ -401,7 +401,7 @@ namespace Balatruc.Tests
         {
             var scoreBoard = new ScoreBoard(target: 24);
             scoreBoard.Add(ScoreBoard.Opponent, 5); // Rival va 5 a 0
-            var context = new TrickContext(scoreBoard);
+            var context = new TrucContext(scoreBoard);
 
             var nadal = SpecialCardCatalog.CreateNadal(); // Base 110 + 25 = 135
             int power = nadal.Modifier.ModifyPower(nadal, null, ScoreBoard.Player, context, 110);
@@ -411,11 +411,11 @@ namespace Balatruc.Tests
         [Test]
         public void BilesRoutine_GanaBaza_OtorgaBonoEnvit()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var biles = SpecialCardCatalog.CreateBiles();
             var cuatroOros = new CardModel(Suit.Oros, 4); // Base 50
 
-            var res = TrickResolver.Resolve(biles, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            var res = TrucResolver.Resolve(biles, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
             Assert.AreEqual(ScoreBoard.Player, res.Winner);
             int envitPoints = biles.Modifier.ModifyEnvitPoints(biles, ScoreBoard.Player, context, 7);
             Assert.AreEqual(12, envitPoints); // 7 + 5 = 12
@@ -434,7 +434,7 @@ namespace Balatruc.Tests
         [Test]
         public void VioletLetter_CopiaEnvitRival_YBonifica()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var rivalCard = new CardModel(Suit.Copas, 7); // Envit 7
             context.RecordCardPlayed(ScoreBoard.Opponent, rivalCard);
 
@@ -446,7 +446,7 @@ namespace Balatruc.Tests
         [Test]
         public void SubaruNatsuki_RetornoPorLaMuerte_Baza3()
         {
-            var context = new TrickContext { CurrentTrickIndex = 2 }; // Baza decisiva
+            var context = new TrucContext { CurrentTrucIndex = 2 }; // Baza decisiva
             var subaru = SpecialCardCatalog.CreateSubaru();
 
             int power = subaru.Modifier.ModifyPower(subaru, null, ScoreBoard.Player, context, 70);
@@ -464,11 +464,11 @@ namespace Balatruc.Tests
         [Test]
         public void DullahanMark_AplicaPenalizacionSiRivalGana()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var dullahan = SpecialCardCatalog.CreateDullahan(); // Poder 90
             var asEspadas = new CardModel(Suit.Espadas, 1); // As de Espadas poder 140 -> Gana rival
 
-            var res = TrickResolver.Resolve(dullahan, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
+            var res = TrucResolver.Resolve(dullahan, ScoreBoard.Player, asEspadas, ScoreBoard.Opponent, context);
             Assert.AreEqual(ScoreBoard.Opponent, res.Winner);
             Assert.AreEqual(25, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
         }
@@ -476,7 +476,7 @@ namespace Balatruc.Tests
         [Test]
         public void QuetzalcoatlRenewal_Baza3_BonificaPoderYEnvit()
         {
-            var context = new TrickContext { CurrentTrickIndex = 2 };
+            var context = new TrucContext { CurrentTrucIndex = 2 };
             var quetzal = SpecialCardCatalog.CreateQuetzalcoatl();
 
             int power = quetzal.Modifier.ModifyPower(quetzal, null, ScoreBoard.Player, context, 100);
@@ -498,18 +498,18 @@ namespace Balatruc.Tests
         [Test]
         public void UnoPlusTwo_AplicaPenalizacion10AlRival()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             var uno2 = SpecialCardCatalog.CreateUnoPlusTwo();
             var cuatroOros = new CardModel(Suit.Oros, 4);
 
-            var res = TrickResolver.Resolve(uno2, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            var res = TrucResolver.Resolve(uno2, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
             Assert.AreEqual(10, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
         }
 
         [Test]
         public void QuesitoTrivial_BonificaEnvitPorFamiliasDistintas()
         {
-            var context = new TrickContext();
+            var context = new TrucContext();
             context.RecordCardPlayed(ScoreBoard.Player, new CardModel(Suit.Oros, 4)); // Clasica
             context.RecordCardPlayed(ScoreBoard.Player, SpecialCardCatalog.CreateMessi()); // Deportes
             context.RecordCardPlayed(ScoreBoard.Player, SpecialCardCatalog.CreateUnoPlusTwo()); // JuegosMesa

@@ -17,7 +17,7 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
             // Si opponentCard no es null, significa que el rival ya comprometió su carta primero en la baza
             if (opponentCard != null)
@@ -28,11 +28,11 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (opponentCard != null)
             {
-                result = new TrickResult(result.Winner, result.IsTie, "Alcaraz: ¡resto ganador!");
+                result = new TrucResult(result.Winner, result.IsTie, "Alcaraz: ¡resto ganador!");
             }
         }
     }

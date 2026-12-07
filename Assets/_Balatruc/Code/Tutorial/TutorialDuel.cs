@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Balatruc.Combat;
+using Balatruc.Core.AI;
 using Balatruc.Map;
 using CraftCards;
 using UnityEngine;
@@ -30,6 +31,10 @@ namespace Balatruc.Tutorial
 
         [Tooltip("Mazo y reyes del rival para este duelo. Si se deja vacío, se usa la baraja española.")]
         [SerializeField] private ParticipantDeckConfig mazoRival = new ParticipantDeckConfig();
+
+        [Header("Dificultad de la IA")]
+        [Tooltip("Dificultad fija de la IA para este duelo del tutorial.")]
+        [SerializeField] private NpcDifficulty dificultadRival = NpcDifficulty.Novice;
 
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString duelPrompt = new LocalizedString("UI", "tutorial.duel1.prompt");
@@ -90,7 +95,8 @@ namespace Balatruc.Tutorial
                         {
                             Lose(player);
                         }
-                    });
+                    },
+                    NpcPersonality.ForDifficulty(dificultadRival));
             }
             catch (Exception e)
             {

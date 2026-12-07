@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MON_QUETZALCOATL_RENEWAL
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: MON_QUETZALCOATL_RENEWAL
-  cardName: Quetzalcóatl · Serpiente Emplumada
+  cardName: "Quetzalc\xF3atl \xB7 Serpiente Emplumada"
   rarity: {fileID: 0}
-  description: Renacimiento Divino: En la tercera baza o si vas perdiendo en el marcador, obtiene +20 de fuerza y +3 puntos al Envit.
+  description: 
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 4cce660a2154fadc61fa174693ffdcdd, type: 3}
@@ -25,7 +25,10 @@ MonoBehaviour:
   backgroundColor: {r: 0.1, g: 0.5, b: 0.4, a: 1}
   gemColor: {r: 0.2, g: 0.8, b: 0.6, a: 1}
   gemIcon: {fileID: 0}
-  stats: []
+  stats:
+  - statName: Numero
+    value: 1
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
   tags:
   - Criaturas
   - Especial

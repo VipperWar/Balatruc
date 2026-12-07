@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Balatruc.Core.AI;
 using Balatruc.Deck;
 using CraftCards;
 using UnityEngine;
@@ -61,9 +62,11 @@ namespace Balatruc.Combat
         public static void Launch(
             ParticipantDeckConfig mazoJugador,
             ParticipantDeckConfig mazoRival,
-            Action<bool> onPartidaTerminada)
+            Action<bool> onPartidaTerminada,
+            NpcPersonality personalidadRival = null,
+            int? semillaIA = null)
         {
-            Launch(new PartidaCartasSetup(mazoJugador, mazoRival, onPartidaTerminada));
+            Launch(new PartidaCartasSetup(mazoJugador, mazoRival, onPartidaTerminada, personalidadRival, semillaIA));
         }
 
         /// <summary>
@@ -118,7 +121,12 @@ namespace Balatruc.Combat
             // Resolver el mazo activo del jugador desde PlayerCardCollection para reflejar siempre
             // los cambios realizados en GestionMazo sin mutar el ParticipantDeckConfig del llamante.
             ParticipantDeckConfig resolvedPlayerDeck = ResolvePlayerDeck(setup?.MazoJugador);
-            PendingSetup = new PartidaCartasSetup(resolvedPlayerDeck, setup?.MazoRival, setup?.OnPartidaTerminada);
+            PendingSetup = new PartidaCartasSetup(
+                resolvedPlayerDeck,
+                setup?.MazoRival,
+                setup?.OnPartidaTerminada,
+                setup?.PersonalidadRival,
+                setup?.SemillaIA);
 
             _previousActiveScene = SceneManager.GetActiveScene();
 

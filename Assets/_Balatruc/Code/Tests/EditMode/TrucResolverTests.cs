@@ -4,12 +4,12 @@ using Balatruc.Core.Truc;
 
 namespace Balatruc.Tests
 {
-    public sealed class TrickResolverTests
+    public sealed class TrucResolverTests
     {
         [Test]
         public void Resolve_DevuelveElLadoDeLaCartaMasFuerte()
         {
-            var result = TrickResolver.Resolve(
+            var result = TrucResolver.Resolve(
                 new CardModel(Suit.Oros, 3), ScoreBoard.Player,
                 new CardModel(Suit.Copas, 7), ScoreBoard.Opponent);
 
@@ -20,7 +20,7 @@ namespace Balatruc.Tests
         [Test]
         public void Resolve_DevuelvePardaCuandoLasCartasEmpatan()
         {
-            var result = TrickResolver.Resolve(
+            var result = TrucResolver.Resolve(
                 new CardModel(Suit.Oros, 3), ScoreBoard.Player,
                 new CardModel(Suit.Bastos, 3), ScoreBoard.Opponent);
 
@@ -31,7 +31,7 @@ namespace Balatruc.Tests
         [Test]
         public void Resolve_RechazaUnLadoInvalido()
         {
-            Assert.Throws<System.ArgumentOutOfRangeException>(() => TrickResolver.Resolve(
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => TrucResolver.Resolve(
                 new CardModel(Suit.Oros, 3), 2,
                 new CardModel(Suit.Copas, 4), ScoreBoard.Opponent));
         }

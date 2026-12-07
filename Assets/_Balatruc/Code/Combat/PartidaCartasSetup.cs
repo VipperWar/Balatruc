@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Balatruc.Core.AI;
 using CraftCards;
 using UnityEngine;
 
@@ -81,6 +82,15 @@ namespace Balatruc.Combat
         public ParticipantDeckConfig MazoRival { get; set; }
 
         /// <summary>
+        /// Personalidad y dificultad fija de la IA para este combate.
+        /// Si es null, <see cref="PartidaCartasManager"/> usa su dificultad por defecto.
+        /// </summary>
+        public NpcPersonality PersonalidadRival { get; set; }
+
+        /// <summary>Semilla opcional para la IA de este combate (si es null se genera una por partida).</summary>
+        public int? SemillaIA { get; set; }
+
+        /// <summary>
         /// Callback invocado al regresar a la mazmorra tras acabar la partida.
         /// Recibe <c>true</c> en caso de Victoria del usuario y <c>false</c> en caso de Derrota.
         /// </summary>
@@ -89,11 +99,15 @@ namespace Balatruc.Combat
         public PartidaCartasSetup(
             ParticipantDeckConfig mazoJugador = null,
             ParticipantDeckConfig mazoRival = null,
-            Action<bool> onPartidaTerminada = null)
+            Action<bool> onPartidaTerminada = null,
+            NpcPersonality personalidadRival = null,
+            int? semillaIA = null)
         {
             MazoJugador = mazoJugador;
             MazoRival = mazoRival;
             OnPartidaTerminada = onPartidaTerminada;
+            PersonalidadRival = personalidadRival;
+            SemillaIA = semillaIA;
         }
     }
 }

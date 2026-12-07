@@ -33,9 +33,7 @@ namespace Balatruc.Deck
             "Gem",
             "Gem Icon",
             "Frame",
-            "HoloOverlay",
-            "StatsContainer ",
-            "StatsContainer"
+            "HoloOverlay"
         };
 
         [Header("UI")]

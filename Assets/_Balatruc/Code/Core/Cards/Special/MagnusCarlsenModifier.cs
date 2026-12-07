@@ -17,7 +17,7 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
             if (opponentCard != null && opponentCard.BasePower >= 80)
             {
@@ -27,11 +27,11 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (opponentCard != null && opponentCard.BasePower >= 80)
             {
-                result = new TrickResult(result.Winner, result.IsTie, "Magnus Carlsen: ¡jaque mate anunciado!");
+                result = new TrucResult(result.Winner, result.IsTie, "Magnus Carlsen: ¡jaque mate anunciado!");
             }
         }
     }

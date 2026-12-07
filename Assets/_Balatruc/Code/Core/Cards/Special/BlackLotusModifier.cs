@@ -17,12 +17,12 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (context != null)
             {
                 context.SetPendingPowerBonus(selfSide, BonusPower);
-                result = new TrickResult(result.Winner, result.IsTie, "Loto Negro: ¡sacrificio completado! Tus cartas restantes ganan +15 fuerza.");
+                result = new TrucResult(result.Winner, result.IsTie, "Loto Negro: ¡sacrificio completado! Tus cartas restantes ganan +15 fuerza.");
             }
         }
     }
