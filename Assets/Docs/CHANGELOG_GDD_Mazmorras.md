@@ -14,6 +14,24 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · lunes 7 de diciembre de 2026
 
+**Tienda provisional: el cubo de la sala abre la interfaz de compra (GDD 7.1, 9.1, 9.5)**
+
+| Pieza | Cambio |
+|---|---|
+| `ShopStall` (`Content_Shop`) | ➕ El cubo de la sala de la tienda es interactuable: «[E] Ver la tienda». Oferta de 3 huecos sacada de `Pool_Tienda` con el rng de botín de la run (misma run, misma oferta). Compra con la bolsa sin deuda (GDD 9.5) y entrega con `ItemPickup.Offer` (pregunta si cambia el activo). *Renovar* cuesta 5 garbanzos y vuelve a sortear. ⏳ La oferta aún no se guarda en la partida |
+| `ShopView` | ➕ Interfaz de la tienda creada por código con el Design System: título, bolsa, piso, *Renovar* (verde) y *Salir* (rojo) a la izquierda; objetos con precio, rareza y descripción a la derecha (GDD 9.1: «mostrar inventario, precio y resultado de cada compra»); sin bolsa, el botón dice cuánto falta. ⏳ Huecos de **cartas** y **mejoras** (GDD 9.2) vacíos, «Próximamente». Esc o *Salir* la cierran. En builds de desarrollo, botón *+25 garbanzos* |
+| `PauseMenu`, `ExplorationHud` | 🔄 Con la tienda abierta no se abre la pausa ni funcionan M, Tab, Q ni las teclas de prueba; el HUD de exploración se oculta y vuelve al cerrarla |
+| `MapGreyboxBuilder` | ➕ `Content_Shop` se crea con `ShopStall` y la pool de la tienda. ➕ *Balatruc > Mapa > Hacer interactuable la tienda (greybox)* lo añade al prefab que ya existe |
+| Tabla UI | ➕ `map.shop.prompt` y `shop.*` (22 textos, ids 10189–10210) en castellano, inglés y valenciano |
+
+**Validación:** compila sin errores. En Play, Sandbox_Map con la semilla 1234: tras ganar el duelo del pasillo de la tienda, en la sala se abre la tienda con *Lentes de la verdad* a 20 garbanzos (los otros dos huecos vacíos porque `Pool_Tienda` solo tiene ese objeto). Sin bolsa, «Te faltan 20»; con +25, se compra: la bolsa baja a 5, las lentes pasan a ser el activo y el hueco queda «Vendido». *Salir* cierra, devuelve el control y vuelve el HUD. Consola sin excepciones. **No se ha probado** la compra con otro activo puesto (diálogo de cambio), *Renovar* con objetos de sobra, el mando ni el tutorial.
+
+---
+
+---
+
+## Steven Silva · lunes 7 de diciembre de 2026
+
 **Sala del tesoro en todos los pisos, siempre tras un duelo, y un duelo más por piso (GDD 7.1)**
 
 | Pieza | Cambio |
