@@ -17,18 +17,20 @@ namespace Balatruc.Core.Cards.Special
         public DementorDrainModifier() : base(
             CardId,
             "Dementor · Drenar la esperanza",
-            "Antes del envit, puedes revelar al Dementor: resta 2 al envit del rival (mínimo 0) a cambio de -10 de fuerza propia esta mano.")
+            "Antes del envit resta 2 puntos al Envit del rival (mínimo 0), pero esta carta baja 1 nivel durante esta mano.")
         {
             IsDrainActivated = true;
         }
 
         public bool IsDrainActivated { get; set; }
+        public bool HasAppliedPendingDelta { get; private set; }
 
         public void ActivateBeforeEnvit(int selfSide, TrucContext context)
         {
             IsDrainActivated = true;
-            if (context != null)
+            if (context != null && !HasAppliedPendingDelta)
             {
+                HasAppliedPendingDelta = true;
                 int opponentSide = 1 - selfSide;
                 context.AddPendingEnvitDelta(opponentSide, -EnvitDrain);
             }

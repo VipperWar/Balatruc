@@ -15,7 +15,7 @@ namespace Balatruc.Core.Cards.Special
         public DobleDominoModifier() : base(
             CardId,
             "Doble de dominó · Encajar",
-            "Si su fuerza base coincide con la de tu última carta jugada en esta mano, gana +10 de fuerza durante su baza.")
+            "Si su nivel base coincide con el de tu última carta jugada en esta mano, sube 1 nivel en esta baza.")
         {
         }
 

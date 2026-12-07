@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public DullahanMarkModifier() : base(
             CardId,
             "Dullahan · Jinete Sin Cabeza",
-            "Marca de la Muerte: Si el oponente gana esta baza, su siguiente carta sufrirá una penalización de -25 de fuerza.")
+            "Si el rival gana esta baza, su siguiente carta baja 2,5 niveles.")
         {
         }
 

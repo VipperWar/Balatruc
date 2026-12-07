@@ -15,8 +15,7 @@ MonoBehaviour:
   id: DEP_BOLT_START
   cardName: "Usain Bolt \xB7 Salida explosiva"
   rarity: {fileID: 0}
-  description: "Si Bolt abre la primera baza de una mano, gana +10 de fuerza para
-    esa comparaci\xF3n."
+  description: Si Bolt abre la primera baza de la mano, sube 1 nivel.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 3ce59cb2838960d9b1679dc09d927c7e, type: 3}

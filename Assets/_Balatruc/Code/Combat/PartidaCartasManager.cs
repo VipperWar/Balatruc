@@ -7,8 +7,10 @@ using TMPro;
 using CraftCards;
 using Balatruc.Core.AI;
 using Balatruc.Core.Cards;
+using Balatruc.Core.Cards.Special;
 using Balatruc.Core.Common;
 using Balatruc.Core.Truc;
+using Balatruc.Presentation.Cards;
 using Balatruc.Presentation.Hud;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -142,6 +144,8 @@ namespace Balatruc.Combat
         private MatchRules _matchRules;
         private ScoreBoard _scoreBoard;
         private TrucHand _currentHand;
+        private List<CardModel> _modelosReyesJugador;
+        private List<CardModel> _modelosReyesRival;
         private INpcBrain _npcBrain;
         private NpcPersonality _personalidadRivalActiva;
         private int? _semillaIaActiva;
@@ -321,6 +325,8 @@ namespace Balatruc.Combat
             {
                 ScoreBoard.Reset();
                 _nextOpeningSide = ScoreBoard.Player;
+                _modelosReyesJugador = null;
+                _modelosReyesRival = null;
                 OnScoreChanged?.Invoke(ScoreBoard);
             }
 
@@ -940,6 +946,11 @@ namespace Balatruc.Combat
                 reyRenderer.Initialize(reyData);
             }
 
+            if (reyRenderer.GetComponent<CardTooltipTrigger>() == null)
+            {
+                reyRenderer.gameObject.AddComponent<CardTooltipTrigger>();
+            }
+
             CardInteraction interaction = reyRenderer.GetComponent<CardInteraction>();
             if (interaction != null)
             {
@@ -1100,6 +1111,9 @@ namespace Balatruc.Combat
                 if (reyEspadasDefault != null) _reyesRivalData.Add(reyEspadasDefault);
                 if (reyOrosDefault != null) _reyesRivalData.Add(reyOrosDefault);
             }
+
+            _modelosReyesJugador = null;
+            _modelosReyesRival = null;
         }
 
         /// <summary>
@@ -1167,6 +1181,130 @@ namespace Balatruc.Combat
                 _reyOrosData = nuevoRey;
                 ConfigurarReyPasivo(_reyOrosRenderer, nuevoRey);
             }
+
+            _modelosReyesJugador = null;
+            if (_currentHand != null && _currentHand.Context != null)
+            {
+                _currentHand.Context.SetActiveKings(ScoreBoard.Player, ObtenerModelosReyesJugador());
+                ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+            }
+        }
+
+        private List<CardModel> ObtenerModelosReyesJugador()
+        {
+            if (_modelosReyesJugador == null)
+            {
+                _modelosReyesJugador = new List<CardModel>(2);
+                AgregarModeloReySiExiste(_modelosReyesJugador, _reyEspadasData);
+                AgregarModeloReySiExiste(_modelosReyesJugador, _reyOrosData);
+            }
+
+            return _modelosReyesJugador;
+        }
+
+        private List<CardModel> ObtenerModelosReyesRival()
+        {
+            if (_modelosReyesRival == null)
+            {
+                _modelosReyesRival = new List<CardModel>(_reyesRivalData != null ? _reyesRivalData.Count : 0);
+                if (_reyesRivalData != null)
+                {
+                    for (int i = 0; i < _reyesRivalData.Count; i++)
+                    {
+                        AgregarModeloReySiExiste(_modelosReyesRival, _reyesRivalData[i]);
+                    }
+                }
+            }
+
+            return _modelosReyesRival;
+        }
+
+        private static void AgregarModeloReySiExiste(List<CardModel> destino, CardData reyData)
+        {
+            if (reyData != null && TryConvertirCardDataAModelo(reyData, out CardModel model) && model != null)
+            {
+                destino.Add(model);
+            }
+        }
+
+        private static void EvaluarReyesAlInicioDeMano(
+            IReadOnlyList<CardModel> reyes,
+            IReadOnlyList<CardModel> mano,
+            int side,
+            TrucContext context)
+        {
+            if (reyes == null || context == null || context.IsKingDisabled(side))
+                return;
+
+            for (int i = 0; i < reyes.Count; i++)
+            {
+                if (reyes[i]?.Modifier is TragaperrasModifier tragaperras)
+                {
+                    tragaperras.EvaluateHandAndGrantBonus(mano, side, context);
+                }
+            }
+        }
+
+        private static void PrepararCartasAlInicioDeMano(IReadOnlyList<CardModel> mano)
+        {
+            if (mano == null) return;
+
+            for (int i = 0; i < mano.Count; i++)
+            {
+                if (mano[i]?.Modifier is CamaleonSuitModifier camaleon && !camaleon.CopiedSuit.HasValue)
+                {
+                    CardModel bestAlly = null;
+                    for (int j = 0; j < mano.Count; j++)
+                    {
+                        if (j == i || mano[j] == null || !mano[j].HasSuit || !mano[j].CountsForEnvit) continue;
+                        if (bestAlly == null || mano[j].EnvitValue > bestAlly.EnvitValue)
+                        {
+                            bestAlly = mano[j];
+                        }
+                    }
+
+                    if (bestAlly != null)
+                    {
+                        camaleon.CopySuitFrom(bestAlly);
+                    }
+                }
+            }
+        }
+
+        private void NotificarReyesFinDeMano(int winnerSide)
+        {
+            NotificarJenga(ObtenerModelosReyesJugador(), winnerSide == ScoreBoard.Player);
+            NotificarJenga(ObtenerModelosReyesRival(), winnerSide == ScoreBoard.Opponent);
+        }
+
+        private static void NotificarJenga(IReadOnlyList<CardModel> reyes, bool wonHand)
+        {
+            if (reyes == null) return;
+            for (int i = 0; i < reyes.Count; i++)
+            {
+                if (reyes[i]?.Modifier is JengaTowerModifier jenga)
+                {
+                    if (wonHand) jenga.OnHandWon();
+                    else jenga.OnHandLost();
+                }
+            }
+        }
+
+        private bool IntentarRescateReyesJugador()
+        {
+            if (_currentHand?.Context != null && _currentHand.Context.IsKingDisabled(ScoreBoard.Player))
+                return false;
+
+            List<CardModel> reyes = ObtenerModelosReyesJugador();
+            for (int i = 0; i < reyes.Count; i++)
+            {
+                if (reyes[i]?.Modifier is SubaruNatsukiModifier subaru && subaru.TryReturnByDeath(ScoreBoard))
+                    return true;
+                if (reyes[i]?.Modifier is SonicRingModifier sonic && sonic.TryRescue(ScoreBoard))
+                    return true;
+            }
+
+            return false;
         }
 
         private void VincularReferenciasMano()
@@ -1597,7 +1735,9 @@ namespace Balatruc.Combat
                         ConvertirCardDataAModelo(_cartasEnManoJugador[1]),
                         ConvertirCardDataAModelo(_cartasEnManoJugador[2])
                     };
-                    int envitPreview = EnvitCalculator.Calculate(previewHand);
+                    var previewContext = new TrucContext(ScoreBoard);
+                    previewContext.SetActiveKings(ScoreBoard.Player, ObtenerModelosReyesJugador());
+                    int envitPreview = EnvitCalculator.CalculateEffective(previewHand, ScoreBoard.Player, previewContext);
                     _botonesApuestasView.TextoValorEnvitJugador.text = $"Envit: {envitPreview}";
                 }
             }
@@ -1663,6 +1803,11 @@ namespace Balatruc.Combat
                 {
                     renderer.Initialize(data);
                 }
+            }
+
+            if (cartaObj.GetComponent<CardTooltipTrigger>() == null)
+            {
+                cartaObj.AddComponent<CardTooltipTrigger>();
             }
 
             CardInteraction interaction = cartaObj.GetComponent<CardInteraction>();
@@ -1855,12 +2000,23 @@ namespace Balatruc.Combat
             int manoActual = _nextOpeningSide;
             _nextOpeningSide = 1 - _nextOpeningSide;
 
+            var context = new TrucContext(ScoreBoard);
+            List<CardModel> reyesJugador = ObtenerModelosReyesJugador();
+            List<CardModel> reyesRival = ObtenerModelosReyesRival();
+            context.SetActiveKings(ScoreBoard.Player, reyesJugador);
+            context.SetActiveKings(ScoreBoard.Opponent, reyesRival);
+
+            EvaluarReyesAlInicioDeMano(reyesJugador, manoLogicaJugador, ScoreBoard.Player, context);
+            EvaluarReyesAlInicioDeMano(reyesRival, manoLogicaRival, ScoreBoard.Opponent, context);
+            PrepararCartasAlInicioDeMano(manoLogicaJugador);
+            PrepararCartasAlInicioDeMano(manoLogicaRival);
+
             _currentHand = new TrucHand(
                 manoLogicaJugador,
                 manoLogicaRival,
                 manoActual,
                 Rules,
-                new TrucContext(ScoreBoard));
+                context);
 
             ActualizarPermisosArrastreManoJugador();
             ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: true);
@@ -2080,6 +2236,7 @@ namespace Balatruc.Combat
 
             if (_currentHand.Phase == HandPhase.Finished)
             {
+                NotificarReyesFinDeMano(_currentHand.Winner);
                 NpcBrain.ObserveHandFinished(_currentHand);
 
                 // Puntuar respetando el orden oficial: primero Envit, después Truc (si el Envit
@@ -2103,6 +2260,16 @@ namespace Balatruc.Combat
                     if (_marcadorGarbanzosView != null)
                         _marcadorGarbanzosView.ActualizarDesdeScoreBoard(ScoreBoard);
                     OnScoreChanged?.Invoke(ScoreBoard);
+                }
+
+                if (ScoreBoard.IsFinished && ScoreBoard.Winner == ScoreBoard.Opponent)
+                {
+                    if (IntentarRescateReyesJugador())
+                    {
+                        if (_marcadorGarbanzosView != null)
+                            _marcadorGarbanzosView.ActualizarDesdeScoreBoard(ScoreBoard);
+                        OnScoreChanged?.Invoke(ScoreBoard);
+                    }
                 }
 
                 ActualizarPermisosArrastreManoJugador();

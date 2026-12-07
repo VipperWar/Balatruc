@@ -15,8 +15,8 @@ MonoBehaviour:
   id: MON_MIMIC_ADAPT
   cardName: "Mimic \xB7 Aprender de la derrota"
   rarity: {fileID: 0}
-  description: "Si pierdes tras jugar a Mimic (1 vez por duelo), conservas tu reparto
-    inicial para la pr\xF3xima mano (cambiando 1 carta) y preparas +10 de fuerza."
+  description: "Si pierdes la baza tras jugar a Mimic (1 vez por duelo), conservas
+    tu reparto para la pr\xF3xima mano y tu siguiente carta sube 1 nivel."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 2a9e704ffd2158cf0e5543b7e89efc45, type: 3}

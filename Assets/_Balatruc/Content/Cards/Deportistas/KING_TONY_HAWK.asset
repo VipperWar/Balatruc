@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: KING_TONY_HAWK
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: KING_TONY_HAWK
-  cardName: Tony Hawk · Cadena de trucos
+  cardName: "Tony Hawk \xB7 Cadena de trucos"
   rarity: {fileID: 0}
-  description: Rey pasivo: si juegas tres cartas seguidas de familias distintas entre sí, la tercera gana +10 de fuerza y reinicia la cadena.
+  description: 'Rey pasivo: si juegas tres cartas seguidas de familias distintas,
+    la tercera sube 1 nivel y reinicia la cadena.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 429b199d8000d26ebd20c70ab4871f3c, type: 3}

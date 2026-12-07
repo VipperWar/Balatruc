@@ -15,7 +15,7 @@ namespace Balatruc.Core.Cards.Special
         public QuesitoTrivialModifier() : base(
             CardId,
             "Quesito Trivial · Sabiduría Enciclopédica",
-            "Rey Pasivo: Otorga +2 puntos de Envit por cada familia distinta de cartas jugada en la mano.")
+            "Rey pasivo: otorga +2 puntos al Envit por cada familia distinta de cartas en juego.")
         {
         }
 

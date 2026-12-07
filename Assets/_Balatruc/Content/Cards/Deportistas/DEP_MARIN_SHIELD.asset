@@ -15,8 +15,8 @@ MonoBehaviour:
   id: DEP_MARIN_SHIELD
   cardName: "Carolina Mar\xEDn \xB7 Mantener la iniciativa"
   rarity: {fileID: 0}
-  description: Si ganaste la baza anterior de esta mano, Carolina bloquea el primer
-    efecto rival que reduzca su fuerza esta baza.
+  description: Si ganaste la baza anterior de esta mano, bloquea el primer efecto
+    rival que intente bajar el nivel de tu carta.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: d16487d3f90399543a482d09a812757b, type: 3}

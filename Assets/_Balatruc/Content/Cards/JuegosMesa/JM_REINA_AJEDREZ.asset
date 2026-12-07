@@ -15,7 +15,8 @@ MonoBehaviour:
   id: JM_REINA_AJEDREZ
   cardName: "Reina de ajedrez \xB7 Libertad de movimiento"
   rarity: {fileID: 0}
-  description: 
+  description: 'Al jugarla elige: subir 1 nivel en esta baza, escudo frente a bajadas
+    de nivel rivales o hacer que tu siguiente carta suba 1 nivel.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: e1ea8c3a9f542f6bfe0b6df566ffd5c1, type: 3}

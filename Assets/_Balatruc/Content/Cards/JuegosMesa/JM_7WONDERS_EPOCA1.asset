@@ -15,8 +15,8 @@ MonoBehaviour:
   id: JM_7WONDERS_EPOCA1
   cardName: "7 Wonders \xB7 \xC9poca I"
   rarity: {fileID: 0}
-  description: "Tras jugarla, prepara +10 de fuerza para tu siguiente carta de esta
-    mano y registra \xC9poca I completada durante el duelo."
+  description: "Tras jugarla, tu siguiente carta de esta mano sube 1 nivel y completa
+    \xC9poca I durante el duelo."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: b91373eaddba38854357d42f695fbac6, type: 3}

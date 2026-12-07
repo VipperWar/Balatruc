@@ -16,7 +16,7 @@ namespace Balatruc.Core.Cards.Special
         public TragaperrasModifier() : base(
             CardId,
             "Máquina tragaperras · Línea premiada",
-            "Rey pasivo: si 2 cartas de tu reparto comparten fuerza base, +10 a tu primera carta; si coinciden las 3, ¡JACKPOT +20!")
+            "Rey pasivo: si 2 cartas de tu reparto comparten nivel base, tu primera carta sube 1 nivel; si coinciden las 3, sube 2 niveles.")
         {
         }
 

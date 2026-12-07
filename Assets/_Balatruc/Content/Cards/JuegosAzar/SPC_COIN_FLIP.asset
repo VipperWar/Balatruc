@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: SPC_COIN_FLIP
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: SPC_COIN_FLIP
-  cardName: El 50/50 · Todo o nada
+  cardName: "El 50/50 \xB7 Todo o nada"
   rarity: {fileID: 0}
-  description: Lanza una moneda. Cara: ganas el duelo al instante. Cruz: pierdes la expedición.
+  description: "Lanza una moneda. Cara: ganas el duelo al instante. Cruz: pierdes
+    la expedici\xF3n."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: f29eade97cfecec88e6971575217cd5a, type: 3}

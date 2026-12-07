@@ -14,7 +14,7 @@ namespace Balatruc.Core.Cards.Special
         public SevenWondersEra1Modifier() : base(
             CardId,
             "7 Wonders · Época I",
-            "Tras jugarla, prepara +10 de fuerza para tu siguiente carta de esta mano y registra Época I completada durante el duelo.")
+            "Tras jugarla, tu siguiente carta de esta mano sube 1 nivel y completa Época I durante el duelo.")
         {
         }
 

@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public CarolinaMarinModifier() : base(
             CardId,
             "Carolina Marín · Mantener la iniciativa",
-            "Si ganaste la baza anterior de esta mano, Carolina bloquea el primer efecto rival que reduzca su fuerza esta baza.")
+            "Si ganaste la baza anterior de esta mano, bloquea el primer efecto rival que intente bajar el nivel de tu carta.")
         {
         }
 

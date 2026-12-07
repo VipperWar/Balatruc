@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public VioletLetterModifier() : base(
             CardId,
             "Violet Evergarden · Carta para mañana",
-            "Sella una carta: otorga +10 de bonificación para la siguiente baza de la mano.")
+            "Tras jugarla, tu siguiente carta de esta mano sube 1 nivel.")
         {
         }
 

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: KING_SIREN_HEAD
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: KING_SIREN_HEAD
-  cardName: Siren Head · Frecuencia Terrorífica
+  cardName: "Siren Head \xB7 Frecuencia Terror\xEDfica"
   rarity: {fileID: 0}
-  description: Rey Pasivo: Otorga un bono de +8 de fuerza a las cartas de la familia Criaturas/Monstruos.
+  description: 'Rey pasivo: tus cartas de la familia Criaturas suben 0,8 niveles.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: fc0f0af35457b1aac3e4e43570dd5136, type: 3}

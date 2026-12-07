@@ -12,7 +12,7 @@ namespace Balatruc.Core.Cards.Special
         public UnoReverseModifier() : base(
             CardId,
             "UNO Reverse · Cambio de papeles",
-            "Al jugarla, se invierte la comparación de fuerza en esa baza: gana la carta de menor fuerza.")
+            "Invierte la comparación en esta baza: gana la carta de menor nivel.")
         {
         }
 

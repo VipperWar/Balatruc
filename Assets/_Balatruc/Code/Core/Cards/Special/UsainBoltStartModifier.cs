@@ -14,7 +14,7 @@ namespace Balatruc.Core.Cards.Special
         public UsainBoltStartModifier() : base(
             CardId,
             "Usain Bolt · Salida explosiva",
-            "Si Bolt abre la primera baza de una mano, gana +10 de fuerza para esa comparación.")
+            "Si Bolt abre la primera baza de la mano, sube 1 nivel.")
         {
         }
 

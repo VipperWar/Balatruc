@@ -12,7 +12,7 @@ namespace Balatruc.Core.Cards.Special
         public LadronCatanModifier() : base(
             CardId,
             "Ladrón de Catán · Interferencia",
-            "Bloquea cualquier bonificación o mejora de fuerza de la carta rival en esta baza.")
+            "Anula cualquier subida de nivel de la carta rival en esta baza.")
         {
         }
 

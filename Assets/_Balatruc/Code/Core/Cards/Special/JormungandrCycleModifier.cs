@@ -14,7 +14,7 @@ namespace Balatruc.Core.Cards.Special
         public JormungandrCycleModifier() : base(
             CardId,
             "Jörmungandr · El ciclo",
-            "Rey pasivo: recuerda el palo de tu última carta de la mano anterior; si abres la siguiente mano con ese mismo palo, gana +10 de fuerza.")
+            "Rey pasivo: si abres la siguiente mano con el mismo palo que tu última carta de la mano anterior, esa carta sube 1 nivel.")
         {
         }
 

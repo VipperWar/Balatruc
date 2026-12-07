@@ -15,7 +15,7 @@ namespace Balatruc.Core.Cards.Special
         public RelojArenaModifier() : base(
             CardId,
             "Reloj de arena · A su tiempo",
-            "Inicia una cuenta atrás de 2 bazas posteriores; al completarse, tu siguiente carta recibe +20 de fuerza.")
+            "Inicia una cuenta atrás de 2 bazas; al completarse, tu siguiente carta sube 2 niveles.")
         {
         }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: MON_DULLAHAN_MARK
   cardName: "Dullahan \xB7 Jinete Sin Cabeza"
   rarity: {fileID: 0}
-  description: 
+  description: Si el rival gana esta baza, su siguiente carta baja 2,5 niveles.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: fcdf58a59667aab999cbe13eb1f21fbb, type: 3}

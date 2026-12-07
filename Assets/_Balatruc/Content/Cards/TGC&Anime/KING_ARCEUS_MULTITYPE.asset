@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: KING_ARCEUS_MULTITYPE
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: KING_ARCEUS_MULTITYPE
-  cardName: Arceus · Multitipo Alfa
+  cardName: "Arceus \xB7 Multitipo Alfa"
   rarity: {fileID: 0}
-  description: Rey Pasivo: Adopta automáticamente el palo dominante de tu mano y otorga +10 de fuerza a todas tus cartas.
+  description: 'Rey pasivo: en el Envit, todas tus cartas se consideran del mismo
+    palo divino.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: e7429daf896375304baa11d58300f38b, type: 3}

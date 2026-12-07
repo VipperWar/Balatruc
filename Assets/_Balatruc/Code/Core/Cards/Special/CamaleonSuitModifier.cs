@@ -14,7 +14,7 @@ namespace Balatruc.Core.Cards.Special
         public CamaleonSuitModifier() : base(
             CardId,
             "Camaleón · El color adecuado",
-            "Antes del envit, revela al Camaleón y otra carta de tu mano: el Camaleón copia su palo durante esta mano.")
+            "Antes del envit copia el palo de otra carta de tu mano y suma +2 puntos al Envit.")
         {
         }
 

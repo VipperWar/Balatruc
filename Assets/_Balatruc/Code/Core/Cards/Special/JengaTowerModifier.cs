@@ -18,7 +18,7 @@ namespace Balatruc.Core.Cards.Special
         public JengaTowerModifier() : base(
             CardId,
             "Jenga · Una planta más",
-            "Rey pasivo: cada mano ganada apila 1 bloque (máx. 5). Cobra 3+ bloques para +20 fuerza; si pierdes antes, la torre cae a 0.")
+            "Rey pasivo: cada mano ganada apila 1 bloque (máx. 5). Cobra 3 o más bloques para que tu próxima carta suba 2 niveles; si pierdes antes, la torre cae a 0.")
         {
         }
 

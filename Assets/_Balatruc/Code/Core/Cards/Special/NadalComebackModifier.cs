@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public NadalComebackModifier() : base(
             CardId,
             "Rafa Nadal · Resistir y volver",
-            "Si has perdido una baza de esta mano, gana +10 de fuerza y anula penalizaciones pendientes.")
+            "Si has perdido la baza anterior de esta mano, sube 1 nivel y anula las bajadas de nivel pendientes.")
         {
         }
 

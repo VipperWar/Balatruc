@@ -14,7 +14,7 @@ namespace Balatruc.Core.Cards.Special
         public FakerReadModifier() : base(
             CardId,
             "Faker · Lectura perfecta",
-            "Si abres la baza con Faker, anuncia un palo: si la carta rival tiene ese palo, Faker gana +20 de fuerza en esta baza.")
+            "Si abres la baza con Faker y aciertas el palo de la carta rival, sube 2 niveles en esta baza.")
         {
             PredictedSuit = Suit.Espadas;
         }

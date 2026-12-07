@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public SirenHeadModifier() : base(
             CardId,
             "Siren Head · Frecuencia Terrorífica",
-            "Rey Pasivo: Otorga un bono de +8 de fuerza a las cartas de la familia Criaturas.")
+            "Rey pasivo: tus cartas de la familia Criaturas suben 0,8 niveles.")
         {
         }
 

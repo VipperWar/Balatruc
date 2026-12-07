@@ -14,7 +14,7 @@ namespace Balatruc.Core.Cards.Special
         public TonyHawkComboModifier() : base(
             CardId,
             "Tony Hawk · Cadena de trucos",
-            "Rey pasivo: si juegas tres cartas seguidas de familias distintas entre sí, la tercera gana +10 de fuerza y reinicia la cadena.")
+            "Rey pasivo: si juegas tres cartas seguidas de familias distintas, la tercera sube 1 nivel y reinicia la cadena.")
         {
         }
 

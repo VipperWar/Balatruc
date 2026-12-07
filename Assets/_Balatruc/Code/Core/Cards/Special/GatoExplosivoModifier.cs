@@ -15,7 +15,7 @@ namespace Balatruc.Core.Cards.Special
         public GatoExplosivoModifier() : base(
             CardId,
             "Gato explosivo · Pásalo",
-            "Crea una bomba en tu mano: cada vez que el portador gana una baza la pasa al rival. Al acabar la mano explota (-10 fuerza).")
+            "Crea una bomba que pasa al rival cada vez que su portador gana una baza. Al acabar la mano explota y la siguiente carta del portador baja 1 nivel.")
         {
         }
 

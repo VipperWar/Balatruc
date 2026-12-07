@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: SPC_BLACK_LOTUS
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: SPC_BLACK_LOTUS
-  cardName: Loto Negro · Poder prestado
+  cardName: "Loto Negro \xB7 Poder prestado"
   rarity: {fileID: 0}
-  description: 
+  description: 'Sacrificio: pierdes esta baza, pero tu siguiente carta en esta mano
+    sube 1,5 niveles.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 30fda14765f3bf676a0d6dbdf92e1810, type: 3}

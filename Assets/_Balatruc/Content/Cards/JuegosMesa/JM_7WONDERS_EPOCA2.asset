@@ -15,8 +15,8 @@ MonoBehaviour:
   id: JM_7WONDERS_EPOCA2
   cardName: "7 Wonders \xB7 \xC9poca II"
   rarity: {fileID: 0}
-  description: "Gana +10 de fuerza en su baza (+20 si ya completaste \xC9poca I en
-    este duelo) y habilita \xC9poca III."
+  description: "Sube 1 nivel en esta baza (sube 2 niveles si ya completaste \xC9poca
+    I en este duelo) y habilita \xC9poca III."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: f314a1608fd34d05f91dc2e8750a3d62, type: 3}

@@ -15,8 +15,8 @@ MonoBehaviour:
   id: SPC_EXODIA_ARM_L
   cardName: "Exodia \xB7 Brazo Izquierdo"
   rarity: {fileID: 0}
-  description: "Pieza de Exodia (2/5 \xB7 Fuerza 0, sin palo). Juega las 5 piezas
-    distintas durante el duelo para ganar inmediatamente."
+  description: Pieza de Exodia (nivel 0, sin palo). Juega las 5 piezas distintas
+    durante el duelo para ganar inmediatamente.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 99c565c780f28fefc6be83a564b3085a, type: 3}

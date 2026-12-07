@@ -15,7 +15,8 @@ MonoBehaviour:
   id: MON_CAMALEON_MIMIC
   cardName: "Camale\xF3n \xB7 El color adecuado"
   rarity: {fileID: 0}
-  description: 
+  description: Antes del envit copia el palo de otra carta de tu mano y suma +2 puntos
+    al Envit.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 53cca5da510d66bd204982f0b2bb8e28, type: 3}

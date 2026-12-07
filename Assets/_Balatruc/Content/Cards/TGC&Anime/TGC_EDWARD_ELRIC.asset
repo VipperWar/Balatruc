@@ -15,7 +15,8 @@ MonoBehaviour:
   id: TGC_EDWARD_ELRIC
   cardName: "Edward Elric \xB7 Intercambio equivalente"
   rarity: {fileID: 0}
-  description: 
+  description: 'Antes del envit elige: +2 de Envit y baja 1 nivel, o sube 1 nivel
+    y -2 de Envit durante esta mano.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 943b4a8b5e7db6da2b0e6f69e4a190da, type: 3}

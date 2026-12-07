@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public CreeperExplosionModifier() : base(
             CardId,
             "Creeper · Sssss... ¡BOOM!",
-            "Pierdes esta baza, pero la siguiente carta del rival recibe −3 de fuerza.")
+            "Pierdes esta baza, pero la siguiente carta del rival baja 1,5 niveles.")
         {
         }
 

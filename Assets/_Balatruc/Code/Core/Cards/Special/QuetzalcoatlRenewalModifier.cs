@@ -14,7 +14,7 @@ namespace Balatruc.Core.Cards.Special
         public QuetzalcoatlRenewalModifier() : base(
             CardId,
             "Quetzalcóatl · Serpiente Emplumada",
-            "Renacimiento Divino: En la tercera baza o si vas perdiendo en el marcador, obtiene +20 de fuerza y +3 puntos al Envit.")
+            "En la tercera baza o si vas perdiendo en el marcador, sube 2 niveles y otorga +3 puntos al Envit.")
         {
         }
 

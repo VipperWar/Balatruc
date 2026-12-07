@@ -16,7 +16,7 @@ namespace Balatruc.Core.Cards.Special
         public SevenWondersEra3Modifier() : base(
             CardId,
             "7 Wonders · Época III",
-            "Gana +10 de fuerza (+30 y escudo contra reducciones si completaste antes Época I -> Época II en este duelo).")
+            "Sube 1 nivel en esta baza (sube 3 niveles y gana escudo contra bajadas de nivel si completaste Época I y II en este duelo).")
         {
         }
 

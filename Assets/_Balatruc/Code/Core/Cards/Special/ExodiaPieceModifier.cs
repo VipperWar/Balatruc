@@ -19,7 +19,7 @@ namespace Balatruc.Core.Cards.Special
         public ExodiaPieceModifier(string pieceId, string pieceDisplayName) : base(
             pieceId,
             pieceDisplayName,
-            "Pieza de Exodia (Fuerza 0, sin palo). Juega las 5 piezas distintas durante el duelo para ganar inmediatamente.")
+            "Pieza de Exodia (nivel 0, sin palo). Juega las 5 piezas distintas durante el duelo para ganar inmediatamente.")
         {
         }
 

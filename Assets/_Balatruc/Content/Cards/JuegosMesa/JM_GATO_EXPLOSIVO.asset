@@ -15,7 +15,8 @@ MonoBehaviour:
   id: JM_GATO_EXPLOSIVO
   cardName: "Gato explosivo \xB7 P\xE1salo"
   rarity: {fileID: 0}
-  description: 
+  description: Crea una bomba que pasa al rival cada vez que su portador gana una
+    baza. Al acabar la mano explota y la siguiente carta del portador baja 1 nivel.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 8fda70622d0586811b60698e5df22706, type: 3}

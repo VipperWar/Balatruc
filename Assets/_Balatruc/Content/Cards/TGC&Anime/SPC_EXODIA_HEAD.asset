@@ -15,8 +15,8 @@ MonoBehaviour:
   id: SPC_EXODIA_HEAD
   cardName: "Exodia \xB7 Cabeza del Prohibido"
   rarity: {fileID: 0}
-  description: "Pieza de Exodia (1/5 \xB7 Fuerza 0, sin palo). Juega las 5 piezas
-    distintas durante el duelo para ganar inmediatamente."
+  description: Pieza de Exodia (nivel 0, sin palo). Juega las 5 piezas distintas
+    durante el duelo para ganar inmediatamente.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: c3b4a84f7808ecc0700bd18f45bf6313, type: 3}

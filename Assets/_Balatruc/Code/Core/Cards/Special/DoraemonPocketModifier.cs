@@ -20,7 +20,7 @@ namespace Balatruc.Core.Cards.Special
         public DoraemonPocketModifier() : base(
             CardId,
             "Doraemon · Bolsillo de herramientas",
-            "Rey pasivo (1 vez por duelo): elige cambiar una carta, revelar una carta rival o proteger tu primera carta frente a reducciones de fuerza.")
+            "Rey pasivo (1 vez por duelo): elige robar 1 carta extra, revelar la siguiente carta rival o proteger tu primera carta frente a bajadas de nivel.")
         {
             IsAvailableThisDuel = true;
             SelectedGadget = DoraemonGadget.ProtectFirstCard;

@@ -15,7 +15,8 @@ MonoBehaviour:
   id: TGC_MUSASHI_DUEL
   cardName: "Musashi Miyamoto \xB7 Duelo puro"
   rarity: {fileID: 0}
-  description: 
+  description: 'En esta baza ignora todas las subidas y bajadas temporales de nivel
+    de ambas cartas: solo cuenta su nivel base.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: ececee6b89c54256d3137d5431d58e34, type: 3}

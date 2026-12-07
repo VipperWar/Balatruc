@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public UnoPlusTwoModifier() : base(
             CardId,
             "¡Uno! +2 · Robo Forzado",
-            "Toma Dos: Al jugarse, desconcierta al rival aplicando una penalización de -10 de fuerza a su próxima carta.")
+            "Al jugarla, la siguiente carta del rival baja 1 nivel.")
         {
         }
 

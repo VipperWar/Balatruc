@@ -15,8 +15,8 @@ MonoBehaviour:
   id: MON_HIDRA_GROWTH
   cardName: "Hidra \xB7 Dos cabezas m\xE1s"
   rarity: {fileID: 0}
-  description: "Cada vez que Hidra pierde una baza, gana permanentemente +10 de fuerza
-    para el resto del duelo (m\xE1ximo +20)."
+  description: "Cada vez que Hidra pierde una baza, sube 1 nivel de forma permanente
+    durante el duelo (m\xE1ximo 2 niveles)."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: b965806dfb85defd0bf1dc56cc357067, type: 3}

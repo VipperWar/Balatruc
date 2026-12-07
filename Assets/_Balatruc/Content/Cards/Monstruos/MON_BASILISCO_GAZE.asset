@@ -15,8 +15,8 @@ MonoBehaviour:
   id: MON_BASILISCO_GAZE
   cardName: "Basilisco \xB7 Mirada petrificante"
   rarity: {fileID: 0}
-  description: "Tras jugarlo, petrifica una carta rival revelada impidiendo jugarla
-    en la siguiente acci\xF3n y marca su palo con -10 de fuerza."
+  description: Al jugarlo, bloquea el orden rival y marca el palo de la carta rival
+    para que su siguiente carta de ese palo baje 1 nivel.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: bb897b5d7ded2fd5ccc74f8bfcae6f55, type: 3}

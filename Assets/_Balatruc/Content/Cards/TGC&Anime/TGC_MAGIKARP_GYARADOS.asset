@@ -15,8 +15,8 @@ MonoBehaviour:
   id: TGC_MAGIKARP_GYARADOS
   cardName: "Magikarp \xB7 Potencial escondido"
   rarity: {fileID: 0}
-  description: "Empieza d\xE9bil. Tras perder dos bazas con Magikarp en el mismo
-    duelo, evoluciona a Gyarados con fuerza 99 para el resto del duelo."
+  description: "Empieza d\xE9bil. Tras perder 2 bazas con Magikarp en el duelo, evoluciona
+    a Gyarados y sube al nivel del As de Bastos para el resto del duelo."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: b38a7c9e7423d5f3acab13b5391a676d, type: 3}

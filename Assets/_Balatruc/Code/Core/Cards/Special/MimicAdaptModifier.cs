@@ -15,7 +15,7 @@ namespace Balatruc.Core.Cards.Special
         public MimicAdaptModifier() : base(
             CardId,
             "Mimic · Aprender de la derrota",
-            "Si pierdes tras jugar a Mimic (1 vez por duelo), conservas tu reparto inicial para la próxima mano (cambiando 1 carta) y preparas +10 de fuerza.")
+            "Si pierdes la baza tras jugar a Mimic (1 vez por duelo), conservas tu reparto para la próxima mano y tu siguiente carta sube 1 nivel.")
         {
             IsAvailableThisDuel = true;
         }

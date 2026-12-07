@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public MuhammadAliModifier() : base(
             CardId,
             "Muhammad Ali · Encajar y responder",
-            "Pasivo: cada vez que pierdes una baza en la mano, tu siguiente carta gana +10 de fuerza.")
+            "Rey pasivo: cada vez que pierdes una baza en la mano, tu siguiente carta sube 1 nivel.")
         {
         }
 

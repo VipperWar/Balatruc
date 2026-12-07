@@ -14,7 +14,7 @@ namespace Balatruc.Core.Cards.Special
         public MusashiDuelModifier() : base(
             CardId,
             "Musashi Miyamoto · Duelo puro",
-            "Durante la comparación de esta baza, ignora todos los modificadores temporales de fuerza de ambas cartas: solo cuentan sus fuerzas base.")
+            "En esta baza ignora todas las subidas y bajadas temporales de nivel de ambas cartas: solo cuenta su nivel base.")
         {
         }
 

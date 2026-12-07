@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: KING_DORAEMON_POCKET
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: KING_DORAEMON_POCKET
-  cardName: Doraemon · Bolsillo de herramientas
+  cardName: "Doraemon \xB7 Bolsillo de herramientas"
   rarity: {fileID: 0}
-  description: Rey pasivo (1 vez por duelo): elige cambiar una carta, revelar una carta rival o proteger tu primera carta frente a reducciones de fuerza.
+  description: 'Rey pasivo (1 vez por duelo): elige robar 1 carta extra, revelar
+    la siguiente carta rival o proteger tu primera carta frente a bajadas de nivel.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 13dce086989ce3544231af4489623697, type: 3}

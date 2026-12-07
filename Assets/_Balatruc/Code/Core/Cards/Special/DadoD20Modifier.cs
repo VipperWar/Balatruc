@@ -15,7 +15,7 @@ namespace Balatruc.Core.Cards.Special
         public DadoD20Modifier() : base(
             CardId,
             "Dado de veinte caras · Tirada decisiva",
-            "Al jugar elige +10 seguro o lanza un d20: 1-5 (-10 fuerza), 6-15 (+10 fuerza) o 16-20 (+30 fuerza crítica).")
+            "Al jugarlo elige subir 1 nivel seguro o lanza un d20: 1-5 baja 1 nivel, 6-15 sube 1 nivel y 16-20 sube 3 niveles.")
         {
             UseSafeBonus = false;
         }

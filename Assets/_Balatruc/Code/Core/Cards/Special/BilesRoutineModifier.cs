@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public BilesRoutineModifier() : base(
             CardId,
             "Simone Biles · Rutina completa",
-            "Si tu mano tiene al menos dos palos distintos, Biles alcanza la perfección (poder 101).")
+            "Al jugarla alcanza el nivel máximo y supera incluso al As de Espadas.")
         {
         }
 

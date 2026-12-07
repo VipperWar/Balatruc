@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: TGC_LEEROY_JENKINS
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: TGC_LEEROY_JENKINS
-  cardName: Leeroy Jenkins · Entrada sin plan
+  cardName: "Leeroy Jenkins \xB7 Entrada sin plan"
   rarity: {fileID: 0}
-  description: Si juegas a Leeroy en la primera baza, gana +15 de fuerza instantánea.
+  description: Si juegas a Leeroy en la primera baza, sube 1,5 niveles.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 3834789cbf631c4e06c2fb59a9aebcf3, type: 3}

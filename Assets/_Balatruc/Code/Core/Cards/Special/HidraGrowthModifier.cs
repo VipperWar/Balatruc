@@ -17,7 +17,7 @@ namespace Balatruc.Core.Cards.Special
         public HidraGrowthModifier() : base(
             CardId,
             "Hidra · Dos cabezas más",
-            "Cada vez que Hidra pierde una baza, gana permanentemente +10 de fuerza para el resto del duelo (máximo +20).")
+            "Cada vez que Hidra pierde una baza, sube 1 nivel de forma permanente durante el duelo (máximo 2 niveles).")
         {
         }
 

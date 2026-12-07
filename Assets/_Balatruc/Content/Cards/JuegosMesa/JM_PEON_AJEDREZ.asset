@@ -15,7 +15,8 @@ MonoBehaviour:
   id: JM_PEON_AJEDREZ
   cardName: "Pe\xF3n de ajedrez \xB7 Coronaci\xF3n"
   rarity: {fileID: 0}
-  description: 
+  description: "Tras ganar 2 bazas con este Pe\xF3n en el duelo, se corona: sube
+    1 nivel o gana escudo frente a bajadas de nivel rivales."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 3b38a122066f5e6700b238253aaf5f23, type: 3}

@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public LeeroyJenkinsModifier() : base(
             CardId,
             "Leeroy Jenkins · Entrada sin plan",
-            "Si juegas a Leeroy en la primera baza, gana +15 de fuerza instantánea.")
+            "Si juegas a Leeroy en la primera baza, sube 1,5 niveles.")
         {
         }
 

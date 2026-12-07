@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Balatruc.Combat;
+using Balatruc.Presentation.Cards;
 using CraftCards;
 using TMPro;
 using UnityEngine;
@@ -877,6 +878,11 @@ namespace Balatruc.Deck
             var slotView = cardObj.GetComponent<DeckCardSlotView>();
             if (slotView == null) slotView = cardObj.AddComponent<DeckCardSlotView>();
             slotView.Initialize(data, isKing, isInCollection, slotIndex, isShowcaseCard, OnCardClicked);
+
+            if (cardObj.GetComponent<CardTooltipTrigger>() == null)
+            {
+                cardObj.AddComponent<CardTooltipTrigger>();
+            }
             return slotView;
         }
 

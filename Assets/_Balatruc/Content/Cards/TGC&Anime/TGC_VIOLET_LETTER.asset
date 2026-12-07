@@ -15,8 +15,7 @@ MonoBehaviour:
   id: TGC_VIOLET_LETTER
   cardName: "Violet Evergarden \xB7 Carta de recuerdos"
   rarity: {fileID: 0}
-  description: Al jugarse, copia el valor de Envit de la carta jugada anteriormente
-    por el rival y suma +3 al Envit propio.
+  description: Tras jugarla, tu siguiente carta de esta mano sube 1 nivel.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 7ff8aaa749caa97c526be4f3eafebaaa, type: 3}

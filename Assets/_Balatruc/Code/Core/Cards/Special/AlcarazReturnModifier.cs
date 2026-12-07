@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public AlcarazReturnModifier() : base(
             CardId,
             "Carlos Alcaraz · El resto",
-            "Si juegas a Alcaraz en segundo lugar en la baza, gana +1 escalón de fuerza (+10 puntos de poder).")
+            "Si juegas a Alcaraz en segundo lugar en la baza, sube 1 nivel.")
         {
         }
 

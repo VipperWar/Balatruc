@@ -375,20 +375,34 @@ namespace Balatruc.EditorTools
                     continue;
                 }
 
+                bool isDirty = false;
+                string canonicalDescription = model.Modifier?.Description;
+                if (!string.IsNullOrWhiteSpace(canonicalDescription) &&
+                    !string.Equals(card.description, canonicalDescription, StringComparison.Ordinal))
+                {
+                    card.description = canonicalDescription;
+                    isDirty = true;
+                }
+
                 bool isKing = CardDataCatalog.IsKing(card);
                 if (isKing)
                 {
                     kingCount++;
                     if (RemoveNumberStat(card))
                     {
-                        EditorUtility.SetDirty(card);
-                        modified++;
+                        isDirty = true;
                     }
-                    continue;
+                }
+                else
+                {
+                    playableSpecialCount++;
+                    if (UpsertNumberStat(card, model.Number, badgeSprite, forceUpdateStats))
+                    {
+                        isDirty = true;
+                    }
                 }
 
-                playableSpecialCount++;
-                if (UpsertNumberStat(card, model.Number, badgeSprite, forceUpdateStats))
+                if (isDirty)
                 {
                     EditorUtility.SetDirty(card);
                     modified++;

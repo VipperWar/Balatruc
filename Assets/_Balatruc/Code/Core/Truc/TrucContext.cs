@@ -12,6 +12,7 @@ namespace Balatruc.Core.Truc
     {
         private readonly List<CardModel> playerPlayedCards = new List<CardModel>(3);
         private readonly List<CardModel> opponentPlayedCards = new List<CardModel>(3);
+        private readonly List<CardModel>[] activeKings = { new List<CardModel>(2), new List<CardModel>(2) };
         private readonly int[] pendingPowerPenalty = new int[2];
         private readonly int[] pendingPowerBonus = new int[2];
         private readonly bool[] penaltyShield = new bool[2];
@@ -64,6 +65,24 @@ namespace Balatruc.Core.Truc
         public IReadOnlyList<CardModel> GetPlayedCards(int side)
         {
             return side == ScoreBoard.Player ? playerPlayedCards : opponentPlayedCards;
+        }
+
+        // --- Reyes pasivos activos por bando ---
+
+        public void SetActiveKings(int side, IEnumerable<CardModel> kings)
+        {
+            if (!IsValidSide(side)) return;
+            activeKings[side].Clear();
+            if (kings == null) return;
+            foreach (var king in kings)
+            {
+                if (king != null) activeKings[side].Add(king);
+            }
+        }
+
+        public IReadOnlyList<CardModel> GetActiveKings(int side)
+        {
+            return IsValidSide(side) ? activeKings[side] : Array.Empty<CardModel>();
         }
 
         // --- Penalizaciones y bonificaciones temporales de fuerza ---

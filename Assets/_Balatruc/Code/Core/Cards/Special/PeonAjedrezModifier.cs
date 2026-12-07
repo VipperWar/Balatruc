@@ -22,7 +22,7 @@ namespace Balatruc.Core.Cards.Special
         public PeonAjedrezModifier() : base(
             CardId,
             "Peón de ajedrez · Coronación",
-            "Tras ganar 2 bazas con este Peón en el duelo, se corona: elige +10 de fuerza o escudo frente a reducciones rivales.")
+            "Tras ganar 2 bazas con este Peón en el duelo, se corona: sube 1 nivel o gana escudo frente a bajadas de nivel rivales.")
         {
             PromotionChoice = PawnPromotionChoice.BonusPower;
         }

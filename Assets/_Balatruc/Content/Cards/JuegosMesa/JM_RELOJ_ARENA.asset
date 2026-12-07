@@ -15,8 +15,8 @@ MonoBehaviour:
   id: JM_RELOJ_ARENA
   cardName: "Reloj de arena \xB7 A su tiempo"
   rarity: {fileID: 0}
-  description: "Inicia una cuenta atr\xE1s de 2 bazas posteriores; al completarse,
-    tu siguiente carta recibe +20 de fuerza."
+  description: "Inicia una cuenta atr\xE1s de 2 bazas; al completarse, tu siguiente
+    carta sube 2 niveles."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: ea0b0d6340301059548d6d8c51191316, type: 3}

@@ -15,8 +15,8 @@ MonoBehaviour:
   id: DEP_ALONSO_PITSTOP
   cardName: "Fernando Alonso \xB7 Parada en boxes"
   rarity: {fileID: 0}
-  description: Si juegas a Alonso en la primera baza, sacrifica la baza pero otorga
-    +10 de fuerza a tu siguiente carta.
+  description: Si juegas a Alonso en la primera baza, pierdes esta baza, pero tu
+    siguiente carta sube 1 nivel.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 7c4180bfb0ed8df9afc51b7395e8484e, type: 3}

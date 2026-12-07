@@ -12,7 +12,7 @@ namespace Balatruc.Core.Cards.Special
         public DittoTransformModifier() : base(
             CardId,
             "Ditto · Transformación",
-            "Copia la fuerza de la carta normal del rival en esta baza. En caso de empate, se aplican las reglas normales del Truc.")
+            "Copia el nivel de la carta rival en esta baza. En caso de empate, se aplican las reglas normales del Truc.")
         {
         }
 

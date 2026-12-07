@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: KING_SUBARU_NATSUKI
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: KING_SUBARU_NATSUKI
-  cardName: Subaru Natsuki · Retorno por la Muerte
+  cardName: "Subaru Natsuki \xB7 Retorno por la Muerte"
   rarity: {fileID: 0}
-  description: Rey Pasivo: Si pierdes la mano en la tercera baza, resetea el resultado y otorga +15 de fuerza a tu última carta.
+  description: 'Rey pasivo: al confirmarse la derrota en un duelo, resucita al jugador
+    dejando el marcador en 14-14.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: ce242ebdb902972ff62139257697750a, type: 3}

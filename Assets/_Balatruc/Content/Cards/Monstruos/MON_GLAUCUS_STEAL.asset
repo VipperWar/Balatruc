@@ -15,8 +15,8 @@ MonoBehaviour:
   id: MON_GLAUCUS_STEAL
   cardName: "Drag\xF3n azul \xB7 Glaucus atlanticus"
   rarity: {fileID: 0}
-  description: Al jugarlo como respuesta, roba la mejora temporal de fuerza pendiente
-    de la carta rival y se la aplica a Glaucus en esta baza.
+  description: Al jugarlo en segundo lugar, roba la subida de nivel pendiente del
+    rival y la aplica a Glaucus en esta baza.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 1a3765f06ceea7e57b57c6adc6d57d91, type: 3}

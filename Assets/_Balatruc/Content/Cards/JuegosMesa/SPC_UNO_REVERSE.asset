@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: SPC_UNO_REVERSE
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: SPC_UNO_REVERSE
-  cardName: UNO Reverse · Cambio de papeles
+  cardName: "UNO Reverse \xB7 Cambio de papeles"
   rarity: {fileID: 0}
-  description: Al jugarla junto a una carta normal, se invierte la comparación de fuerza en esa baza: gana la carta de menor fuerza.
+  description: "Invierte la comparaci\xF3n en esta baza: gana la carta de menor nivel."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 3737e230dc790fea66b59429aa085b7e, type: 3}

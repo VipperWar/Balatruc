@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: KING_JORMUNGANDR
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: KING_JORMUNGANDR
-  cardName: Jörmungandr · El ciclo
+  cardName: "J\xF6rmungandr \xB7 El ciclo"
   rarity: {fileID: 0}
-  description: Rey pasivo: recuerda el palo de tu última carta de la mano anterior; si abres la siguiente mano con ese mismo palo, gana +10 de fuerza.
+  description: "Rey pasivo: si abres la siguiente mano con el mismo palo que tu \xFAltima
+    carta de la mano anterior, esa carta sube 1 nivel."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: a94e770fceea101ae261858662848271, type: 3}

@@ -23,7 +23,7 @@ namespace Balatruc.Core.Cards.Special
         public EdwardElricModifier() : base(
             CardId,
             "Edward Elric · Intercambio equivalente",
-            "Antes del envit elige: +2 de Envit a cambio de -10 de fuerza, o +10 de fuerza a cambio de -2 de Envit esta mano.")
+            "Antes del envit elige: +2 de Envit y baja 1 nivel, o sube 1 nivel y -2 de Envit durante esta mano.")
         {
             Mode = EquivalentExchangeMode.BoostPowerReduceEnvit;
         }

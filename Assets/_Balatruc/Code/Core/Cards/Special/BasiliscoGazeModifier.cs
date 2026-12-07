@@ -14,7 +14,7 @@ namespace Balatruc.Core.Cards.Special
         public BasiliscoGazeModifier() : base(
             CardId,
             "Basilisco · Mirada petrificante",
-            "Tras jugarlo, petrifica una carta rival revelada impidiendo jugarla en la siguiente acción y marca su palo con -10 de fuerza.")
+            "Al jugarlo, bloquea el orden rival y marca el palo de la carta rival para que su siguiente carta de ese palo baje 1 nivel.")
         {
         }
 

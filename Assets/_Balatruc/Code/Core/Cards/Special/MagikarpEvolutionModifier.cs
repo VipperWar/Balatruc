@@ -16,7 +16,7 @@ namespace Balatruc.Core.Cards.Special
         public MagikarpEvolutionModifier() : base(
             CardId,
             "Magikarp · Potencial escondido",
-            "Empieza débil. Tras perder dos bazas con Magikarp en el mismo duelo, evoluciona a Gyarados con fuerza 99 para el resto del duelo.")
+            "Empieza débil. Tras perder 2 bazas con Magikarp en el duelo, evoluciona a Gyarados y sube al nivel del As de Bastos para el resto del duelo.")
         {
         }
 

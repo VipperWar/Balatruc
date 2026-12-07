@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public AlonsoPitstopModifier() : base(
             CardId,
             "Fernando Alonso · Parada en boxes",
-            "Si juegas a Alonso en la primera baza, sacrifica la baza pero otorga +10 de fuerza a tu siguiente carta.")
+            "Si juegas a Alonso en la primera baza, pierdes esta baza, pero tu siguiente carta sube 1 nivel.")
         {
         }
 

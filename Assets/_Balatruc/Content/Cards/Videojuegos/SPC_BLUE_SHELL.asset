@@ -15,8 +15,8 @@ MonoBehaviour:
   id: SPC_BLUE_SHELL
   cardName: "Mario Kart \xB7 Caparaz\xF3n azul"
   rarity: {fileID: 0}
-  description: "\xA1Caparaz\xF3n azul! Si el rival te aventaja por 3 o m\xE1s tantos,
-    le restas 2 tantos. Despu\xE9s pierdes esta baza."
+  description: "Si el rival te aventaja por 3 o m\xE1s tantos, le restas 2 tantos.
+    Despu\xE9s pierdes esta baza."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 48b0940e4f9e92c9155cd7581d3f3553, type: 3}

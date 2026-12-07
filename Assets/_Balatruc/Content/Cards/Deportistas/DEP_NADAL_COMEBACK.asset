@@ -15,8 +15,8 @@ MonoBehaviour:
   id: DEP_NADAL_COMEBACK
   cardName: "Rafa Nadal \xB7 Fuerza en tierra batida"
   rarity: {fileID: 0}
-  description: Si juegas a Nadal y vas perdiendo en el marcador de la partida, su
-    fuerza aumenta en +25.
+  description: Si has perdido la baza anterior de esta mano, sube 1 nivel y anula
+    las bajadas de nivel pendientes.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 5558835b1c8599b7f9ed298e3b027135, type: 3}

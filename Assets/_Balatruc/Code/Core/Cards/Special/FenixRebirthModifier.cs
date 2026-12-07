@@ -15,7 +15,7 @@ namespace Balatruc.Core.Cards.Special
         public FenixRebirthModifier() : base(
             CardId,
             "Fénix · Una oportunidad más",
-            "Si ganas una baza con Fénix (1 vez por duelo), recuperas un uso gastado de habilidad por duelo y obtienes +10 de fuerza en tu siguiente baza.")
+            "Si ganas una baza con Fénix (1 vez por duelo), recuperas un uso gastado de habilidad por duelo y tu siguiente carta sube 1 nivel.")
         {
             IsAvailableThisDuel = true;
         }

@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public UnoPlusFourModifier() : base(
             CardId,
             "UNO +4 · Comer 4",
-            "Pierdes esta baza, pero la siguiente carta del rival recibe −4 de fuerza (−20 puntos).")
+            "Pierdes esta baza, pero la siguiente carta del rival baja 2 niveles.")
         {
         }
 

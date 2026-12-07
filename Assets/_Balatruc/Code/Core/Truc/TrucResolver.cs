@@ -33,9 +33,11 @@ namespace Balatruc.Core.Truc
                 context.RecordCardPlayed(secondSide, secondCard);
             }
 
-            // Hook BeforeTrucComparison (ej. UNO Reverse, Musashi, Gato Explosivo)
+            // Hook BeforeTrucComparison (ej. UNO Reverse, Musashi, Gato Explosivo) + Reyes activos
             firstCard?.Modifier?.BeforeTrucComparison(firstCard, secondCard, firstSide, context);
             secondCard?.Modifier?.BeforeTrucComparison(secondCard, firstCard, secondSide, context);
+            InvokeActiveKingsBeforeComparison(firstCard, secondCard, firstSide, context);
+            InvokeActiveKingsBeforeComparison(secondCard, firstCard, secondSide, context);
 
             // Obtener poderes base
             int firstBasePower = TrucPowerTable.GetPower(firstCard);
@@ -57,6 +59,10 @@ namespace Balatruc.Core.Truc
                 {
                     secondPower = secondCard.Modifier.ModifyPower(secondCard, firstCard, secondSide, context, secondPower);
                 }
+
+                // Modificaciones de Reyes pasivos activos (ej. Muhammad Ali, Siren Head, Magnus Carlsen, Tony Hawk, Jörmungandr)
+                firstPower = ApplyActiveKingsPower(firstCard, secondCard, firstSide, context, firstPower);
+                secondPower = ApplyActiveKingsPower(secondCard, firstCard, secondSide, context, secondPower);
 
                 // Aplicar penalizaciones y bonificaciones pendientes de turnos previos
                 if (context != null)
@@ -92,9 +98,11 @@ namespace Balatruc.Core.Truc
             context?.TickHourglass(firstSide);
             context?.TickHourglass(secondSide);
 
-            // Hook OnTrucResolved (respetando aplazamiento de Dio Brando si procede)
+            // Hook OnTrucResolved (respetando aplazamiento de Dio Brando si procede) + Reyes activos
             InvokeOnTrucResolved(firstCard, secondCard, firstSide, context, ref result);
             InvokeOnTrucResolved(secondCard, firstCard, secondSide, context, ref result);
+            InvokeActiveKingsOnResolved(firstCard, secondCard, firstSide, context, ref result);
+            InvokeActiveKingsOnResolved(secondCard, firstCard, secondSide, context, ref result);
 
             if (context != null)
             {
@@ -102,6 +110,40 @@ namespace Balatruc.Core.Truc
             }
 
             return result;
+        }
+
+        private static void InvokeActiveKingsBeforeComparison(CardModel card, CardModel opponentCard, int side, TrucContext context)
+        {
+            if (context == null || context.IsKingDisabled(side)) return;
+            var kings = context.GetActiveKings(side);
+            for (int i = 0; i < kings.Count; i++)
+            {
+                kings[i]?.Modifier?.BeforeTrucComparison(card, opponentCard, side, context);
+            }
+        }
+
+        private static int ApplyActiveKingsPower(CardModel card, CardModel opponentCard, int side, TrucContext context, int power)
+        {
+            if (context == null || context.IsKingDisabled(side)) return power;
+            var kings = context.GetActiveKings(side);
+            for (int i = 0; i < kings.Count; i++)
+            {
+                if (kings[i]?.Modifier != null)
+                {
+                    power = kings[i].Modifier.ModifyPower(card, opponentCard, side, context, power);
+                }
+            }
+            return power;
+        }
+
+        private static void InvokeActiveKingsOnResolved(CardModel card, CardModel opponentCard, int side, TrucContext context, ref TrucResult result)
+        {
+            if (context == null || context.IsKingDisabled(side)) return;
+            var kings = context.GetActiveKings(side);
+            for (int i = 0; i < kings.Count; i++)
+            {
+                kings[i]?.Modifier?.OnTrucResolved(card, opponentCard, side, context, ref result);
+            }
         }
 
         private static int ApplyPendingModifiers(CardModel card, int side, int power, TrucContext context)

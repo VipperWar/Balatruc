@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public JordanClutchModifier() : base(
             CardId,
             "Michael Jordan · El último tiro",
-            "Si juegas a Jordan en la tercera baza, gana +2 escalones de fuerza (+20 puntos de poder) para esa comparación.")
+            "Si juegas a Jordan en la tercera baza, sube 2 niveles.")
         {
         }
 

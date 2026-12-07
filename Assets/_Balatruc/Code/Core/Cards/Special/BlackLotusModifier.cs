@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public BlackLotusModifier() : base(
             CardId,
             "Loto Negro · Poder prestado",
-            "Sacrificio: pierdes esta baza, pero todas tus cartas posteriores en esta mano ganan +15 de fuerza.")
+            "Sacrificio: pierdes esta baza, pero tu siguiente carta en esta mano sube 1,5 niveles.")
         {
         }
 

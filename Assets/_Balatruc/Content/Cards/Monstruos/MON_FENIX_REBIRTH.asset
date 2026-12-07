@@ -16,7 +16,7 @@ MonoBehaviour:
   cardName: "F\xE9nix \xB7 Una oportunidad m\xE1s"
   rarity: {fileID: 0}
   description: "Si ganas una baza con F\xE9nix (1 vez por duelo), recuperas un uso
-    gastado de habilidad por duelo y obtienes +10 de fuerza en tu siguiente baza."
+    gastado de habilidad por duelo y tu siguiente carta sube 1 nivel."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 44ebc221b9f2dad5ef0fbb1dd2b3863b, type: 3}

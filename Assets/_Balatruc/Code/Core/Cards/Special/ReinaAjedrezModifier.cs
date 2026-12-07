@@ -22,7 +22,7 @@ namespace Balatruc.Core.Cards.Special
         public ReinaAjedrezModifier() : base(
             CardId,
             "Reina de ajedrez · Libertad de movimiento",
-            "Al jugarla elige uno: +10 de fuerza esta baza, escudo contra la primera reducción rival o +10 para tu siguiente carta de la mano.")
+            "Al jugarla elige: subir 1 nivel en esta baza, escudo frente a bajadas de nivel rivales o hacer que tu siguiente carta suba 1 nivel.")
         {
             Mode = ChessQueenMode.BoostSelf;
         }

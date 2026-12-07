@@ -15,7 +15,8 @@ MonoBehaviour:
   id: MON_QUETZALCOATL_RENEWAL
   cardName: "Quetzalc\xF3atl \xB7 Serpiente Emplumada"
   rarity: {fileID: 0}
-  description: 
+  description: En la tercera baza o si vas perdiendo en el marcador, sube 2 niveles
+    y otorga +3 puntos al Envit.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 4cce660a2154fadc61fa174693ffdcdd, type: 3}

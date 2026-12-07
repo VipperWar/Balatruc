@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public GlaucusStealModifier() : base(
             CardId,
             "Dragón azul · Glaucus atlanticus",
-            "Al jugarlo como respuesta, roba la mejora temporal de fuerza pendiente de la carta rival y se la aplica a Glaucus en esta baza.")
+            "Al jugarlo en segundo lugar, roba la subida de nivel pendiente del rival y la aplica a Glaucus en esta baza.")
         {
         }
 

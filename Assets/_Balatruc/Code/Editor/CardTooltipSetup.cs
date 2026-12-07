@@ -1,0 +1,108 @@
+using System.IO;
+using Balatruc.Presentation.Cards;
+using UnityEditor;
+using UnityEngine;
+
+namespace Balatruc.EditorTools
+{
+    /// <summary>
+    /// Crea y enlaza <c>Assets/_Balatruc/Resources/CardTooltipAssets.asset</c> con los logos de palos
+    /// y añade <see cref="CardTooltipTrigger"/> al prefab global <c>Card_Template.prefab</c>.
+    /// </summary>
+    public static class CardTooltipSetup
+    {
+        private const string AssetsPath = "Assets/_Balatruc/Resources/CardTooltipAssets.asset";
+        private const string CardTemplatePath = "Assets/Ace Horizon Studios/CraftCards/Prefabs/Cards/Card_Template.prefab";
+        private const string SuitLogosFolder = "Assets/_Balatruc/Art/Cards/Fondos/Palos";
+        private const string LogoOrosPath = SuitLogosFolder + "/logo_oros.png";
+        private const string LogoCopasPath = SuitLogosFolder + "/logo_copas.png";
+        private const string LogoEspadasPath = SuitLogosFolder + "/logo_espadas.png";
+        private const string LogoBastosPath = SuitLogosFolder + "/logo_bastos.png";
+
+        [MenuItem("Balatruc/Cartas/Configurar ventana de ayuda (Tooltip)")]
+        public static void SetupMenu()
+        {
+            string report = SetupAll();
+            Debug.Log($"[CardTooltipSetup] {report}");
+        }
+
+        public static string SetupAll()
+        {
+            Sprite oros = LoadOrConfigureSprite(LogoOrosPath);
+            Sprite copas = LoadOrConfigureSprite(LogoCopasPath);
+            Sprite espadas = LoadOrConfigureSprite(LogoEspadasPath);
+            Sprite bastos = LoadOrConfigureSprite(LogoBastosPath);
+
+            string dir = Path.GetDirectoryName(AssetsPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            var assets = AssetDatabase.LoadAssetAtPath<CardTooltipAssets>(AssetsPath);
+            if (assets == null)
+            {
+                assets = ScriptableObject.CreateInstance<CardTooltipAssets>();
+                AssetDatabase.CreateAsset(assets, AssetsPath);
+            }
+
+            // Los 4 palos españoles usan sus logos y los palos especiales usan la espada como placeholder.
+            assets.SetLogos(oros, copas, espadas, bastos);
+            EditorUtility.SetDirty(assets);
+
+            bool prefabUpdated = AttachTriggerToCardTemplate();
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            return $"CardTooltipAssets listo en {AssetsPath} (Oros={oros != null}, Copas={copas != null}, " +
+                   $"Espadas={espadas != null}, Bastos={bastos != null}); Card_Template actualizado={prefabUpdated}.";
+        }
+
+        private static bool AttachTriggerToCardTemplate()
+        {
+            GameObject prefabRoot = PrefabUtility.LoadPrefabContents(CardTemplatePath);
+            if (prefabRoot == null)
+            {
+                Debug.LogWarning($"[CardTooltipSetup] No se encontró {CardTemplatePath}.");
+                return false;
+            }
+
+            try
+            {
+                bool added = false;
+                if (prefabRoot.GetComponent<CardTooltipTrigger>() == null)
+                {
+                    prefabRoot.AddComponent<CardTooltipTrigger>();
+                    added = true;
+                }
+
+                if (added)
+                {
+                    PrefabUtility.SaveAsPrefabAsset(prefabRoot, CardTemplatePath);
+                }
+
+                return true;
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(prefabRoot);
+            }
+        }
+
+        private static Sprite LoadOrConfigureSprite(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer)
+            {
+                bool changed = false;
+                if (importer.textureType != TextureImporterType.Sprite) { importer.textureType = TextureImporterType.Sprite; changed = true; }
+                if (importer.spriteImportMode != SpriteImportMode.Single) { importer.spriteImportMode = SpriteImportMode.Single; changed = true; }
+                if (!importer.alphaIsTransparency) { importer.alphaIsTransparency = true; changed = true; }
+                if (importer.mipmapEnabled) { importer.mipmapEnabled = false; changed = true; }
+                if (changed) importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+    }
+}

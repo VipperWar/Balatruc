@@ -15,8 +15,8 @@ MonoBehaviour:
   id: JM_DOBLE_DOMINO
   cardName: "Doble de domin\xF3 \xB7 Encajar"
   rarity: {fileID: 0}
-  description: "Si su fuerza base coincide con la de tu \xFAltima carta jugada en
-    esta mano, gana +10 de fuerza durante su baza."
+  description: "Si su nivel base coincide con el de tu \xFAltima carta jugada en
+    esta mano, sube 1 nivel en esta baza."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 1d1ce09c5c5b6506a851be8f80f11603, type: 3}

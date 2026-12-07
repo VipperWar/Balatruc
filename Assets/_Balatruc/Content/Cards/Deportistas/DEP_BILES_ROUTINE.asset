@@ -15,8 +15,7 @@ MonoBehaviour:
   id: DEP_BILES_ROUTINE
   cardName: "Simone Biles \xB7 Rutina perfecta"
   rarity: {fileID: 0}
-  description: "Al ganar una baza con Biles, otorga +5 puntos de Envit de bonificaci\xF3n
-    adicional."
+  description: "Al jugarla alcanza el nivel m\xE1ximo y supera incluso al As de Espadas."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 65dda260d90de76ebda867c9f6d7d66c, type: 3}

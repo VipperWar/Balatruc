@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: KING_QUESITO_TRIVIAL
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: KING_QUESITO_TRIVIAL
-  cardName: Quesito Trivial · Sabiduría Enciclopédica
+  cardName: "Quesito Trivial \xB7 Sabidur\xEDa Enciclop\xE9dica"
   rarity: {fileID: 0}
-  description: Rey Pasivo: Otorga +2 puntos de Envit por cada familia distinta de cartas jugada en la mano.
+  description: 'Rey pasivo: otorga +2 puntos al Envit por cada familia distinta de
+    cartas en juego.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 8155f661fc8d79ab723e430096db6fe0, type: 3}

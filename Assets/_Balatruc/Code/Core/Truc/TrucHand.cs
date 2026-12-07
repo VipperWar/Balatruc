@@ -10,11 +10,10 @@ namespace Balatruc.Core.Truc
     public sealed class TrucHand
     {
         private readonly List<CardModel>[] hands = { new List<CardModel>(), new List<CardModel>() };
+        private readonly List<CardModel>[] initialHands = { new List<CardModel>(), new List<CardModel>() };
         private readonly int[] trucWins = new int[2];
         private readonly List<int> trucWinners = new List<int>(3);
         private readonly MatchRules rules;
-        private readonly int initialPlayerEnvit;
-        private readonly int initialOpponentEnvit;
         private CardModel firstCard;
         private int firstCardSide = -1;
         private int openingSide;
@@ -35,12 +34,12 @@ namespace Balatruc.Core.Truc
 
             CopyHand(playerHand, hands[ScoreBoard.Player], nameof(playerHand));
             CopyHand(opponentHand, hands[ScoreBoard.Opponent], nameof(opponentHand));
+            CopyHand(playerHand, initialHands[ScoreBoard.Player], nameof(playerHand));
+            CopyHand(opponentHand, initialHands[ScoreBoard.Opponent], nameof(opponentHand));
 
             this.openingSide = openingSide;
             this.rules = rules ?? MatchRules.Default;
             this.context = context ?? new TrucContext();
-            this.initialPlayerEnvit = EnvitCalculator.Calculate(hands[ScoreBoard.Player]);
-            this.initialOpponentEnvit = EnvitCalculator.Calculate(hands[ScoreBoard.Opponent]);
             Bets = new BetState(openingSide);
             Phase = HandPhase.AwaitingAction;
             Turn = openingSide;
@@ -61,8 +60,8 @@ namespace Balatruc.Core.Truc
         public TrucResult LastTruc { get; private set; }
         public CardModel CurrentTrucFirstCard => firstCard;
         public int CurrentTrucFirstSide => firstCardSide;
-        public int PlayerEnvit => initialPlayerEnvit;
-        public int OpponentEnvit => initialOpponentEnvit;
+        public int PlayerEnvit => EnvitCalculator.CalculateEffective(initialHands[ScoreBoard.Player], ScoreBoard.Player, context, initialHands[ScoreBoard.Opponent]);
+        public int OpponentEnvit => EnvitCalculator.CalculateEffective(initialHands[ScoreBoard.Opponent], ScoreBoard.Opponent, context, initialHands[ScoreBoard.Player]);
         public EnvitLevel EnvitLevel { get; private set; } = EnvitLevel.None;
         public EnvitLevel PendingEnvitLevel => pendingEnvitLevel;
         public int EnvitProposer => envitProposer;
@@ -262,6 +261,7 @@ namespace Balatruc.Core.Truc
             }
 
             if (!Bets.Accept(side)) return false;
+            context.HasTrucAccepted = true;
             // Mantener intacto Turn: aceptar una apuesta de Truc nunca debe alterar a quién le toca tirar carta.
             Phase = HandPhase.AwaitingAction;
             return true;

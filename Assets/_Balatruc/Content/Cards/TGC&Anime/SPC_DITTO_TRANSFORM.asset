@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: SPC_DITTO_TRANSFORM
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: SPC_DITTO_TRANSFORM
-  cardName: Ditto · Transformación
+  cardName: "Ditto \xB7 Transformaci\xF3n"
   rarity: {fileID: 0}
-  description: ¡Ditto se transforma! Copia la fuerza de la carta normal del rival en esta baza. En caso de empate, se aplican las reglas normales del Truc.
+  description: Copia el nivel de la carta rival en esta baza. En caso de empate,
+    se aplican las reglas normales del Truc.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 984a9ca07fa5e6a9e0d45c2177943f21, type: 3}

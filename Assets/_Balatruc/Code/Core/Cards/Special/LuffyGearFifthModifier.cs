@@ -12,7 +12,7 @@ namespace Balatruc.Core.Cards.Special
         public LuffyGearFifthModifier() : base(
             CardId,
             "Luffy · Gear Fifth",
-            "Juega esta carta y reutiliza la fuerza de una de tus cartas normales ya utilizadas en esta mano.")
+            "Al jugarla, adopta el nivel de tu mejor carta normal ya jugada en esta mano.")
         {
         }
 

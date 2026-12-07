@@ -15,7 +15,8 @@ MonoBehaviour:
   id: JM_DADO_D20
   cardName: "Dado de veinte caras \xB7 Tirada decisiva"
   rarity: {fileID: 0}
-  description: 
+  description: 'Al jugarlo elige subir 1 nivel seguro o lanza un d20: 1-5 baja 1
+    nivel, 6-15 sube 1 nivel y 16-20 sube 3 niveles.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 31a68aa3ad183db20fb3aa37a21172ac, type: 3}
