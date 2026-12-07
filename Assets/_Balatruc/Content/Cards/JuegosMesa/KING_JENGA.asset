@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: KING_JENGA
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: KING_JENGA
+  cardName: Jenga · Una planta más
+  rarity: {fileID: 0}
+  description: Rey pasivo: cada mano ganada apila 1 bloque (máx. 5). Cobra 3+ bloques para +20 fuerza; si pierdes antes, la torre cae a 0.
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: 10d8897451b1c5c2bc691eec9b62f499, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.68, g: 0.5, b: 0.28, a: 1}
+  gemColor: {r: 0.95, g: 0.78, b: 0.45, a: 1}
+  gemIcon: {fileID: 0}
+  stats: []
+  tags:
+  - JuegosMesa
+  - Especial
+  - Rey
+  - Copas
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

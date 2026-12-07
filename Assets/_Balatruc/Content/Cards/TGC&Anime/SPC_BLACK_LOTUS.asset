@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SPC_BLACK_LOTUS
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: SPC_BLACK_LOTUS
-  cardName: "Loto Negro \xC2\xB7 Poder prestado"
+  cardName: Loto Negro · Poder prestado
   rarity: {fileID: 0}
   description: 
   playEffects: []

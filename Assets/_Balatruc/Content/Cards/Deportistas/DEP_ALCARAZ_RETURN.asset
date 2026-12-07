@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: DEP_ALCARAZ_RETURN
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: DEP_ALCARAZ_RETURN
-  cardName: "Carlos Alcaraz \xC2\xB7 El resto"
+  cardName: Carlos Alcaraz · El resto
   rarity: {fileID: 0}
-  description: "Si juegas a Alcaraz en segundo lugar en la baza, gana +1 escal\xC3\xB3n
-    de fuerza (+10 puntos de poder)."
+  description: Si juegas a Alcaraz en segundo lugar en la baza, gana +1 escalón de fuerza (+10 puntos de poder).
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: 00faad27af662f372d5e5dcdd52d9e9b, type: 3}

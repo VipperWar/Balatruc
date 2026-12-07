@@ -27,6 +27,7 @@ MonoBehaviour:
   gemIcon: {fileID: 0}
   stats: []
   tags:
+  - Rey
   - JuegosMesa
   - Especial
   - Espadas

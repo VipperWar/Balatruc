@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MON_KITSUNE_DISGUISE
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: MON_KITSUNE_DISGUISE
-  cardName: "Kitsune \xC2\xB7 Nueve disfraces"
+  cardName: Kitsune · Nueve disfraces
   rarity: {fileID: 0}
   description: Criatura espiritual que adopta el disfraz necesario. Al jugarse, copia
     el palo de la carta rival.

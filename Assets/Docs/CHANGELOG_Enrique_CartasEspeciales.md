@@ -10,7 +10,7 @@
 
 Implementación del sistema de **cartas especiales y arquetipos** asignado a Enrique en el apartado 2.1 / 2.2 del GDD (*Creaciones mecánicas especiales: Modificaciones de cartas base y Creación de cartas nuevas en función de arquetipos: Deportes, Juego de mesa, Anime, Criaturas, Videojuegos y Azar*).
 
-Se han incorporado 28 cartas especiales y arquetipos procedentes de las propuestas de diseño y del brainstorming oficial:
+Se han incorporado **63 cartas especiales y Reyes** (completando el 100 % de las propuestas originales y del brainstorming oficial con sus 58 ilustraciones):
 1. `SPC_COIN_FLIP` (El 50/50 · Todo o nada)
 2. `SPC_MESSI_COMEBACK` (Messi · El minuto 90)
 3. `SPC_CREEPER_EXPLOSION` (Creeper · Sssss... ¡BOOM!)
@@ -39,6 +39,37 @@ Se han incorporado 28 cartas especiales y arquetipos procedentes de las propuest
 26. `KING_SIREN_HEAD` (Siren Head · Frecuencia Terrorífica)
 27. `JM_UNO_PLUS2` (¡Uno! +2 · Robo Forzado)
 28. `KING_QUESITO_TRIVIAL` (Quesito Trivial · Sabiduría Enciclopédica)
+29. `KING_JORMUNGANDR` (Jörmungandr · El ciclo)
+30. `MON_GLAUCUS_STEAL` (Dragón azul · Glaucus atlanticus)
+31. `MON_MIMIC_ADAPT` (Mimic · Aprender de la derrota)
+32. `MON_DEMENTOR_DRAIN` (Dementor · Drenar la esperanza)
+33. `MON_FENIX_REBIRTH` (Fénix · Una oportunidad más)
+34. `MON_HIDRA_GROWTH` (Hidra · Dos cabezas más)
+35. `MON_BASILISCO_GAZE` (Basilisco · Mirada petrificante)
+36. `MON_CAMALEON_MIMIC` (Camaleón · El color adecuado)
+37. `DEP_MARIN_SHIELD` (Carolina Marín · Mantener la iniciativa)
+38. `KING_TONY_HAWK` (Tony Hawk · Cadena de trucos)
+39. `DEP_FAKER_READ` (Faker · Lectura perfecta)
+40. `DEP_BOLT_START` (Usain Bolt · Salida explosiva)
+41. `TGC_NICOL_BOLAS` (Nicol Bolas · Someter al Rey)
+42. `KING_DORAEMON_POCKET` (Doraemon · Bolsillo de herramientas)
+43. `TGC_MUSASHI_DUEL` (Musashi Miyamoto · Duelo puro)
+44. `TGC_DIO_THE_WORLD` (Dio Brando · El mundo detenido)
+45. `TGC_MAGIKARP_GYARADOS` (Magikarp · Potencial escondido)
+46. `TGC_EDWARD_ELRIC` (Edward Elric · Intercambio equivalente)
+47. `SPC_RUDEUS_PREMONITION` (Rudeus Greyrat · Ojo de Premonición)
+48–52. `SPC_EXODIA_HEAD`, `SPC_EXODIA_ARM_L`, `SPC_EXODIA_ARM_R`, `SPC_EXODIA_LEG_L`, `SPC_EXODIA_LEG_R` (Exodia · El Prohibido — 5 piezas)
+53. `JM_REINA_AJEDREZ` (Reina de ajedrez · Libertad de movimiento)
+54. `JM_7WONDERS_EPOCA1` (7 Wonders · Época I)
+55. `JM_7WONDERS_EPOCA2` (7 Wonders · Época II)
+56. `JM_7WONDERS_EPOCA3` (7 Wonders · Época III)
+57. `JM_GATO_EXPLOSIVO` (Gato explosivo · Pásalo)
+58. `KING_TRAGAPERRAS` (Máquina tragaperras · Línea premiada)
+59. `KING_JENGA` (Jenga · Una planta más)
+60. `JM_PEON_AJEDREZ` (Peón de ajedrez · Coronación)
+61. `JM_DOBLE_DOMINO` (Doble de dominó · Encajar)
+62. `JM_DADO_D20` (Dado de veinte caras · Tirada decisiva)
+63. `JM_RELOJ_ARENA` (Reloj de arena · A su tiempo)
 
 ---
 
@@ -78,9 +109,9 @@ Se han incorporado 28 cartas especiales y arquetipos procedentes de las propuest
 
 ## 3. Integración con CraftCards, Ilustraciones y Assets
 
-- **Ilustraciones Oficiales (`Assets/_Balatruc/Art/Cards/Special/`)**:
-  - Incorporadas las 58 ilustraciones extraídas del Brainstorming con metadatos `.png.meta` (Sprite 2D y UI, `spriteMode: 1`, `textureType: 8`).
-  - Todas las cartas especiales poseen su campo `illustration` enlazado con su `guid` correspondiente.
+- **Ilustraciones Oficiales y Personalizadas (`Assets/_Balatruc/Art/Cards/Special/`)**:
+  - Incorporadas las 58 ilustraciones del Brainstorming más 5 ilustraciones originales `300×450` (`luffy-gear5.png`, `blue-shell.png`, `creeper.png`, `coin-flip.png`, `sonic-ring.png`), totalizando **63 sprites 2D únicos** con sus `.png.meta` (`spriteMode: 1`, `textureType: 8`).
+  - Las 63 cartas especiales y Reyes poseen su campo `illustration` enlazado 1-a-1 con su `guid` exclusivo.
 - **`PartidaCartasManager.TryConvertirCardDataAModelo`**:
   - Consulta `SpecialCardCatalog.TryGet(data.id)` y `data.name` para instanciar el modelo lógico correspondiente.
 - **Creación de ScriptableObjects `CardData` (`.asset` y `.meta`)**:

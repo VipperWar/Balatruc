@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: JM_DOBLE_DOMINO
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: JM_DOBLE_DOMINO
+  cardName: "Doble de domin\xF3 \xB7 Encajar"
+  rarity: {fileID: 0}
+  description: "Si su fuerza base coincide con la de tu \xFAltima carta jugada en
+    esta mano, gana +10 de fuerza durante su baza."
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: 1d1ce09c5c5b6506a851be8f80f11603, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.2, g: 0.2, b: 0.22, a: 1}
+  gemColor: {r: 0.95, g: 0.95, b: 0.95, a: 1}
+  gemIcon: {fileID: 0}
+  stats:
+  - statName: Numero
+    value: 6
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
+  tags:
+  - JuegosMesa
+  - Comun
+  - Copas
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 
