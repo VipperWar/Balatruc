@@ -165,9 +165,7 @@ namespace Balatruc.Tutorial
 
         private void OnCorridorEntered(CorridorNode node)
         {
-            var corridor = Corridors != null ? Corridors.Current : null;
-            bool duel = corridor != null && Map != null && CorridorPlanner.DuelRoom(Map, node, corridor.EnteredFromRoomId) >= 0;
-            Show(duel ? hintDuelCorridor : hintCorridor);
+            Show(CorridorPlanner.HasPendingDuel(node) ? hintDuelCorridor : hintCorridor);
         }
 
         private void OnDuelWon(int roomId)
@@ -177,6 +175,9 @@ namespace Balatruc.Tutorial
                 WakeUp();
                 return;
             }
+            // Guion del tutorial: ganar el duelo resuelve la sala a la que lleva (el pasillo de duelo solo despeja el
+            // pasillo), y así se abre su puerta hacia delante.
+            if (Map != null && roomId >= 0 && roomId < Map.rooms.Count) Map.Get(roomId).resolved = true;
             ApplyGates();
             Show(hintDuelWon);
         }

@@ -1,6 +1,6 @@
 namespace Balatruc.Core.Map
 {
-    /// <summary>Qué hay en un pasillo (modo RoomCorridorRoom). Valores fijos: se guardan en la partida.</summary>
+    /// <summary>Qué hay en un pasillo. Valores fijos: se guardan en la partida.</summary>
     public enum CorridorEncounter
     {
         /// <summary>Pasillo vacío: solo se recorre.</summary>

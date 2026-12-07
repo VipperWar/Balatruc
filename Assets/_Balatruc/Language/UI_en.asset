@@ -760,6 +760,10 @@ MonoBehaviour:
     m_Localized: "Win duels without playing (debug)"
     m_Metadata:
       m_Items: []
+  - m_Id: 10188
+    m_Localized: "Empty room"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

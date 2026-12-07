@@ -751,6 +751,10 @@ MonoBehaviour:
     m_Key: options.debug.autowin
     m_Metadata:
       m_Items: []
+  - m_Id: 10188
+    m_Key: map.room.empty
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

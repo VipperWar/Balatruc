@@ -762,6 +762,10 @@ MonoBehaviour:
     m_Localized: "Ganar los duelos sin jugar (depuraci\u00f3n)"
     m_Metadata:
       m_Items: []
+  - m_Id: 10188
+    m_Localized: "Sala vac\u00eda"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

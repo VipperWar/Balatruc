@@ -39,7 +39,8 @@ namespace Balatruc.Map
         {
             if (floor == null || floor.rooms == null || roomId < 0 || roomId >= floor.rooms.Count) return false;
             var room = floor.Get(roomId);
-            return room != null && (room.guardian || room.type == RoomType.Boss);
+            // El duelo del guardián es el pasillo que entra en la salida, así que avisa con el id de la salida.
+            return room != null && (room.guardian || room.type == RoomType.Exit || room.type == RoomType.Boss);
         }
     }
 }

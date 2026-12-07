@@ -64,15 +64,15 @@ namespace Balatruc.Run
         {
             int runSeed = seed ?? SeedService.NewRunSeed();
             Seeds = new SeedService(runSeed);
-            State = new RunState { seed = runSeed, floorCount = floorsPerRun, mapLayout = GameplaySettings.MapLayout };
-            if (State.mapLayout == MapLayoutMode.RoomCorridorRoom)
-                Debug.Log("[RunManager] Run en modo salas y pasillos.", this);
+            // Siempre con pasillos: los duelos van en ellos. El modo sala a sala (GameplaySettings.MapLayout) ya no se
+            // usa y está pendiente de borrar.
+            State = new RunState { seed = runSeed, floorCount = floorsPerRun, mapLayout = MapLayoutMode.RoomCorridorRoom };
             GenerateFloor(0);
         }
 
         /// <summary>
         /// Empieza la run del tutorial con un piso hecho a mano (TutorialLayout.Build). Un solo piso, sin semilla
-        /// ni guardado, y con el modo de mapa de las opciones, así que se juega sala a sala o con pasillos.
+        /// ni guardado, con pasillos y su duelo fijo (TutorialLayout.Corridors).
         /// Si Map o Tutorial ya están cargadas (repetir con P en pruebas), MapBuilder lo reconstruye con un fundido.
         /// </summary>
         public void StartTutorial(FloorMap floor)
@@ -85,14 +85,12 @@ namespace Balatruc.Run
                 tutorial = true,
                 floorCount = 1,
                 floorIndex = 0,
-                mapLayout = GameplaySettings.MapLayout,
+                mapLayout = MapLayoutMode.RoomCorridorRoom,
                 currentFloor = floor,
                 currentRoomId = floor.entranceId
             };
-            State.currentCorridors = State.mapLayout == MapLayoutMode.RoomCorridorRoom
-                ? CorridorPlanner.Plan(floor, roomDuels: true)
-                : new List<CorridorNode>();
-            Debug.Log($"[RunManager] Tutorial ({State.mapLayout}).", this);
+            State.currentCorridors = TutorialLayout.Corridors(floor);
+            Debug.Log("[RunManager] Tutorial.", this);
             FloorGenerated?.Invoke(floor);
         }
 
@@ -167,11 +165,9 @@ namespace Balatruc.Run
             State.floorIndex = index;
             State.currentFloor = floor;
             State.currentRoomId = floor.entranceId;
-            // Modo pasillos: lectura del piso sin rng (no cambia las salas). Sala a sala: lista vacía.
-            // Duelo de sala: todo pasillo que entra en una sala de combate puede lanzar su duelo; se juega una vez.
-            State.currentCorridors = State.mapLayout == MapLayoutMode.RoomCorridorRoom
-                ? CorridorPlanner.Plan(floor, roomDuels: true)
-                : new List<CorridorNode>();
+            // Pasillos con sus duelos: salen del propio piso (CorridorPlanner), así que no cambian las salas.
+            // Se guardan con la run para conservar su estado (duelos ganados).
+            State.currentCorridors = CorridorPlanner.Plan(floor, mapConfig.Settings);
             FloorGenerated?.Invoke(floor);
             Save(); // autoguardado: piso nuevo (incluye el primero, que sustituye a la partida anterior)
         }

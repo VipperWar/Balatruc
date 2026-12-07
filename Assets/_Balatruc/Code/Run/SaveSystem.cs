@@ -14,7 +14,7 @@ namespace Balatruc.Run
     public static class SaveSystem
     {
         /// <summary>Formato del fichero. Si cambia RunState de forma incompatible, se sube y las partidas viejas se rechazan.</summary>
-        public const int FormatVersion = 1;
+        public const int FormatVersion = 2; // 2: duelos en pasillos, sin salas de combate
 
         private const string FileName = "run.json";
 

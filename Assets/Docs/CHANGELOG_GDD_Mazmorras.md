@@ -12,6 +12,44 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · lunes 7 de diciembre de 2026
+
+**Sala del tesoro en todos los pisos, siempre tras un duelo, y un duelo más por piso (GDD 7.1)**
+
+| Pieza | Cambio |
+|---|---|
+| 7.1 · Tesoro (`MapGenerationSettings`, `MapGenerationConfig`) | 🔄 El tesoro pasa de estar en el 70 % de los pisos a estar **en todos** (mínimo 1, máximo 1), como la tienda. Con 6 salas, el piso 1 siempre lleva lo mismo: entrada, salida, tienda, tesoro, un evento y la secreta (ninguna vacía). En el piso 2, 1 sala vacía en el 20 % de los pisos (antes el 43 %). ✅ En el piso 1 el único callejón visible sigue siendo para la tienda, así que el tesoro va en la ruta; en el piso 2, los dos al fondo de un callejón |
+| 7.1 · Duelos (`CorridorPlanner`, `treasureDuel`) | ➕ **El tesoro siempre se gana**: duelo en el pasillo que entra en la sala del tesoro (`TreasureCorridor`; `MapValidator` lo exige). 🔄 **Un duelo más por piso**: 3 en el piso 1 y 4 en el 2 (`duelsByFloor`). En el piso 2 tienen duelo todos los pasillos visibles menos el del jefe, así que la tienda también va siempre tras un duelo (en el piso 1, en la mitad). 🔄 Para llegar a la salida hay que ganar al menos 2 duelos (antes, 1 en un tercio de los pisos); en la mitad de los pisos 1, 3 |
+
+**Validación:** consola, 20 000 expediciones de 2 pisos: tesoro en el 100 % de los pisos y siempre tras un pasillo con duelo, 3 y 4 duelos, al menos 2 en el mejor camino, 0 pisos inválidos, 0 mapas seguros, deterministas. Mapa seguro válido con cada combinación de reglas. Tests de EditMode: 100 bien (nuevo `Treasure_AlwaysBehindADuel`); los mismos 6 de `SpecialCardsTests` que ya fallaban. Los pisos de la semilla 1234 cambian (el sorteo de tipos ya no tira la presencia del tesoro). **No se ha probado** en Play.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Solo pasillos de duelo: sin salas de combate, guardián en el pasillo de la salida y una sala secreta por piso (GDD 7.1)**
+
+| Pieza | Cambio |
+|---|---|
+| 7.1 · Duelos (`CorridorPlanner`, `CorridorNode`) | 🔄 **Ya no hay salas de duelo**: todos los duelos van en los pasillos; la única sala con duelo es la del jefe. ➕ Número fijo por piso (`duelsByFloor`): 2 en el piso 1 y 3 en el 2 (antes, 2–4 salas de combate). ✅ Uno siempre obligatorio. Los demás, en pasillos al azar (pueden guardar la tienda o el tesoro). Nunca en el pasillo oculto de la secreta ni en el que entra en la salida o el jefe (salvo el guardián). Salen de un rng derivado del piso: misma semilla, mismos duelos, y no cambian las salas |
+| 7.1 · Guardián | 🔄 El guardián del piso deja de ser una sala (antesala de la salida) y pasa a ser **el duelo del pasillo que entra en la salida** (`CorridorNode.guardian`), obligatorio porque la salida tiene una sola puerta. ✅ Sin guardián en el piso del jefe: allí el duelo obligatorio es un pasillo obligatorio al azar |
+| 7.1 · Tipos de sala (`RoomType.Empty`) | ➕ **Sala vacía**: sin contenido, rellena los huecos (peso 10). 🔄 Más eventos para que haya pocas vacías: peso 40, hasta 3 contando la secreta (el 94 % de los pisos 1 y el 56 % de los 2 no tienen ninguna vacía). 🔄 Tesoro en el 70 % de los pisos (antes 99 %). ✅ Tienda siempre, al fondo de un callejón |
+| 7.1 · Tamaño y forma (`MapGenerationSettings`, `MapGenerationConfig`) | 🔄 Punto medio con el GDD (5 salas): **6 salas en el piso 1 y 7 en el 2** (antes 6–8 y 8). ➕ **Una sala secreta en cada piso** (`requireSecret`; antes 5 % desde 8 salas): si no cabe, el piso se reintenta. 🔄 Sin regla de adyacencia (`linkMinNeighbors` 0) ni ciclos: el piso es un árbol con 1 o 2 callejones visibles. 🔄 Se quita `linkOnlyFromCombat` (ya no hay salas de combate) |
+| `MapValidator` + mapa seguro | 🔄 Rechaza salas de combate y salas de guardián, exige la secreta y comprueba los duelos de los pasillos (`CorridorPlanner.Check`). 🔄 Mapa seguro nuevo de 7 salas (E–EV–vacía–S/J, tienda, tesoro y secreta) |
+| `CorridorDuel`, `TutorialDirector`, `ActiveItemCharger`, `MapBuilder` | 🔄 El duelo es del pasillo: corta el paso en los dos sentidos hasta ganarlo y al ganarlo se despeja el pasillo (antes se resolvía la sala de combate de destino). `DuelEvents.Won` sigue llevando la sala a la que se iba. El tutorial resuelve esa sala para abrir su puerta, como antes. La carga de objetos activos cuenta el guardián (avisa con la salida). El pasillo del guardián se nombra y monta con `CorridorNode.guardian` |
+| `RunManager`, `SaveSystem` | 🔄 Las runs y el tutorial son **siempre con pasillos** (el modo sala a sala queda sin uso, pendiente de borrar). 🔄 `FormatVersion` 2: se descartan las partidas guardadas con salas de duelo |
+| Minimapa, brújula, `MapDebugTool` + tabla UI | ➕ Sala vacía: color gris en el minimapa, «·» en el sandbox y texto `map.room.empty` («Sala vacía» / «Empty room» / «Sala buida») |
+| Tutorial (`TutorialLayout.Corridors`) | ✅ Sin cambios de recorrido: su duelo sigue en el pasillo Sueño → Primer duelo y la práctica en su sala. ⏳ Que la sala tras el duelo sea una tienda (la Corona hace de tesoro) |
+| `Tools/MapConsole` | 🔄 Vuelve a probar el código de Core (fuera el prototipo). ➕ `--duelos`, `--peso-eventos`, `--peso-vacias`, `--sin-guardian`, `--sin-secreta`, `--salas`. 🐛 `build.sh` ejecutaba el binario anterior si fallaba la compilación |
+
+**Validación:** consola, 20 000 expediciones de 2 pisos: 0 pisos inválidos, 0 mapas seguros, deterministas; secreta y guardián en el 100 % de los pisos que tocan; en el mejor camino hay que ganar 1 duelo en el 33 % de los pisos y 2 en el resto. Mapa seguro válido con cada combinación de reglas. Tests de EditMode: 99 bien; fallan 6 de `SpecialCardsTests` (cartas, no tocan el mapa; ya fallaban). En Play, Sandbox_Map con la semilla 1234: el piso 1 y el 2 salen igual que en la consola; el pasillo de la tienda tiene barrera y rival, al ganarlo (ganar sin jugar) se despeja y sigue despejado al volver; el guardián está en el pasillo de la salida y se despeja igual; el piso 2 tiene 3 duelos y el pasillo del jefe sin duelo. Tutorial: su pasillo de duelo funciona y al ganarlo se abre la puerta a la Corona. Consola sin excepciones. **No se ha probado** con el jugador andando (los pasos se dieron por código), ni el jefe, ni una partida guardada vieja.
+
+---
+
+---
+
 ## Steven Silva · sábado 5 de diciembre de 2026
 
 **Opción de depuración para ganar los duelos y sonido de la puerta**

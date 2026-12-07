@@ -10,10 +10,10 @@ using UnityEngine.Localization;
 namespace Balatruc.Map
 {
     /// <summary>
-    /// Duelo de pasillo (contenido de CorridorCatalog). El duelo pertenece a la SALA de combate a la que lleva el pasillo:
-    /// se activa si la sala hacia la que avanza el jugador es de combate y no está resuelta (CorridorPlanner.DuelRoom),
-    /// así que en un pasillo entre dos salas de combate el duelo depende del sentido. Se juega en el primer pasillo
-    /// que se cruce hacia esa sala; al ganarlo se resuelve la sala (RoomNode.resolved) y los demás pasillos quedan libres.
+    /// Duelo de pasillo (contenido de CorridorCatalog). El duelo es del PASILLO (CorridorNode.encounter = Combat, lo reparte
+    /// CorridorPlanner): corta el paso hasta ganarlo, se cruce en el sentido que se cruce. Al ganarlo el pasillo queda
+    /// despejado (CorridorNode.resolved, se guarda con la run) y se avisa con DuelEvents.Won y el id de la sala a la que
+    /// se iba (la salida, si es el guardián). Las salas no se resuelven: ya no hay salas de duelo.
     ///
     /// No empieza solo: su trigger es el radio de interacción y el duelo arranca cuando el jugador, delante de la barrera,
     /// pulsa Interact (E) con el aviso «Retar al rival». Entonces bloquea al jugador y lanza la escena
@@ -49,17 +49,19 @@ namespace Balatruc.Map
         [SerializeField] private LocalizedString okLabel = new LocalizedString("UI", "ui.dialog.ok");
 
         private CorridorController corridor;
-        private FloorMap map;
         private bool busy;
         private float rivalOffset = float.NaN;
 
         public ParticipantDeckConfig MazoJugador => mazoJugador;
         public ParticipantDeckConfig MazoRival => mazoRival;
 
-        /// <summary>Sala que se disputa ahora mismo (según el sentido de entrada), o -1 si no hay duelo.</summary>
+        /// <summary>
+        /// Sala a la que se va por el pasillo (según el sentido de entrada) si su duelo sigue pendiente, o -1 si no hay duelo.
+        /// Es el id que llevan DuelEvents.Won y Lost.
+        /// </summary>
         public int DuelRoomId =>
-            corridor != null && map != null && corridor.EnteredFromRoomId >= 0
-                ? CorridorPlanner.DuelRoom(map, corridor.Node, corridor.EnteredFromRoomId)
+            corridor != null && corridor.EnteredFromRoomId >= 0 && CorridorPlanner.HasPendingDuel(corridor.Node)
+                ? corridor.Node.Other(corridor.EnteredFromRoomId)
                 : -1;
 
         public override LocalizedString Prompt => duelPrompt;
@@ -70,7 +72,6 @@ namespace Balatruc.Map
         internal void Bind(CorridorController owner, FloorMap floor)
         {
             corridor = owner;
-            map = floor;
             Refresh();
         }
 
@@ -147,8 +148,7 @@ namespace Balatruc.Map
 
         private void Resolve(int roomId)
         {
-            if (map != null) map.Get(roomId).resolved = true;
-            if (corridor != null && corridor.Node != null) corridor.Node.resolved = true; // informativo: aquí se jugó
+            if (corridor != null && corridor.Node != null) corridor.Node.resolved = true; // pasillo despejado
             Refresh();
             if (Balatruc.Run.RunManager.Instance != null) Balatruc.Run.RunManager.Instance.Save(); // autoguardado tras el duelo
             DuelEvents.RaiseWon(roomId);

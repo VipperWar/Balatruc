@@ -24,19 +24,20 @@ namespace Balatruc.Tests
         [Test]
         public void FloorAndCorridors_RoundTripThroughJson()
         {
-            var settings = new MapGenerationSettings { guardianRoom = true, linkMinNeighbors = 3 };
+            var settings = new MapGenerationSettings();
             var generator = new MapGenerator(settings);
 
             for (int seed = 0; seed < 50; seed++)
             {
                 var floor = generator.Generate(new SeededRng(SeededRng.Derive(seed, 0, 0)), 0, isFinalFloor: false);
-                var corridors = CorridorPlanner.Plan(floor, roomDuels: true);
+                var corridors = CorridorPlanner.Plan(floor, settings);
 
-                // Estado de la expedición a mitad de piso.
+                // Estado de la expedición a mitad de piso: guardián ganado.
                 floor.rooms[0].visited = true;
-                floor.rooms.First(r => r.guardian).resolved = true;
                 corridors[0].visited = true;
-                corridors[0].resolved = true;
+                var guardian = corridors.Single(c => c.guardian);
+                guardian.visited = true;
+                guardian.resolved = true;
 
                 var json = JsonUtility.ToJson(new Snapshot { floor = floor, corridors = corridors });
                 var copy = JsonUtility.FromJson<Snapshot>(json);
@@ -52,6 +53,6 @@ namespace Balatruc.Tests
                 $"{r.id}:{r.type}:{r.pos}:{r.secret}:{r.guardian}:{r.visited}:{r.resolved}:{string.Join(",", r.connections)}"));
 
         private static string Corridors(List<CorridorNode> cs) => string.Join("|", cs.Select(c =>
-            $"{c.id}:{c.fromId}:{c.toId}:{c.direction}:{c.hidden}:{c.encounter}:{c.visited}:{c.resolved}"));
+            $"{c.id}:{c.fromId}:{c.toId}:{c.direction}:{c.hidden}:{c.encounter}:{c.guardian}:{c.visited}:{c.resolved}"));
     }
 }

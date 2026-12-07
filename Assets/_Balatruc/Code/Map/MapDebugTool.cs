@@ -172,6 +172,7 @@ namespace Balatruc.Map
                 case RoomType.Shop:   return "T";
                 case RoomType.Exit:   return "S";
                 case RoomType.Boss:   return "J";
+                case RoomType.Empty:  return "·";
                 default:              return "?";
             }
         }

@@ -38,6 +38,8 @@ namespace Balatruc.Map
         [SerializeField] private Color shopColor = Color.white;
         [SerializeField] private Color exitColor = Color.white;
         [SerializeField] private Color bossColor = new Color32(0xE0, 0x24, 0x1B, 0xFF);  // rojo
+        [Tooltip("Sala vacía (sin contenido, de paso).")]
+        [SerializeField] private Color emptyColor = new Color32(0x8C, 0x8C, 0x8C, 0xFF); // gris
 
         [Header("Colores del minimapa")]
         [SerializeField] private Color connectionColor = new Color(1f, 1f, 1f, 0.8f);
@@ -115,6 +117,7 @@ namespace Balatruc.Map
                 case RoomType.Shop:   return shopColor;
                 case RoomType.Exit:   return exitColor;
                 case RoomType.Boss:   return bossColor;
+                case RoomType.Empty:  return emptyColor;
                 default:              return Color.white;
             }
         }
@@ -130,6 +133,7 @@ namespace Balatruc.Map
                 case RoomType.Shop:   shopColor = color; break;
                 case RoomType.Exit:   exitColor = color; break;
                 case RoomType.Boss:   bossColor = color; break;
+                case RoomType.Empty:  emptyColor = color; break;
             }
             colorsVersion++;
         }

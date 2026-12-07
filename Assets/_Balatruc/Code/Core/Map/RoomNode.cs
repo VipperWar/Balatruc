@@ -20,7 +20,10 @@ namespace Balatruc.Core.Map
         /// <summary>Sala secreta (2º evento): desde fuera, su puerta está oculta.</summary>
         public bool secret;
 
-        /// <summary>Guardián del piso (subjefe): sala de combate fija y siempre obligatoria (MapGenerationSettings.guardianRoom).</summary>
+        /// <summary>
+        /// Antigua sala del guardián. Ya no se usa: el guardián es un pasillo (CorridorNode.guardian). Se conserva el
+        /// campo para leer partidas guardadas, pero el generador nunca lo activa y MapValidator lo rechaza.
+        /// </summary>
         public bool guardian;
 
         // Estado de la expedición: no se reinicia al volver a la sala (GDD 7.1).

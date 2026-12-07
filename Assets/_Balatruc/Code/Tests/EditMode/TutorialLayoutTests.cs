@@ -5,8 +5,7 @@ using NUnit.Framework;
 namespace Balatruc.Tests
 {
     /// <summary>
-    /// Piso fijo del tutorial: recorrido lineal, puertas entre celdas pegadas y duelos bien repartidos
-    /// en los dos modos de mapa (sala a sala y salas y pasillos).
+    /// Piso fijo del tutorial: recorrido lineal, puertas entre celdas pegadas y su duelo fijo en el primer pasillo.
     /// </summary>
     public sealed class TutorialLayoutTests
     {
@@ -74,16 +73,20 @@ namespace Balatruc.Tests
         public void Corridors_FirstDuelIsInTheCorridorAndPracticeStaysInItsRoom()
         {
             var map = TutorialLayout.Build();
-            var corridors = CorridorPlanner.Plan(map, roomDuels: true);
+            var corridors = TutorialLayout.Corridors(map);
             Assert.AreEqual(3, corridors.Count, "Un pasillo por conexión");
 
             var intoDuel = CorridorPlanner.Find(corridors, TutorialLayout.DreamId, TutorialLayout.FirstDuelId);
-            Assert.AreEqual(CorridorEncounter.Combat, intoDuel.encounter);
-            Assert.AreEqual(TutorialLayout.FirstDuelId, CorridorPlanner.DuelRoom(map, intoDuel, TutorialLayout.DreamId));
+            Assert.IsTrue(CorridorPlanner.HasPendingDuel(intoDuel));
+            Assert.IsFalse(intoDuel.guardian);
+            Assert.IsTrue(CorridorPlanner.IsMandatory(map, intoDuel));
 
             // Desde la sala de duelo hacia la corona no hay nada que disputar.
             var toCrown = CorridorPlanner.Find(corridors, TutorialLayout.FirstDuelId, TutorialLayout.CrownId);
-            Assert.AreEqual(-1, CorridorPlanner.DuelRoom(map, toCrown, TutorialLayout.FirstDuelId));
+            Assert.IsFalse(CorridorPlanner.HasPendingDuel(toCrown));
+
+            intoDuel.resolved = true;
+            Assert.IsFalse(CorridorPlanner.HasPendingDuel(intoDuel), "Ganado, el pasillo queda despejado");
 
             var toPractice = CorridorPlanner.Find(corridors, TutorialLayout.CrownId, TutorialLayout.PracticeId);
             Assert.AreEqual(CorridorEncounter.None, toPractice.encounter, "El pasillo hacia la práctica es solo de exploración");
@@ -96,7 +99,7 @@ namespace Balatruc.Tests
         public void Corridors_IdsFollowTheRoute()
         {
             // TutorialCatalog asigna formas de pasillo por id: 0 = Sueño→Duelo, 1 = Duelo→Corona, 2 = Corona→Práctica.
-            var corridors = CorridorPlanner.Plan(TutorialLayout.Build(), roomDuels: true);
+            var corridors = TutorialLayout.Corridors(TutorialLayout.Build());
             Assert.IsTrue(corridors[0].Connects(TutorialLayout.DreamId, TutorialLayout.FirstDuelId));
             Assert.IsTrue(corridors[1].Connects(TutorialLayout.FirstDuelId, TutorialLayout.CrownId));
             Assert.IsTrue(corridors[2].Connects(TutorialLayout.CrownId, TutorialLayout.PracticeId));

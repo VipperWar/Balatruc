@@ -44,6 +44,7 @@ namespace Balatruc.Map
         [SerializeField] private LocalizedString shopName = new LocalizedString("UI", "map.room.shop");
         [SerializeField] private LocalizedString exitName = new LocalizedString("UI", "map.room.exit");
         [SerializeField] private LocalizedString bossName = new LocalizedString("UI", "map.room.boss");
+        [SerializeField] private LocalizedString emptyName = new LocalizedString("UI", "map.room.empty");
         [SerializeField] private LocalizedString corridorName = new LocalizedString("UI", "map.corridor");
 
         private RectTransform root;
@@ -69,7 +70,7 @@ namespace Balatruc.Map
         private void OnEnable()
         {
             GameplaySettings.Changed += ApplyScale;
-            foreach (var text in new[] { startName, combatName, guardianName, eventName, chestName, shopName, exitName, bossName, corridorName })
+            foreach (var text in new[] { startName, combatName, guardianName, eventName, chestName, shopName, exitName, bossName, emptyName, corridorName })
             {
                 if (text == null || text.IsEmpty) continue;
                 var key = text;
@@ -299,6 +300,7 @@ namespace Balatruc.Map
                 case RoomType.Shop:   return Name(shopName);
                 case RoomType.Exit:   return Name(exitName);
                 case RoomType.Boss:   return Name(bossName);
+                case RoomType.Empty:  return Name(emptyName);
                 default:              return "";
             }
         }

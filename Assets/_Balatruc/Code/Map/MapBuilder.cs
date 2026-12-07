@@ -249,17 +249,16 @@ namespace Balatruc.Map
         }
 
         /// <summary>
-        /// Decide el modo del piso. Sala a sala si la run no pide pasillos o si falta algo para montarlos
-        /// (así una escena sin preparar sigue funcionando como siempre).
+        /// Decide el modo del piso: siempre con pasillos (los duelos van en ellos). Solo si falta algo para montarlos se
+        /// juega sala a sala, sin duelos, con un aviso (así una escena sin preparar no se rompe).
         /// </summary>
         private void ApplyMode()
         {
-            var layout = RunManager.Instance != null ? RunManager.Instance.MapLayout : MapLayoutMode.RoomToRoom;
-            CorridorMode = layout == MapLayoutMode.RoomCorridorRoom;
-            if (CorridorMode && (corridorCatalog == null || corridorNavigator == null || corridorCatalog.Shapes.Count == 0))
+            CorridorMode = true;
+            if (corridorCatalog == null || corridorNavigator == null || corridorCatalog.Shapes.Count == 0)
             {
-                Debug.LogWarning("[MapBuilder] La run es de salas y pasillos, pero faltan el catálogo de pasillos o el " +
-                                 "CorridorNavigator: se juega sala a sala. Usa Balatruc > Mapa > Preparar escena abierta.", this);
+                Debug.LogWarning("[MapBuilder] Faltan el catálogo de pasillos o el CorridorNavigator: se juega sala a sala " +
+                                 "y SIN DUELOS. Usa Balatruc > Mapa > Preparar escena abierta.", this);
                 CorridorMode = false;
             }
 
@@ -273,7 +272,7 @@ namespace Balatruc.Map
             var state = RunManager.Instance != null ? RunManager.Instance.State : null;
             var nodes = state != null && state.currentFloor == map && state.currentCorridors != null && state.currentCorridors.Count > 0
                 ? state.currentCorridors
-                : CorridorPlanner.Plan(map); // sin run (pruebas): se calculan aquí y no se guardan
+                : CorridorPlanner.Plan(map, new MapGenerationSettings()); // sin run (pruebas): no se guardan
 
             var parent = corridorsParent ? corridorsParent : Parent;
             foreach (var node in nodes)
@@ -290,9 +289,8 @@ namespace Balatruc.Map
 
                 var position = parent.position + corridorsOrigin + Vector3.back * corridorSpacing * node.id;
                 var corridor = Instantiate(prefab, position, Quaternion.identity, parent);
-                bool toGuardian = map.Get(node.fromId).guardian || map.Get(node.toId).guardian;
                 corridor.name = $"Corridor {node.id} · {node.fromId}→{node.toId}" +
-                                (node.encounter == CorridorEncounter.Combat ? (toGuardian ? " · guardián" : " · duelo") : "");
+                                (node.encounter == CorridorEncounter.Combat ? (node.guardian ? " · guardián" : " · duelo") : "");
                 corridor.Bind(node);
                 PlaceCorridorCards(corridor, map.visualSeed, node.id);
 
@@ -303,9 +301,10 @@ namespace Balatruc.Map
                     decoration.Generate(corridorVisualSeed, node.id);
                 }
 
-                // Duelo de sala: lo lleva todo pasillo que entra en una sala de combate. CorridorDuel decide al entrar
-                // si se juega (sala de destino de combate y sin resolver) y lo resuelve en la sala.
-                var duelPrefab = toGuardian ? corridorCatalog.GuardianContent : corridorCatalog.CombatContent;
+                // Duelo del pasillo (CorridorPlanner): corta el paso hasta ganarlo. El del guardián lleva su propio contenido.
+                var duelPrefab = node.guardian && corridorCatalog.GuardianContent != null
+                    ? corridorCatalog.GuardianContent
+                    : corridorCatalog.CombatContent;
                 if (node.encounter == CorridorEncounter.Combat && duelPrefab != null)
                 {
                     var anchor = corridor.EncounterAnchor;
