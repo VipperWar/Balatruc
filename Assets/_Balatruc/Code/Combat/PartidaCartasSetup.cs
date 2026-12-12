@@ -96,6 +96,12 @@ namespace Balatruc.Combat
         /// <summary>Tantos con los que empieza el rival.</summary>
         public int PuntosInicialesRival { get; set; }
 
+        /// <summary>
+        /// Cartas del jugador pintadas con el Rotulador permanente (RunState.cardPaints): cuentan con otro palo para el
+        /// envit. Vacío o null: ninguna.
+        /// </summary>
+        public IReadOnlyList<Balatruc.Core.Cards.CardPaint> CartasPintadasJugador { get; set; }
+
         public PartidaCartasSetup(
             ParticipantDeckConfig mazoJugador = null,
             ParticipantDeckConfig mazoRival = null,

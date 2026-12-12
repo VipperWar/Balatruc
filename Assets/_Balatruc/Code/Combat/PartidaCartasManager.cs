@@ -148,6 +148,11 @@ namespace Balatruc.Combat
         private Coroutine _corutinaSiguienteMano;
         private CardData _cartaApartadaParaSiguienteMano; // objetos (Trufa): vuelve en el próximo reparto
 
+        // Rotulador permanente: copias de las cartas pintadas del mazo del jugador y el palo con el que cuentan para el
+        // envit. Son copias para que no se pinte la misma carta del rival ni otra copia del mazo.
+        private readonly Dictionary<CardData, Suit> _palosEnvitJugador = new Dictionary<CardData, Suit>();
+        private readonly List<CardData> _copiasPintadas = new List<CardData>();
+
         public event Action<TrucHand> OnHandStateChanged;
         public event Action<ScoreBoard> OnScoreChanged;
         public event Action<TrickResult, int> OnTrickResolved;
@@ -1050,12 +1055,12 @@ namespace Balatruc.Combat
             {
                 if (_barajaJugador != null)
                 {
-                    _barajaJugador.SetStartingDeck(mazoJugador.cartas, reinitialize: true);
+                    _barajaJugador.SetStartingDeck(PintarMazoJugador(mazoJugador.cartas, setup?.CartasPintadasJugador), reinitialize: true);
                 }
             }
             else if (_barajaJugador != null && _cartasBarajaEspanyola != null && _cartasBarajaEspanyola.Count > 0)
             {
-                _barajaJugador.SetStartingDeck(_cartasBarajaEspanyola, reinitialize: true);
+                _barajaJugador.SetStartingDeck(PintarMazoJugador(_cartasBarajaEspanyola, setup?.CartasPintadasJugador), reinitialize: true);
             }
 
             if (mazoJugador != null && mazoJugador.TieneReyesPersonalizados)
@@ -1588,9 +1593,9 @@ namespace Balatruc.Combat
                 {
                     List<CardModel> previewHand = new List<CardModel>(3)
                     {
-                        ConvertirCardDataAModelo(_cartasEnManoJugador[0]),
-                        ConvertirCardDataAModelo(_cartasEnManoJugador[1]),
-                        ConvertirCardDataAModelo(_cartasEnManoJugador[2])
+                        ModeloCartaJugador(_cartasEnManoJugador[0]),
+                        ModeloCartaJugador(_cartasEnManoJugador[1]),
+                        ModeloCartaJugador(_cartasEnManoJugador[2])
                     };
                     int envitPreview = EnvitCalculator.Calculate(previewHand);
                     _botonesApuestasView.TextoValorEnvitJugador.text = $"Envit: {envitPreview}";
@@ -1720,6 +1725,11 @@ namespace Balatruc.Combat
                     }
                 }
             }
+
+            // Rotulador permanente: la carta pintada lleva el palo con el que cuenta para el envit (solo las copias
+            // del mazo del jugador están en _palosEnvitJugador). Al final, con el dibujo de la carta ya colocado.
+            Balatruc.Deck.PaintedSuitBadge.Apply(cartaObj,
+                data != null && _palosEnvitJugador.TryGetValue(data, out Suit paloPintado) ? paloPintado : (Suit?)null);
         }
 
         // ---------------------------------------------------------------------
@@ -1800,7 +1810,7 @@ namespace Balatruc.Combat
             if (_barajaJugador.RemainingCards == 0) _barajaJugador.InitializeDeck();
             CardData nueva = _barajaJugador.DrawCardData();
             if (apartada == null || nueva == null) return false;
-            if (!_currentHand.TryReplaceCard(ScoreBoard.Player, indice, ConvertirCardDataAModelo(nueva))) return false;
+            if (!_currentHand.TryReplaceCard(ScoreBoard.Player, indice, ModeloCartaJugador(nueva))) return false;
 
             _cartasEnManoJugador[indice] = nueva;
             _cartaApartadaParaSiguienteMano = apartada;
@@ -1943,7 +1953,7 @@ namespace Balatruc.Combat
 
             for (int i = 0; i < 3; i++)
             {
-                manoLogicaJugador.Add(ConvertirCardDataAModelo(_cartasEnManoJugador[i]));
+                manoLogicaJugador.Add(ModeloCartaJugador(_cartasEnManoJugador[i]));
                 manoLogicaRival.Add(ConvertirCardDataAModelo(_cartasEnManoRival[i]));
             }
 
@@ -1960,6 +1970,60 @@ namespace Balatruc.Combat
             {
                 EvaluarTurnoAutomaticoRival();
             }
+        }
+
+        /// <summary>
+        /// Carta lógica de una carta del jugador: como <see cref="ConvertirCardDataAModelo"/>, con el palo del envit
+        /// pintado si es una de sus cartas pintadas (Rotulador permanente).
+        /// </summary>
+        private CardModel ModeloCartaJugador(CardData data)
+        {
+            CardModel model = ConvertirCardDataAModelo(data);
+            return data != null && _palosEnvitJugador.TryGetValue(data, out Suit palo) ? model.WithEnvitSuit(palo) : model;
+        }
+
+        /// <summary>
+        /// Mazo del jugador con sus cartas pintadas (Rotulador permanente) cambiadas por copias que cuentan con su palo
+        /// pintado para el envit. Sin cartas pintadas devuelve el mismo mazo.
+        /// </summary>
+        private List<CardData> PintarMazoJugador(List<CardData> mazo, IReadOnlyList<CardPaint> pintadas)
+        {
+            LiberarCopiasPintadas();
+            if (mazo == null || pintadas == null || pintadas.Count == 0) return mazo;
+
+            var claves = new List<string>(mazo.Count);
+            for (int i = 0; i < mazo.Count; i++) claves.Add(Balatruc.Deck.CardDataCatalog.GetCardKey(mazo[i]));
+            Dictionary<int, Suit> posiciones = CardPaints.PaintedSlots(claves, pintadas);
+            if (posiciones.Count == 0) return mazo;
+
+            var resultado = new List<CardData>(mazo);
+            foreach (var pintada in posiciones)
+            {
+                CardData original = mazo[pintada.Key];
+                if (!TryConvertirCardDataAModelo(original, out CardModel modelo) || !modelo.HasSuit || !modelo.CountsForEnvit) continue;
+                CardData copia = Instantiate(original);
+                copia.name = original.name;
+                _copiasPintadas.Add(copia);
+                _palosEnvitJugador[copia] = pintada.Value;
+                resultado[pintada.Key] = copia;
+                Debug.Log($"[PartidaCartas] {original.cardName} cuenta como {pintada.Value} para el envit (Rotulador permanente).");
+            }
+            return resultado;
+        }
+
+        private void LiberarCopiasPintadas()
+        {
+            for (int i = 0; i < _copiasPintadas.Count; i++)
+            {
+                if (_copiasPintadas[i] != null) Destroy(_copiasPintadas[i]);
+            }
+            _copiasPintadas.Clear();
+            _palosEnvitJugador.Clear();
+        }
+
+        private void OnDestroy()
+        {
+            if (Application.isPlaying) LiberarCopiasPintadas();
         }
 
         /// <summary>

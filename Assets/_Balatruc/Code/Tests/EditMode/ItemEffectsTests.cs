@@ -21,6 +21,8 @@ namespace Balatruc.Tests
             public void RefundCompanionUse() => Refunds++;
             public void AddChickpeas(int amount) => Chickpeas = System.Math.Max(0, Chickpeas + amount);
             public int ConcealedSecretRoomsNextToPlayer { get; set; }
+            public int PaintRequests { get; private set; }
+            public void ChooseDeckCardToPaint() => PaintRequests++;
             public int Revealed { get; private set; }
 
             public int RevealSecretRoomsNextToPlayer()
@@ -310,6 +312,16 @@ namespace Balatruc.Tests
 
             Assert.AreEqual(1, context.Revealed);
             Assert.IsFalse(lenses.CanApply(context)); // ya descubierta: no se vuelven a gastar
+        }
+
+        [Test]
+        public void Marker_OpensTheCardChoice()
+        {
+            var context = new FakeContext();
+
+            new RecolorDeckCardEffect().Apply(context);
+
+            Assert.AreEqual(1, context.PaintRequests);
         }
 
         // ------------------------------------------------------------------ Preparación del duelo

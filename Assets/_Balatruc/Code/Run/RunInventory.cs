@@ -451,5 +451,7 @@ namespace Balatruc.Run
 
         public int RevealSecretRoomsNextToPlayer() =>
             ConcealedSecretRoomsNextToPlayer > 0 ? MapExploration.Current.RevealSecretsNextToPlayer() : 0;
+
+        public void ChooseDeckCardToPaint() => DeckPaintFlow.Begin();
     }
 }

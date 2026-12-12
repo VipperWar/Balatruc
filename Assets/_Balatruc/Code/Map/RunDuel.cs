@@ -12,6 +12,7 @@ namespace Balatruc.Map
     /// con lo que la run necesita alrededor de cada duelo:
     ///   1. Recupera los usos del acompañante (RunInventory.BeginDuel) y prepara el duelo (DuelPreparation): la ventaja guardada de ese encuentro (RunState.duelBoons) y los
     ///      objetos que escuchan RunEventKind.DuelStarting. Los tantos de salida pasan a PartidaCartasSetup.
+    ///      Las cartas pintadas con el Rotulador permanente (RunState.cardPaints) también van al duelo.
     ///   2. Al acabar, gasta la ventaja y cierra el duelo en la run (RunManager.ReportDuel: garbanzos, carga del
     ///      activo y sucesos para los objetos). Después avisa a quien lo lanzó, que resuelve el pasillo o la sala.
     /// Sin run en marcha (escenas de prueba), lanza el duelo sin más.
@@ -55,7 +56,9 @@ namespace Balatruc.Map
             })
             {
                 PuntosInicialesJugador = preparation.PlayerStartScore,
-                PuntosInicialesRival = preparation.RivalStartScore
+                PuntosInicialesRival = preparation.RivalStartScore,
+                // Copia: lo que se pinte durante el duelo no cambia el mazo de este.
+                CartasPintadasJugador = inRun ? new System.Collections.Generic.List<Balatruc.Core.Cards.CardPaint>(run.State.cardPaints) : null
             };
 
             if (preparation.PlayerStartScore > 0 || preparation.RivalStartScore > 0)

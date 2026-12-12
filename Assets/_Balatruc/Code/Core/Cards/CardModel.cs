@@ -54,6 +54,30 @@ namespace Balatruc.Core.Cards
             Modifier = modifier;
         }
 
+        // Copia con otro palo para el envit (WithEnvitSuit).
+        private CardModel(CardModel source, Suit envitSuit)
+        {
+            Id = source.Id;
+            Name = source.Name;
+            Family = source.Family;
+            Rarity = source.Rarity;
+            HasSuit = source.HasSuit;
+            Suit = source.Suit;
+            Number = source.Number;
+            BasePower = source.BasePower;
+            CountsForEnvit = source.CountsForEnvit;
+            EnvitValue = source.EnvitValue;
+            IsSpecial = source.IsSpecial;
+            Modifier = source.Modifier;
+            paintedSuit = envitSuit;
+        }
+
+        /// <summary>
+        /// La misma carta con otro palo solo para el envit (Rotulador permanente): su palo real, su fuerza en las bazas
+        /// y su nombre no cambian. Una carta sin palo se devuelve tal cual.
+        /// </summary>
+        public CardModel WithEnvitSuit(Suit envitSuit) => HasSuit ? new CardModel(this, envitSuit) : this;
+
         public string Id { get; }
         public string Name { get; }
         public CardFamily Family { get; }
@@ -66,6 +90,14 @@ namespace Balatruc.Core.Cards
         public int EnvitValue { get; }
         public bool IsSpecial { get; }
         public ICardModifier Modifier { get; }
+
+        private readonly Suit? paintedSuit;
+
+        /// <summary>Palo con el que cuenta para el envit: el real, salvo si se ha pintado de otro (WithEnvitSuit).</summary>
+        public Suit EnvitSuit => paintedSuit ?? Suit;
+
+        /// <summary>Tiene el palo del envit cambiado (Rotulador permanente).</summary>
+        public bool IsPainted => paintedSuit.HasValue && paintedSuit.Value != Suit;
 
         public override string ToString() => IsSpecial ? $"[{Family}:{Rarity}] {Name} ({Id})" : $"{Number} de {Suit}";
     }

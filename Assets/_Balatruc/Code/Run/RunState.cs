@@ -69,7 +69,13 @@ namespace Balatruc.Run
         /// </summary>
         public List<DuelBoon> duelBoons = new List<DuelBoon>();
 
-        // TODO: baraja del jugador.
+        // ---------------------------------------------------------------- Baraja
+
+        /// <summary>
+        /// Cartas pintadas con el Rotulador permanente: cuentan con otro palo para el envit hasta el final de la
+        /// expedición. La baraja en sí es la de PlayerCardCollection (fuera de la run); esto solo la modifica durante ella.
+        /// </summary>
+        public List<Balatruc.Core.Cards.CardPaint> cardPaints = new List<Balatruc.Core.Cards.CardPaint>();
     }
 
     /// <summary>Ventaja guardada para un duelo concreto del piso (RunState.duelBoons).</summary>

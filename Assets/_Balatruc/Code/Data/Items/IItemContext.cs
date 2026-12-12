@@ -41,5 +41,11 @@ namespace Balatruc.Data
         /// Descubre esas salas: la pared falsa se abre, salen en el mapa y se guarda con la partida. Devuelve cuántas.
         /// </summary>
         int RevealSecretRoomsNextToPlayer();
+
+        /// <summary>
+        /// Abre la gestión de mazo para pintar una carta (Rotulador permanente): el jugador elige una carta de su mazo y
+        /// un palo, con el que cuenta para el envit hasta el final de la expedición. Fuera de una run no hace nada.
+        /// </summary>
+        void ChooseDeckCardToPaint();
     }
 }

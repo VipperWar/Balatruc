@@ -112,6 +112,8 @@ namespace Balatruc.Map
             var keyboard = Keyboard.current;
             if (keyboard == null || Time.frameCount == openedFrame) return;
             if (ConfirmDialog.IsOpen || ConfirmDialog.ClosedThisFrame || busy) return;
+            // Con la gestión de mazo encima (Rotulador permanente comprado aquí), Esc no cierra la tienda de detrás.
+            if (Balatruc.Deck.DeckManagementLauncher.IsActive || Balatruc.Deck.DeckManagementLauncher.ClosedThisFrame) return;
             if (keyboard.escapeKey.wasPressedThisFrame) Close();
         }
 

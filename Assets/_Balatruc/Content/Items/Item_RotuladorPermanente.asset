@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
   id: rotulador_permanente
   displayName: "Rotulador permanente"
-  description: "Elige una carta de tu mazo y c\xE1mbiale el palo durante el resto de la expedici\xF3n. Ideal para el envit."
+  description: "Elige una carta de tu mazo y c\xE1mbiale el palo para el envit durante el resto de la expedici\xF3n."
   icon: {fileID: 0}
   rarity: 0
   basePrice: 12

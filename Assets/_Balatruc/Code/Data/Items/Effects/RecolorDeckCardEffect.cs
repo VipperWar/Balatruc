@@ -1,17 +1,15 @@
 using System;
-using UnityEngine;
 
 namespace Balatruc.Data
 {
     /// <summary>
-    /// Cambiar el palo de una carta (Rotulador permanente): el jugador elige una carta de su mazo y le cambia el palo
-    /// durante la expedición. Ayuda a montar el envit.
-    /// TODO: falta la funcionalidad; de momento solo avisa en la consola.
+    /// Cambiar el palo de una carta (Rotulador permanente): al conseguirlo se abre la gestión de mazo, el jugador elige
+    /// una carta de su mazo y un palo, y la carta cuenta con ese palo para el envit hasta el final de la expedición. En las
+    /// bazas sigue siendo la misma carta (su fuerza no cambia). Si sale sin elegir, se pierde.
     /// </summary>
     [Serializable, TypeLabel("Cambiar el palo de una carta del mazo")]
     public sealed class RecolorDeckCardEffect : IItemEffect
     {
-        public void Apply(IItemContext context) =>
-            Debug.Log("[Objetos] Cambiar el palo de una carta del mazo: aún sin funcionalidad.");
+        public void Apply(IItemContext context) => context.ChooseDeckCardToPaint();
     }
 }

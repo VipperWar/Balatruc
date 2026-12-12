@@ -221,6 +221,18 @@ namespace Balatruc.Run
             State.duelBoons.RemoveAll(b => b.encounterKey == encounterKey);
         }
 
+        /// <summary>
+        /// Pinta una carta de la baraja con otro palo para el envit hasta el final de la expedición (Rotulador
+        /// permanente). Volver a pintarla le cambia el palo; pintarla de su palo real la deja como estaba. Se guarda.
+        /// </summary>
+        public void PaintCard(string cardKey, Balatruc.Core.Cards.Suit suit, Balatruc.Core.Cards.Suit realSuit)
+        {
+            if (State == null || string.IsNullOrEmpty(cardKey)) return;
+            Balatruc.Core.Cards.CardPaints.Paint(State.cardPaints, cardKey, suit, realSuit);
+            Debug.Log($"[Objetos] Carta {cardKey} pintada de {suit} para el envit.", this);
+            Save();
+        }
+
         /// <summary>Lo usan MapDebugTool (sandbox sin Boot) y las herramientas de editor.</summary>
         public void SetUp(MapGenerationConfig config, int floors)
         {

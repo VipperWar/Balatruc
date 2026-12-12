@@ -164,7 +164,8 @@ namespace Balatruc.Combat
             PendingSetup = new PartidaCartasSetup(resolvedPlayerDeck, setup?.MazoRival, setup?.OnPartidaTerminada)
             {
                 PuntosInicialesJugador = setup?.PuntosInicialesJugador ?? 0,
-                PuntosInicialesRival = setup?.PuntosInicialesRival ?? 0
+                PuntosInicialesRival = setup?.PuntosInicialesRival ?? 0,
+                CartasPintadasJugador = setup?.CartasPintadasJugador
             };
 
             _previousActiveScene = SceneManager.GetActiveScene();

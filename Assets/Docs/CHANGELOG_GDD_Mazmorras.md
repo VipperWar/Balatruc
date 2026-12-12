@@ -14,6 +14,32 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · sábado 12 de diciembre de 2026
 
+**Rotulador permanente: pintar una carta para el envit (GDD 9.2 «mejora temporal»)**
+
+Decisiones de diseño: la carta pintada cambia de palo **solo para el envit** (en las bazas conserva su fuerza, así no se pueden fabricar manillas) y se elige en la **gestión de mazo**.
+
+| Pieza | Cambio |
+|---|---|
+| Rotulador permanente (`RecolorDeckCardEffect`, instantáneo) | ✅ Funciona. Al conseguirlo se abre la gestión de mazo con el aviso arriba; tiemblan las cartas que se pueden pintar (con palo y que cuentan para el envit). Al pulsar una, se elige el palo entre los otros tres (el suyo sale como *(el suyo)* si ya estaba pintada) u *Otra carta*. Al pintarla, la franja aparece, el aviso dice «¡Carta pintada!» y la gestión se cierra sola al segundo. Salir (botón o Tab) sin elegir pide confirmación: se pierde el rotulador |
+| `CardModel` (Core) | ➕ `EnvitSuit`, `IsPainted` y `WithEnvitSuit(palo)`: la misma carta con otro palo para el envit; `Suit`, la fuerza y el nombre no cambian. 🔄 `EnvitCalculator` cuenta `EnvitSuit` |
+| `CardPaint`, `CardPaints` (Core) y `RunState.cardPaints` | ➕ Cartas pintadas de la expedición (clave de la carta y palo), guardadas con la partida. Volver a pintar cambia el palo; pintarla de su palo real la deja sin pintar. Con varias copias en el mazo, se pinta la primera |
+| Duelo (`RunDuel`, `PartidaCartasSetup`, `PartidaCartasLauncher`, `PartidaCartasManager`) | ➕ `CartasPintadasJugador`. El manager cambia en el mazo del jugador la carta pintada por una copia del `CardData` (así no se pinta la misma carta del rival) y la convierte con su palo del envit, también al reponer mano (Trufa). 🐛 El lanzador copiaba la configuración sin este campo y no llegaba al duelo: corregido |
+| `PaintedSuitBadge` (`Deck/`) | ➕ Franja del color del palo (oros amarillo, copas rojo, espadas azul, bastos verde) con su nombre en la parte baja de la carta, en la gestión de mazo (también en la carta seleccionada) y en la mano del duelo |
+| Gestión de mazo (`DeckManagementLauncher.LaunchToPick`, `DeckCardPick`, `DeckManagementController`) | ➕ Modo elección reutilizable: aviso, solo se pueden pulsar las cartas que admite, sin intercambios, confirmación al salir y cierre automático. 🔄 Tab no la cierra con un diálogo abierto |
+| `DeckPaintFlow` (`Run/`), `IItemContext.ChooseDeckCardToPaint()` | ➕ Monta la elección del rotulador y pinta la carta (`RunManager.PaintCard`, se guarda) |
+| Tienda | 🐛 Con la gestión de mazo abierta encima (rotulador comprado en la tienda), Esc ya no cierra la tienda de detrás |
+| Tests | ➕ `CardPaintTests` (5: el envit cuenta el palo pintado, la fuerza y el nombre no cambian, sin pintar usa el real, repintar y despintar, solo la primera copia) y 1 en `ItemEffectsTests` |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 122 bien; fallan los mismos 10 de antes. **Probado en Play** (Sandbox_Map): al dar el rotulador se abre la gestión de mazo con el aviso y las 22 cartas temblando; salir pide confirmación y *Seguir eligiendo* la deja abierta; al pulsar el 7 de copas salen Oros, Espadas, Bastos y Otra carta; con Espadas, `cardPaints` = `026 → Espadas`, aparece la franja y se cierra sola. Al volver a abrirla con Tab, la franja sigue. **Duelo** con un mazo de 7 de copas, 5 de espadas y 4 de bastos: el 7 de copas lleva la franja «ESPADAS», el envit es **32** (antes 7) y su fuerza sigue siendo 80 (el 7 de espadas es 98). Sandbox_Map no guarda en disco: **no se ha probado cargar una partida** con una carta pintada.
+
+**Pendiente:** ⏳ la franja no sale en las cartas de la colección (desplegable) si la pintada se saca del mazo; ⏳ textos sin localizar (como el resto de diálogos del objeto); ⏳ sin sonido ni animación al pintar.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
 **Lentes de la verdad: descubrir la sala secreta (GDD 7.1 y 9)**
 
 | Pieza | Cambio |

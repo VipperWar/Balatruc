@@ -126,6 +126,7 @@ namespace Balatruc.Run
             if (run.activeItemId == null) run.activeItemId = "";
             if (run.companionItemId == null) run.companionItemId = "";
             if (run.duelBoons == null) run.duelBoons = new System.Collections.Generic.List<DuelBoon>();
+            if (run.cardPaints == null) run.cardPaints = new System.Collections.Generic.List<Balatruc.Core.Cards.CardPaint>();
             if (run.chickpeas < 0) run.chickpeas = 0;
 
             if (run.currentCorridors == null) run.currentCorridors = new System.Collections.Generic.List<Balatruc.Core.Map.CorridorNode>();
