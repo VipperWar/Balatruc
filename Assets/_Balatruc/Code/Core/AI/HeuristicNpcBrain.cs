@@ -13,8 +13,8 @@ namespace Balatruc.Core.AI
     /// </summary>
     public sealed class HeuristicNpcBrain : INpcBrain
     {
-        public const int StandardMinPower = 50;
-        public const int AceOfSpadesPower = 100;
+        public const int StandardMinPower = TrucPowerTable.FourPower;
+        public const int AceOfSpadesPower = TrucPowerTable.AceEspadasPower;
         public const int StandardPowerSpan = AceOfSpadesPower - StandardMinPower;
         public const double MaxCardQuality = 2.0;
         public const double MaxHandStrength = 2.0;
@@ -526,9 +526,9 @@ namespace Balatruc.Core.AI
                 return false;
             }
 
-            // Si el oponente ya puso una brava (>= 97) sobre la mesa en esta baza y no la batimos, no farolear
+            // Si el oponente ya puso una brava (>= 7 de Oros) sobre la mesa en esta baza y no la batimos, no farolear
             if (context.OpponentPlayedCardInTruc != null &&
-                TrucPowerTable.GetPower(context.OpponentPlayedCardInTruc) >= 97 &&
+                TrucPowerTable.GetPower(context.OpponentPlayedCardInTruc) >= TrucPowerTable.SevenOrosPower &&
                 strength < 0.25)
             {
                 return false;
@@ -639,7 +639,7 @@ namespace Balatruc.Core.AI
                 int powerRaiseThreshold = nextRaise switch
                 {
                     TrucLevel.Retruc => personality.MinPowerToAcceptQuatreVal,
-                    TrucLevel.QuatreVal => Math.Max(99, effectiveTopPower - 1),
+                    TrucLevel.QuatreVal => Math.Max(TrucPowerTable.AceBastosPower, effectiveTopPower - TrucPowerTable.PowerPerLevel),
                     TrucLevel.JocFora => highSkillKnowsSuperAcesExist
                         ? Math.Max(AceOfSpadesPower + 1, effectiveTopPower)
                         : Math.Max(AceOfSpadesPower, effectiveTopPower),
@@ -930,12 +930,12 @@ namespace Balatruc.Core.AI
                 }
             }
 
-            // Táctica avanzada de parda en baza 1: si podemos hacer parda y guardamos una brava (>= 97) para baza 2,
+            // Táctica avanzada de parda en baza 1: si podemos hacer parda y guardamos una brava (>= 7 de Oros) para baza 2,
             // a veces conviene empatar baza 1 en lugar de quemar una brava para ganarla por poco.
             if (trucsPlayed == 0 && tyingIdx >= 0 && lowestWinningIdx >= 0 && personality.CardPlaySkill >= 0.75)
             {
                 int bestRemainingAfterTie = GetBestPowerExcluding(myCards, tyingIdx);
-                if (lowestWinningPower >= 97 && bestRemainingAfterTie >= 97 && rng.Chance(0.55))
+                if (lowestWinningPower >= TrucPowerTable.SevenOrosPower && bestRemainingAfterTie >= TrucPowerTable.SevenOrosPower && rng.Chance(0.55))
                 {
                     return tyingIdx;
                 }
@@ -987,12 +987,12 @@ namespace Balatruc.Core.AI
             }
 
             // Baza 2 tras ganar 1ª baza:
-            // Si tenemos una brava (>= 97) y una carta floja (<= 70), a veces tiramos la floja como cebo
+            // Si tenemos una brava (>= 7 de Oros) y una carta floja (<= 70), a veces tiramos la floja como cebo
             // para rematar la baza 3 con la brava (o provocar un Truc del jugador).
             if (trucsPlayed == 1 && myWins >= 1 && myCards.Count == 2)
             {
                 int lowestPower = TrucPowerTable.GetPower(myCards[lowestIdx]);
-                if (highestPower >= 97 && lowestPower <= 70 &&
+                if (highestPower >= TrucPowerTable.SevenOrosPower && lowestPower <= 70 &&
                     (wantsSlowPlay || rng.Chance(personality.SlowPlayRate * 0.85)))
                 {
                     return lowestIdx;
@@ -1005,9 +1005,9 @@ namespace Balatruc.Core.AI
             {
                 // 1. Slow-play disciplinado con mano muy fuerte: solo esconder la brava si nuestra 2ª carta
                 // sigue siendo competitiva (>= 80) para no regalar la 1ª baza gratis.
-                if (wantsSlowPlay && highestPower >= 97 && secondPower >= 80)
+                if (wantsSlowPlay && highestPower >= TrucPowerTable.SevenOrosPower && secondPower >= 80)
                 {
-                    if (secondPower >= 97 && rng.Chance(0.35))
+                    if (secondPower >= TrucPowerTable.SevenOrosPower && rng.Chance(0.35))
                     {
                         return lowestIdx;
                     }
@@ -1293,7 +1293,7 @@ namespace Balatruc.Core.AI
                     // Gastar una carta especial superior al As libera aún más nuestras cartas restantes
                     spentWeight += NormalizeCardPower(p);
                 }
-                else if (p >= 97)
+                else if (p >= TrucPowerTable.SevenOrosPower)
                 {
                     spentWeight += 1.0;
                 }
@@ -1450,13 +1450,13 @@ namespace Balatruc.Core.AI
                 return Math.Min(MaxCardQuality, 1.00 + extra);
             }
             if (power == AceOfSpadesPower) return 1.00;
-            if (power == 99) return 0.95;
-            if (power == 98) return 0.89;
-            if (power == 97) return 0.83;
-            if (power >= 90) return 0.68;
-            if (power >= 80) return 0.48;
-            if (power >= 70) return 0.32;
-            if (power >= 60) return 0.18;
+            if (power >= TrucPowerTable.AceBastosPower) return 0.95;
+            if (power >= TrucPowerTable.SevenEspadasPower) return 0.89;
+            if (power >= TrucPowerTable.SevenOrosPower) return 0.83;
+            if (power >= TrucPowerTable.ThreePower) return 0.68;
+            if (power >= TrucPowerTable.SevenWeakPower) return 0.48;
+            if (power >= TrucPowerTable.SixPower) return 0.32;
+            if (power >= TrucPowerTable.FivePower) return 0.18;
             return 0.05;
         }
 

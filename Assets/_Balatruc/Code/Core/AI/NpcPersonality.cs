@@ -36,7 +36,7 @@ namespace Balatruc.Core.AI
         public NpcPersonality(
             int minPowerToAcceptTruc = 80,
             int minPowerToAcceptRetruc = 90,
-            int minPowerToAcceptQuatreVal = 97,
+            int minPowerToAcceptQuatreVal = 100,
             NpcDifficulty difficulty = NpcDifficulty.Standard,
             double minStrengthToCallTruc = 0.66,
             double minStrengthToRaiseTruc = 0.80,
@@ -97,7 +97,7 @@ namespace Balatruc.Core.AI
         public static NpcPersonality Standard => new NpcPersonality(
             minPowerToAcceptTruc: 80,
             minPowerToAcceptRetruc: 90,
-            minPowerToAcceptQuatreVal: 97,
+            minPowerToAcceptQuatreVal: 100,
             difficulty: NpcDifficulty.Standard,
             minStrengthToCallTruc: 0.66,
             minStrengthToRaiseTruc: 0.80,
@@ -116,8 +116,8 @@ namespace Balatruc.Core.AI
         /// <summary>Nivel 3 (Piso 2 / Élites): táctica fina, faroles situacionales creíbles, trampas disciplinadas y lectura del jugador.</summary>
         public static NpcPersonality Veteran => new NpcPersonality(
             minPowerToAcceptTruc: 85,
-            minPowerToAcceptRetruc: 93,
-            minPowerToAcceptQuatreVal: 98,
+            minPowerToAcceptRetruc: 95,
+            minPowerToAcceptQuatreVal: 110,
             difficulty: NpcDifficulty.Veteran,
             minStrengthToCallTruc: 0.61,
             minStrengthToRaiseTruc: 0.75,
@@ -136,8 +136,8 @@ namespace Balatruc.Core.AI
         /// <summary>Nivel 4 (Jefes / final de run): juego óptimo de bazas, apuestas agresivas por valor, faroles creíbles y lectura completa del rival.</summary>
         public static NpcPersonality Master => new NpcPersonality(
             minPowerToAcceptTruc: 85,
-            minPowerToAcceptRetruc: 95,
-            minPowerToAcceptQuatreVal: 98,
+            minPowerToAcceptRetruc: 100,
+            minPowerToAcceptQuatreVal: 110,
             difficulty: NpcDifficulty.Master,
             minStrengthToCallTruc: 0.58,
             minStrengthToRaiseTruc: 0.72,

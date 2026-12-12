@@ -422,23 +422,23 @@ namespace Balatruc.Tests
         [Test]
         public void NormalizeCardPower_MantieneCartasNormalesYEscalaCartasSuperioresAlAsHastaDos()
         {
-            // Cartas normales del Truc idénticas (4=50 -> 0.05 hasta As de espadas=100 -> 1.00)
+            // Cartas normales del Truc idénticas (4=50 -> 0.05 hasta As de espadas=130 -> 1.00, 10 puntos por nivel)
             Assert.AreEqual(0.05, HeuristicNpcBrain.NormalizeCardPower(50), 1e-6);
             Assert.AreEqual(0.18, HeuristicNpcBrain.NormalizeCardPower(60), 1e-6);
             Assert.AreEqual(0.32, HeuristicNpcBrain.NormalizeCardPower(70), 1e-6);
             Assert.AreEqual(0.48, HeuristicNpcBrain.NormalizeCardPower(80), 1e-6);
             Assert.AreEqual(0.68, HeuristicNpcBrain.NormalizeCardPower(90), 1e-6);
-            Assert.AreEqual(0.83, HeuristicNpcBrain.NormalizeCardPower(97), 1e-6);
-            Assert.AreEqual(0.89, HeuristicNpcBrain.NormalizeCardPower(98), 1e-6);
-            Assert.AreEqual(0.95, HeuristicNpcBrain.NormalizeCardPower(99), 1e-6);
-            Assert.AreEqual(1.00, HeuristicNpcBrain.NormalizeCardPower(100), 1e-6);
+            Assert.AreEqual(0.83, HeuristicNpcBrain.NormalizeCardPower(100), 1e-6);
+            Assert.AreEqual(0.89, HeuristicNpcBrain.NormalizeCardPower(110), 1e-6);
+            Assert.AreEqual(0.95, HeuristicNpcBrain.NormalizeCardPower(120), 1e-6);
+            Assert.AreEqual(1.00, HeuristicNpcBrain.NormalizeCardPower(130), 1e-6);
 
-            // Cartas especiales > As escalan con el mismo intervalo de 50 puntos (100..150 -> 1.00..2.00)
-            Assert.AreEqual(1.20, HeuristicNpcBrain.NormalizeCardPower(110), 1e-6);
-            Assert.AreEqual(1.50, HeuristicNpcBrain.NormalizeCardPower(125), 1e-6);
-            Assert.AreEqual(1.70, HeuristicNpcBrain.NormalizeCardPower(135), 1e-6);
-            Assert.AreEqual(2.00, HeuristicNpcBrain.NormalizeCardPower(150), 1e-6);
-            Assert.AreEqual(2.00, HeuristicNpcBrain.NormalizeCardPower(220), 1e-6);
+            // Cartas especiales > As escalan con el mismo intervalo de 80 puntos (130..210 -> 1.00..2.00)
+            Assert.AreEqual(1.125, HeuristicNpcBrain.NormalizeCardPower(140), 1e-6);
+            Assert.AreEqual(1.50, HeuristicNpcBrain.NormalizeCardPower(170), 1e-6);
+            Assert.AreEqual(1.75, HeuristicNpcBrain.NormalizeCardPower(190), 1e-6);
+            Assert.AreEqual(2.00, HeuristicNpcBrain.NormalizeCardPower(210), 1e-6);
+            Assert.AreEqual(2.00, HeuristicNpcBrain.NormalizeCardPower(260), 1e-6);
         }
 
         [Test]
@@ -455,9 +455,9 @@ namespace Balatruc.Tests
             Assert.LessOrEqual(normalStrength, 1.0);
             Assert.Greater(normalStrength, 0.90);
 
-            // Mano con carta especial superior al As (Nadal 110 + carta custom 135 + As espadas 100) -> > 1.0 y <= 2.0
+            // Mano con carta especial superior al As (Nadal 140 + carta custom 165 + As espadas 130) -> > 1.0 y <= 2.0
             CardModel nadal = SpecialCardCatalog.CreateNadal();
-            CardModel ultraCard = CreateCustomPowerCard("test_ultra_135", 135);
+            CardModel ultraCard = CreateCustomPowerCard("test_ultra_165", 165);
             var superHand = new TrucHand(
                 Cards((Suit.Oros, 4), (Suit.Copas, 5), (Suit.Bastos, 6)),
                 new[] { ultraCard, nadal, new CardModel(Suit.Espadas, 1) },
@@ -468,14 +468,14 @@ namespace Balatruc.Tests
             Assert.LessOrEqual(superStrength, HeuristicNpcBrain.MaxHandStrength);
             Assert.Greater(superStrength, normalStrength);
 
-            // Mano con 3 cartas de poder 150 alcanza el techo 2.0
+            // Mano con 3 cartas de poder 210 alcanza el techo 2.0
             var maxSuperHand = new TrucHand(
                 Cards((Suit.Oros, 4), (Suit.Copas, 5), (Suit.Bastos, 6)),
                 new[]
                 {
-                    CreateCustomPowerCard("max_1", 150),
-                    CreateCustomPowerCard("max_2", 150),
-                    CreateCustomPowerCard("max_3", 150)
+                    CreateCustomPowerCard("max_1", 210),
+                    CreateCustomPowerCard("max_2", 210),
+                    CreateCustomPowerCard("max_3", 210)
                 },
                 openingSide: ScoreBoard.Player);
             double maxStrength = brain.EvaluateHandStrength(maxSuperHand, maxSuperHand.GetHand(ScoreBoard.Opponent), null);
@@ -518,13 +518,13 @@ namespace Balatruc.Tests
                 thresholdJitter: 0.0);
             var masterBrain = new HeuristicNpcBrain(masterNoBluff, new SeededRng(10));
 
-            // 1. El jugador revela en una mano previa una carta especial de poder 135 (> As)
-            masterBrain.ObserveCardPlayed(ScoreBoard.Player, CreateCustomPowerCard("enemy_135", 135));
+            // 1. El jugador revela en una mano previa una carta especial de poder 165 (> As 130)
+            masterBrain.ObserveCardPlayed(ScoreBoard.Player, CreateCustomPowerCard("enemy_165", 165));
 
-            // 2. Si ahora la IA tiene su propia carta especial de poder 140 + Nadal (110), SÍ sube a JocFora
+            // 2. Si ahora la IA tiene su propia carta especial de poder 175 + Nadal (140), SÍ sube a JocFora
             var strongSuperHand = new TrucHand(
                 Cards((Suit.Oros, 7), (Suit.Bastos, 1), (Suit.Copas, 3)),
-                new[] { CreateCustomPowerCard("ai_140", 140), SpecialCardCatalog.CreateNadal(), new CardModel(Suit.Oros, 3) },
+                new[] { CreateCustomPowerCard("ai_175", 175), SpecialCardCatalog.CreateNadal(), new CardModel(Suit.Oros, 3) },
                 openingSide: ScoreBoard.Player);
 
             Assert.IsTrue(strongSuperHand.TryApply(PlayerAction.CallTruc(ScoreBoard.Player)));

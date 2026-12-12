@@ -141,6 +141,10 @@ namespace Balatruc.Combat
         [Tooltip("Dificultad por defecto cuando la escena se inicia directamente sin PartidaCartasSetup.")]
         [SerializeField] private NpcDifficulty _dificultadPorDefecto = NpcDifficulty.Standard;
 
+        [Header("Modo Guionizado (Tutorial)")]
+        [Tooltip("Si está activo, un controlador externo (ej. TutorialMatchController) dirige el reparto, los reyes, el rival y el cierre de partida.")]
+        [SerializeField] private bool _modoGuionizadoExterno = false;
+
         private MatchRules _matchRules;
         private ScoreBoard _scoreBoard;
         private TrucHand _currentHand;
@@ -163,6 +167,26 @@ namespace Balatruc.Combat
         public event Action<TrucResult, int> OnTrucResolved;
         public event Action<int, int> OnHandFinished;
         public event Action<int> OnMatchFinished;
+        public event Action<PlayerAction> OnPlayerActionApplied;
+
+        /// <summary>
+        /// Predicado opcional (usado en el tutorial guionizado) para limitar qué carta puede arrastrar y soltar el jugador.
+        /// Cuando es null, cualquier carta válida de la mano puede jugarse.
+        /// </summary>
+        public Func<CardData, bool> FiltroCartaJugadorPermitida { get; set; }
+
+        public bool ModoGuionizadoExterno
+        {
+            get => _modoGuionizadoExterno;
+            set => _modoGuionizadoExterno = value;
+        }
+
+        public CardRenderer ReyEspadasRenderer => _reyEspadasRenderer;
+        public CardRenderer ReyOrosRenderer => _reyOrosRenderer;
+        public RectTransform ContenedorReyesRect =>
+            _reyOrosRenderer != null
+                ? _reyOrosRenderer.transform.parent as RectTransform
+                : (_reyEspadasRenderer != null ? _reyEspadasRenderer.transform.parent as RectTransform : null);
 
         private static readonly string[] ElementosVisualesOcultos =
         {
@@ -204,7 +228,10 @@ namespace Balatruc.Combat
         private void OnEnable()
         {
             VincularReferenciasMano();
-            InicializarReyes();
+            if (!_modoGuionizadoExterno)
+            {
+                InicializarReyes();
+            }
 
 #if UNITY_EDITOR
             if (!Application.isPlaying)
@@ -213,7 +240,7 @@ namespace Balatruc.Combat
             }
 #endif
 
-            if (!Application.isPlaying && _manoJugador != null)
+            if (!Application.isPlaying && !_modoGuionizadoExterno && _manoJugador != null)
             {
                 if (_manoJugador.transform.childCount == 0)
                 {
@@ -240,11 +267,17 @@ namespace Balatruc.Combat
         private void Awake()
         {
             VincularReferenciasMano();
-            InicializarReyes();
+            if (!_modoGuionizadoExterno)
+            {
+                InicializarReyes();
+            }
 
             if (Application.isPlaying)
             {
-                AplicarConfiguracionPartidaSiExiste(PartidaCartasLauncher.PendingSetup);
+                if (!_modoGuionizadoExterno)
+                {
+                    AplicarConfiguracionPartidaSiExiste(PartidaCartasLauncher.PendingSetup);
+                }
                 InicializarPartidaCore();
                 VincularBotonesPruebaRuntime();
             }
@@ -253,19 +286,28 @@ namespace Balatruc.Combat
         private void Start()
         {
             VincularReferenciasMano();
-            InicializarReyes();
+            if (!_modoGuionizadoExterno)
+            {
+                InicializarReyes();
+            }
 
             if (Application.isPlaying)
             {
                 if (_scoreBoard == null)
                 {
-                    AplicarConfiguracionPartidaSiExiste(PartidaCartasLauncher.PendingSetup);
+                    if (!_modoGuionizadoExterno)
+                    {
+                        AplicarConfiguracionPartidaSiExiste(PartidaCartasLauncher.PendingSetup);
+                    }
                     InicializarPartidaCore();
                 }
                 VincularBotonesPruebaRuntime();
-                RobarCartas();
+                if (!_modoGuionizadoExterno)
+                {
+                    RobarCartas();
+                }
             }
-            else if (_manoJugador != null)
+            else if (!_modoGuionizadoExterno && _manoJugador != null)
             {
                 if (_manoJugador.transform.childCount == 0)
                 {
@@ -1596,6 +1638,9 @@ namespace Balatruc.Combat
             if (datos == null)
                 return false;
 
+            if (FiltroCartaJugadorPermitida != null && !FiltroCartaJugadorPermitida(datos))
+                return false;
+
             int indiceEnMano = _cartasEnManoJugador.IndexOf(datos);
             return indiceEnMano >= 0 && indiceEnMano < _currentHand.GetHand(ScoreBoard.Player).Count;
         }
@@ -1644,13 +1689,15 @@ namespace Balatruc.Combat
                 int bazasAntes = _currentHand.TrucWinners.Count;
                 IReadOnlyList<CardModel> manoLogicaActual = _currentHand.GetHand(ScoreBoard.Player);
                 CardModel cartaModeloJugada = indiceJugado < manoLogicaActual.Count ? manoLogicaActual[indiceJugado] : null;
-                if (_currentHand.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, indiceJugado)))
+                PlayerAction accionCarta = PlayerAction.PlayCard(ScoreBoard.Player, indiceJugado);
+                if (_currentHand.TryApply(accionCarta))
                 {
                     if (cartaModeloJugada != null)
                     {
                         NpcBrain.ObserveCardPlayed(ScoreBoard.Player, cartaModeloJugada);
                     }
                     ProcesarCambioEstadoMano(bazasAntes);
+                    OnPlayerActionApplied?.Invoke(accionCarta);
                 }
             }
         }
@@ -2168,6 +2215,10 @@ namespace Balatruc.Combat
             }
 
             ProcesarCambioEstadoMano(bazasAntes);
+            if (accion.Side == ScoreBoard.Player)
+            {
+                OnPlayerActionApplied?.Invoke(accion);
+            }
             return true;
         }
 
@@ -2289,7 +2340,7 @@ namespace Balatruc.Combat
                             _currentHand.EnvitWinner);
                     }
                     OnMatchFinished?.Invoke(ScoreBoard.Winner);
-                    if (Application.isPlaying && PartidaCartasLauncher.IsActive)
+                    if (Application.isPlaying && !_modoGuionizadoExterno && PartidaCartasLauncher.IsActive)
                     {
                         PartidaCartasLauncher.CompleteMatch(ScoreBoard.Winner == ScoreBoard.Player);
                     }
@@ -2306,7 +2357,7 @@ namespace Balatruc.Combat
                             _currentHand.EnvitWinner);
                     }
 
-                    if (Application.isPlaying && _autoSiguienteMano && isActiveAndEnabled)
+                    if (Application.isPlaying && _autoSiguienteMano && !_modoGuionizadoExterno && isActiveAndEnabled)
                     {
                         if (_corutinaSiguienteMano != null)
                             StopCoroutine(_corutinaSiguienteMano);
@@ -2332,7 +2383,7 @@ namespace Balatruc.Combat
                         _currentHand.EnvitWinner);
                 }
                 OnMatchFinished?.Invoke(ScoreBoard.Winner);
-                if (Application.isPlaying && PartidaCartasLauncher.IsActive)
+                if (Application.isPlaying && !_modoGuionizadoExterno && PartidaCartasLauncher.IsActive)
                 {
                     PartidaCartasLauncher.CompleteMatch(ScoreBoard.Winner == ScoreBoard.Player);
                 }
@@ -2403,14 +2454,21 @@ namespace Balatruc.Combat
                 CardInteraction interaction = child.GetComponent<CardInteraction>();
                 if (interaction != null && !interaction.IsDragging)
                 {
-                    interaction.IsDraggable = puedeJugarCarta && (i < cartasLogicas);
+                    bool permitidaPorFiltro = true;
+                    if (FiltroCartaJugadorPermitida != null)
+                    {
+                        CardRenderer renderer = child.GetComponent<CardRenderer>();
+                        permitidaPorFiltro = renderer != null && renderer.Data != null && FiltroCartaJugadorPermitida(renderer.Data);
+                    }
+
+                    interaction.IsDraggable = puedeJugarCarta && (i < cartasLogicas) && permitidaPorFiltro;
                 }
             }
         }
 
         private void EvaluarTurnoAutomaticoRival()
         {
-            if (!_autoTurnoRival || !isActiveAndEnabled || _currentHand == null || ScoreBoard.IsFinished)
+            if (!_autoTurnoRival || _modoGuionizadoExterno || !isActiveAndEnabled || _currentHand == null || ScoreBoard.IsFinished)
                 return;
 
             bool tocaResponderApuestaRival = _currentHand.Phase == HandPhase.AwaitingBetResponse &&
@@ -2514,6 +2572,255 @@ namespace Balatruc.Combat
             {
                 RobarCartas();
             }
+        }
+
+        // ---------------------------------------------------------------------
+        // API DE CONTROL GUIONIZADO (TUTORIAL)
+        // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// Reinicia marcador, estado de partida y mesa sin repartir cartas automáticamente.
+        /// </summary>
+        public void ReiniciarEstadoCoreSinRepartir()
+        {
+            CancelarCorutinasPartida();
+            LimpiarAnimacionRoboRival();
+            LimpiarZonaJuegoCompleta();
+            LimpiarManoJugador();
+            _cartasEnManoRival.Clear();
+            InicializarPartidaCore();
+            _currentHand = null;
+            if (_anunciosPartidaView != null) _anunciosPartidaView.OcultarTodosInmediato();
+            ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+        }
+
+        /// <summary>
+        /// Elimina y oculta todos los Reyes (jugador y rival) para comenzar una partida puramente clásica.
+        /// </summary>
+        public void OcultarYVaciarReyes()
+        {
+            _reyEspadasData = null;
+            _reyOrosData = null;
+            _reyesRivalData.Clear();
+            _modelosReyesJugador = new List<CardModel>();
+            _modelosReyesRival = new List<CardModel>();
+
+            if (_reyEspadasRenderer != null) _reyEspadasRenderer.gameObject.SetActive(false);
+            if (_reyOrosRenderer != null) _reyOrosRenderer.gameObject.SetActive(false);
+
+            if (_currentHand != null && _currentHand.Context != null)
+            {
+                _currentHand.Context.SetActiveKings(ScoreBoard.Player, _modelosReyesJugador);
+                _currentHand.Context.SetActiveKings(ScoreBoard.Opponent, _modelosReyesRival);
+                ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+            }
+        }
+
+        /// <summary>
+        /// Asigna y muestra (o oculta) uno de los 2 Reyes pasivos del jugador en directo.
+        /// slotIndex 0 = primer hueco (arriba/izquierda), slotIndex 1 = segundo hueco.
+        /// </summary>
+        public void EstablecerReyJugador(int slotIndex, CardData reyData, bool visible = true)
+        {
+            CardRenderer renderer = slotIndex == 0 ? _reyEspadasRenderer : _reyOrosRenderer;
+            if (renderer != null)
+            {
+                Transform contenedor = renderer.transform.parent;
+                if (contenedor != null && visible && reyData != null && !contenedor.gameObject.activeSelf)
+                {
+                    contenedor.gameObject.SetActive(true);
+                }
+                renderer.gameObject.SetActive(visible && reyData != null);
+            }
+
+            CambiarRey(slotIndex, reyData);
+
+            if (renderer != null && renderer.transform.parent is RectTransform contRect)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(contRect);
+            }
+        }
+
+        /// <summary>
+        /// Reparte exactamente las 3 cartas indicadas al jugador y al rival, abriendo el bando <paramref name="openingSide"/>.
+        /// </summary>
+        public void RepartirManoGuionizada(
+            IReadOnlyList<CardData> manoJugador,
+            IReadOnlyList<CardData> manoRival,
+            int openingSide)
+        {
+            if (manoJugador == null || manoJugador.Count < 3 || manoRival == null || manoRival.Count < 3)
+            {
+                Debug.LogWarning("[PartidaCartasManager] RepartirManoGuionizada requiere 3 cartas para jugador y 3 para rival.");
+                return;
+            }
+
+            CancelarCorutinasPartida();
+            VincularReferenciasMano();
+
+            if (_manoJugador == null)
+            {
+                Debug.LogWarning("[PartidaCartasManager] Falta asignar ManoJugador.");
+                return;
+            }
+
+            GameObject prefab = (_barajaJugador != null && _barajaJugador.CardPrefab != null)
+                ? _barajaJugador.CardPrefab
+                : (_barajaRival != null ? _barajaRival.CardPrefab : null);
+
+            if (prefab == null)
+            {
+                Debug.LogWarning("[PartidaCartasManager] No se encontró el prefab de carta en las barajas.");
+                return;
+            }
+
+            LimpiarZonaJuegoCompleta();
+            LimpiarManoJugador();
+            LimpiarAnimacionRoboRival();
+            _cartasEnManoRival.Clear();
+
+            List<CardInteraction> cartasInstanciadas = new List<CardInteraction>(manoJugador.Count);
+
+            for (int c = 0; c < manoJugador.Count; c++)
+            {
+                CardData datosCarta = manoJugador[c];
+                if (datosCarta == null) continue;
+
+                GameObject nuevaCarta = Instantiate(prefab, _manoJugador.transform);
+                CardInteraction interaction = nuevaCarta.GetComponent<CardInteraction>();
+                if (interaction != null)
+                {
+                    _manoJugador.RegisterCard(interaction);
+                }
+
+                ConfigurarCartaEspanyola(nuevaCarta, datosCarta);
+                _cartasEnManoJugador.Add(datosCarta);
+                if (interaction != null) cartasInstanciadas.Add(interaction);
+            }
+
+            if (Application.isPlaying)
+            {
+                ActualizarArcoMano(snapImmediately: false);
+
+                Vector3 posInicialAbajoIzquierda = new Vector3(-1360f, -360f, 0f);
+                Quaternion rotInicial = Quaternion.Euler(0f, 0f, 25f);
+
+                for (int c = 0; c < cartasInstanciadas.Count; c++)
+                {
+                    CardInteraction carta = cartasInstanciadas[c];
+                    if (carta == null) continue;
+
+                    carta.transform.localPosition = posInicialAbajoIzquierda;
+                    carta.transform.localRotation = rotInicial;
+                    carta.MovementDelay = c * 0.10f;
+
+                    Transform visuals = carta.transform.Find("Visuals");
+                    if (visuals != null)
+                    {
+                        visuals.localPosition = Vector3.zero;
+                        visuals.localRotation = Quaternion.identity;
+                    }
+                }
+            }
+            else
+            {
+                ActualizarArcoMano(snapImmediately: true);
+            }
+
+            for (int c = 0; c < manoRival.Count; c++)
+            {
+                if (manoRival[c] != null) _cartasEnManoRival.Add(manoRival[c]);
+            }
+
+            if (Application.isPlaying && isActiveAndEnabled)
+            {
+                _corutinaAnimacionRoboRival = StartCoroutine(AnimarRoboCartasRivalCoroutine(_cartasEnManoRival.Count));
+            }
+
+            _nextOpeningSide = openingSide;
+            InicializarManoTrucActual();
+        }
+
+        /// <summary>
+        /// Hace que el rival juegue una carta específica de su mano oculta.
+        /// </summary>
+        public bool EjecutarCartaRivalGuionizada(CardData carta)
+        {
+            if (carta == null) return false;
+            int idx = _cartasEnManoRival.IndexOf(carta);
+            if (idx < 0)
+            {
+                for (int i = 0; i < _cartasEnManoRival.Count; i++)
+                {
+                    if (_cartasEnManoRival[i] != null &&
+                        (string.Equals(_cartasEnManoRival[i].id, carta.id, StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(_cartasEnManoRival[i].name, carta.name, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        idx = i;
+                        break;
+                    }
+                }
+            }
+
+            return idx >= 0 && JugarCartaRivalEnIndice(idx);
+        }
+
+        /// <summary>
+        /// Hace que el rival ejecute una acción de apuesta o respuesta guionizada.
+        /// </summary>
+        public bool EjecutarAccionRivalGuionizada(PlayerAction accion)
+        {
+            return IntentarAplicarAccion(accion);
+        }
+
+        /// <summary>
+        /// Recalcula permisos de arrastre de mano y estado de los botones del HUD (útil al cambiar filtros del tutorial).
+        /// </summary>
+        public void RefrescarPermisosYHud()
+        {
+            ActualizarPermisosArrastreManoJugador();
+            ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+        }
+
+        /// <summary>
+        /// Busca en la mano visual del jugador el componente <see cref="CardInteraction"/> asociado a <paramref name="data"/>.
+        /// </summary>
+        public CardInteraction BuscarCartaEnManoJugador(CardData data)
+        {
+            if (_manoJugador == null || data == null) return null;
+
+            for (int i = 0; i < _manoJugador.transform.childCount; i++)
+            {
+                Transform child = _manoJugador.transform.GetChild(i);
+                if (child == null) continue;
+                CardRenderer renderer = child.GetComponent<CardRenderer>();
+                if (renderer != null && renderer.Data != null &&
+                    (renderer.Data == data ||
+                     string.Equals(renderer.Data.id, data.id, StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(renderer.Data.name, data.name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return child.GetComponent<CardInteraction>();
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Devuelve la carta superior actual en <c>Centro_ZonaJuego</c> (por ejemplo, la última carta jugada por el rival).
+        /// </summary>
+        public CardInteraction ObtenerCartaSuperiorEnMesa()
+        {
+            if (_zonaJuegoCentral == null || _zonaJuegoCentral.DroppedCards == null || _zonaJuegoCentral.DroppedCards.Count == 0)
+                return null;
+
+            for (int i = _zonaJuegoCentral.DroppedCards.Count - 1; i >= 0; i--)
+            {
+                if (_zonaJuegoCentral.DroppedCards[i] != null)
+                    return _zonaJuegoCentral.DroppedCards[i];
+            }
+
+            return null;
         }
 
 #if UNITY_EDITOR

@@ -8,7 +8,7 @@ namespace Balatruc.Core.Cards.Special
     public sealed class BilesRoutineModifier : CardModifierBase
     {
         public const string CardId = "DEP_BILES_ROUTINE";
-        public const int PerfectPower = 101;
+        public const int PerfectPower = TrucPowerTable.AceEspadasPower + 1;
 
         public BilesRoutineModifier() : base(
             CardId,

@@ -11,7 +11,7 @@ namespace Balatruc.Core.Cards.Special
     {
         public const string CardId = "TGC_MAGIKARP_GYARADOS";
         public const int DefeatsToEvolve = 2;
-        public const int GyaradosPower = 99;
+        public const int GyaradosPower = TrucPowerTable.AceBastosPower;
 
         public MagikarpEvolutionModifier() : base(
             CardId,

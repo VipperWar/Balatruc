@@ -314,7 +314,7 @@ namespace Balatruc.Core.Cards
                 CardRarity.Especial,
                 suit: Suit.Bastos,
                 number: 1,
-                basePower: 110,
+                basePower: TrucPowerTable.AceEspadasPower + TrucPowerTable.PowerPerLevel,
                 countsForEnvit: true,
                 envitValue: 1,
                 modifier: new NadalComebackModifier());
@@ -405,7 +405,7 @@ namespace Balatruc.Core.Cards
                 CardRarity.Especial,
                 suit: Suit.Espadas,
                 number: 1,
-                basePower: 100,
+                basePower: TrucPowerTable.AceEspadasPower,
                 countsForEnvit: true,
                 envitValue: 1,
                 modifier: new QuetzalcoatlRenewalModifier());

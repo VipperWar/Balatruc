@@ -135,11 +135,11 @@ namespace Balatruc.Tests
             Assert.AreEqual(ScoreBoard.Opponent, res1.Winner);
             Assert.AreEqual(15, context.GetPendingPowerPenalty(ScoreBoard.Opponent));
 
-            // Baza 2: Rival juega As de Bastos (poder base 99, con penalización -15 pasa a 84)
-            // Jugador juega 3 de Oros (poder base 90). 90 > 84 -> ¡Jugador gana la baza!
+            // Baza 2: Rival juega 7 de Oros (poder base 100, con penalización -15 pasa a 85)
+            // Jugador juega 3 de Oros (poder base 90). 90 > 85 -> ¡Jugador gana la baza!
             var tresOros = new CardModel(Suit.Oros, 3);
-            var segundoAsBastos = new CardModel(Suit.Bastos, 1);
-            var res2 = TrucResolver.Resolve(tresOros, ScoreBoard.Player, segundoAsBastos, ScoreBoard.Opponent, context);
+            var sieteOros = new CardModel(Suit.Oros, 7);
+            var res2 = TrucResolver.Resolve(tresOros, ScoreBoard.Player, sieteOros, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Player, res2.Winner);
             Assert.AreEqual(0, context.GetPendingPowerPenalty(ScoreBoard.Opponent)); // Consumida
@@ -164,13 +164,13 @@ namespace Balatruc.Tests
         {
             var context = new TrucContext();
             var ditto = SpecialCardCatalog.CreateDitto();
-            var sieteEspadas = new CardModel(Suit.Espadas, 7); // Poder 98
+            var sieteEspadas = new CardModel(Suit.Espadas, 7); // Poder 110
 
             var result = TrucResolver.Resolve(ditto, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
 
             Assert.IsTrue(result.IsTie);
             Assert.AreEqual(-1, result.Winner);
-            Assert.IsTrue(result.SpecialMessage.Contains("98"));
+            Assert.IsTrue(result.SpecialMessage.Contains("110"));
         }
 
         [Test]
@@ -294,10 +294,10 @@ namespace Balatruc.Tests
         public void Jordan_GanaBonoEnTerceraBaza()
         {
             var context = new TrucContext { CurrentTrucIndex = 2 }; // Tercera baza
-            var jordan = SpecialCardCatalog.CreateJordan(); // Poder base 80 -> con bono +20 pasa a 100
-            var sieteEspadas = new CardModel(Suit.Espadas, 7); // Poder 98
+            var jordan = SpecialCardCatalog.CreateJordan(); // Poder base 80 (7 Bastos) -> con bono +20 (+2 niveles) pasa a 100 (nivel 7 de Oros)
+            var tresEspadas = new CardModel(Suit.Espadas, 3); // Poder 90
 
-            var result = TrucResolver.Resolve(jordan, ScoreBoard.Player, sieteEspadas, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(jordan, ScoreBoard.Player, tresEspadas, ScoreBoard.Opponent, context);
 
             Assert.AreEqual(ScoreBoard.Player, result.Winner);
             Assert.IsTrue(result.SpecialMessage.Contains("Jordan"));

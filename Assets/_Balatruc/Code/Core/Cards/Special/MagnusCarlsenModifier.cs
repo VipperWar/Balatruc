@@ -13,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public MagnusCarlsenModifier() : base(
             CardId,
             "Magnus Carlsen · Una jugada por delante",
-            "Rey pasivo: si la carta rival es un 7 o superior, tu carta sube 0,5 niveles.")
+            "Rey pasivo: si la carta rival es un 7 o superior, tu carta sube 0,5 niveles (gana los empates).")
         {
         }
 

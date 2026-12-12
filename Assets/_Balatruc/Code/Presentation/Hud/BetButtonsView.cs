@@ -7,6 +7,18 @@ using Balatruc.Core.Truc;
 namespace Balatruc.Presentation.Hud
 {
     /// <summary>
+    /// Identifica cada botón de apuestas gestionado por <see cref="BetButtonsView"/>.
+    /// </summary>
+    public enum BetButtonKind
+    {
+        Trucar,
+        Envit,
+        MenVaig,
+        Aceptar,
+        Rechazar
+    }
+
+    /// <summary>
     /// Botones de acciones de la partida de Truc en la esquina inferior derecha:
     /// - Botón de Trucar (cambia a Retruc, Quatre val, Joc fora según nivel).
     /// - Botón de Envit con un rectángulo debajo de su mismo color y relleno transparente
@@ -78,7 +90,17 @@ namespace Balatruc.Presentation.Hud
         public Button BotonTrucar => _botonTrucar;
         public Button BotonEnvit => _botonEnvit;
         public Button BotonMenVaig => _botonMenVaig;
+        public Button BotonAceptar => _botonAceptar;
+        public Button BotonRechazar => _botonRechazar;
+        public RectTransform RectanguloInfoEnvit => _fondoRectanguloValorEnvit != null ? _fondoRectanguloValorEnvit.rectTransform : null;
+        public GameObject ContenedorRespuestaApuesta => _contenedorRespuestaApuesta;
         public TextMeshProUGUI TextoValorEnvitJugador => _textoValorEnvitJugador;
+
+        /// <summary>
+        /// Filtro opcional (usado por el tutorial guionizado) para restringir qué botones están habilitados.
+        /// Cuando es null, se aplica el comportamiento estándar.
+        /// </summary>
+        public Func<BetButtonKind, bool> ButtonInteractableFilter { get; set; }
 
         private void OnEnable()
         {
@@ -437,7 +459,8 @@ namespace Balatruc.Presentation.Hud
                                       hand.Bets.CanSideRaise(ScoreBoard.Player) &&
                                       siguienteTruc != TrucLevel.None;
 
-            bool puedeTrucar = puedeTrucarEnTurno || puedeSubirDuranteRespuesta;
+            bool puedeTrucar = (puedeTrucarEnTurno || puedeSubirDuranteRespuesta) &&
+                               (ButtonInteractableFilter == null || ButtonInteractableFilter(BetButtonKind.Trucar));
 
             AplicarEstadoBoton(_botonTrucar, _imagenBotonTrucar, _textoBotonTrucar, etiquetaTruc, _colorBotonTrucar, puedeTrucar);
 
@@ -448,14 +471,17 @@ namespace Balatruc.Presentation.Hud
                                                   hand.EnvitResponder == ScoreBoard.Player;
 
             bool puedeSubirTorne = esperandoRespuestaEnvitJugador && hand.PendingEnvitLevel == EnvitLevel.Envit;
-            bool puedeCantarEnvit = (turnoAccionJugador && hand.CanCallEnvit && !envitDescartadoPorJugador) || puedeSubirTorne;
+            bool envitBaseDisponible = (turnoAccionJugador && hand.CanCallEnvit && !envitDescartadoPorJugador) || puedeSubirTorne;
+            bool puedeCantarEnvit = envitBaseDisponible &&
+                                    (ButtonInteractableFilter == null || ButtonInteractableFilter(BetButtonKind.Envit));
             string etiquetaEnvit = puedeSubirTorne ? "Torne" : "Envit";
 
             AplicarEstadoBoton(_botonEnvit, _imagenBotonEnvit, _textoBotonEnvit, etiquetaEnvit, _colorBotonEnvit, puedeCantarEnvit);
-            AplicarEstadoRectanguloEnvit(puedeCantarEnvit);
+            AplicarEstadoRectanguloEnvit(envitBaseDisponible);
 
             // Determinar si el botón M'en vaig se puede pulsar
-            bool puedeMenVaig = turnoAccionJugador && !hand.Bets.WaitingForResponse;
+            bool puedeMenVaig = turnoAccionJugador && !hand.Bets.WaitingForResponse &&
+                                (ButtonInteractableFilter == null || ButtonInteractableFilter(BetButtonKind.MenVaig));
             AplicarEstadoBoton(_botonMenVaig, _imagenBotonMenVaig, _textoBotonMenVaig, "M'en vaig", _colorBotonMenVaig, puedeMenVaig);
 
             // Mostrar botones Vull / No vull si el rival ha propuesto una apuesta y toca responder al jugador
@@ -468,6 +494,14 @@ namespace Balatruc.Presentation.Hud
             if (_contenedorRespuestaApuesta != null)
             {
                 _contenedorRespuestaApuesta.SetActive(jugadorDebeResponderApuesta);
+            }
+
+            if (jugadorDebeResponderApuesta)
+            {
+                bool puedeAceptar = ButtonInteractableFilter == null || ButtonInteractableFilter(BetButtonKind.Aceptar);
+                bool puedeRechazar = ButtonInteractableFilter == null || ButtonInteractableFilter(BetButtonKind.Rechazar);
+                AplicarEstadoBoton(_botonAceptar, _imagenBotonAceptar, _textoBotonAceptar, "Vull", _colorBotonAceptar, puedeAceptar);
+                AplicarEstadoBoton(_botonRechazar, _imagenBotonRechazar, _textoBotonRechazar, "No vull", _colorBotonRechazar, puedeRechazar);
             }
         }
 

@@ -82,6 +82,12 @@ namespace Balatruc.Presentation.Cards
                    _instance._panelRoot.activeSelf && _instance._currentOwner == owner;
         }
 
+        public static bool IsAnyShowing =>
+            _instance != null && _instance._panelRoot != null && _instance._panelRoot.activeSelf;
+
+        public static CardData CurrentDisplayedData =>
+            IsAnyShowing ? _instance._currentData : null;
+
         public static void Show(CardTooltipTrigger owner, CardData data, RectTransform targetRect)
         {
             if (owner == null || data == null || targetRect == null) return;

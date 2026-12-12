@@ -20,8 +20,10 @@ namespace Balatruc.Combat
     public sealed class PartidaCartasLauncher : MonoBehaviour
     {
         public const string SCENE_NAME = "PartidaCartas";
+        public const string TUTORIAL_SCENE_NAME = "PartidaCartasTutorial";
 
         private static PartidaCartasLauncher _instance;
+        private string _activeSceneName = SCENE_NAME;
 
         /// <summary>Configuración pendiente que consume <see cref="PartidaCartasManager"/> al arrancar la escena.</summary>
         public static PartidaCartasSetup PendingSetup { get; private set; }
@@ -89,6 +91,19 @@ namespace Balatruc.Combat
         /// </summary>
         public static void Launch(PartidaCartasSetup setup)
         {
+            LaunchScene(SCENE_NAME, setup ?? new PartidaCartasSetup());
+        }
+
+        /// <summary>
+        /// Lanza la escena de partida tutorial guionizada (<c>PartidaCartasTutorial</c>) de forma aditiva.
+        /// </summary>
+        public static void LaunchTutorial(Action<bool> onPartidaTerminada = null)
+        {
+            LaunchScene(TUTORIAL_SCENE_NAME, new PartidaCartasSetup(onPartidaTerminada: onPartidaTerminada));
+        }
+
+        private static void LaunchScene(string sceneName, PartidaCartasSetup setup)
+        {
             if (IsActive)
             {
                 Debug.LogWarning("[PartidaCartasLauncher] Ya hay una partida de cartas en curso.");
@@ -96,6 +111,7 @@ namespace Balatruc.Combat
             }
 
             var launcher = EnsureInstance();
+            launcher._activeSceneName = string.IsNullOrEmpty(sceneName) ? SCENE_NAME : sceneName;
             launcher.StartCoroutine(launcher.LaunchRoutine(setup ?? new PartidaCartasSetup()));
         }
 
@@ -134,13 +150,13 @@ namespace Balatruc.Combat
             // mientras se carga y se juega PartidaCartas
             SuspendBackgroundScenes();
 
-            Scene partidaScene = SceneManager.GetSceneByName(SCENE_NAME);
+            Scene partidaScene = SceneManager.GetSceneByName(_activeSceneName);
             if (!partidaScene.isLoaded)
             {
-                AsyncOperation loadOp = SceneManager.LoadSceneAsync(SCENE_NAME, LoadSceneMode.Additive);
+                AsyncOperation loadOp = SceneManager.LoadSceneAsync(_activeSceneName, LoadSceneMode.Additive);
                 if (loadOp == null)
                 {
-                    Debug.LogError($"[PartidaCartasLauncher] No se pudo cargar la escena '{SCENE_NAME}'. Verifica que esté en Build Settings.");
+                    Debug.LogError($"[PartidaCartasLauncher] No se pudo cargar la escena '{_activeSceneName}'. Verifica que esté en Build Settings.");
                     RestoreBackgroundScenes();
                     PendingSetup = null;
                     IsActive = false;
@@ -154,7 +170,7 @@ namespace Balatruc.Combat
                     yield return null;
                 }
 
-                partidaScene = SceneManager.GetSceneByName(SCENE_NAME);
+                partidaScene = SceneManager.GetSceneByName(_activeSceneName);
             }
 
             if (partidaScene.IsValid() && partidaScene.isLoaded)
@@ -178,7 +194,7 @@ namespace Balatruc.Combat
             PartidaCartasSetup completedSetup = PendingSetup;
             PendingSetup = null;
 
-            Scene partidaScene = SceneManager.GetSceneByName(SCENE_NAME);
+            Scene partidaScene = SceneManager.GetSceneByName(_activeSceneName);
             if (partidaScene.IsValid() && partidaScene.isLoaded)
             {
                 // Solo descargamos si hay otra escena cargada (p. ej. la mazmorra)
@@ -246,7 +262,7 @@ namespace Balatruc.Combat
             for (int i = 0; i < cameras.Length; i++)
             {
                 Camera cam = cameras[i];
-                if (cam != null && cam.enabled && cam.gameObject.scene.name != SCENE_NAME)
+                if (cam != null && cam.enabled && cam.gameObject.scene.name != _activeSceneName)
                 {
                     cam.enabled = false;
                     _disabledCameras.Add(cam);
@@ -257,7 +273,7 @@ namespace Balatruc.Combat
             for (int i = 0; i < listeners.Length; i++)
             {
                 AudioListener listener = listeners[i];
-                if (listener != null && listener.enabled && listener.gameObject.scene.name != SCENE_NAME)
+                if (listener != null && listener.enabled && listener.gameObject.scene.name != _activeSceneName)
                 {
                     listener.enabled = false;
                     _disabledAudioListeners.Add(listener);
@@ -268,7 +284,7 @@ namespace Balatruc.Combat
             for (int i = 0; i < eventSystems.Length; i++)
             {
                 EventSystem es = eventSystems[i];
-                if (es != null && es.enabled && es.gameObject.scene.name != SCENE_NAME)
+                if (es != null && es.enabled && es.gameObject.scene.name != _activeSceneName)
                 {
                     es.enabled = false;
                     _disabledEventSystems.Add(es);
@@ -279,7 +295,7 @@ namespace Balatruc.Combat
             for (int i = 0; i < canvases.Length; i++)
             {
                 Canvas canvas = canvases[i];
-                if (canvas != null && canvas.enabled && canvas.isRootCanvas && canvas.gameObject.scene.name != SCENE_NAME)
+                if (canvas != null && canvas.enabled && canvas.isRootCanvas && canvas.gameObject.scene.name != _activeSceneName)
                 {
                     canvas.enabled = false;
                     _disabledOverlayCanvases.Add(canvas);

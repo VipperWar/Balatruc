@@ -353,7 +353,7 @@ namespace Balatruc.Core.AI
                 case DittoTransformModifier.CardId:
                     // Si ya ganamos la 1ª baza, Ditto en 2º lugar empata y gana la mano -> valor equivalente a brava alta
                     if (myWins >= 1)
-                        potential = Math.Max(potential, 98);
+                        potential = Math.Max(potential, TrucPowerTable.SevenEspadasPower);
                     else if (myHand.Count >= 2)
                         potential = Math.Max(potential, 78);
                     break;

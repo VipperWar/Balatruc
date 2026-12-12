@@ -16,7 +16,7 @@ MonoBehaviour:
   cardName: "Magnus Carlsen \xB7 Gran Maestro"
   rarity: {fileID: 0}
   description: 'Rey pasivo: si la carta rival es un 7 o superior, tu carta sube 0,5
-    niveles.'
+    niveles (gana los empates).'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: ff30d303bc146a3ef6dc8d893dd053f6, type: 3}
