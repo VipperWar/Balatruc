@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using Balatruc.Combat;
 using Balatruc.Core.Map;
+using Balatruc.Data;
 using Balatruc.Presentation.Hud;
+using Balatruc.Run;
 using CraftCards;
 using UnityEngine;
 using UnityEngine.Localization;
@@ -19,8 +21,13 @@ namespace Balatruc.Map
     /// pulsa Interact (E) con el aviso «Retar al rival». Entonces bloquea al jugador y lanza la escena
     /// <c>PartidaCartas</c> pasándole los mazos (y reyes) del jugador y del rival (o usando la baraja española si no se
     /// especifican). Al acabar la partida se vuelve a la mazmorra y se aplica el resultado de Victoria o Derrota.
+    /// El duelo se lanza con RunDuel, que añade la recompensa, la carga del activo y las ventajas de los objetos.
+    ///
+    /// Es también el encuentro actual de los objetos (IDuelEncounter, DuelEncounters) mientras el jugador está en el
+    /// pasillo y el duelo sigue pendiente: los rivales normales se pueden pasar sin jugar (Skip) fuera del tutorial,
+    /// y a cualquiera se le puede guardar una ventaja de salida (AddStartScore).
     /// </summary>
-    public sealed class CorridorDuel : Interactable
+    public sealed class CorridorDuel : Interactable, IDuelEncounter
     {
         [Tooltip("Collider sólido que impide cruzar el pasillo mientras el duelo no está resuelto.")]
         [SerializeField] private GameObject barrier;
@@ -84,9 +91,13 @@ namespace Balatruc.Map
             Refresh();
         }
 
+        private void OnDisable() => DuelEncounters.Leave(this);
+
         private void Refresh()
         {
             bool active = DuelRoomId >= 0;
+            if (active && isActiveAndEnabled) DuelEncounters.Enter(this);
+            else DuelEncounters.Leave(this);
             if (barrier) barrier.SetActive(active);
             if (rival)
             {
@@ -109,7 +120,9 @@ namespace Balatruc.Map
             player.LockControls(true);
             try
             {
-                PartidaCartasLauncher.Launch(
+                RunDuel.Launch(
+                    Kind,
+                    EncounterKey,
                     mazoJugador,
                     mazoRival,
                     victoria =>
@@ -152,6 +165,38 @@ namespace Balatruc.Map
             Refresh();
             if (Balatruc.Run.RunManager.Instance != null) Balatruc.Run.RunManager.Instance.Save(); // autoguardado tras el duelo
             DuelEvents.RaiseWon(roomId);
+        }
+
+        // ------------------------------------------------------------------ IDuelEncounter
+
+        /// <summary>Guardián si es el pasillo que entra en la salida; si no, rival normal.</summary>
+        public DuelKind Kind => corridor != null && corridor.Node != null && corridor.Node.guardian ? DuelKind.Guardian : DuelKind.Normal;
+
+        /// <summary>Clave de sus ventajas guardadas (RunState.duelBoons).</summary>
+        public string EncounterKey => RunDuel.CorridorKey(corridor != null ? corridor.Node : null);
+
+        public bool IsPending => DuelRoomId >= 0;
+
+        /// <summary>Rival normal, sin partida en marcha y fuera del tutorial (allí se aprende jugando).</summary>
+        public bool CanBeSkipped =>
+            IsPending && Kind == DuelKind.Normal && !busy && !PartidaCartasLauncher.IsActive &&
+            !(RunManager.Instance != null && RunManager.Instance.IsTutorial);
+
+        /// <summary>El rival se va: el pasillo queda despejado sin recompensa ni carga (DuelEvents.Skipped).</summary>
+        public void Skip()
+        {
+            if (!CanBeSkipped) return;
+            int roomId = DuelRoomId;
+            corridor.Node.resolved = true; // pasillo despejado
+            Refresh();
+            if (RunManager.Instance != null) RunManager.Instance.ReportDuelSkipped(Kind, EncounterKey); // guarda
+            DuelEvents.RaiseSkipped(roomId);
+        }
+
+        public void AddStartScore(int player, int rival)
+        {
+            if (!IsPending || RunManager.Instance == null) return;
+            RunManager.Instance.AddDuelBoon(EncounterKey, player, rival);
         }
 
         /// <summary>Derrota repetible: el jugador vuelve a la entrada del pasillo y el duelo sigue pendiente.</summary>

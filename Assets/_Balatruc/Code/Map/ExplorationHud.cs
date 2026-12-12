@@ -181,17 +181,19 @@ namespace Balatruc.Map
             switch (run.Items.UseActive())
             {
                 case RunInventory.UseResult.Used: items.PlayUsed(); break;
-                case RunInventory.UseResult.NotCharged: items.PlayDenied(); break;
+                case RunInventory.UseResult.NotCharged:
+                case RunInventory.UseResult.Unavailable: items.PlayDenied(); break;
             }
         }
 
-        // Pruebas: como ganar un duelo (V) o al guardián o el jefe (B).
+        // Pruebas: como ganar un duelo (V) o al guardián (B): garbanzos, carga del activo y sucesos de los objetos,
+        // sin resolver ningún pasillo.
         private static void SimulateVictory(bool guardianOrBoss)
         {
             var run = RunManager.Instance;
             if (run == null || run.State == null) return;
-            Debug.Log($"[Objetos] Prueba: victoria simulada{(guardianOrBoss ? " contra el guardián o el jefe" : "")}.");
-            run.Items.AddVictoryCharge(guardianOrBoss);
+            Debug.Log($"[Objetos] Prueba: victoria simulada{(guardianOrBoss ? " contra el guardián" : "")}.");
+            run.ReportDuel(guardianOrBoss ? Balatruc.Core.Map.DuelKind.Guardian : Balatruc.Core.Map.DuelKind.Normal, won: true);
         }
 
         /// <summary>Tecla de Player/UseItem para el teclado (Q si no hay acción).</summary>

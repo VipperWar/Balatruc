@@ -4,7 +4,8 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "Balatruc.Core"
+        "Balatruc.Core",
+        "Balatruc.Data"
     ],
     "includePlatforms": [
         "Editor"

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c8788ec2ca65864683700560fd0435b, type: 3}
+  m_Name: Item_RotuladorPermanente
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
+  id: rotulador_permanente
+  displayName: "Rotulador permanente"
+  description: "Elige una carta de tu mazo y c\xE1mbiale el palo durante el resto de la expedici\xF3n. Ideal para el envit."
+  icon: {fileID: 0}
+  rarity: 0
+  basePrice: 12
+  kind: 2
+  singleUse: 0
+  usesPerDuel: 1
+  charges: 1
+  recharge: 0
+  rechargeSeconds: 30
+  effects:
+  - rid: 8140215395471363700
+  references:
+    version: 2
+    RefIds:
+    - rid: 8140215395471363700
+      type: {class: RecolorDeckCardEffect, ns: Balatruc.Data, asm: Balatruc.Data}
+      data: 

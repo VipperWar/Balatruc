@@ -3,13 +3,14 @@
 > Guía para quien añada objetos o cartas a la tienda, la sala secreta, los eventos o las recompensas. Escrita por Steven Silva el miércoles 2 de diciembre de 2026.
 > Los cambios y sus motivos están en `CHANGELOG_GDD_Mazmorras.md`, en las entradas del 2/12.
 
-Los objetos funcionan como en *The Binding of Isaac*. Hay tres tipos:
+Los objetos funcionan como en *The Binding of Isaac*. Hay cuatro tipos:
 
 | Tipo | Ejemplo | Qué hace |
 |---|---|---|
 | **Pasivo** | Un amuleto que siempre te acompaña | Se queda toda la expedición. Sus efectos se aplican al conseguirlo. Se ve debajo del activo, si está activado en Opciones |
 | **Activo** | Lentes de la verdad | Va al recuadro del HUD y se usa con **Q** o el **gatillo derecho** cuando su barra de carga está llena. Solo cabe uno |
 | **Instantáneo** | Bolsa de garbanzos | Se aplica al cogerlo y desaparece, como las monedas de Isaac. No sale en el HUD y puede volver a salir |
+| **Acompañante** | Pau, el de las señas | Interviene dentro del duelo unas veces por duelo (GDD 9.4). Solo cabe uno: cambiarlo pide confirmación y el anterior se pierde. En la mesa de Truc sale como una carta encima de los reyes, con sus usos (●●○); clic o tecla **C** para que intervenga cuando te toca decidir. Lo que dice sale en un bocadillo debajo. ⏳ Aún no sale en el HUD de la mazmorra |
 
 Un **objeto** es un asset con sus datos y lo que hace (sus *efectos*). Una **pool** es otro asset con la lista de lo que puede salir en un sitio y con qué peso. El objeto no sabe en qué pools está: para que salga en varias, se añade a cada una, sin duplicarlo.
 
@@ -22,7 +23,14 @@ Un **objeto** es un asset con sus datos y lo que hace (sus *efectos*). Una **poo
 | Tipos de efecto (código) | `Assets/_Balatruc/Code/Data/Items/Effects/` | Una clase C# por tipo (ver §6) |
 | Iconos | Donde quieras dentro de `Art/`; se arrastran al campo *Icon* | Sprite (*Texture Type: Sprite (2D and UI)*) |
 
-Pools que hay: `Pool_Tienda`, `Pool_SalaSecreta` (vacía), `Pool_Eventos` y `Pool_Recompensas`.
+Pools que hay:
+
+| Pool | Qué tiene |
+|---|---|
+| `Pool_Tienda` | Lentes de la verdad, ristra de petardos, hucha de cerdito y rotulador permanente |
+| `Pool_Recompensas` | Bolsa de garbanzos, ristra de petardos y rotulador permanente |
+| `Pool_Eventos` | Bolsa de garbanzos y los acompañantes: Pau, el de las señas, y Trufa, la perra |
+| `Pool_SalaSecreta` | Hucha de cerdito y rotulador permanente |
 
 ---
 
@@ -41,8 +49,17 @@ Pools que hay: `Pool_Tienda`, `Pool_SalaSecreta` (vacía), `Pool_Eventos` y `Poo
 | **Icon** | El sprite. Sin icono, el HUD muestra las iniciales del nombre |
 | **Rarity** | *Common*, *Rare* o *Special* (GDD 9.3) |
 | **Base Price** | Garbanzos en la tienda, antes del multiplicador de la pool |
-| **Kind** | *Passive*, *Active* o *Instant* (ver la tabla de arriba) |
+| **Kind** | *Passive*, *Active*, *Instant* o *Companion* (ver la tabla de arriba) |
 | **Effects** | Lo que hace. Pulsa **+** y elige el tipo en el desplegable; debajo salen sus parámetros. Puede tener varios y se aplican en orden |
+
+**Solo en los acompañantes:**
+
+| Campo | Qué poner |
+|---|---|
+| **Single Use** | Se marcha tras intervenir una vez y se pierde en la expedición |
+| **Uses Per Duel** | Veces que puede intervenir en cada duelo (1–5). Se recupera al empezar el siguiente. Si no es de un solo uso |
+
+Solo puede intervenir en la ventana del GDD 9.4: hay una mano en juego y te toca decidir (jugar carta o responder a una apuesta). Fuera de ella, o sin usos, su carta está apagada y tiembla al pulsarla.
 
 **Solo en los activos** (ver §2):
 
@@ -59,13 +76,18 @@ Tipos de efecto que hay:
 |---|---|---|
 | *Dar garbanzos* | `Amount` | Suma garbanzos a la bolsa de la expedición, o los resta si es negativo |
 | *Revelar salas secretas* | — | ⏳ Aún sin funcionalidad: solo deja un aviso en la consola |
+| *Asustar al rival del pasillo* | `Guardian Head Start` | Ristra de petardos. Con un rival normal al lado (en su pasillo), huye y se pasa sin jugar: sin garbanzos ni carga. El guardián o el jefe no huyen, pero su duelo empieza con esos tantos a favor (se guarda con la partida hasta jugarlo). Sin duelo al lado, o en el tutorial, no se puede usar y no gasta la carga |
+| *Seña de las cartas grandes del rival* | — | Pau, el de las señas. En el duelo, dice cuáles de las cartas grandes lleva el rival en esta mano (as de espadas, as de bastos, 7 de espadas y 7 de oros), o que no lleva ninguna. Solo dentro de un duelo |
+| *Enterrar una carta para la mano siguiente* | — | ⏳ Trufa. Guarda una carta de la mano y la devuelve en la siguiente. Aún sin funcionalidad |
+| *Interés de la hucha al cambiar de piso* | `Per Chickpeas`, `Max Per Floor` | Hucha de cerdito (pasivo). Al salir de cada piso por la salida, +1 garbanzo por cada `Per Chickpeas` de la bolsa, hasta `Max Per Floor`. Al conseguirlo no hace nada |
+| *Cambiar el palo de una carta del mazo* | — | ⏳ Rotulador permanente. El jugador elige una carta y le cambia el palo durante la expedición. Aún sin funcionalidad |
 
 > ⚠️ **Pasivos:** de momento sus efectos se aplican **una vez, al conseguirlo** (por ejemplo, «dar garbanzos»). Los efectos que duran toda la expedición, como «+1 de vida» o «las copas puntúan doble», llegarán cuando exista el sistema que los lea.
 
 ## 2. La barra de carga de los activos
 
 - El activo **llega con la barra llena**. Se usa solo con la barra llena, y al usarlo la barra se vacía.
-- **Se recarga ganando duelos**: un rival normal llena **1 parte**; el guardián o el jefe, **2**. En el tutorial funciona igual. Los eventos y los cofres no cargan nada.
+- **Se recarga ganando duelos**: un rival normal llena **1 parte**; el guardián o el jefe, **2**. En el tutorial funciona igual. Los eventos y los cofres no cargan nada, ni un duelo que se pasa sin jugar.
 - Lo que sobra al llenarla se pierde. Por ejemplo, con 1 parte libre y una victoria contra el jefe, la segunda parte se pierde.
 - **Con 1 parte** puedes elegir **por tiempo** (*Recharge: Time*). El tiempo solo cuenta mientras se explora; no cuenta en pausa, con un diálogo o las opciones abiertos, ni en un duelo. Ganar un duelo también la llena.
 - **Con más de 1 parte**, siempre se recarga ganando duelos.
@@ -116,8 +138,8 @@ La tecla para usar el activo es la acción **Player/UseItem** de `Assets/Setting
 |---|---|
 | **I** | Te da, por turnos, cada objeto del catálogo que pueda salir (con la confirmación si cambia el activo). Primero los activos y los pasivos; los instantáneos, cuando ya no queda ninguno, porque no se ven en el HUD |
 | **O** | Te quita todos los objetos y olvida los perdidos |
-| **V** | Simula una victoria contra un rival normal (+1 parte) |
-| **B** | Simula una victoria contra el guardián o el jefe (+2 partes) |
+| **V** | Simula una victoria contra un rival normal: +15 garbanzos, +1 parte y el suceso `DuelWon`. No despeja ningún pasillo |
+| **B** | Simula una victoria contra el guardián: +20 garbanzos, +2 partes y `DuelWon` |
 | **Q** / gatillo derecho | Usa el activo |
 
   Las teclas de prueba no llevan Mayús porque Mayús es correr.
@@ -149,8 +171,35 @@ namespace Balatruc.Data
 ```
 
 - Aparece solo en el desplegable de *Effects*.
-- `Apply` se llama al conseguir un pasivo o un instantáneo, y **cada vez que se usa** un activo.
-- Si necesita tocar algo de la partida que aún no está en `IItemContext` (`Code/Data/Items/IItemContext.cs`), añade allí el método y hazlo en `RunInventory` (`Code/Run/RunInventory.cs`), que es quien lo cumple. Los efectos no deben buscar objetos de la escena por su cuenta.
+- `Apply` se llama al conseguir un pasivo o un instantáneo, y **cada vez que se usa** un activo o interviene un acompañante.
+- La lógica del objeto va **en su efecto**. `IItemContext` (`Code/Data/Items/IItemContext.cs`) solo da capacidades generales de la partida, que cumple `RunInventory` (`Code/Run/RunInventory.cs`). Si falta una, añádela allí como capacidad general, no como «hacer lo del objeto X». Los efectos no deben buscar objetos de la escena por su cuenta.
+
+Un efecto puede implementar, además de `IItemEffect`, estas interfaces (en `Code/Data/Items/`):
+
+| Interfaz | Para qué | Ejemplo |
+|---|---|---|
+| `IItemUseCondition` | `CanApply(context)`: si dice que no, el activo no se usa, no gasta la carga y el recuadro tiembla | Ristra de petardos: solo con un duelo cerca (`context.CurrentEncounter != null`) |
+| `IItemTriggeredEffect` | `OnRunEvent(context, runEvent)`: actúa cuando pasa algo **mientras se lleva** el objeto (activo, acompañante o pasivo; los instantáneos no lo reciben). Así se hacen los pasivos que duran toda la expedición | Hucha de cerdito: con `FloorLeft`, suma el interés. Su `Apply` no hace nada |
+
+Sucesos (`RunEvent`, `RunEventKind`):
+
+| Suceso | Cuándo | Qué trae |
+|---|---|---|
+| `DuelStarting` | Antes de cada duelo de la expedición (`RunDuel`) | `Preparation`: se pueden sumar tantos de salida a cada lado con `AddStartScore` |
+| `DuelWon` | Al ganar, después de la recompensa y la carga | `Duel`: tipo de rival (`DuelKind`: normal, guardián o jefe) |
+| `DuelLost` | Al perder | `Duel` |
+| `DuelSkipped` | Al pasar un duelo sin jugarlo (el rival huye) | `Duel` |
+| `FloorLeft` | Al salir del piso por la salida, antes de generar el siguiente | `FloorIndex`: el piso que se deja |
+
+Lo que da `IItemContext`:
+
+| Miembro | Qué es |
+|---|---|
+| `Chickpeas`, `AddChickpeas(n)` | La bolsa de la expedición |
+| `FloorIndex`, `IsTutorial` | Piso actual y si es el tutorial |
+| `CurrentEncounter` | El duelo pendiente junto al jugador (`IDuelEncounter`): el rival del pasillo en el que está o el jefe de la sala, o `null`. Tiene `Kind`, `CanBeSkipped`, `Skip()` (el rival se va: pasillo despejado sin recompensa ni carga) y `AddStartScore(jugador, rival)` (ventaja guardada para cuando se juegue, que se borra al cambiar de piso) |
+| `CurrentDuel` | La partida de Truc en curso (`IDuelSession`), o `null` fuera de un duelo. Para los acompañantes: `PlayerCanAct`, el marcador (`PlayerScore`, `RivalScore`, `TargetScore`), las cartas que quedan en cada mano (`PlayerHand`, `RivalHand`), `Announce(texto)` (el bocadillo del acompañante) y `ChooseCard(pregunta, cartas, alElegir)` (el jugador elige una carta; -1 si cancela) |
+| `RevealSecretRooms()` | ⏳ Lentes de la verdad, aún sin hacer |
 - **No renombres ni cambies de namespace una clase de efecto** que ya usen objetos: los assets guardan el nombre de la clase y se romperían.
 
 ## 7. Dónde está el código
@@ -159,12 +208,19 @@ namespace Balatruc.Data
 |---|---|---|
 | `LootDefinition` | `Code/Data/LootDefinition.cs` | Lo común a objetos y cartas: id, nombre, icono, rareza y precio |
 | `ItemDefinition` | `Code/Data/ItemDefinition.cs` | El objeto: tipo, barra de carga y efectos |
-| `ItemKind` | `Code/Data/Items/ItemKind.cs` | Pasivo, activo o instantáneo |
+| `ItemKind` | `Code/Data/Items/ItemKind.cs` | Pasivo, activo, instantáneo o acompañante |
 | `ActiveCharge` | `Code/Core/Items/ActiveCharge.cs` | Las cuentas de la barra: llenar, recargar por tiempo y perder lo que sobra. Tiene tests en `Code/Tests/EditMode/ActiveChargeTests.cs` |
 | `LootTable` | `Code/Data/LootTable.cs` | La pool. `Roll(rng, cuántos, run.Items.CanAppear)` sortea y `PriceOf` da el precio |
 | `RunInventory` | `Code/Run/RunInventory.cs` | Los objetos de la partida (`RunManager.Instance.Items`): dar, usar, recargar y perder |
 | `ItemPickup.Offer` | `Code/Map/ItemPickup.cs` | **Lo que deben llamar la tienda, los cofres y los eventos** para dar algo. Pide la confirmación si cambia el activo |
-| `ActiveItemCharger` | `Code/Map/ActiveItemCharger.cs` | Recarga el activo con las victorias (`DuelEvents.Won`) y con el tiempo de exploración |
+| `ActiveItemCharger` | `Code/Map/ActiveItemCharger.cs` | Recarga por tiempo el activo mientras se explora |
+| `RunDuel` | `Code/Map/RunDuel.cs` | **Único punto para lanzar un duelo de la expedición** (pasillos, jefe y tutorial): aplica las ventajas guardadas y el suceso `DuelStarting`, y al acabar llama a `RunManager.ReportDuel` |
+| `RunManager.ReportDuel` | `Code/Run/RunManager.cs` | Cierra un duelo: recompensa en garbanzos (`duelRewards` en el inspector: 15, 20 y 25), carga del activo, sucesos y guardado. También guarda las ventajas de cada duelo (`AddDuelBoon`) |
+| `RunInventory.UseCompanion` | `Code/Run/RunInventory.cs` | El acompañante interviene: comprueba la ventana y los usos (`CanUseCompanion`), aplica sus efectos y gasta un uso. `BeginDuel` (lo llama `RunDuel`) le devuelve los usos |
+| `DuelCompanionSession` | `Code/Combat/DuelCompanionSession.cs` | El acompañante en la mesa de Truc (carta, usos, tecla C y bocadillo) y la partida vista desde los objetos (`IDuelSession`). Lo añade `PartidaCartasManager` al despertar |
+| `DuelSessions` | `Code/Run/DuelSessions.cs` | La partida en curso (`IItemContext.CurrentDuel`) |
+| `DuelEncounters` | `Code/Run/DuelEncounters.cs` | Qué duelo pendiente hay junto al jugador (`IItemContext.CurrentEncounter`). Se apuntan `CorridorDuel` y `FloorExit` (jefe) |
+| `DuelKind`, `ChickpeaRules` | `Code/Core/Map/DuelKind.cs`, `Code/Core/Economy/ChickpeaRules.cs` | Tipo de rival, tabla de recompensas e interés de la bolsa. Tests en `ChickpeaRulesTests.cs`; los efectos, con un contexto falso, en `ItemEffectsTests.cs` |
 | `ItemsHudView` | `Code/Map/ItemsHudView.cs` | El recuadro del activo, su barra y los pasivos del HUD |
 | Ajustes | `Code/Run/GameplaySettings.cs` (`ShowPassiveItems`, `PassiveItemsOpacity`) y `Code/MainMenu/OptionsPanel.cs` | Las opciones de los pasivos |
 | Textos | Tabla `UI` de Localization: `hud.item.swap`, `hud.item.swap.yes`, `options.items.*` | Diálogo de cambio y opciones |

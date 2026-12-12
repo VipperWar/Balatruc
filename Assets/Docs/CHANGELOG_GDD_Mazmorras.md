@@ -12,6 +12,96 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Acompañantes en el duelo y la seña de Pau (GDD 9.4 y 10.2)**
+
+| Pieza | Cambio |
+|---|---|
+| Acompañante en la mesa de Truc (`Combat/DuelCompanionSession.cs`) | ➕ Si la expedición lleva acompañante, sale como una carta en `Seccion_Companeros` (encima de los reyes, el hueco que ya tenía la escena): nombre, icono o iniciales, y sus usos en este duelo (●●○). Clic o tecla **C**: interviene. Lo que dice sale en un bocadillo debajo de la carta durante unos segundos. Fuera de la ventana del GDD 9.4 (no te toca decidir) o sin usos, la carta está apagada; al pulsarla tiembla y explica por qué |
+| Partida vista desde los objetos (`IDuelSession`, `IItemContext.CurrentDuel`) | ➕ Lo que pueden leer y pedir los acompañantes: si te toca decidir, el marcador, las cartas que quedan en cada mano, `Announce` (el bocadillo) y `ChooseCard` (elegir una carta de una lista, con el diálogo de opciones). Sin referencias a la escena: los efectos se prueban con una partida falsa |
+| Usos por duelo (`RunInventory`) | ➕ `BeginDuel` (lo llama `RunDuel` antes de cada duelo) devuelve los usos; `CanUseCompanion` / `UseCompanion` comprueban la ventana, los usos y las condiciones del efecto, aplican y gastan. Los de un solo uso se marchan tras intervenir. Los usos no se guardan: los duelos no se guardan a medias |
+| `PartidaCartasManager` | 🔄 Una línea en `Awake`: añade `DuelCompanionSession`. Nada más del duelo cambia |
+| Pau, el de las señas (`SignalRivalTopCardsEffect`) | ✅ Funciona. Dice cuáles de las cartas grandes lleva el rival en esta mano (as de espadas, as de bastos, 7 de espadas, 7 de oros) o que no lleva ninguna. 3 usos por duelo |
+| Tests | ➕ 4 en `ItemEffectsTests` para Pau (solo dentro de un duelo, orden y lista de cartas, ninguna carta grande) |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 102 bien; fallan los mismos 10 de antes (6 de `SpecialCardsTests` y 4 que el ejecutor propio no sabe correr). **Probado en Play** (Sandbox_Map, duelo lanzado con `RunDuel`): la carta sale encima de los reyes; Pau dice las cartas del rival; los usos bajan 3 → 0; con 0 usos la carta se apaga y avisa. No se ha probado la tecla C a mano ni el aviso de «espera a que te toque decidir» durante el turno del rival.
+
+**Pendiente:** Trufa necesita que el duelo deje quitar una carta de la mano y devolverla en la siguiente (hay que tocar el reparto de `PartidaCartasManager` y `TrucHand`). El acompañante aún no sale en el HUD de la mazmorra. Icono para Pau y Trufa (ahora, iniciales).
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Efectos de la Hucha de cerdito y la Ristra de petardos (GDD 9.5)**
+
+| Pieza | Cambio |
+|---|---|
+| Hucha de cerdito (`ChickpeaInterestEffect`) | ✅ Funciona. Pasivo que escucha `FloorLeft`: al salir de cada piso por la salida, +1 garbanzo por cada 5 de la bolsa, como mucho 10 (`ChickpeaRules.Interest`). Al conseguirla no hace nada. En la demo (2 pisos) cobra una vez por expedición, al salir del piso 1 |
+| Ristra de petardos (`ScareCorridorRivalEffect`) | ✅ Funciona. Condición de uso (`IItemUseCondition`): hace falta un duelo pendiente al lado (`CurrentEncounter`). Rival normal: huye (`Skip`), el pasillo queda despejado sin garbanzos ni carga y la barrera y el rival desaparecen. Guardián o jefe: no huyen, pero su duelo empieza 3–0 (`AddStartScore`, guardado en `RunState.duelBoons` hasta jugarlo; se acumula si se usa otra vez). Sin duelo al lado, o en el tutorial (sus rivales no se pueden pasar), el recuadro tiembla y no se gasta la carga |
+| Tests | ➕ `ItemEffectsTests` (11) con un contexto y un encuentro falsos: interés, tope, sin interés con otros sucesos, huida del rival normal, ventaja contra guardián y jefe, petardos sin duelo o en el tutorial, y el tope de 14 tantos de salida. El asmdef de los tests añade `Balatruc.Data` |
+
+**Validación:** compila sin errores (Core, Data, Game, Editor y tests). Tests de EditMode fuera de Unity con el ejecutor propio: 98 bien, incluidos los 11 nuevos. Fallan los mismos 6 de `SpecialCardsTests` de antes y 4 que el ejecutor no sabe correr. **No se ha probado en Play**: falta ver la huida del rival en el pasillo, el 3–0 en el marcador contra el guardián y el interés al bajar de piso.
+
+**Pendiente:** al usar los petardos contra el guardián no se ve nada hasta empezar el duelo (solo un mensaje en la consola). Haría falta un aviso en pantalla, por ejemplo «El guardián se pone nervioso: empiezas 3–0».
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Bases para los objetos: los duelos dan garbanzos, sucesos de la expedición, condiciones de uso y ventajas de salida (GDD 9.4, 9.5)**
+
+Antes de hacer los efectos de los objetos nuevos, se revisó de qué dependía cada uno. Faltaban piezas del juego que no son de ningún objeto concreto: los duelos no daban garbanzos, los pasivos solo actuaban al conseguirlos, un activo no podía negarse a usarse, los objetos no sabían qué duelo tenían delante y la mesa de Truc no podía empezar con ventaja. Los cinco «envoltorios» que había en `IItemContext` (uno por objeto) se quitan: ahora el contexto da capacidades generales y cada efecto hará su lógica.
+
+| Pieza | Cambio |
+|---|---|
+| 9.5 · Recompensa de los duelos (`RunManager.ReportDuel`, `DuelRewardTable`) | ➕ **Ganar un duelo da garbanzos a la bolsa**: 15 contra un rival normal, 20 contra el guardián y 25 contra el jefe (GDD 9.5: «15 o más»). Se ajusta en el inspector de `RunManager` (`duelRewards`). 🔄 La carga del activo por victorias pasa de `ActiveItemCharger` a `ReportDuel`, que también avisa a los objetos y guarda. `ActiveItemCharger` solo recarga por tiempo |
+| `RunDuel` | ➕ **Único punto para lanzar los duelos de la expedición**. `CorridorDuel`, `FloorExit` (jefe) y `TutorialDuel` dicen qué tipo de rival es (`DuelKind`: normal, guardián o jefe; la práctica del tutorial cuenta como jefe) en vez de deducirlo del id de la sala. Prepara el duelo (`DuelPreparation`) con la ventaja guardada y el suceso `DuelStarting`, y al acabar llama a `ReportDuel` antes de avisar a quien lo lanzó |
+| Mesa de Truc (`PartidaCartasSetup`, `PartidaCartasLauncher`, `PartidaCartasManager`) | ➕ `PuntosInicialesJugador` y `PuntosInicialesRival`: la partida puede empezar con tantos a favor de cada lado. Se quedan como mucho a uno de 15, para que siempre se juegue. Es el único cambio en el código del duelo |
+| Sucesos para los objetos (`RunEvent`, `IItemTriggeredEffect`, `RunInventory.Raise`) | ➕ Los efectos de lo que se lleva (activo, acompañante y pasivos) pueden escuchar `DuelStarting`, `DuelWon`, `DuelLost`, `DuelSkipped` y `FloorLeft`. Resuelve el aviso de la guía: los pasivos ya pueden durar toda la expedición. Un efecto que falla no para a los demás |
+| Condiciones de uso (`IItemUseCondition`) | ➕ Un activo cargado puede negarse a usarse (`RunInventory.UseResult.Unavailable`): no gasta la carga y el recuadro tiembla |
+| Encuentros (`IDuelEncounter`, `DuelEncounters`, `IItemContext.CurrentEncounter`) | ➕ Los objetos saben qué duelo pendiente tienen al lado sin buscar en la escena: el del pasillo en el que está el jugador (`CorridorDuel`) o el del jefe (`FloorExit`). Pueden pasarlo sin jugar (`Skip`, solo rivales normales y fuera del tutorial: pasillo despejado, sin recompensa ni carga, `DuelEvents.Skipped`) o guardarle una ventaja (`AddStartScore`) |
+| `RunState` | ➕ `duelBoons`: ventajas guardadas por duelo, con la partida, que se gastan al jugarlo o pasarlo y se borran al cambiar de piso. `SaveSystem` rellena los campos nuevos en partidas antiguas (sin cambiar `FormatVersion`) |
+| `IItemContext` | 🔄 Se quitan los cinco métodos de un solo objeto. ➕ `Chickpeas`, `FloorIndex`, `IsTutorial` y `CurrentEncounter`. Los cinco efectos nuevos siguen sin funcionalidad: avisan ellos mismos en la consola |
+| Teclas de prueba V y B (`ExplorationHud`) | 🔄 Simulan la victoria completa con `ReportDuel` (garbanzos, carga y sucesos) |
+| `Objetos_Guia.md` | 🔄 Sucesos, condiciones, contexto, `RunDuel` y piezas de código nuevas |
+
+**Validación:** el código compila sin errores (Core, Data, Game, Editor y tests de EditMode, fuera del Editor con el Roslyn de Unity 6000.3.24f1). Tests de EditMode ejecutados fuera de Unity con un ejecutor propio: 87 bien, incluidos los 5 nuevos de `ChickpeaRulesTests`. Fallan los mismos 6 de `SpecialCardsTests` de antes y 4 que el ejecutor no sabe correr (3 de `FallbackMapTests` con `[Values]` y `SaveRoundTripTests`, que necesita el motor). **No se ha abierto Unity ni probado en Play**: falta ver que la partida empieza con la ventaja en el marcador, que la bolsa sube al ganar y que el tutorial sigue igual.
+
+**Pendiente (otras bases):**
+- **Acompañantes en el duelo** (Pau y Trufa): botón para intervenir en la mesa de Truc con sus usos por duelo, lectura de la mano del rival y guardar una carta para la mano siguiente. Es código del duelo (`PartidaCartasManager`).
+- **Mazo de la expedición** (Rotulador): hoy el mazo es la colección permanente (`PlayerCardCollection`). Para cambiar el palo de una carta solo durante la expedición hace falta un mazo de la run con mejoras por carta (GDD 9.2, «mejora temporal»), que la mesa de Truc lea al convertir las cartas.
+- Enseñar la bolsa en el HUD de exploración (GDD 10.2); hoy solo se ve en la tienda.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Cinco objetos nuevos y el tipo Acompañante, con efectos aún sin funcionalidad (GDD 9.2, 9.4 y 9.6)**
+
+| Pieza | Cambio |
+|---|---|
+| 9.4 · `ItemKind.Companion` | ➕ Cuarto tipo de objeto, el **acompañante**: interviene dentro del duelo unas veces por duelo (`usesPerDuel`, 1–5) o una sola vez (`singleUse`: se marcha tras intervenir). Solo cabe uno. `ItemDefinition` añade `IsCompanion` y `UsesPerDuel`; el inspector (`ItemDefinitionEditor`) solo enseña los campos del acompañante cuando toca |
+| `RunState`, `RunInventory` | ➕ `companionItemId`: la ranura del acompañante se guarda con la partida (sin cambiar `FormatVersion`: las partidas viejas la leen vacía). Cambiar de acompañante pide confirmación con el mismo diálogo que el activo (`WouldReplace`) y el anterior se pierde en la expedición. Mientras se lleva, no sale en las pools |
+| `IItemContext` + efectos | ➕ Cinco tipos de efecto, **todavía sin funcionalidad** (solo escriben un aviso `[Objetos]` en la consola, como *Revelar salas secretas*): *Asustar al rival del pasillo* (`guardianHeadStart`), *Seña de las cartas grandes del rival*, *Enterrar una carta para la mano siguiente*, *Interés de la hucha al cambiar de piso* (`perChickpeas`, `maxPerFloor`) y *Cambiar el palo de una carta del mazo* |
+| `Content/Items` | ➕ **Ristra de petardos** (activo, 3 partes, rara, 20), **Pau, el de las señas** (acompañante, 3 usos por duelo, rara, 25), **Trufa, la perra** (acompañante, 1 uso por duelo, rara, 25), **Hucha de cerdito** (pasivo, común, 15) y **Rotulador permanente** (instantáneo, común, 12). Sin icono: el HUD enseña las iniciales |
+| `Content/LootTables` | 🔄 Tienda: + petardos, hucha y rotulador. Recompensas: + petardos y rotulador. Eventos: + Pau y Trufa (el GDD 9.2 dice que los acompañantes salen en eventos). Sala secreta (antes vacía): hucha y rotulador |
+| `Objetos_Guia.md` | 🔄 Tipo acompañante, sus campos, los efectos nuevos y el contenido de las pools |
+
+**Validación:** el código compila sin errores (Core, Data, Game, Editor y tests de EditMode, compilados fuera del Editor con el Roslyn de Unity 6000.3.24f1, porque el Editor estaba cerrado y no hay SDK de .NET). **No se ha abierto Unity**: falta que importe los assets y los `.cs.meta` nuevos, actualice el catálogo de objetos y pasar *Balatruc › Validar contenido*. No se ha probado en Play.
+
+**Pendiente:** hacer la funcionalidad de cada efecto, uno a uno. Los acompañantes, además, necesitan el botón de intervenir en la mesa de Truc (`PartidaCartasManager`) y su recuadro en el HUD (hoy `ItemsHudView` no los enseña).
+
+---
+
+---
+
 ## Steven Silva · lunes 7 de diciembre de 2026
 
 **Tienda provisional: el cubo de la sala abre la interfaz de compra (GDD 7.1, 9.1, 9.5)**

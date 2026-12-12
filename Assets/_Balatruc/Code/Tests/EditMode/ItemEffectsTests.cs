@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using Balatruc.Core.Cards;
+using Balatruc.Core.Map;
+using Balatruc.Data;
+using NUnit.Framework;
+
+namespace Balatruc.Tests
+{
+    /// <summary>Efectos de los objetos con un contexto falso (sin run ni escena).</summary>
+    public sealed class ItemEffectsTests
+    {
+        private sealed class FakeContext : IItemContext
+        {
+            public int Chickpeas { get; set; }
+            public int FloorIndex { get; set; }
+            public bool IsTutorial { get; set; }
+            public IDuelEncounter CurrentEncounter { get; set; }
+            public IDuelSession CurrentDuel { get; set; }
+            public void AddChickpeas(int amount) => Chickpeas = System.Math.Max(0, Chickpeas + amount);
+            public void RevealSecretRooms() { }
+        }
+
+        private sealed class FakeEncounter : IDuelEncounter
+        {
+            public DuelKind Kind { get; set; }
+            public bool IsPending { get; set; } = true;
+            public bool CanBeSkipped { get; set; }
+            public bool Skipped { get; private set; }
+            public int PlayerStart { get; private set; }
+            public int RivalStart { get; private set; }
+
+            public void Skip()
+            {
+                if (CanBeSkipped) Skipped = true;
+            }
+
+            public void AddStartScore(int player, int rival)
+            {
+                PlayerStart += player;
+                RivalStart += rival;
+            }
+        }
+
+        private sealed class FakeDuel : IDuelSession
+        {
+            public bool PlayerCanAct { get; set; } = true;
+            public int PlayerScore { get; set; }
+            public int RivalScore { get; set; }
+            public int TargetScore { get; set; } = 15;
+            public IReadOnlyList<CardModel> PlayerHand { get; set; } = Array.Empty<CardModel>();
+            public IReadOnlyList<CardModel> RivalHand { get; set; } = Array.Empty<CardModel>();
+            public readonly List<string> Said = new List<string>();
+            public void Announce(string message) => Said.Add(message);
+            public void ChooseCard(string prompt, IReadOnlyList<CardModel> cards, Action<int> onChosen) => onChosen(-1);
+        }
+
+        // ------------------------------------------------------------------ Hucha de cerdito
+
+        [Test]
+        public void Piggy_PaysInterestWhenLeavingAFloor()
+        {
+            var context = new FakeContext { Chickpeas = 23 };
+            var piggy = new ChickpeaInterestEffect { perChickpeas = 5, maxPerFloor = 10 };
+
+            piggy.OnRunEvent(context, new RunEvent(RunEventKind.FloorLeft, floorIndex: 0));
+
+            Assert.AreEqual(27, context.Chickpeas); // +4
+        }
+
+        [Test]
+        public void Piggy_CapsAtMaxPerFloor()
+        {
+            var context = new FakeContext { Chickpeas = 120 };
+            new ChickpeaInterestEffect { perChickpeas = 5, maxPerFloor = 10 }
+                .OnRunEvent(context, new RunEvent(RunEventKind.FloorLeft));
+            Assert.AreEqual(130, context.Chickpeas);
+        }
+
+        [Test]
+        public void Piggy_DoesNothingOnPickupOrOtherEvents()
+        {
+            var context = new FakeContext { Chickpeas = 50 };
+            var piggy = new ChickpeaInterestEffect();
+
+            piggy.Apply(context);
+            piggy.OnRunEvent(context, new RunEvent(RunEventKind.DuelWon, DuelKind.Guardian));
+            piggy.OnRunEvent(context, new RunEvent(RunEventKind.DuelLost));
+            piggy.OnRunEvent(context, RunEvent.DuelStarting(new DuelPreparation(DuelKind.Normal), 0));
+
+            Assert.AreEqual(50, context.Chickpeas);
+        }
+
+        [Test]
+        public void Piggy_EmptyBag_NoInterest()
+        {
+            var context = new FakeContext { Chickpeas = 4 };
+            new ChickpeaInterestEffect().OnRunEvent(context, new RunEvent(RunEventKind.FloorLeft));
+            Assert.AreEqual(4, context.Chickpeas);
+        }
+
+        // ------------------------------------------------------------------ Ristra de petardos
+
+        [Test]
+        public void Firecrackers_CannotBeUsedWithoutADuelNearby()
+        {
+            var context = new FakeContext();
+            var firecrackers = new ScareCorridorRivalEffect();
+
+            Assert.IsFalse(firecrackers.CanApply(context));
+            Assert.DoesNotThrow(() => firecrackers.Apply(context));
+        }
+
+        [Test]
+        public void Firecrackers_NormalRivalFlees()
+        {
+            var rival = new FakeEncounter { Kind = DuelKind.Normal, CanBeSkipped = true };
+            var context = new FakeContext { CurrentEncounter = rival };
+            var firecrackers = new ScareCorridorRivalEffect { guardianHeadStart = 3 };
+
+            Assert.IsTrue(firecrackers.CanApply(context));
+            firecrackers.Apply(context);
+
+            Assert.IsTrue(rival.Skipped);
+            Assert.AreEqual(0, rival.PlayerStart);
+        }
+
+        [TestCase(DuelKind.Guardian)]
+        [TestCase(DuelKind.Boss)]
+        public void Firecrackers_GuardianOrBossDoesNotFlee_ButYouStartAhead(DuelKind kind)
+        {
+            var rival = new FakeEncounter { Kind = kind, CanBeSkipped = false };
+            var context = new FakeContext { CurrentEncounter = rival };
+            var firecrackers = new ScareCorridorRivalEffect { guardianHeadStart = 3 };
+
+            Assert.IsTrue(firecrackers.CanApply(context));
+            firecrackers.Apply(context);
+
+            Assert.IsFalse(rival.Skipped);
+            Assert.AreEqual(3, rival.PlayerStart);
+            Assert.AreEqual(0, rival.RivalStart);
+        }
+
+        [Test]
+        public void Firecrackers_NormalRivalThatCannotFlee_IsUnavailable()
+        {
+            // Tutorial: el rival normal no se puede pasar, así que los petardos no se gastan.
+            var rival = new FakeEncounter { Kind = DuelKind.Normal, CanBeSkipped = false };
+            var context = new FakeContext { CurrentEncounter = rival, IsTutorial = true };
+
+            Assert.IsFalse(new ScareCorridorRivalEffect().CanApply(context));
+        }
+
+        [Test]
+        public void Firecrackers_NoHeadStart_GuardianIsUnavailable()
+        {
+            var rival = new FakeEncounter { Kind = DuelKind.Guardian };
+            var context = new FakeContext { CurrentEncounter = rival };
+            Assert.IsFalse(new ScareCorridorRivalEffect { guardianHeadStart = 0 }.CanApply(context));
+        }
+
+        // ------------------------------------------------------------------ Pau, el de las señas
+
+        [Test]
+        public void Pau_OnlyInsideADuel()
+        {
+            var pau = new SignalRivalTopCardsEffect();
+            Assert.IsFalse(pau.CanApply(new FakeContext()));
+            Assert.IsTrue(pau.CanApply(new FakeContext { CurrentDuel = new FakeDuel() }));
+            Assert.DoesNotThrow(() => pau.Apply(new FakeContext()));
+        }
+
+        [Test]
+        public void Pau_NamesTheRivalsTopCards_InOrder()
+        {
+            var duel = new FakeDuel
+            {
+                RivalHand = new[] { new CardModel(Suit.Oros, 7), new CardModel(Suit.Copas, 3), new CardModel(Suit.Espadas, 1) }
+            };
+            new SignalRivalTopCardsEffect().Apply(new FakeContext { CurrentDuel = duel });
+
+            Assert.AreEqual(1, duel.Said.Count);
+            Assert.AreEqual("Pau te hace una seña: el rival lleva el as de espadas y el 7 de oros.", duel.Said[0]);
+        }
+
+        [Test]
+        public void Pau_NoTopCards()
+        {
+            string signal = SignalRivalTopCardsEffect.Signal(new[]
+            {
+                new CardModel(Suit.Copas, 3), new CardModel(Suit.Oros, 6), new CardModel(Suit.Copas, 7)
+            });
+            StringAssert.Contains("no lleva ninguna carta grande", signal);
+        }
+
+        [Test]
+        public void Pau_ThreeTopCards_ListedWithCommas()
+        {
+            string signal = SignalRivalTopCardsEffect.Signal(new[]
+            {
+                new CardModel(Suit.Espadas, 7), new CardModel(Suit.Bastos, 1), new CardModel(Suit.Espadas, 1)
+            });
+            Assert.AreEqual("Pau te hace una seña: el rival lleva el as de espadas, el as de bastos y el 7 de espadas.", signal);
+        }
+
+        // ------------------------------------------------------------------ Preparación del duelo
+
+        [Test]
+        public void Preparation_StartScore_StaysOneBelowTheTarget()
+        {
+            var preparation = new DuelPreparation(DuelKind.Guardian, 15);
+            preparation.AddStartScore(3, 0);
+            preparation.AddStartScore(20, 2);
+
+            Assert.AreEqual(14, preparation.PlayerStartScore);
+            Assert.AreEqual(2, preparation.RivalStartScore);
+        }
+    }
+}

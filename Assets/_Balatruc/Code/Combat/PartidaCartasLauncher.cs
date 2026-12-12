@@ -161,7 +161,11 @@ namespace Balatruc.Combat
             // Resolver el mazo activo del jugador desde PlayerCardCollection para reflejar siempre
             // los cambios realizados en GestionMazo sin mutar el ParticipantDeckConfig del llamante.
             ParticipantDeckConfig resolvedPlayerDeck = ResolvePlayerDeck(setup?.MazoJugador);
-            PendingSetup = new PartidaCartasSetup(resolvedPlayerDeck, setup?.MazoRival, setup?.OnPartidaTerminada);
+            PendingSetup = new PartidaCartasSetup(resolvedPlayerDeck, setup?.MazoRival, setup?.OnPartidaTerminada)
+            {
+                PuntosInicialesJugador = setup?.PuntosInicialesJugador ?? 0,
+                PuntosInicialesRival = setup?.PuntosInicialesRival ?? 0
+            };
 
             _previousActiveScene = SceneManager.GetActiveScene();
 

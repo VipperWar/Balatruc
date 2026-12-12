@@ -1,14 +1,29 @@
 namespace Balatruc.Data
 {
     /// <summary>
-    /// Lo que un efecto de objeto puede tocar de la partida. Lo implementará Game, porque Data no ve RunState ni el mapa.
-    /// Así los efectos no dependen de escenas ni de singletons, y se pueden probar con un contexto falso.
-    /// TODO: implementarlo en Game cuando existan la bolsa de garbanzos (RunState) y las salas secretas.
+    /// Lo que un efecto de objeto puede leer y tocar de la expedición. Lo implementa RunInventory (Game), porque Data
+    /// no ve RunState ni el mapa. Así los efectos no dependen de escenas ni de singletons, y se pueden probar con un
+    /// contexto falso. Son capacidades generales del juego: la lógica de cada objeto va en su efecto.
     /// </summary>
     public interface IItemContext
     {
+        /// <summary>Garbanzos de la bolsa de la expedición.</summary>
+        int Chickpeas { get; }
+
         /// <summary>Suma garbanzos a la bolsa de la run (resta si es negativo; la bolsa no baja de 0).</summary>
         void AddChickpeas(int amount);
+
+        /// <summary>Piso actual (0 = el primero).</summary>
+        int FloorIndex { get; }
+
+        /// <summary>La run es la del tutorial («El sueño del Truc»).</summary>
+        bool IsTutorial { get; }
+
+        /// <summary>Duelo pendiente junto al jugador (rival del pasillo o jefe de la sala), o null.</summary>
+        IDuelEncounter CurrentEncounter { get; }
+
+        /// <summary>La partida de Truc en curso (para los acompañantes), o null fuera de un duelo.</summary>
+        IDuelSession CurrentDuel { get; }
 
         /// <summary>Hace visibles las salas secretas del piso actual.</summary>
         void RevealSecretRooms();

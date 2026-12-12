@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Balatruc.Combat;
 using Balatruc.Core.Map;
+using Balatruc.Data;
 using Balatruc.Presentation.Hud;
 using Balatruc.Run;
 using CraftCards;
@@ -17,8 +18,10 @@ namespace Balatruc.Map
     /// Boss: lanza la escena <c>PartidaCartas</c> con los mazos y reyes configurados (o la baraja española por defecto)
     /// y, al acabar la partida, vuelve a la mazmorra con el resultado de Victoria o Derrota.
     /// Todos los textos salen de la tabla de localización UI.
+    /// En la sala del jefe es también el encuentro actual de los objetos (IDuelEncounter): el jefe no se puede pasar
+    /// sin jugar, pero sí se le puede guardar una ventaja de salida. El duelo se lanza con RunDuel.
     /// </summary>
-    public sealed class FloorExit : Interactable
+    public sealed class FloorExit : Interactable, IDuelEncounter
     {
         [Header("Mazos y Reyes del Jefe (Opcional: vacío = Baraja Española)")]
         [Tooltip("Mazo y reyes del jugador para el duelo contra el jefe. Si se deja vacío, se usa la baraja española.")]
@@ -49,12 +52,31 @@ namespace Balatruc.Map
         public override LocalizedString Prompt => (IsBoss && !BossResolved) ? bossPrompt : exitPrompt;
         public override bool CanInteract => !busy && !PartidaCartasLauncher.IsActive && (!IsBoss || !BossResolved);
 
+        // Room lo pone MapBuilder después de crear el contenido, así que se apunta siempre y IsPending dice si cuenta.
         private void OnEnable()
         {
             if (!PartidaCartasLauncher.IsActive)
             {
                 busy = false;
             }
+            DuelEncounters.Enter(this);
+        }
+
+        private void OnDisable() => DuelEncounters.Leave(this);
+
+        // ------------------------------------------------------------------ IDuelEncounter
+
+        public DuelKind Kind => DuelKind.Boss;
+        public bool IsPending => IsBoss && !BossResolved;
+        public bool CanBeSkipped => false; // el jefe no huye
+        public void Skip() { }
+
+        private string EncounterKey => RunDuel.RoomKey(Room != null && Room.Node != null ? Room.Node.id : -1);
+
+        public void AddStartScore(int player, int rival)
+        {
+            if (!IsPending || RunManager.Instance == null) return;
+            RunManager.Instance.AddDuelBoon(EncounterKey, player, rival);
         }
 
         public override void Interact(PlayerInteractor player)
@@ -70,7 +92,9 @@ namespace Balatruc.Map
 
                 try
                 {
-                    PartidaCartasLauncher.Launch(
+                    RunDuel.Launch(
+                        DuelKind.Boss,
+                        EncounterKey,
                         mazoJugador,
                         mazoRival,
                         victoria =>
@@ -86,6 +110,7 @@ namespace Balatruc.Map
                                     Room.Node.resolved = true;
                                 }
                                 if (RunManager.Instance != null) RunManager.Instance.Save();
+                                DuelEncounters.Leave(this);
                                 if (roomId >= 0) DuelEvents.RaiseWon(roomId);
                             }
                             else

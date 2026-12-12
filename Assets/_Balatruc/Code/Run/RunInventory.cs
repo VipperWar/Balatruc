@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Balatruc.Core.Items;
 using Balatruc.Data;
@@ -14,7 +15,13 @@ namespace Balatruc.Run
     ///     Los de un solo uso no tienen barra: al usarlos se pierden.
     ///   · Pasivos: se añaden a la lista y sus efectos se aplican al conseguirlos.
     ///   · Instantáneos: se aplican y desaparecen; no se guardan.
-    ///   · Pools (CanAppear): no sale lo perdido ni lo que se tiene (activo o pasivos). Los instantáneos, siempre.
+    ///   · Acompañante: solo cabe uno y cambiarlo se confirma como el activo (el anterior se pierde). Interviene en el
+    ///     duelo (UseCompanion, desde el botón de la mesa de Truc) las veces por duelo de su objeto; BeginDuel las
+    ///     recupera al empezar cada duelo. Si es de un solo uso, se marcha tras intervenir.
+    ///   · Sucesos (Raise): los efectos IItemTriggeredEffect de lo que se lleva (activo, acompañante y pasivos)
+    ///     reciben los RunEvent de la expedición: duelos, salida de piso...
+    ///   · Condiciones: un activo con un efecto IItemUseCondition que dice que no, no se usa ni gasta la carga.
+    ///   · Pools (CanAppear): no sale lo perdido ni lo que se tiene (activo, acompañante o pasivos). Los instantáneos, siempre.
     ///   · Cartas: pueden salir en las pools, pero aún no hay baraja de la run donde guardarlas.
     /// </summary>
     public sealed class RunInventory : IItemContext
@@ -24,6 +31,10 @@ namespace Balatruc.Run
         {
             NoItem,
             NotCharged,
+
+            /// <summary>Cargado, pero ahora no se puede usar (IItemUseCondition): no se gasta nada.</summary>
+            Unavailable,
+
             Used
         }
 
@@ -37,12 +48,18 @@ namespace Balatruc.Run
 
         private RunState State => run.State;
 
+        // Usos que le quedan al acompañante en el duelo en curso. No se guarda: los duelos no se guardan a medias.
+        private int companionUsesLeft;
+
         // Enter Play Mode sin domain reload: los estáticos sobreviven entre Play y Play.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => WarnedIds.Clear();
 
         /// <summary>El objeto activo que lleva el jugador, o null.</summary>
         public ItemDefinition ActiveItem => Find(State?.activeItemId);
+
+        /// <summary>El acompañante que lleva el jugador, o null.</summary>
+        public ItemDefinition CompanionItem => Find(State?.companionItemId);
 
         /// <summary>Los pasivos conseguidos, en orden (sin los que falten en el catálogo).</summary>
         public IEnumerable<ItemDefinition> Passives
@@ -73,17 +90,21 @@ namespace Balatruc.Run
             return !Owns(loot);
         }
 
-        /// <summary>Lo lleva ahora: es el activo o uno de los pasivos.</summary>
+        /// <summary>Lo lleva ahora: es el activo, el acompañante o uno de los pasivos.</summary>
         public bool Owns(LootDefinition loot) =>
-            loot != null && State != null && (loot.Id == State.activeItemId || State.itemIds.Contains(loot.Id));
+            loot != null && State != null &&
+            (loot.Id == State.activeItemId || loot.Id == State.companionItemId || State.itemIds.Contains(loot.Id));
 
         // ------------------------------------------------------------------ Conseguir
 
-        /// <summary>El activo que se perdería al conseguir <paramref name="loot"/>, o null si no hay que cambiar nada.</summary>
+        /// <summary>
+        /// El activo o el acompañante que se perdería al conseguir <paramref name="loot"/>, o null si no hay que
+        /// cambiar nada.
+        /// </summary>
         public ItemDefinition WouldReplace(LootDefinition loot)
         {
-            if (!(loot is ItemDefinition item) || !item.IsActive) return null;
-            var current = ActiveItem;
+            if (!(loot is ItemDefinition item)) return null;
+            var current = item.IsActive ? ActiveItem : item.IsCompanion ? CompanionItem : null;
             return current != null && current != item ? current : null;
         }
 
@@ -124,6 +145,16 @@ namespace Balatruc.Run
                     State.activeItemId = item.Id;
                     State.activeItemCharge = ActiveCharge.Full(item.Charges); // llega cargado
                     Debug.Log($"[Objetos] Objeto activo: {item.DisplayName} ({Describe(item)}).");
+                    break;
+
+                case ItemKind.Companion:
+                    var previousCompanion = CompanionItem;
+                    if (previousCompanion == item) return; // ya lo lleva
+                    if (previousCompanion != null) Lose(previousCompanion);
+                    State.companionItemId = item.Id;
+                    companionUsesLeft = DuelSessions.Current != null ? item.UsesPerDuel : 0; // conseguido en mitad de un duelo
+                    Debug.Log($"[Objetos] Acompañante: {item.DisplayName} " +
+                              $"({(item.SingleUse ? "un solo uso" : $"{item.UsesPerDuel} uso(s) por duelo")}).");
                     break;
 
                 case ItemKind.Passive:
@@ -192,6 +223,11 @@ namespace Balatruc.Run
             var item = ActiveItem;
             if (item == null) return UseResult.NoItem;
             if (!ActiveReady) return UseResult.NotCharged;
+            if (!CanApply(item))
+            {
+                Debug.Log($"[Objetos] {item.DisplayName}: ahora no se puede usar.");
+                return UseResult.Unavailable;
+            }
 
             item.Apply(this);
             if (item.SingleUse)
@@ -241,12 +277,68 @@ namespace Balatruc.Run
                 Debug.Log($"[Objetos] {item.DisplayName} se ha recargado.");
         }
 
+        // ------------------------------------------------------------------ Acompañante
+
+        /// <summary>Empieza un duelo: el acompañante recupera sus usos (RunDuel lo llama antes de lanzarlo).</summary>
+        public void BeginDuel()
+        {
+            var companion = CompanionItem;
+            companionUsesLeft = companion != null ? companion.UsesPerDuel : 0;
+        }
+
+        /// <summary>Usos que le quedan al acompañante en este duelo.</summary>
+        public int CompanionUsesLeft => CompanionItem != null ? companionUsesLeft : 0;
+
+        /// <summary>
+        /// ¿Puede intervenir ahora? Hace falta acompañante con usos, una partida en curso en la que le toque decidir al
+        /// jugador (IDuelSession.PlayerCanAct) y que sus efectos se puedan aplicar (IItemUseCondition).
+        /// </summary>
+        public UseResult CanUseCompanion()
+        {
+            var companion = CompanionItem;
+            if (companion == null) return UseResult.NoItem;
+            if (companionUsesLeft <= 0) return UseResult.NotCharged;
+            var duel = CurrentDuel;
+            if (duel == null || !duel.PlayerCanAct || !CanApply(companion)) return UseResult.Unavailable;
+            return UseResult.Used;
+        }
+
+        /// <summary>
+        /// El acompañante interviene: aplica sus efectos y gasta un uso. Si es de un solo uso, se marcha y se pierde en
+        /// la expedición. Si no puede (CanUseCompanion), no pasa nada y devuelve el motivo.
+        /// </summary>
+        public UseResult UseCompanion()
+        {
+            var result = CanUseCompanion();
+            if (result != UseResult.Used) return result;
+
+            var companion = CompanionItem;
+            companionUsesLeft--;
+            companion.Apply(this);
+            if (companion.SingleUse)
+            {
+                State.companionItemId = "";
+                companionUsesLeft = 0;
+                Debug.Log($"[Objetos] {companion.DisplayName} ha intervenido y se marcha (un solo uso).");
+                Lose(companion);
+            }
+            else
+            {
+                Debug.Log($"[Objetos] {companion.DisplayName} ha intervenido: le quedan {companionUsesLeft}/{companion.UsesPerDuel} en este duelo.");
+            }
+
+            run.Save();
+            return UseResult.Used;
+        }
+
         /// <summary>Pruebas: quita todos los objetos y olvida los perdidos.</summary>
         public void Clear()
         {
             if (State == null) return;
             State.activeItemId = "";
             State.activeItemCharge = ActiveCharge.Empty;
+            State.companionItemId = "";
+            companionUsesLeft = 0;
             State.itemIds.Clear();
             State.lostLootIds.Clear();
         }
@@ -269,7 +361,72 @@ namespace Balatruc.Run
             return item;
         }
 
+        // ------------------------------------------------------------------ Condiciones y sucesos
+
+        /// <summary>
+        /// ¿Se puede usar ahora? No, si algún efecto con condición (IItemUseCondition) dice que no.
+        /// Para activos y acompañantes.
+        /// </summary>
+        public bool CanApply(ItemDefinition item)
+        {
+            if (item == null) return false;
+            foreach (var effect in item.Effects)
+                if (effect is IItemUseCondition condition && !condition.CanApply(this))
+                    return false;
+            return true;
+        }
+
+        /// <summary>Lo que se lleva ahora: activo, acompañante y pasivos (sin repetir).</summary>
+        public List<ItemDefinition> Carried()
+        {
+            var carried = new List<ItemDefinition>();
+            void Add(ItemDefinition item)
+            {
+                if (item != null && !carried.Contains(item)) carried.Add(item);
+            }
+            Add(ActiveItem);
+            Add(CompanionItem);
+            foreach (var passive in Passives) Add(passive);
+            return carried;
+        }
+
+        /// <summary>
+        /// Reparte un suceso de la expedición a los efectos que lo escuchan (IItemTriggeredEffect) de lo que se lleva.
+        /// Se recorre una copia: un efecto puede dar o quitar objetos sin romper el reparto. Un efecto que falla no
+        /// para a los demás.
+        /// </summary>
+        public void Raise(RunEvent runEvent)
+        {
+            if (State == null) return;
+            foreach (var item in Carried())
+            {
+                foreach (var effect in item.Effects)
+                {
+                    if (!(effect is IItemTriggeredEffect triggered)) continue;
+                    try
+                    {
+                        triggered.OnRunEvent(this, runEvent);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogException(e);
+                        Debug.LogError($"[Objetos] {item.DisplayName} ha fallado con el suceso {runEvent.Kind}.");
+                    }
+                }
+            }
+        }
+
         // ------------------------------------------------------------------ IItemContext
+
+        public int Chickpeas => State?.chickpeas ?? 0;
+
+        public int FloorIndex => State?.floorIndex ?? 0;
+
+        public bool IsTutorial => State != null && State.tutorial;
+
+        public IDuelEncounter CurrentEncounter => DuelEncounters.Current;
+
+        public IDuelSession CurrentDuel => DuelSessions.Current;
 
         public void AddChickpeas(int amount)
         {

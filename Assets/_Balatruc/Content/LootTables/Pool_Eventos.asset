@@ -15,4 +15,8 @@ MonoBehaviour:
   entries:
   - item: {fileID: 11400000, guid: e2176e6235054404ba48891874733108, type: 2}
     weight: 1
+  - item: {fileID: 11400000, guid: 6d728a841b65409287e2a45c56f2b912, type: 2}
+    weight: 1
+  - item: {fileID: 11400000, guid: 958a46d808e744ceb5b1f8a5d5901afc, type: 2}
+    weight: 1
   priceMultiplier: 1

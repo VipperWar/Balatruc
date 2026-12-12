@@ -237,6 +237,7 @@ namespace Balatruc.Combat
                 AplicarConfiguracionPartidaSiExiste(PartidaCartasLauncher.PendingSetup);
                 InicializarPartidaCore();
                 VincularBotonesPruebaRuntime();
+                DuelCompanionSession.Attach(this); // acompañante y partida para los objetos
             }
         }
 
@@ -1734,6 +1735,7 @@ namespace Balatruc.Combat
             _envitScoredForCurrentHand = false;
             _envitDescartadoEnManoActual = false;
             _ultimoTurnoNotificado = -1;
+            AplicarPuntosIniciales(Application.isPlaying ? PartidaCartasLauncher.PendingSetup : null);
 
             if (_marcadorGarbanzosView != null)
                 _marcadorGarbanzosView.ActualizarDesdeScoreBoard(_scoreBoard);
@@ -1745,6 +1747,20 @@ namespace Balatruc.Combat
             }
 
             OnScoreChanged?.Invoke(_scoreBoard);
+        }
+
+        /// <summary>
+        /// Tantos con los que empieza cada lado (PartidaCartasSetup.PuntosIniciales*, ventajas de objetos). Se quedan
+        /// como mucho a uno del objetivo: con ventaja, la partida se sigue jugando.
+        /// </summary>
+        private void AplicarPuntosIniciales(PartidaCartasSetup setup)
+        {
+            if (setup == null || _scoreBoard == null) return;
+            int maximo = _scoreBoard.Target - 1;
+            int jugador = Mathf.Clamp(setup.PuntosInicialesJugador, 0, maximo);
+            int rival = Mathf.Clamp(setup.PuntosInicialesRival, 0, maximo);
+            if (jugador > 0) _scoreBoard.Add(ScoreBoard.Player, jugador);
+            if (rival > 0) _scoreBoard.Add(ScoreBoard.Opponent, rival);
         }
 
         private void CancelarCorutinasPartida()

@@ -46,6 +46,12 @@ namespace Balatruc.Run
         /// <summary>Barra de carga del objeto activo (partes llenas y segundos hacia la siguiente).</summary>
         public ActiveCharge activeItemCharge;
 
+        /// <summary>
+        /// Id del acompañante que lleva el jugador (GDD 9.4); vacío si no lleva. Solo cabe uno. Sus usos se cuentan
+        /// por duelo, así que no se guardan.
+        /// </summary>
+        public string companionItemId = "";
+
         /// <summary>Ids de los objetos pasivos conseguidos en la run, en orden. Los instantáneos no se guardan.</summary>
         public List<string> itemIds = new List<string>();
 
@@ -55,6 +61,28 @@ namespace Balatruc.Run
         /// </summary>
         public List<string> lostLootIds = new List<string>();
 
+        // ---------------------------------------------------------------- Duelos (RunDuel)
+
+        /// <summary>
+        /// Ventajas guardadas para duelos del piso que aún no se han jugado (tantos de salida), como la de la Ristra
+        /// de petardos contra el guardián. Se gastan al jugar ese duelo y se borran al cambiar de piso.
+        /// </summary>
+        public List<DuelBoon> duelBoons = new List<DuelBoon>();
+
         // TODO: baraja del jugador.
+    }
+
+    /// <summary>Ventaja guardada para un duelo concreto del piso (RunState.duelBoons).</summary>
+    [System.Serializable]
+    public sealed class DuelBoon
+    {
+        /// <summary>Encuentro al que se aplica (RunDuel: «corridor:3», «boss:6»...).</summary>
+        public string encounterKey = "";
+
+        /// <summary>Tantos con los que empieza el jugador.</summary>
+        public int playerStartScore;
+
+        /// <summary>Tantos con los que empieza el rival.</summary>
+        public int rivalStartScore;
     }
 }

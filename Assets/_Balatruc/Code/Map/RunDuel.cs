@@ -1,0 +1,73 @@
+using System;
+using Balatruc.Combat;
+using Balatruc.Core.Map;
+using Balatruc.Data;
+using Balatruc.Run;
+using UnityEngine;
+
+namespace Balatruc.Map
+{
+    /// <summary>
+    /// Único punto para lanzar un duelo de la expedición (pasillos, jefe y tutorial). Rodea a PartidaCartasLauncher
+    /// con lo que la run necesita alrededor de cada duelo:
+    ///   1. Recupera los usos del acompañante (RunInventory.BeginDuel) y prepara el duelo (DuelPreparation): la ventaja guardada de ese encuentro (RunState.duelBoons) y los
+    ///      objetos que escuchan RunEventKind.DuelStarting. Los tantos de salida pasan a PartidaCartasSetup.
+    ///   2. Al acabar, gasta la ventaja y cierra el duelo en la run (RunManager.ReportDuel: garbanzos, carga del
+    ///      activo y sucesos para los objetos). Después avisa a quien lo lanzó, que resuelve el pasillo o la sala.
+    /// Sin run en marcha (escenas de prueba), lanza el duelo sin más.
+    /// </summary>
+    public static class RunDuel
+    {
+        public static void Launch(
+            DuelKind kind,
+            string encounterKey,
+            ParticipantDeckConfig mazoJugador,
+            ParticipantDeckConfig mazoRival,
+            Action<bool> onFinished)
+        {
+            var run = RunManager.Instance;
+            bool inRun = run != null && run.State != null;
+
+            var preparation = new DuelPreparation(kind);
+            if (inRun)
+            {
+                var boon = run.FindDuelBoon(encounterKey);
+                if (boon != null) preparation.AddStartScore(boon.playerStartScore, boon.rivalStartScore);
+                run.Items.BeginDuel(); // el acompañante recupera sus usos
+                run.Items.Raise(RunEvent.DuelStarting(preparation, run.State.floorIndex));
+            }
+
+            var setup = new PartidaCartasSetup(mazoJugador, mazoRival, won =>
+            {
+                if (inRun && RunManager.Instance != null)
+                {
+                    try
+                    {
+                        RunManager.Instance.ClearDuelBoon(encounterKey);
+                        RunManager.Instance.ReportDuel(kind, won);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogException(e); // que un fallo de la run no deje el duelo sin cerrar
+                    }
+                }
+                onFinished?.Invoke(won);
+            })
+            {
+                PuntosInicialesJugador = preparation.PlayerStartScore,
+                PuntosInicialesRival = preparation.RivalStartScore
+            };
+
+            if (preparation.PlayerStartScore > 0 || preparation.RivalStartScore > 0)
+                Debug.Log($"[RunDuel] Duelo {kind} ({encounterKey}): empieza {preparation.PlayerStartScore}–{preparation.RivalStartScore}.");
+
+            PartidaCartasLauncher.Launch(setup);
+        }
+
+        /// <summary>Clave del duelo de un pasillo, para sus ventajas guardadas.</summary>
+        public static string CorridorKey(CorridorNode corridor) => corridor != null ? $"corridor:{corridor.id}" : "";
+
+        /// <summary>Clave del duelo de una sala (jefe o tutorial), para sus ventajas guardadas.</summary>
+        public static string RoomKey(int roomId) => roomId >= 0 ? $"room:{roomId}" : "";
+    }
+}

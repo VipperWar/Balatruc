@@ -6,9 +6,10 @@ using UnityEngine.Serialization;
 namespace Balatruc.Data
 {
     /// <summary>
-    /// Un objeto: los datos comunes de LootDefinition (nombre, rareza, precio...), su tipo (pasivo, activo o
-    /// instantáneo), la barra de carga si es activo, y lo que hace (lista de efectos). Las pools (LootTable) solo lo
-    /// referencian, así que el mismo objeto puede salir en varias sin duplicarlo. Los objetos van en Content/Items.
+    /// Un objeto: los datos comunes de LootDefinition (nombre, rareza, precio...), su tipo (pasivo, activo,
+    /// instantáneo o acompañante), la barra de carga si es activo, los usos por duelo si es acompañante, y lo que
+    /// hace (lista de efectos). Las pools (LootTable) solo lo referencian, así que el mismo objeto puede salir en
+    /// varias sin duplicarlo. Los objetos van en Content/Items.
     /// Guía: Assets/Docs/Objetos_Guia.md.
     /// </summary>
     [CreateAssetMenu(fileName = "Item_", menuName = "Balatruc/Objetos/Objeto")]
@@ -16,12 +17,17 @@ namespace Balatruc.Data
     {
         [Tooltip("Pasivo: se queda toda la expedición y sus efectos se aplican al conseguirlo.\n" +
                  "Activo: va al recuadro del HUD y se usa con la barra de carga llena (solo cabe uno).\n" +
-                 "Instantáneo: se aplica al cogerlo y desaparece (como las monedas); puede volver a salir.")]
+                 "Instantáneo: se aplica al cogerlo y desaparece (como las monedas); puede volver a salir.\n" +
+                 "Acompañante: interviene en el duelo unas veces por duelo (solo cabe uno).")]
         [FormerlySerializedAs("activation")]
         [SerializeField] private ItemKind kind;
 
-        [Tooltip("Se gasta al usarlo: un solo uso y se pierde en la expedición. No tiene barra de carga.")]
+        [Tooltip("Se gasta al usarlo: un solo uso y se pierde en la expedición.\n" +
+                 "Activo: no tiene barra de carga. Acompañante: se marcha tras intervenir una vez.")]
         [SerializeField] private bool singleUse;
+
+        [Tooltip("Acompañante: veces que puede intervenir en cada duelo. Se recupera al empezar el siguiente.")]
+        [Range(1, MaxUsesPerDuel)] [SerializeField] private int usesPerDuel = 1;
 
         [Tooltip("Partes de la barra de carga. Se usa cuando está llena y se vacía al usarlo.")]
         [Range(1, ActiveCharge.MaxParts)] [SerializeField] private int charges = 1;
@@ -37,11 +43,18 @@ namespace Balatruc.Data
         [SubclassPicker]
         [SerializeReference] private List<IItemEffect> effects = new List<IItemEffect>();
 
+        /// <summary>Máximo de intervenciones por duelo de un acompañante.</summary>
+        public const int MaxUsesPerDuel = 5;
+
         public ItemKind Kind => kind;
         public bool IsActive => kind == ItemKind.Active;
+        public bool IsCompanion => kind == ItemKind.Companion;
 
-        /// <summary>Activo de un solo uso: se pierde al usarlo y no tiene barra.</summary>
-        public bool SingleUse => IsActive && singleUse;
+        /// <summary>Activo o acompañante de un solo uso: se pierde al usarlo (el activo no tiene barra).</summary>
+        public bool SingleUse => (IsActive || IsCompanion) && singleUse;
+
+        /// <summary>Acompañante: intervenciones por duelo (1 si es de un solo uso; 0 si no es acompañante).</summary>
+        public int UsesPerDuel => !IsCompanion ? 0 : SingleUse ? 1 : Mathf.Clamp(usesPerDuel, 1, MaxUsesPerDuel);
 
         /// <summary>Activo con barra de carga.</summary>
         public bool HasChargeBar => IsActive && !singleUse;
@@ -56,7 +69,7 @@ namespace Balatruc.Data
 
         public IReadOnlyList<IItemEffect> Effects => effects;
 
-        /// <summary>Aplica todos los efectos (al conseguirlo, o al usarlo si es activo).</summary>
+        /// <summary>Aplica todos los efectos (al conseguirlo, o al usarlo si es activo o acompañante).</summary>
         public void Apply(IItemContext context)
         {
             foreach (var effect in effects)

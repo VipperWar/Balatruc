@@ -124,6 +124,8 @@ namespace Balatruc.Run
             if (run.itemIds == null) run.itemIds = new System.Collections.Generic.List<string>();
             if (run.lostLootIds == null) run.lostLootIds = new System.Collections.Generic.List<string>();
             if (run.activeItemId == null) run.activeItemId = "";
+            if (run.companionItemId == null) run.companionItemId = "";
+            if (run.duelBoons == null) run.duelBoons = new System.Collections.Generic.List<DuelBoon>();
             if (run.chickpeas < 0) run.chickpeas = 0;
 
             if (run.currentCorridors == null) run.currentCorridors = new System.Collections.Generic.List<Balatruc.Core.Map.CorridorNode>();
