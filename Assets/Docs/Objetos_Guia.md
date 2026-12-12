@@ -75,7 +75,7 @@ Tipos de efecto que hay:
 | Efecto | Parámetros | Qué hace |
 |---|---|---|
 | *Dar garbanzos* | `Amount` | Suma garbanzos a la bolsa de la expedición, o los resta si es negativo |
-| *Revelar salas secretas* | — | ⏳ Aún sin funcionalidad: solo deja un aviso en la consola |
+| *Revelar salas secretas* | — | Lentes de la verdad. Si estás en una sala con entrada directa a una sala secreta aún sin descubrir, la descubre: su pared falsa se abre, su pasillo se puede cruzar, sale en el mapa y sigue así al guardar. Suena *Secret Room Discovered* de `Resources/AudioLibrary.asset` (vacío: nada). En cualquier otro sitio (otra sala, un pasillo, la propia secreta) no pasa nada: el recuadro tiembla y no gasta la carga |
 | *Asustar al rival del pasillo* | `Guardian Head Start` | Ristra de petardos. Con un rival normal al lado (en su pasillo), huye y se pasa sin jugar: sin garbanzos ni carga. El guardián o el jefe no huyen, pero su duelo empieza con esos tantos a favor (se guarda con la partida hasta jugarlo). Sin duelo al lado, o en el tutorial, no se puede usar y no gasta la carga |
 | *Seña de las cartas grandes del rival* | — | Pau, el de las señas. En el duelo, dice cuáles de las cartas grandes lleva el rival en esta mano (as de espadas, as de bastos, 7 de espadas y 7 de oros), o que no lleva ninguna. Solo dentro de un duelo |
 | *Enterrar una carta para la mano siguiente* | — | Trufa. En tu turno de jugar carta, eliges una carta de tu mano y la entierra: en su lugar robas otra del mazo (para seguir con tres) y la enterrada vuelve en la mano siguiente, en lugar de una de las que te repartan. Si el envit aún no se ha cantado, se recalcula. Si cancelas la elección, no gasta el uso. Si el duelo acaba antes, la carta se pierde |
@@ -200,7 +200,7 @@ Lo que da `IItemContext`:
 | `CurrentEncounter` | El duelo pendiente junto al jugador (`IDuelEncounter`): el rival del pasillo en el que está o el jefe de la sala, o `null`. Tiene `Kind`, `CanBeSkipped`, `Skip()` (el rival se va: pasillo despejado sin recompensa ni carga) y `AddStartScore(jugador, rival)` (ventaja guardada para cuando se juegue, que se borra al cambiar de piso) |
 | `CurrentDuel` | La partida de Truc en curso (`IDuelSession`), o `null` fuera de un duelo. Para los acompañantes: `PlayerCanAct`, el marcador (`PlayerScore`, `RivalScore`, `TargetScore`), las cartas que quedan en cada mano (`PlayerHand`, `RivalHand`), `Announce(texto)` (el bocadillo del acompañante), `ChooseCard(pregunta, cartas, alElegir)` (el jugador elige una carta; -1 si cancela) y `CanSetAsideCard` / `SetAsideCardForNextHand(índice)` (apartar una carta: se roba otra y la apartada vuelve en el próximo reparto) |
 | `RefundCompanionUse()` | El acompañante no ha llegado a intervenir (p. ej., el jugador canceló la elección): devuelve el uso. No sirve para los de un solo uso, que ya se han marchado |
-| `RevealSecretRooms()` | ⏳ Lentes de la verdad, aún sin hacer |
+| `ConcealedSecretRoomsNextToPlayer`, `RevealSecretRoomsNextToPlayer()` | Salas secretas sin descubrir con entrada directa desde la sala en la que está el jugador (0 en un pasillo, cambiando de sala o en un duelo), y descubrirlas. Lo cumple `MapBuilder` (`IExplorationMap`, por `MapExploration.Current`) |
 - **No renombres ni cambies de namespace una clase de efecto** que ya usen objetos: los assets guardan el nombre de la clase y se romperían.
 
 ## 7. Dónde está el código

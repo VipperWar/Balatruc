@@ -31,7 +31,15 @@ namespace Balatruc.Data
         /// </summary>
         void RefundCompanionUse();
 
-        /// <summary>Hace visibles las salas secretas del piso actual.</summary>
-        void RevealSecretRooms();
+        /// <summary>
+        /// Salas secretas aún sin descubrir con entrada directa desde la sala en la que está el jugador. 0 en un
+        /// pasillo, cambiando de sala, en un duelo o sin piso.
+        /// </summary>
+        int ConcealedSecretRoomsNextToPlayer { get; }
+
+        /// <summary>
+        /// Descubre esas salas: la pared falsa se abre, salen en el mapa y se guarda con la partida. Devuelve cuántas.
+        /// </summary>
+        int RevealSecretRoomsNextToPlayer();
     }
 }

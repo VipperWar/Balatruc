@@ -128,7 +128,7 @@ namespace Balatruc.Map
 
             foreach (var room in map.rooms)
             {
-                if (room.secret && !room.visited) continue; // la secreta no sale hasta descubrirla
+                if (room.Concealed) continue; // la secreta no sale hasta descubrirla
 
                 bool current = room.id == navigator.Current.Node.id;
                 var rect = new Rect(10 + (room.pos.x - minX) * (minimapCell + 4),

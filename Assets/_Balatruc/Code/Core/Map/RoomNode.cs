@@ -29,5 +29,11 @@ namespace Balatruc.Core.Map
         // Estado de la expedición: no se reinicia al volver a la sala (GDD 7.1).
         public bool visited;
         public bool resolved; // rival derrotado, cofre abierto, evento consumido...
+
+        /// <summary>Sala secreta descubierta sin haber entrado aún (Lentes de la verdad): su puerta ya se ve abierta.</summary>
+        public bool discovered;
+
+        /// <summary>Sala secreta que el jugador aún no conoce: ni ha entrado ni la ha descubierto. No sale en el mapa.</summary>
+        public bool Concealed => secret && !visited && !discovered;
     }
 }

@@ -156,7 +156,7 @@ namespace Balatruc.Map
         private int PendingRooms()
         {
             var map = Builder != null ? Builder.Map : null;
-            return map == null ? 0 : map.rooms.Count(r => !r.visited && !r.secret);
+            return map == null ? 0 : map.rooms.Count(r => !r.visited && !r.Concealed);
         }
 
         private static void Descend()

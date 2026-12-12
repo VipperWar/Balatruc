@@ -19,7 +19,7 @@ namespace Balatruc.Map
     /// (todos a lo largo de X) y navega CorridorNavigator. Las salas se colocan igual en los dos modos.
     /// Cuando RunManager genera otro piso (salida, o nueva run), lo reconstruye con un fundido.
     /// </summary>
-    public sealed class MapBuilder : MonoBehaviour
+    public sealed class MapBuilder : MonoBehaviour, IExplorationMap
     {
         [SerializeField] private RoomCatalog catalog;
 
@@ -119,6 +119,82 @@ namespace Balatruc.Map
             if (run != null) run.FloorGenerated -= OnFloorGenerated;
         }
 
+        private void OnEnable() => MapExploration.Begin(this);
+        private void OnDisable() => MapExploration.End(this);
+
+        // ------------------------------------------------------------------ Salas secretas (Lentes de la verdad)
+
+        /// <summary>Sala en la que está el jugador, o -1 en un pasillo, cambiando de sala o sin piso.</summary>
+        private int PlayerRoomId
+        {
+            get
+            {
+                if (Map == null || Navigator == null || Navigator.IsTransitioning) return -1;
+                var room = navigator != null ? navigator.Current : null;
+                if (CorridorMode && corridorNavigator != null && corridorNavigator.Current != null) return -1;
+                return room != null && room.Node != null ? room.Node.id : -1;
+            }
+        }
+
+        public int ConcealedSecretsNextToPlayer
+        {
+            get
+            {
+                int roomId = PlayerRoomId;
+                return roomId < 0 ? 0 : Map.ConcealedSecretsNextTo(roomId).Count;
+            }
+        }
+
+        public int RevealSecretsNextToPlayer()
+        {
+            int roomId = PlayerRoomId;
+            if (roomId < 0) return 0;
+
+            var revealed = Map.DiscoverSecretsNextTo(roomId);
+            var room = Room(roomId);
+            foreach (int secretId in revealed)
+            {
+                // La pared falsa de la sala actual se abre.
+                foreach (var direction in DirectionExtensions.All)
+                    if (room != null && Map.TryGetNeighbor(roomId, direction, out int neighbor) && neighbor == secretId)
+                        room.Door(direction)?.Reveal();
+
+                // Su pasillo deja de estar oculto (se ve en el mapa y se guarda con la run).
+                foreach (var corridor in corridors.Values)
+                    if (corridor != null && corridor.Node.Connects(roomId, secretId))
+                        corridor.Node.hidden = false;
+
+                Debug.Log($"[Objetos] Sala secreta {secretId} descubierta desde la sala {roomId}.");
+            }
+
+            if (revealed.Count > 0)
+            {
+                PlaySecretDiscoveredSound();
+                if (run != null) run.Save();
+            }
+            return revealed.Count;
+        }
+
+        private AudioSource sfxSource;
+
+        /// <summary>
+        /// Sonido de sala secreta descubierta (AudioLibrary.secretRoomDiscovered), sin posición en el espacio, con el
+        /// volumen general y el de efectos de Opciones. Sin clip en la biblioteca no suena nada.
+        /// </summary>
+        private void PlaySecretDiscoveredSound()
+        {
+            var library = Balatruc.Presentation.Audio.AudioLibrary.Instance;
+            if (library == null || library.secretRoomDiscovered == null) return;
+            if (sfxSource == null)
+            {
+                sfxSource = gameObject.AddComponent<AudioSource>();
+                sfxSource.playOnAwake = false;
+                sfxSource.spatialBlend = 0f;
+            }
+            float volume = library.secretRoomDiscoveredVolume * GameplaySettings.MasterVolume * GameplaySettings.SfxVolume;
+            sfxSource.PlayOneShot(library.secretRoomDiscovered, Mathf.Clamp01(volume));
+        }
+
         private void OnFloorGenerated(FloorMap floor) => StartCoroutine(SwitchFloor(floor));
 
         /// <summary>
@@ -191,7 +267,7 @@ namespace Balatruc.Map
 
                     var state = DoorState.Wall;
                     if (map.TryGetNeighbor(node.id, direction, out int neighbor))
-                        state = map.IsHiddenDoor(node.id, neighbor) ? DoorState.Hidden : DoorState.Open;
+                        state = map.IsDoorConcealed(node.id, neighbor) ? DoorState.Hidden : DoorState.Open;
                     door.Configure(state);
                 }
 

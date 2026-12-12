@@ -444,11 +444,12 @@ namespace Balatruc.Run
             Debug.Log($"[Objetos] Bolsa: {(amount >= 0 ? "+" : "")}{amount} garbanzos (total {State.chickpeas}).");
         }
 
-        public void RevealSecretRooms()
-        {
-            // TODO: falta la funcionalidad (Lentes de la verdad). La sala secreta ya existe en el mapa
-            // (RoomNode.secret, RoomTransitionTrigger.Reveal...): queda decidir qué se ve y cuánto dura.
-            Debug.Log("[Objetos] Revelar salas secretas: aún sin funcionalidad.");
-        }
+        public int ConcealedSecretRoomsNextToPlayer =>
+            MapExploration.Current != null && DuelSessions.Current == null
+                ? MapExploration.Current.ConcealedSecretsNextToPlayer
+                : 0;
+
+        public int RevealSecretRoomsNextToPlayer() =>
+            ConcealedSecretRoomsNextToPlayer > 0 ? MapExploration.Current.RevealSecretsNextToPlayer() : 0;
     }
 }

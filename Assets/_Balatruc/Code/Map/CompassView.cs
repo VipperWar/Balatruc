@@ -164,7 +164,7 @@ namespace Balatruc.Map
                 {
                     if (parent.ContainsKey(next)) continue;
                     var node = map.Get(next);
-                    if (node.secret && !node.visited) continue; // la secreta sin descubrir no guía
+                    if (node.Concealed) continue; // la secreta sin descubrir no guía
                     parent[next] = room;
                     if (next == from) return room;             // recorrido desde la salida: el padre es el siguiente paso
                     queue.Enqueue(next);

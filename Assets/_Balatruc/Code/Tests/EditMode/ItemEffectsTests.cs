@@ -20,7 +20,16 @@ namespace Balatruc.Tests
             public int Refunds { get; private set; }
             public void RefundCompanionUse() => Refunds++;
             public void AddChickpeas(int amount) => Chickpeas = System.Math.Max(0, Chickpeas + amount);
-            public void RevealSecretRooms() { }
+            public int ConcealedSecretRoomsNextToPlayer { get; set; }
+            public int Revealed { get; private set; }
+
+            public int RevealSecretRoomsNextToPlayer()
+            {
+                int count = ConcealedSecretRoomsNextToPlayer;
+                Revealed += count;
+                ConcealedSecretRoomsNextToPlayer = 0;
+                return count;
+            }
         }
 
         private sealed class FakeEncounter : IDuelEncounter
@@ -279,6 +288,28 @@ namespace Balatruc.Tests
             Assert.AreEqual("el as de espadas", CardNames.WithArticle(new CardModel(Suit.Espadas, 1)));
             Assert.AreEqual("el 7 de oros", CardNames.WithArticle(new CardModel(Suit.Oros, 7)));
             Assert.AreEqual("As de Bastos", CardNames.Short(new CardModel(Suit.Bastos, 1)));
+        }
+
+        // ------------------------------------------------------------------ Lentes de la verdad
+
+        [Test]
+        public void Lenses_OnlyNextToAConcealedSecretRoom()
+        {
+            var lenses = new RevealSecretRoomsEffect();
+            Assert.IsFalse(lenses.CanApply(new FakeContext()));
+            Assert.IsTrue(lenses.CanApply(new FakeContext { ConcealedSecretRoomsNextToPlayer = 1 }));
+        }
+
+        [Test]
+        public void Lenses_RevealTheSecretRoom()
+        {
+            var context = new FakeContext { ConcealedSecretRoomsNextToPlayer = 1 };
+            var lenses = new RevealSecretRoomsEffect();
+
+            lenses.Apply(context);
+
+            Assert.AreEqual(1, context.Revealed);
+            Assert.IsFalse(lenses.CanApply(context)); // ya descubierta: no se vuelven a gastar
         }
 
         // ------------------------------------------------------------------ Preparación del duelo

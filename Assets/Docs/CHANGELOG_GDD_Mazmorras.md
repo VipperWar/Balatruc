@@ -14,6 +14,29 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · sábado 12 de diciembre de 2026
 
+**Lentes de la verdad: descubrir la sala secreta (GDD 7.1 y 9)**
+
+| Pieza | Cambio |
+|---|---|
+| Lentes de la verdad (`RevealSecretRoomsEffect`) | ✅ Funcionan. Al usarlas en una sala con **entrada directa** a la sala secreta, la descubren: la pared falsa se abre, el pasillo se puede cruzar y la sala sale en el mapa. En cualquier otro sitio (otra sala, un pasillo, la propia secreta) no pasa nada: el recuadro tiembla y **no se gasta la carga** (`IItemUseCondition`). Descripción del objeto actualizada |
+| Sala secreta descubierta (`RoomNode.discovered`, `RoomNode.Concealed`) | ➕ Se guarda con el piso, así que sigue descubierta al cargar. Hasta ahora la secreta no se podía descubrir de ninguna forma: las Lentes son la manera |
+| `FloorMap` | ➕ `IsDoorConcealed` (la puerta aún parece pared), `ConcealedSecretsNextTo` y `DiscoverSecretsNextTo`. ✅ `IsHiddenDoor` sigue siendo solo la forma del piso: `CorridorPlanner` no cambia y los duelos tampoco |
+| `MapBuilder` (`IExplorationMap`, `MapExploration`) | ➕ Sabe en qué sala está el jugador (en un pasillo o cambiando de sala, ninguna) y descubre la secreta: abre la puerta (`RoomTransitionTrigger.Reveal`), quita `hidden` al pasillo y guarda. 🔄 Monta las puertas con `IsDoorConcealed` |
+| Mapa, brújula, salida y `MapDebugTool` | 🔄 Una secreta descubierta se trata como una visitada: sale en el mapa (apagada hasta entrar), guía la brújula y cuenta como sala sin visitar al salir del piso |
+| `IItemContext` | 🔄 `RevealSecretRooms()` pasa a `ConcealedSecretRoomsNextToPlayer` y `RevealSecretRoomsNextToPlayer()` (0 durante un duelo) |
+| Sonido (`AudioLibrary`) | ➕ **Secret Room Discovered** y su volumen, en *Efectos* de `Resources/AudioLibrary.asset`: suena al descubrir la secreta, sin posición en el espacio y con el volumen general y el de efectos de Opciones. Va en la biblioteca y no en la puerta porque la puerta está en cada prefab de sala (4 huecos por forma): habría que ponerlo en todos. ⏳ Falta el clip: vacío, no suena nada |
+| Tests | ➕ `SecretRoomTests` (4: solo desde la sala de la entrada, la forma no cambia, desde otra sala nada, la visitada no está oculta) y 2 en `ItemEffectsTests` |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 116 bien; fallan los mismos 10 de antes. **Probado en Play** (Sandbox_Map, semilla 1234, secreta = sala 4, con entrada desde el tesoro): desde la entrada, las Lentes no se usan y no gastan carga; desde el tesoro, se gasta la carga, la puerta sur pasa de oculta a abierta y el pasillo deja de estar oculto; se cruza el pasillo y se entra en la secreta. El estado pasa por JSON y vuelve igual (`discovered` y el pasillo). Sandbox_Map no guarda en disco, así que **no se ha probado cargar una partida** con la secreta descubierta. El sonido se probó poniendo un clip un momento en la biblioteca: suena al descubrirla (después se dejó vacío).
+
+**Pendiente:** el clip del sonido. Ningún efecto visual al descubrirla, solo se abre la pared.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
 **Trufa, la perra: enterrar una carta para la mano siguiente (GDD 9.4)**
 
 | Pieza | Cambio |
