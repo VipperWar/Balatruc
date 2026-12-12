@@ -29,6 +29,15 @@ namespace Balatruc.Data
         /// </summary>
         IReadOnlyList<CardModel> RivalHand { get; }
 
+        /// <summary>¿Se puede apartar ahora una carta del jugador (SetAsideCardForNextHand)? Le toca jugar carta y no hay ya una apartada.</summary>
+        bool CanSetAsideCard { get; }
+
+        /// <summary>
+        /// Aparta la carta <paramref name="playerHandIndex"/> (índice de PlayerHand): en su lugar el jugador roba otra
+        /// del mazo, y la apartada vuelve en el próximo reparto en lugar de una de las robadas. false si no se puede.
+        /// </summary>
+        bool SetAsideCardForNextHand(int playerHandIndex);
+
         /// <summary>Muestra un mensaje en la mesa unos segundos (lo que dice el acompañante).</summary>
         void Announce(string message);
 

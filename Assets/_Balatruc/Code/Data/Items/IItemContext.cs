@@ -25,6 +25,12 @@ namespace Balatruc.Data
         /// <summary>La partida de Truc en curso (para los acompañantes), o null fuera de un duelo.</summary>
         IDuelSession CurrentDuel { get; }
 
+        /// <summary>
+        /// El acompañante no ha llegado a intervenir (el jugador canceló lo que le pedía): devuelve el uso gastado.
+        /// No sirve para los de un solo uso, que ya se han marchado.
+        /// </summary>
+        void RefundCompanionUse();
+
         /// <summary>Hace visibles las salas secretas del piso actual.</summary>
         void RevealSecretRooms();
     }

@@ -99,6 +99,11 @@ namespace Balatruc.Combat
         public IReadOnlyList<CardModel> PlayerHand => Hand?.GetHand(ScoreBoard.Player) ?? Array.Empty<CardModel>();
         public IReadOnlyList<CardModel> RivalHand => Hand?.GetHand(ScoreBoard.Opponent) ?? Array.Empty<CardModel>();
 
+        public bool CanSetAsideCard => manager != null && manager.PuedeApartarCartaJugador;
+
+        public bool SetAsideCardForNextHand(int playerHandIndex) =>
+            manager != null && manager.ApartarCartaJugadorParaSiguienteMano(playerHandIndex);
+
         public void Announce(string message)
         {
             Debug.Log($"[Objetos] Acompañante: {message}");
@@ -118,7 +123,7 @@ namespace Balatruc.Combat
             }
 
             var options = new string[cards.Count + 1];
-            for (int i = 0; i < cards.Count; i++) options[i] = CardName(cards[i]);
+            for (int i = 0; i < cards.Count; i++) options[i] = CardNames.Short(cards[i]);
             int cancel = cards.Count;
             options[cancel] = "Cancelar";
 
@@ -128,15 +133,6 @@ namespace Balatruc.Combat
                 choosing = false;
                 onChosen?.Invoke(index == cancel || index < 0 ? -1 : index);
             }, cancel);
-        }
-
-        /// <summary>«7 de Oros»; las especiales, por su nombre.</summary>
-        public static string CardName(CardModel card)
-        {
-            if (card == null) return "?";
-            if (card.IsSpecial || !card.HasSuit) return card.Name;
-            string number = card.Number == 1 ? "As" : card.Number.ToString();
-            return $"{number} de {card.Suit}";
         }
 
         // ------------------------------------------------------------------ Uso

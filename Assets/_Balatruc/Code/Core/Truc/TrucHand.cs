@@ -13,8 +13,8 @@ namespace Balatruc.Core.Truc
         private readonly int[] trickWins = new int[2];
         private readonly List<int> trickWinners = new List<int>(3);
         private readonly MatchRules rules;
-        private readonly int initialPlayerEnvit;
-        private readonly int initialOpponentEnvit;
+        private int initialPlayerEnvit;
+        private int initialOpponentEnvit;
         private CardModel firstCard;
         private int firstCardSide = -1;
         private int openingSide;
@@ -81,6 +81,27 @@ namespace Balatruc.Core.Truc
         {
             ValidateSide(side);
             return hands[side].AsReadOnly();
+        }
+
+        /// <summary>
+        /// Cambia la carta <paramref name="cardIndex"/> de la mano de <paramref name="side"/> por <paramref name="card"/>
+        /// (objetos como Trufa, que entierra una carta y roba otra). Solo cuando le toca jugar carta a ese lado. Si el
+        /// envit aún se puede cantar, su valor se recalcula con la mano nueva. false si no corresponde.
+        /// </summary>
+        public bool TryReplaceCard(int side, int cardIndex, CardModel card)
+        {
+            ValidateSide(side);
+            if (card == null || Phase != HandPhase.AwaitingAction || side != Turn) return false;
+            if (cardIndex < 0 || cardIndex >= hands[side].Count) return false;
+
+            hands[side][cardIndex] = card;
+            if (!EnvitResolved && !WaitingForEnvitResponse && trickWinners.Count == 0)
+            {
+                int envit = EnvitCalculator.Calculate(hands[side]);
+                if (side == ScoreBoard.Player) initialPlayerEnvit = envit;
+                else initialOpponentEnvit = envit;
+            }
+            return true;
         }
 
         /// <summary>Devuelve quién ganaría el envit según los valores iniciales y la mano.</summary>

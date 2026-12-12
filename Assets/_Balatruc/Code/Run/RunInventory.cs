@@ -331,6 +331,15 @@ namespace Balatruc.Run
             return UseResult.Used;
         }
 
+        /// <summary>IItemContext: el acompañante no llegó a intervenir; recupera el uso (sin pasar de los del duelo).</summary>
+        public void RefundCompanionUse()
+        {
+            var companion = CompanionItem;
+            if (companion == null) return;
+            companionUsesLeft = Mathf.Min(companionUsesLeft + 1, companion.UsesPerDuel);
+            Debug.Log($"[Objetos] {companion.DisplayName} no ha llegado a intervenir: recupera el uso ({companionUsesLeft}/{companion.UsesPerDuel}).");
+        }
+
         /// <summary>Pruebas: quita todos los objetos y olvida los perdidos.</summary>
         public void Clear()
         {

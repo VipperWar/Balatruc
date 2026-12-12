@@ -17,6 +17,8 @@ namespace Balatruc.Tests
             public bool IsTutorial { get; set; }
             public IDuelEncounter CurrentEncounter { get; set; }
             public IDuelSession CurrentDuel { get; set; }
+            public int Refunds { get; private set; }
+            public void RefundCompanionUse() => Refunds++;
             public void AddChickpeas(int amount) => Chickpeas = System.Math.Max(0, Chickpeas + amount);
             public void RevealSecretRooms() { }
         }
@@ -50,9 +52,20 @@ namespace Balatruc.Tests
             public int TargetScore { get; set; } = 15;
             public IReadOnlyList<CardModel> PlayerHand { get; set; } = Array.Empty<CardModel>();
             public IReadOnlyList<CardModel> RivalHand { get; set; } = Array.Empty<CardModel>();
+            public bool CanSetAsideCard { get; set; } = true;
+            public int SetAsideIndex { get; private set; } = -1;
+            public int ChooseAnswer { get; set; } = -1;
             public readonly List<string> Said = new List<string>();
+
+            public bool SetAsideCardForNextHand(int playerHandIndex)
+            {
+                if (!CanSetAsideCard) return false;
+                SetAsideIndex = playerHandIndex;
+                return true;
+            }
+
             public void Announce(string message) => Said.Add(message);
-            public void ChooseCard(string prompt, IReadOnlyList<CardModel> cards, Action<int> onChosen) => onChosen(-1);
+            public void ChooseCard(string prompt, IReadOnlyList<CardModel> cards, Action<int> onChosen) => onChosen(ChooseAnswer);
         }
 
         // ------------------------------------------------------------------ Hucha de cerdito
@@ -201,6 +214,71 @@ namespace Balatruc.Tests
                 new CardModel(Suit.Espadas, 7), new CardModel(Suit.Bastos, 1), new CardModel(Suit.Espadas, 1)
             });
             Assert.AreEqual("Pau te hace una seña: el rival lleva el as de espadas, el as de bastos y el 7 de espadas.", signal);
+        }
+
+        // ------------------------------------------------------------------ Trufa
+
+        private static FakeDuel DuelWithHand() => new FakeDuel
+        {
+            PlayerHand = new[] { new CardModel(Suit.Oros, 3), new CardModel(Suit.Espadas, 1), new CardModel(Suit.Copas, 4) }
+        };
+
+        [Test]
+        public void Trufa_NeedsADuelWhereACardCanBeSetAside()
+        {
+            var trufa = new BuryCardForNextHandEffect();
+            Assert.IsFalse(trufa.CanApply(new FakeContext()));
+            Assert.IsFalse(trufa.CanApply(new FakeContext { CurrentDuel = new FakeDuel { CanSetAsideCard = false } }));
+            Assert.IsFalse(trufa.CanApply(new FakeContext { CurrentDuel = new FakeDuel() })); // mano vacía
+            Assert.IsTrue(trufa.CanApply(new FakeContext { CurrentDuel = DuelWithHand() }));
+        }
+
+        [Test]
+        public void Trufa_BuriesTheChosenCard()
+        {
+            var duel = DuelWithHand();
+            duel.ChooseAnswer = 1;
+            var context = new FakeContext { CurrentDuel = duel };
+
+            new BuryCardForNextHandEffect().Apply(context);
+
+            Assert.AreEqual(1, duel.SetAsideIndex);
+            Assert.AreEqual(0, context.Refunds);
+            StringAssert.Contains("Trufa entierra el as de espadas", duel.Said[0]);
+        }
+
+        [Test]
+        public void Trufa_CancelRefundsTheUse()
+        {
+            var duel = DuelWithHand();
+            duel.ChooseAnswer = -1;
+            var context = new FakeContext { CurrentDuel = duel };
+
+            new BuryCardForNextHandEffect().Apply(context);
+
+            Assert.AreEqual(-1, duel.SetAsideIndex);
+            Assert.AreEqual(1, context.Refunds);
+        }
+
+        [Test]
+        public void Trufa_IfTheTableRefuses_RefundsTheUse()
+        {
+            var duel = DuelWithHand();
+            duel.ChooseAnswer = 0;
+            duel.CanSetAsideCard = false; // p. ej., ya ha cambiado el turno mientras se elegía
+            var context = new FakeContext { CurrentDuel = duel };
+
+            new BuryCardForNextHandEffect().Apply(context);
+
+            Assert.AreEqual(1, context.Refunds);
+        }
+
+        [Test]
+        public void CardNames_ReadNaturally()
+        {
+            Assert.AreEqual("el as de espadas", CardNames.WithArticle(new CardModel(Suit.Espadas, 1)));
+            Assert.AreEqual("el 7 de oros", CardNames.WithArticle(new CardModel(Suit.Oros, 7)));
+            Assert.AreEqual("As de Bastos", CardNames.Short(new CardModel(Suit.Bastos, 1)));
         }
 
         // ------------------------------------------------------------------ Preparación del duelo

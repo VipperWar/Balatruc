@@ -14,6 +14,28 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · sábado 12 de diciembre de 2026
 
+**Trufa, la perra: enterrar una carta para la mano siguiente (GDD 9.4)**
+
+| Pieza | Cambio |
+|---|---|
+| Trufa (`BuryCardForNextHandEffect`) | ✅ Funciona. Una vez por duelo, en tu turno de jugar carta, eliges una carta de tu mano (diálogo de opciones) y Trufa la entierra. En su lugar robas otra del mazo, para seguir con tres y poder jugar las tres bazas. La enterrada vuelve en la mano siguiente, en lugar de una de las que te repartan. Si cancelas, no gasta el uso. Si el duelo acaba antes de la mano siguiente, la carta se pierde |
+| Envit | 🔄 Si aún no se ha cantado ni jugado ninguna baza, tu envit se recalcula con la mano nueva (`TrucHand.TryReplaceCard`) y el panel lo muestra |
+| `TrucHand.TryReplaceCard` | ➕ Cambia una carta de la mano de un lado, solo cuando le toca jugar carta. Tests en `TrucHandTests` (3) |
+| `PartidaCartasManager` | ➕ `PuedeApartarCartaJugador` y `ApartarCartaJugadorParaSiguienteMano`: cambia la carta (lógica, datos y vista; la nueva entra como en el reparto) y guarda la apartada. `RobarCartas` la devuelve como primera carta del siguiente reparto. Se olvida al empezar otra partida |
+| `IDuelSession` / `IItemContext` | ➕ `CanSetAsideCard`, `SetAsideCardForNextHand` y `RefundCompanionUse` (devolver el uso si el jugador cancela) |
+| `CardNames` | ➕ Nombres de carta para los textos de los objetos («el 6 de espadas», «As de Bastos»); lo usan Trufa y el diálogo de elección |
+| Tests | ➕ 5 en `ItemEffectsTests` (condición de uso, entierro, cancelar y la mesa que se niega devuelven el uso, nombres de carta) |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 110 bien; fallan los mismos 10 de antes. **Probado en Play** (Sandbox_Map, duelo con `RunDuel`): cancelar devuelve el uso; enterrar el 6 de espadas lo cambia por el 6 de copas en la mano (lógica, datos y vista) y el envit pasa de 27 a 6; en el reparto siguiente vuelve el 6 de espadas como primera carta. 🐛 En la prueba, la carta enterrada seguía en el abanico: `HandManager.ForceUpdateLayout` vuelve a registrar a los hijos activos, así que ahora se desactiva y se saca de la mano antes de destruirla.
+
+**Pendiente:** la carta nueva se coloca al final del abanico, no en el hueco de la enterrada (el juego empareja las cartas por sus datos, así que no afecta a las jugadas). La carta enterrada no se ve en ningún sitio mientras espera.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
 **Acompañantes en el duelo y la seña de Pau (GDD 9.4 y 10.2)**
 
 | Pieza | Cambio |

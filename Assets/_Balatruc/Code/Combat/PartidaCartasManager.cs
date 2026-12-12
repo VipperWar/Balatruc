@@ -146,6 +146,7 @@ namespace Balatruc.Combat
         private int _puntosRivalEnManoActual;
         private Coroutine _corutinaTurnoRival;
         private Coroutine _corutinaSiguienteMano;
+        private CardData _cartaApartadaParaSiguienteMano; // objetos (Trufa): vuelve en el próximo reparto
 
         public event Action<TrucHand> OnHandStateChanged;
         public event Action<ScoreBoard> OnScoreChanged;
@@ -314,6 +315,7 @@ namespace Balatruc.Combat
 
             if (Application.isPlaying && ScoreBoard.IsFinished)
             {
+                _cartaApartadaParaSiguienteMano = null;
                 ScoreBoard.Reset();
                 _nextOpeningSide = ScoreBoard.Player;
                 OnScoreChanged?.Invoke(ScoreBoard);
@@ -331,15 +333,28 @@ namespace Balatruc.Combat
 
             for (int c = 0; c < i; c++)
             {
-                if (_barajaJugador.RemainingCards == 0)
+                CardInteraction cartaRobada;
+                CardData datosCarta;
+
+                if (c == 0 && _cartaApartadaParaSiguienteMano != null && Application.isPlaying)
                 {
-                    _barajaJugador.InitializeDeck();
+                    // La carta apartada por un objeto (Trufa) vuelve en lugar de una de las robadas.
+                    datosCarta = _cartaApartadaParaSiguienteMano;
+                    _cartaApartadaParaSiguienteMano = null;
+                    cartaRobada = CrearCartaEnManoJugador(datosCarta);
                 }
+                else
+                {
+                    if (_barajaJugador.RemainingCards == 0)
+                    {
+                        _barajaJugador.InitializeDeck();
+                    }
 
-                _barajaJugador.DrawCard();
+                    _barajaJugador.DrawCard();
 
-                CardInteraction cartaRobada = _barajaJugador.LastDrawnCard;
-                CardData datosCarta = _barajaJugador.LastDrawnData;
+                    cartaRobada = _barajaJugador.LastDrawnCard;
+                    datosCarta = _barajaJugador.LastDrawnData;
+                }
 
                 if (cartaRobada != null)
                 {
@@ -1735,6 +1750,7 @@ namespace Balatruc.Combat
             _envitScoredForCurrentHand = false;
             _envitDescartadoEnManoActual = false;
             _ultimoTurnoNotificado = -1;
+            _cartaApartadaParaSiguienteMano = null;
             AplicarPuntosIniciales(Application.isPlaying ? PartidaCartasLauncher.PendingSetup : null);
 
             if (_marcadorGarbanzosView != null)
@@ -1747,6 +1763,97 @@ namespace Balatruc.Combat
             }
 
             OnScoreChanged?.Invoke(_scoreBoard);
+        }
+
+        // ------------------------------------------------------------------ Apartar una carta (objetos)
+
+        /// <summary>¿Hay una carta apartada esperando al próximo reparto?</summary>
+        public bool HayCartaApartadaParaSiguienteMano => _cartaApartadaParaSiguienteMano != null;
+
+        /// <summary>
+        /// ¿Se puede apartar ahora una carta del jugador? Le toca jugar carta, no hay ya una apartada y nada se
+        /// está arrastrando.
+        /// </summary>
+        public bool PuedeApartarCartaJugador =>
+            Application.isPlaying &&
+            _currentHand != null &&
+            !ScoreBoard.IsFinished &&
+            _cartaApartadaParaSiguienteMano == null &&
+            _currentHand.Phase == HandPhase.AwaitingAction &&
+            _currentHand.Turn == ScoreBoard.Player &&
+            _barajaJugador != null &&
+            _manoJugador != null &&
+            !_manoJugador.IsAnyCardDragging;
+
+        /// <summary>
+        /// Objetos (Trufa): aparta la carta <paramref name="indice"/> de la mano del jugador (el índice de
+        /// CurrentHand.GetHand(Player)). En su lugar roba otra del mazo, para seguir con tres; la apartada vuelve en el
+        /// próximo reparto, en lugar de una de las robadas. Si la partida acaba antes, se pierde. false si no se puede.
+        /// </summary>
+        public bool ApartarCartaJugadorParaSiguienteMano(int indice)
+        {
+            if (!PuedeApartarCartaJugador) return false;
+            if (indice < 0 || indice >= _cartasEnManoJugador.Count ||
+                indice >= _currentHand.GetHand(ScoreBoard.Player).Count) return false;
+
+            CardData apartada = _cartasEnManoJugador[indice];
+            if (_barajaJugador.RemainingCards == 0) _barajaJugador.InitializeDeck();
+            CardData nueva = _barajaJugador.DrawCardData();
+            if (apartada == null || nueva == null) return false;
+            if (!_currentHand.TryReplaceCard(ScoreBoard.Player, indice, ConvertirCardDataAModelo(nueva))) return false;
+
+            _cartasEnManoJugador[indice] = nueva;
+            _cartaApartadaParaSiguienteMano = apartada;
+
+            CardInteraction vistaApartada = BuscarCartaEnManoJugador(apartada);
+            if (vistaApartada != null)
+            {
+                // Fuera de la mano antes de destruirla: al recolocar el arco, la mano vuelve a registrar a sus hijos.
+                _manoJugador.RemoveCard(vistaApartada);
+                vistaApartada.gameObject.SetActive(false);
+                vistaApartada.transform.SetParent(null, false);
+                Destroy(vistaApartada.gameObject);
+            }
+
+            CardInteraction vistaNueva = CrearCartaEnManoJugador(nueva);
+            if (vistaNueva != null)
+            {
+                ConfigurarCartaEspanyola(vistaNueva.gameObject, nueva);
+                vistaNueva.transform.localPosition = new Vector3(-1360f, -360f, 0f); // entra como en el reparto
+                vistaNueva.transform.localRotation = Quaternion.Euler(0f, 0f, 25f);
+            }
+
+            ActualizarArcoMano(snapImmediately: false);
+            ActualizarPermisosArrastreManoJugador();
+            ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+            OnHandStateChanged?.Invoke(_currentHand);
+            return true;
+        }
+
+        private CardInteraction BuscarCartaEnManoJugador(CardData datos)
+        {
+            if (_manoJugador == null || datos == null) return null;
+            foreach (CardInteraction carta in _manoJugador.Cards)
+            {
+                if (carta == null) continue;
+                CardRenderer renderer = carta.GetComponent<CardRenderer>();
+                if (renderer != null && renderer.Data == datos) return carta;
+            }
+            return null;
+        }
+
+        /// <summary>Crea en la mano del jugador la vista de una carta concreta (no robada del mazo).</summary>
+        private CardInteraction CrearCartaEnManoJugador(CardData datos)
+        {
+            if (_barajaJugador == null || _manoJugador == null || _barajaJugador.CardPrefab == null || datos == null)
+                return null;
+
+            GameObject carta = Instantiate(_barajaJugador.CardPrefab, _manoJugador.transform);
+            CardRenderer renderer = carta.GetComponent<CardRenderer>();
+            if (renderer != null) renderer.Initialize(datos);
+            CardInteraction interaction = carta.GetComponent<CardInteraction>();
+            if (interaction != null) _manoJugador.RegisterCard(interaction);
+            return interaction;
         }
 
         /// <summary>

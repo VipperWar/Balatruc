@@ -78,7 +78,7 @@ Tipos de efecto que hay:
 | *Revelar salas secretas* | — | ⏳ Aún sin funcionalidad: solo deja un aviso en la consola |
 | *Asustar al rival del pasillo* | `Guardian Head Start` | Ristra de petardos. Con un rival normal al lado (en su pasillo), huye y se pasa sin jugar: sin garbanzos ni carga. El guardián o el jefe no huyen, pero su duelo empieza con esos tantos a favor (se guarda con la partida hasta jugarlo). Sin duelo al lado, o en el tutorial, no se puede usar y no gasta la carga |
 | *Seña de las cartas grandes del rival* | — | Pau, el de las señas. En el duelo, dice cuáles de las cartas grandes lleva el rival en esta mano (as de espadas, as de bastos, 7 de espadas y 7 de oros), o que no lleva ninguna. Solo dentro de un duelo |
-| *Enterrar una carta para la mano siguiente* | — | ⏳ Trufa. Guarda una carta de la mano y la devuelve en la siguiente. Aún sin funcionalidad |
+| *Enterrar una carta para la mano siguiente* | — | Trufa. En tu turno de jugar carta, eliges una carta de tu mano y la entierra: en su lugar robas otra del mazo (para seguir con tres) y la enterrada vuelve en la mano siguiente, en lugar de una de las que te repartan. Si el envit aún no se ha cantado, se recalcula. Si cancelas la elección, no gasta el uso. Si el duelo acaba antes, la carta se pierde |
 | *Interés de la hucha al cambiar de piso* | `Per Chickpeas`, `Max Per Floor` | Hucha de cerdito (pasivo). Al salir de cada piso por la salida, +1 garbanzo por cada `Per Chickpeas` de la bolsa, hasta `Max Per Floor`. Al conseguirlo no hace nada |
 | *Cambiar el palo de una carta del mazo* | — | ⏳ Rotulador permanente. El jugador elige una carta y le cambia el palo durante la expedición. Aún sin funcionalidad |
 
@@ -198,7 +198,8 @@ Lo que da `IItemContext`:
 | `Chickpeas`, `AddChickpeas(n)` | La bolsa de la expedición |
 | `FloorIndex`, `IsTutorial` | Piso actual y si es el tutorial |
 | `CurrentEncounter` | El duelo pendiente junto al jugador (`IDuelEncounter`): el rival del pasillo en el que está o el jefe de la sala, o `null`. Tiene `Kind`, `CanBeSkipped`, `Skip()` (el rival se va: pasillo despejado sin recompensa ni carga) y `AddStartScore(jugador, rival)` (ventaja guardada para cuando se juegue, que se borra al cambiar de piso) |
-| `CurrentDuel` | La partida de Truc en curso (`IDuelSession`), o `null` fuera de un duelo. Para los acompañantes: `PlayerCanAct`, el marcador (`PlayerScore`, `RivalScore`, `TargetScore`), las cartas que quedan en cada mano (`PlayerHand`, `RivalHand`), `Announce(texto)` (el bocadillo del acompañante) y `ChooseCard(pregunta, cartas, alElegir)` (el jugador elige una carta; -1 si cancela) |
+| `CurrentDuel` | La partida de Truc en curso (`IDuelSession`), o `null` fuera de un duelo. Para los acompañantes: `PlayerCanAct`, el marcador (`PlayerScore`, `RivalScore`, `TargetScore`), las cartas que quedan en cada mano (`PlayerHand`, `RivalHand`), `Announce(texto)` (el bocadillo del acompañante), `ChooseCard(pregunta, cartas, alElegir)` (el jugador elige una carta; -1 si cancela) y `CanSetAsideCard` / `SetAsideCardForNextHand(índice)` (apartar una carta: se roba otra y la apartada vuelve en el próximo reparto) |
+| `RefundCompanionUse()` | El acompañante no ha llegado a intervenir (p. ej., el jugador canceló la elección): devuelve el uso. No sirve para los de un solo uso, que ya se han marchado |
 | `RevealSecretRooms()` | ⏳ Lentes de la verdad, aún sin hacer |
 - **No renombres ni cambies de namespace una clase de efecto** que ya usen objetos: los assets guardan el nombre de la clase y se romperían.
 
@@ -219,6 +220,8 @@ Lo que da `IItemContext`:
 | `RunInventory.UseCompanion` | `Code/Run/RunInventory.cs` | El acompañante interviene: comprueba la ventana y los usos (`CanUseCompanion`), aplica sus efectos y gasta un uso. `BeginDuel` (lo llama `RunDuel`) le devuelve los usos |
 | `DuelCompanionSession` | `Code/Combat/DuelCompanionSession.cs` | El acompañante en la mesa de Truc (carta, usos, tecla C y bocadillo) y la partida vista desde los objetos (`IDuelSession`). Lo añade `PartidaCartasManager` al despertar |
 | `DuelSessions` | `Code/Run/DuelSessions.cs` | La partida en curso (`IItemContext.CurrentDuel`) |
+| Apartar una carta | `PartidaCartasManager.ApartarCartaJugadorParaSiguienteMano` y `TrucHand.TryReplaceCard` | Cambia una carta de la mano del jugador por otra del mazo y guarda la apartada para el próximo reparto (Trufa) |
+| `CardNames` | `Code/Data/Items/CardNames.cs` | Cómo se nombran las cartas en los textos de los objetos: «el 7 de oros», «As de Bastos» |
 | `DuelEncounters` | `Code/Run/DuelEncounters.cs` | Qué duelo pendiente hay junto al jugador (`IItemContext.CurrentEncounter`). Se apuntan `CorridorDuel` y `FloorExit` (jefe) |
 | `DuelKind`, `ChickpeaRules` | `Code/Core/Map/DuelKind.cs`, `Code/Core/Economy/ChickpeaRules.cs` | Tipo de rival, tabla de recompensas e interés de la bolsa. Tests en `ChickpeaRulesTests.cs`; los efectos, con un contexto falso, en `ItemEffectsTests.cs` |
 | `ItemsHudView` | `Code/Map/ItemsHudView.cs` | El recuadro del activo, su barra y los pasivos del HUD |

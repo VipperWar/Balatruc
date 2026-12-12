@@ -25,6 +25,48 @@ namespace Balatruc.Tests
         }
 
         [Test]
+        public void CambiarCarta_EnSuTurno_CambiaLaManoYRecalculaElEnvit()
+        {
+            var hand = new TrucHand(
+                Cards((Suit.Oros, 3), (Suit.Espadas, 7), (Suit.Copas, 4)),
+                Cards((Suit.Copas, 7), (Suit.Oros, 4), (Suit.Bastos, 5)));
+            var nueva = new CardModel(Suit.Oros, 6);
+
+            Assert.IsTrue(hand.TryReplaceCard(ScoreBoard.Player, 2, nueva));
+
+            Assert.AreSame(nueva, hand.GetHand(ScoreBoard.Player)[2]);
+            Assert.AreEqual(3, hand.GetHand(ScoreBoard.Player).Count);
+            Assert.AreEqual(EnvitCalculator.Calculate(hand.GetHand(ScoreBoard.Player)), hand.PlayerEnvit);
+        }
+
+        [Test]
+        public void CambiarCarta_FueraDeSuTurnoOIndiceMalo_NoHaceNada()
+        {
+            var hand = new TrucHand(
+                Cards((Suit.Oros, 3), (Suit.Espadas, 7), (Suit.Copas, 4)),
+                Cards((Suit.Copas, 7), (Suit.Oros, 4), (Suit.Bastos, 5)));
+
+            Assert.IsFalse(hand.TryReplaceCard(ScoreBoard.Opponent, 0, new CardModel(Suit.Oros, 6)));
+            Assert.IsFalse(hand.TryReplaceCard(ScoreBoard.Player, 3, new CardModel(Suit.Oros, 6)));
+            Assert.IsFalse(hand.TryReplaceCard(ScoreBoard.Player, 0, null));
+        }
+
+        [Test]
+        public void CambiarCarta_TrasLaPrimeraBaza_NoCambiaElEnvit()
+        {
+            var hand = new TrucHand(
+                Cards((Suit.Oros, 3), (Suit.Espadas, 7), (Suit.Copas, 4)),
+                Cards((Suit.Copas, 7), (Suit.Oros, 4), (Suit.Bastos, 5)));
+            int envit = hand.PlayerEnvit;
+            hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0));   // 3 de oros gana al 7 de copas
+            hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0));
+
+            Assert.AreEqual(ScoreBoard.Player, hand.Turn);
+            Assert.IsTrue(hand.TryReplaceCard(ScoreBoard.Player, 1, new CardModel(Suit.Espadas, 6)));
+            Assert.AreEqual(envit, hand.PlayerEnvit);
+        }
+
+        [Test]
         public void PardaHaceQueVuelvaASalirQuienAbrioLaBaza()
         {
             var hand = new TrucHand(
