@@ -6,10 +6,16 @@ namespace Balatruc.Tutorial
     /// <summary>
     /// Coloca las nubes del sueño al activarse, según DreamCloudSettings (cuántas, tamaño, color). Las nubes no se
     /// guardan en el prefab: se crean al vuelo, así que basta cambiar los ajustes para verlas recolocadas, también en
-    /// Play. Tres tipos:
+    /// Play. Cuatro tipos:
     ///  · Room: nubes lejanas y pequeñas en el vacío que la isla deja en pantalla, muy por debajo y por detrás.
-    ///  · CorridorSea: tres filas solapadas delante del puente y bajo el suelo, que tapan el vacío de abajo.
+    ///  · CorridorSea: mar de nubes por capas que se alejan por detrás y por debajo del puente (corridorSeaLayers),
+    ///    cada una con un velo de bruma detrás. Pensado para la cámara de pasillo en perspectiva.
     ///  · CorridorBackground: nubes en el horizonte de la capa de fondo del pasillo (va dentro de un ParallaxLayer).
+    ///  · CorridorFront: planos de nubes entre el puente y la cámara (corridorFrontLayers), colocados en pantalla a
+    ///    partir del encuadre de CorridorCamera; el más cercano, oscuro, hace de marco. Solo en perspectiva: va en
+    ///    un objeto con CorridorZoomFollow, que los acompaña en parte con el zoom. Ese encuadre depende de la forma de
+    ///    la pantalla (la cámara se acerca o se aleja para ver siempre el mismo ancho), así que se recolocan solas al
+    ///    cambiarla: si no, al ensanchar la ventana la cámara las atravesaba y desaparecían.
     /// Lo añade y configura TutorialDreamBuilder.
     /// </summary>
     [ExecuteAlways]
@@ -21,19 +27,17 @@ namespace Balatruc.Tutorial
             Room,
             CorridorSea,
             CorridorBackground,
+            CorridorFront,
         }
 
         // Prefijo de las nubes creadas: así se reconocen y se borran aunque se pierda la lista (recarga de scripts).
         private const string CloudPrefix = "~Cloud_";
+        // Orden de dibujo de las nubes de delante (sortingOrder): muy alto, se les resta la distancia de su capa.
+        private const int FrontSortingBase = 30000;
 
-        // Filas del mar del pasillo: distancia por delante del puente, altura del borde de arriba del plano (la nube
-        // visible empieza algo más abajo, por el margen transparente de la textura) y ancho mínimo y máximo.
-        private static readonly (float front, float top, float min, float max)[] SeaRows =
-        {
-            (2.5f, 0.2f, 8f, 12f),
-            (5f, -2f, 10f, 15f),
-            (8f, -4.5f, 12f, 18f),
-        };
+        // Con la cámara de pasillo la vista se abre unos 0,7 m de ancho por cada metro de fondo (no depende del zoom):
+        // las capas lejanas se alargan eso por cada lado para no acabarse antes que la vista.
+        private const float WidenPerMeter = 0.8f;
 
         private static readonly int BaseMapStId = Shader.PropertyToID("_BaseMap_ST");
 
@@ -42,7 +46,7 @@ namespace Balatruc.Tutorial
         [SerializeField] private DreamCloudSettings settings;
         [SerializeField] private Kind kind;
 
-        [Tooltip("Room: ancho (X) y fondo (Z) de la isla. CorridorSea: largo y medio ancho del pasillo. " +
+        [Tooltip("Room: ancho (X) y fondo (Z) de la isla. CorridorSea: largo del pasillo (X). " +
                  "CorridorBackground: ancho de la capa.")]
         [SerializeField] private Vector2 size = new Vector2(22.5f, 15f);
 
@@ -54,6 +58,11 @@ namespace Balatruc.Tutorial
         private DreamCloudSettings builtSettings;
         private int builtVersion = -1;
         private bool rebuildQueued;
+
+        // CorridorFront: forma de pantalla con la que se colocaron y la que se espera que se asiente al redimensionar.
+        private float builtAspect;
+        private float pendingAspect;
+        private float pendingSince;
 
         /// <summary>Lo usa TutorialDreamBuilder. No crea las nubes al momento: se crean al activarse.</summary>
         public void SetUp(DreamCloudSettings cloudSettings, Kind fieldKind, Vector2 fieldSize, float cameraPitch, int fieldSeed)
@@ -75,6 +84,26 @@ namespace Balatruc.Tutorial
         private void OnDisable() => DreamCloudSettings.Changed -= OnSettingsChanged;
 
         private void OnValidate() => QueueRebuild();
+
+        // CorridorFront: si cambia la forma de la pantalla, se recolocan cuando lleve 0,15 s quieta (al arrastrar el
+        // borde de la ventana no se rehacen en cada fotograma).
+        private void Update()
+        {
+            if (kind != Kind.CorridorFront || settings == null) return;
+            var cam = Camera.main;
+            var corridorCamera = cam != null ? cam.GetComponent<Balatruc.Map.CorridorCamera>() : null;
+            if (corridorCamera == null || !corridorCamera.TryGetDefaultView(out _, out _, out _, out float aspect)) return;
+            if (Mathf.Abs(aspect - builtAspect) <= 0.005f * aspect) return;
+
+            float now = Time.realtimeSinceStartup;
+            if (Mathf.Abs(aspect - pendingAspect) > 0.005f * aspect)
+            {
+                pendingAspect = aspect;
+                pendingSince = now;
+                return;
+            }
+            if (now - pendingSince >= 0.15f) Rebuild();
+        }
 
         private void OnSettingsChanged(DreamCloudSettings changed)
         {
@@ -110,6 +139,7 @@ namespace Balatruc.Tutorial
                 case Kind.Room: BuildRoom(rng); break;
                 case Kind.CorridorSea: BuildSea(rng); break;
                 case Kind.CorridorBackground: BuildBackground(rng); break;
+                case Kind.CorridorFront: BuildFront(rng); break;
             }
         }
 
@@ -148,52 +178,57 @@ namespace Balatruc.Tutorial
 
         private void BuildSea(Random rng)
         {
-            float length = size.x, depth = size.y;
-            float span = length + 24f; // más que el pasillo: con el zoom de la rueda se ve más a los lados
+            float length = size.x;
 
-            // Primer plano: al andar, el mar se desplaza algo más que el puente (ParallaxLayer en este objeto).
+            // Solo en ortográfica: con perspectiva ParallaxLayer no hace nada (la profundidad ya da el paralaje).
             if (TryGetComponent(out Balatruc.Map.ParallaxLayer parallax)) parallax.SetUp(settings.corridorSeaParallax);
 
-            BuildFrontHaze(span, depth);
-
-            int perRow = Mathf.RoundToInt(settings.corridorSeaPer10m * span / 10f);
-            if (perRow <= 0) return;
-            float spacing = span / perRow;
+            var layers = settings.corridorSeaLayers;
+            if (layers == null) return;
 
             int index = 0;
-            for (int r = 0; r < SeaRows.Length; r++)
+            for (int l = 0; l < layers.Length; l++)
             {
-                var row = SeaRows[r];
-                // Las filas hondas, desenfocadas: con cámara ortográfica no hay desenfoque por distancia.
-                bool blurred = r >= SeaRows.Length - settings.corridorSeaBlurredRows;
-                // Deriva: cada fila en sentido contrario a la de encima y más despacio.
-                float drift = settings.corridorSeaDrift * (1f - 0.3f * r) * (r % 2 == 0 ? 1f : -1f);
-                for (int i = 0; i < perRow; i++)
+                var layer = layers[l];
+                if (layer == null) continue;
+                // Más que el pasillo: con el zoom de la rueda se ve más a los lados, y más cuanto más lejos.
+                float span = length + 24f + Mathf.Max(0f, layer.z) * WidenPerMeter;
+
+                BuildVeil(layer, l, span);
+
+                int count = Mathf.RoundToInt(layer.per10m * span / 10f);
+                if (count <= 0) continue;
+                float spacing = span / count;
+                for (int i = 0; i < count; i++)
                 {
-                    float width = Range(rng, row.min, row.max) * settings.corridorSeaSize;
-                    var tint = r == 0 ? LightColor(i) : r == 1 ? settings.corridorSeaMid : settings.corridorSeaDeep;
+                    float width = Range(rng, layer.width) * settings.corridorSeaSize;
+                    var tint = layer.lightColors ? LightColor(i) : layer.color;
                     float x = -span * 0.5f + spacing * (i + 0.5f) + Range(rng, -0.25f, 0.25f) * spacing;
-                    // La altura se ajusta en Spawn para que el borde de arriba quede en row.top.
-                    var pos = new Vector3(x, row.top - Range(rng, 0f, 0.4f), -depth - row.front - Range(rng, 0f, 1f));
+                    // La altura se ajusta en Spawn para que el borde de arriba quede en layer.top. Un poco de fondo al
+                    // azar para que las nubes de la capa no queden en un mismo plano.
+                    var pos = new Vector3(x, layer.top - Range(rng, 0f, 0.5f), layer.z + Range(rng, -1.5f, 1.5f));
                     var cloud = Spawn(rng, index++, pos, width, tint, Range(rng, 0.1f, 0.2f), Range(rng, 0.25f, 0.45f),
-                                      keepTop: true, blurred);
-                    if (cloud != null && drift != 0f && cloud.TryGetComponent(out DreamFloat floating)) floating.SetDrift(drift, span);
+                                      keepTop: true, layer.blurred);
+                    if (cloud != null && layer.drift != 0f && cloud.TryGetComponent(out DreamFloat floating))
+                        floating.SetDrift(layer.drift, span);
                 }
             }
         }
 
         /// <summary>
-        /// Bruma delante de las filas del mar: degradado transparente arriba (desde corridorFrontHazeTop) que se vuelve
-        /// opaco en corridorFrontHazeFade metros. Deja ver las cimas de las nubes y hunde el resto.
+        /// Velo de bruma justo detrás de una capa del mar: degradado transparente arriba (desde veilTop) que se vuelve
+        /// opaco en veilFade metros. Deja ver las cimas de las capas de detrás y hunde el resto; el de la última capa,
+        /// opaco, hace de fondo del abismo.
         /// </summary>
-        private void BuildFrontHaze(float span, float depth)
+        private void BuildVeil(DreamCloudSettings.SeaLayer layer, int layerIndex, float span)
         {
-            if (settings.corridorFrontHaze <= 0f || settings.hazeMaterial == null) return;
-            const float height = 20f; // de sobra para llegar al borde de la pantalla con el zoom alejado
-            float fade = Mathf.Max(0.5f, settings.corridorFrontHazeFade);
-            var go = SpawnPlane(CloudPrefix + "FrontHaze",
-                                new Vector3(0f, settings.corridorFrontHazeTop - height * 0.5f, -depth - SeaRows[SeaRows.Length - 1].front - 2.5f),
-                                new Vector3(span, height, 1f), settings.hazeMaterial);
+            if (layer.veil <= 0f || settings.hazeMaterial == null) return;
+            // Alto de sobra para llegar al borde de abajo de la pantalla desde cualquier capa.
+            float height = 30f + Mathf.Max(0f, layer.z) * 0.6f;
+            float fade = Mathf.Max(0.5f, layer.veilFade);
+            var go = SpawnPlane(CloudPrefix + "Veil_" + layerIndex,
+                                new Vector3(0f, layer.veilTop - height * 0.5f, layer.z + 2f),
+                                new Vector3(span + 8f, height, 1f), settings.hazeMaterial);
 
             // La textura (T_Dream_CloudSea) es opaca hasta el 65 % de su alto y transparente arriba: se estira para que
             // el degradado mida 'fade' metros. Por debajo se queda opaca (la textura no se repite).
@@ -205,7 +240,7 @@ namespace Balatruc.Tutorial
             r.SetPropertyBlock(block);
 
             var color = settings.corridorHazeColor;
-            color.a = settings.corridorFrontHaze;
+            color.a = layer.veil;
             go.AddComponent<DreamCloud>().SetUp(color, billboard: false);
         }
 
@@ -217,7 +252,115 @@ namespace Balatruc.Tutorial
             {
                 // Centro entre −3,5 y 1 m: en el horizonte, detrás del suelo del pasillo (y = 0).
                 var pos = new Vector3(-width * 0.5f + width * (i + 0.5f) / count, Range(rng, -3.5f, 1f), Range(rng, -2f, 2f));
-                Spawn(rng, i, pos, Range(rng, settings.corridorBackgroundWidth), LightColor(i), 0.25f, 0.2f, keepTop: false, blurred: false);
+                Spawn(rng, i, pos, Range(rng, settings.corridorBackgroundWidth), LightColor(i), 0.25f, 0.2f, keepTop: false,
+                      settings.corridorBackgroundBlurred);
+            }
+        }
+
+        /// <summary>
+        /// Planos de nubes delante del puente. Cada uno va a una distancia fija de la cámara sin zoom y sus nubes se
+        /// colocan por su altura en pantalla: las de abajo por su borde de arriba (no suben hasta el puente) y las de
+        /// arriba por su borde de abajo. A lo largo del pasillo están quietas: al andar pasan más deprisa que el puente
+        /// porque están más cerca. Sin CorridorCamera en perspectiva no se crea nada.
+        /// </summary>
+        private void BuildFront(Random rng)
+        {
+            var layers = settings.corridorFrontLayers;
+            if (layers == null || layers.Length == 0) return;
+
+            var cam = Camera.main;
+            var corridorCamera = cam != null ? cam.GetComponent<Balatruc.Map.CorridorCamera>() : null;
+            if (corridorCamera == null ||
+                !corridorCamera.TryGetDefaultView(out var eye, out var rotation, out float tan, out float aspect))
+                return;
+            builtAspect = pendingAspect = aspect;
+
+            // Coordenadas locales de este objeto (sin giro ni escala): el foco del pasillo y los ejes de la cámara.
+            var corridor = GetComponentInParent<Balatruc.Map.CorridorController>();
+            var focus = corridor != null && corridor.CameraFocus != null
+                ? transform.InverseTransformPoint(corridor.CameraFocus.position)
+                : Vector3.zero;
+            var forward = rotation * Vector3.forward;
+            var up = rotation * Vector3.up;
+            float length = size.x;
+
+            int index = 0;
+            for (int l = 0; l < layers.Length; l++)
+            {
+                var layer = layers[l];
+                if (layer == null) continue;
+                float halfHeight = layer.distance * tan;
+                float screenWidth = 2f * halfHeight * aspect;
+                // De punta a punta del pasillo y lo que se ve a cada lado desde los extremos (de sobra).
+                float span = length + screenWidth + 4f;
+                var center = focus + eye + forward * layer.distance;
+
+                PlaceFrontRow(rng, ref index, layer, center, up, halfHeight, screenWidth, span,
+                              layer.bottomPerScreen, layer.bottomTops, fromTop: false);
+                PlaceFrontRow(rng, ref index, layer, center, up, halfHeight, screenWidth, span,
+                              layer.topPerScreen, layer.topBottoms, fromTop: true);
+                if (layer.frame) BuildFrameFill(layer, l, center, up, halfHeight, span);
+            }
+        }
+
+        /// <summary>
+        /// Cuerpo del marco: degradado del color de sus nubes (hazeMaterial, transparente arriba y opaco abajo) desde la
+        /// mitad de abajo de sus nubes hasta muy por debajo de la pantalla. Las nubes del marco son manchas sueltas; con
+        /// el zoom se alejan y encogen hacia el centro (CorridorZoomFollow solo las acompaña en parte) y por debajo
+        /// quedaba el vacío. Así lo que asoma es el cuerpo de la nube. Va delante de sus nubes: tapa el ribete claro de
+        /// su borde de abajo, que sobre el cuerpo se veía como una raya. Sin zoom queda fuera de la pantalla.
+        /// </summary>
+        private void BuildFrameFill(DreamCloudSettings.FrontLayer layer, int layerIndex, Vector3 center, Vector3 up,
+                                    float halfHeight, float span)
+        {
+            var color = settings.corridorFrameFillColor;
+            if (color.a <= 0f || settings.hazeMaterial == null) return;
+            float screenHeight = 2f * halfHeight;
+            // Hasta 1,5 pantallas por debajo del borde: de sobra aunque el marco se aleje al triple de su distancia.
+            float top = (settings.corridorFrameFillTop * 2f - 1f) * halfHeight;
+            float height = (settings.corridorFrameFillTop + 1.5f) * screenHeight;
+            float fade = Mathf.Max(0.05f, settings.corridorFrameFillFade * screenHeight);
+            var go = SpawnPlane(CloudPrefix + "FrameFill_" + layerIndex, center + up * (top - height * 0.5f),
+                                new Vector3(span + 8f, height, 1f), settings.hazeMaterial);
+
+            // Como en los velos: la textura es opaca hasta el 65 % de su alto; se estira para que el degradado mida 'fade'.
+            float scale = 0.35f * height / fade;
+            var r = go.GetComponent<MeshRenderer>();
+            var block = new MaterialPropertyBlock();
+            r.GetPropertyBlock(block);
+            block.SetVector(BaseMapStId, new Vector4(1f, scale, 0f, 1f - scale));
+            r.SetPropertyBlock(block);
+            // Delante de todas las nubes de su capa (las filas suman hasta 201) y detrás de las capas más cercanas.
+            r.sortingOrder = FrontSortingBase - Mathf.RoundToInt(layer.distance * 100f) + 250;
+            // Mira a la cámara como las nubes del marco, para que su borde de arriba no se mueva respecto a ellas.
+            go.AddComponent<DreamCloud>().SetUp(color);
+        }
+
+        private void PlaceFrontRow(Random rng, ref int index, DreamCloudSettings.FrontLayer layer, Vector3 center,
+                                   Vector3 up, float halfHeight, float screenWidth, float span, float perScreen,
+                                   Vector2 heights, bool fromTop)
+        {
+            int count = Mathf.RoundToInt(perScreen * span / screenWidth);
+            if (count <= 0) return;
+            float spacing = span / count;
+            for (int i = 0; i < count; i++)
+            {
+                float x = -span * 0.5f + spacing * (i + 0.5f) + Range(rng, -0.3f, 0.3f) * spacing;
+                float screenY = Range(rng, heights);
+                var pos = center + up * ((screenY * 2f - 1f) * halfHeight) + Vector3.right * x;
+                float width = Range(rng, layer.width) * screenWidth;
+                var cloud = Spawn(rng, index++, pos, width, layer.color, Range(rng, 0.05f, 0.12f), Range(rng, 0.2f, 0.35f),
+                                  keepTop: !fromTop, layer.blurred, keepBottom: fromTop,
+                                  pool: layer.frame ? settings.frameMaterials : null);
+                if (cloud == null) continue;
+                // Orden de dibujo fijo. Las nubes de una fila están en el mismo plano y se solapan: ordenadas por
+                // distancia (lo normal en transparentes), cuál va delante cambiaba de golpe al pasar la cámara.
+                // Las capas cercanas encima de las lejanas; son lo más cercano a la cámara, así que van por encima
+                // del resto de transparentes. (i·37) mod 101 da un orden distinto a cada una sin gastar azar.
+                cloud.GetComponent<MeshRenderer>().sortingOrder =
+                    FrontSortingBase - Mathf.RoundToInt(layer.distance * 100f) + (fromTop ? 101 : 0) + i * 37 % 101;
+                if (layer.drift != 0f && cloud.TryGetComponent(out DreamFloat floating))
+                    floating.SetDrift(layer.drift, span);
             }
         }
 
@@ -225,15 +368,16 @@ namespace Balatruc.Tutorial
 
         /// <summary>
         /// Una nube: plano con una textura al azar, del ancho dado y el alto que pida la textura (la mitad, volteadas).
-        /// Con keepTop, localPos.y es el borde de arriba del plano en vez del centro. Con blurred usa las desenfocadas
+        /// Con keepTop, localPos.y es el borde de arriba del plano en vez del centro; con keepBottom, el de abajo. Con blurred usa las desenfocadas
         /// (si la herramienta las ha creado). Null si no hay material.
         /// </summary>
         private GameObject Spawn(Random rng, int index, Vector3 localPos, float width, Color tint, float bob, float bobSpeed,
-                                 bool keepTop, bool blurred)
+                                 bool keepTop, bool blurred, bool keepBottom = false, Material[] pool = null)
         {
-            var materials = blurred && settings.blurredMaterials != null && settings.blurredMaterials.Length > 0
-                ? settings.blurredMaterials
-                : settings.materials;
+            var materials = pool != null && pool.Length > 0 ? pool
+                : blurred && settings.blurredMaterials != null && settings.blurredMaterials.Length > 0
+                    ? settings.blurredMaterials
+                    : settings.materials;
             var material = materials[rng.Next(materials.Length)];
             if (material == null) return null;
             var texture = material.mainTexture;
@@ -241,6 +385,7 @@ namespace Balatruc.Tutorial
             bool mirror = rng.NextDouble() < 0.5;
             float height = width * aspect;
             if (keepTop) localPos.y -= height * 0.5f;
+            else if (keepBottom) localPos.y += height * 0.5f;
 
             var go = SpawnPlane(CloudPrefix + index, localPos, new Vector3(mirror ? -width : width, height, 1f), material);
             go.AddComponent<DreamCloud>().SetUp(tint);

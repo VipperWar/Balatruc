@@ -9,6 +9,8 @@ namespace Balatruc.Map
     /// 0 = quieta, pegada al pasillo · 1 = se mueve con la cámara (como si estuviera infinitamente lejos) ·
     /// negativo = primer plano, por delante del pasillo (se desplaza más que él, en sentido contrario a la cámara).
     /// Se ejecuta después de CorridorCamera.
+    /// Con cámara de perspectiva no hace nada (la capa se queda en su sitio): la profundidad real ya da el paralaje,
+    /// y sumarle este lo duplicaría.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class ParallaxLayer : MonoBehaviour
@@ -32,6 +34,11 @@ namespace Balatruc.Map
         {
             if (cam == null) cam = Camera.main;
             if (cam == null || anchor == null) return;
+            if (!cam.orthographic)
+            {
+                transform.localPosition = basePosition;
+                return;
+            }
 
             float offset = cam.transform.position.x - anchor.position.x;
             transform.localPosition = basePosition + Vector3.right * offset * factor;

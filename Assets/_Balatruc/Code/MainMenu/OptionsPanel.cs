@@ -21,7 +21,7 @@ namespace Balatruc.MainMenu
     ///   · Gráficos: modo de pantalla y resolución (con «¿Mantener?» y vuelta atrás a los 10 s), VSync, límite de FPS,
     ///     calidad y niebla (DisplayOptions).
     ///   · Jugabilidad: modo de mapa (sala a sala o salas y pasillos, para la siguiente run), brújula y semilla.
-    ///   · Sonido: vacía por ahora.
+    ///   · Sonido: volumen general, de la música y de los efectos (MusicPlayer, ChibiFootsteps).
     ///   · Controles: zoom con la rueda del ratón y, debajo, todas las teclas del juego y para qué sirve cada una
     ///     (GameControls), con su tecla en el teclado y el ratón y en el mando. De momento solo se leen.
     ///   · Accesibilidad: escala de la interfaz, reducir animaciones, resaltar objetos interactuables y opacidad y
@@ -98,9 +98,16 @@ namespace Balatruc.MainMenu
         [SerializeField] private SliderRow fogDensityRow = new SliderRow();
         [SerializeField] private ToggleRow reduceMotionRow = new ToggleRow();
         [SerializeField] private ToggleRow highlightRow = new ToggleRow();
+        [Tooltip("Depuración: ganar los duelos sin jugar. Solo se ve en el editor y en builds de desarrollo.")]
+        [SerializeField] private ToggleRow debugAutoWinRow = new ToggleRow();
         [SerializeField] private Text itemsLabelText;
         [SerializeField] private ToggleRow passiveItemsRow = new ToggleRow();
         [SerializeField] private SliderRow passiveOpacityRow = new SliderRow();
+
+        [Header("Sonido (se crean solas si faltan)")]
+        [SerializeField] private SliderRow masterVolumeRow = new SliderRow();
+        [SerializeField] private SliderRow musicVolumeRow = new SliderRow();
+        [SerializeField] private SliderRow sfxVolumeRow = new SliderRow();
 
         /// <summary>Fila «etiqueta · ‹ valor ›».</summary>
         [Serializable]
@@ -242,10 +249,14 @@ namespace Balatruc.MainMenu
             fogDensityRow.slider.onValueChanged.AddListener(v => DisplayOptions.FogDensity = v);
             reduceMotionRow.button.onClick.AddListener(() => GameplaySettings.ReduceMotion = !GameplaySettings.ReduceMotion);
             highlightRow.button.onClick.AddListener(() => GameplaySettings.HighlightInteractables = !GameplaySettings.HighlightInteractables);
+            debugAutoWinRow.button.onClick.AddListener(() => GameplaySettings.DebugAutoWinDuels = !GameplaySettings.DebugAutoWinDuels);
             passiveItemsRow.button.onClick.AddListener(() => GameplaySettings.ShowPassiveItems = !GameplaySettings.ShowPassiveItems);
             passiveOpacityRow.slider.minValue = GameplaySettings.PassiveItemsOpacityMin;
             passiveOpacityRow.slider.maxValue = GameplaySettings.PassiveItemsOpacityMax;
             passiveOpacityRow.slider.onValueChanged.AddListener(v => GameplaySettings.PassiveItemsOpacity = v);
+            SetUpVolume(masterVolumeRow, v => GameplaySettings.MasterVolume = v);
+            SetUpVolume(musicVolumeRow, v => GameplaySettings.MusicVolume = v);
+            SetUpVolume(sfxVolumeRow, v => GameplaySettings.SfxVolume = v);
 
             roomsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomToRoom);
             corridorsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomCorridorRoom);
@@ -303,9 +314,13 @@ namespace Balatruc.MainMenu
             BindKey("options.gfx.fog.density", v => Set(fogDensityRow.label, v));
             BindKey("options.accessibility.motion", v => Set(reduceMotionRow.label, v));
             BindKey("options.accessibility.highlight", v => Set(highlightRow.label, v));
+            BindKey("options.debug.autowin", v => Set(debugAutoWinRow.label, v));
             BindKey("options.items.label", v => Set(itemsLabelText, v));
             BindKey("options.items.passives", v => Set(passiveItemsRow.label, v));
             BindKey("options.items.opacity", v => Set(passiveOpacityRow.label, v));
+            BindKey("options.sound.master", v => Set(masterVolumeRow.label, v));
+            BindKey("options.sound.music", v => Set(musicVolumeRow.label, v));
+            BindKey("options.sound.sfx", v => Set(sfxVolumeRow.label, v));
             // Valores que se pintan en Refresh.
             foreach (var key in new[] { "options.gfx.window.0", "options.gfx.window.1", "options.gfx.window.2",
                                         "options.gfx.fps.none", "options.gfx.fps.vsync",
@@ -430,6 +445,12 @@ namespace Balatruc.MainMenu
                 Paint(highlightRow.button, highlightRow.value, selected: highlight);
                 Set(highlightRow.value, highlight ? yesValue : noValue);
             }
+            if (!debugAutoWinRow.IsMissing)
+            {
+                bool autoWin = GameplaySettings.DebugAutoWinDuels;
+                Paint(debugAutoWinRow.button, debugAutoWinRow.value, selected: autoWin);
+                Set(debugAutoWinRow.value, autoWin ? yesValue : noValue);
+            }
             if (!passiveItemsRow.IsMissing && !passiveOpacityRow.IsMissing)
             {
                 bool showPassives = GameplaySettings.ShowPassiveItems;
@@ -439,6 +460,9 @@ namespace Balatruc.MainMenu
                 passiveOpacityRow.slider.SetValueWithoutNotify(GameplaySettings.PassiveItemsOpacity);
                 Set(passiveOpacityRow.value, $"{Mathf.RoundToInt(GameplaySettings.PassiveItemsOpacity * 100f)} %");
             }
+            RefreshVolume(masterVolumeRow, GameplaySettings.MasterVolume);
+            RefreshVolume(musicVolumeRow, GameplaySettings.MusicVolume);
+            RefreshVolume(sfxVolumeRow, GameplaySettings.SfxVolume);
             RefreshControls();
 
             if (tabButtons != null)
@@ -648,6 +672,7 @@ namespace Balatruc.MainMenu
             }
 
             EnsureGraphics(window);
+            EnsureSound(window);
 
             if (soundEmptyText == null)
             {
@@ -675,8 +700,14 @@ namespace Balatruc.MainMenu
             Row(Tab.Gameplay, "Note", 50f, (noteText, 0f));
             Row(Tab.Gameplay, "Compass", 64f, (compassLabelText, LabelX), (compassToggleButton, ToggleX));
             Row(Tab.Gameplay, "Seed", 64f, (seedLabelText, LabelX), (seedToggleButton, ToggleX));
+            Row(Tab.Gameplay, "DebugAutoWin", 64f, (debugAutoWinRow.label, LabelX), (debugAutoWinRow.button, ToggleX));
+            // Solo en el editor y en builds de desarrollo: en una build normal la fila no se ve.
+            GetRow(Tab.Gameplay, "DebugAutoWin", 64f).gameObject.SetActive(GameplaySettings.DebugToolsAvailable);
 
-            Row(Tab.Sound, "Empty", 80f, (soundEmptyText, 0f));
+            Row(Tab.Sound, "MasterVolume", 64f, (masterVolumeRow.label, LabelX), (masterVolumeRow.slider, SliderX), (masterVolumeRow.value, ValueX));
+            Row(Tab.Sound, "MusicVolume", 64f, (musicVolumeRow.label, LabelX), (musicVolumeRow.slider, SliderX), (musicVolumeRow.value, ValueX));
+            Row(Tab.Sound, "SfxVolume", 64f, (sfxVolumeRow.label, LabelX), (sfxVolumeRow.slider, SliderX), (sfxVolumeRow.value, ValueX));
+            soundEmptyText.gameObject.SetActive(false); // de cuando la pestaña estaba vacía (prefab antiguo)
 
             Row(Tab.Controls, "Zoom", 64f, (zoomLabelText, LabelX), (zoomToggleButton, ToggleX));
             LayoutControls();
@@ -726,6 +757,7 @@ namespace Balatruc.MainMenu
             }
             if (reduceMotionRow.IsMissing) reduceMotionRow = NewToggleRow(window, "ReduceMotion");
             if (highlightRow.IsMissing) highlightRow = NewToggleRow(window, "Highlight");
+            if (debugAutoWinRow.IsMissing) debugAutoWinRow = NewToggleRow(window, "DebugAutoWin");
 
             // Objetos del HUD (pasivos bajo el activo).
             if (itemsLabelText == null)
@@ -736,6 +768,35 @@ namespace Balatruc.MainMenu
                 var slider = CreateSliderRow(window, "PassiveOpacity", 0f, out var label, out var value);
                 passiveOpacityRow = new SliderRow { label = label, slider = slider, value = value };
             }
+        }
+
+        /// <summary>Crea las filas de volumen que falten (también en un prefab antiguo).</summary>
+        private void EnsureSound(RectTransform window)
+        {
+            if (masterVolumeRow.IsMissing) masterVolumeRow = NewSliderRow(window, "MasterVolume");
+            if (musicVolumeRow.IsMissing) musicVolumeRow = NewSliderRow(window, "MusicVolume");
+            if (sfxVolumeRow.IsMissing) sfxVolumeRow = NewSliderRow(window, "SfxVolume");
+        }
+
+        private static SliderRow NewSliderRow(RectTransform window, string name)
+        {
+            var slider = CreateSliderRow(window, name, 0f, out var label, out var value);
+            return new SliderRow { label = label, slider = slider, value = value };
+        }
+
+        // Deslizador de volumen de 0 a 100 %.
+        private static void SetUpVolume(SliderRow row, Action<float> apply)
+        {
+            row.slider.minValue = 0f;
+            row.slider.maxValue = 1f;
+            row.slider.onValueChanged.AddListener(v => apply(v));
+        }
+
+        private void RefreshVolume(SliderRow row, float volume)
+        {
+            if (row.IsMissing) return;
+            row.slider.SetValueWithoutNotify(volume);
+            Set(row.value, $"{Mathf.RoundToInt(volume * 100f)} %");
         }
 
         private static ToggleRow NewToggleRow(RectTransform window, string name)

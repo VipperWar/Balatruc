@@ -17,11 +17,12 @@ namespace Balatruc.Map
     /// así que en un pasillo entre dos salas de combate el duelo depende del sentido. Se juega en el primer pasillo
     /// que se cruce hacia esa sala; al ganarlo se resuelve la sala (RoomNode.resolved) y los demás pasillos quedan libres.
     ///
-    /// Al entrar en su trigger, bloquea al jugador y lanza la escena <c>PartidaCartas</c> pasándole los mazos (y reyes)
-    /// del jugador y del rival (o usando la baraja española si no se especifican). Al acabar la partida se vuelve a la
-    /// mazmorra y se aplica el resultado de Victoria o Derrota.
+    /// No empieza solo: su trigger es el radio de interacción y el duelo arranca cuando el jugador, delante de la barrera,
+    /// pulsa Interact (E) con el aviso «Retar al rival». Entonces bloquea al jugador y lanza la escena
+    /// <c>PartidaCartas</c> pasándole los mazos (y reyes) del jugador y del rival (o usando la baraja española si no se
+    /// especifican). Al acabar la partida se vuelve a la mazmorra y se aplica el resultado de Victoria o Derrota.
     /// </summary>
-    public sealed class CorridorDuel : MonoBehaviour
+    public sealed class CorridorDuel : Interactable
     {
         [Tooltip("Collider sólido que impide cruzar el pasillo mientras el duelo no está resuelto.")]
         [SerializeField] private GameObject barrier;
@@ -42,6 +43,8 @@ namespace Balatruc.Map
         [SerializeField] private NpcDifficulty dificultadForzada = NpcDifficulty.Standard;
 
         [Header("Textos (tabla UI)")]
+        [Tooltip("Aviso al acercarse al rival (sin la tecla).")]
+        [SerializeField] private LocalizedString duelPrompt = new LocalizedString("UI", "map.corridor.duel.prompt");
         [SerializeField] private LocalizedString pendingMessage = new LocalizedString("UI", "map.corridor.duel.pending");
         [SerializeField] private LocalizedString winLabel = new LocalizedString("UI", "map.corridor.duel.win");
 
@@ -65,6 +68,11 @@ namespace Balatruc.Map
             corridor != null && map != null && corridor.EnteredFromRoomId >= 0
                 ? CorridorPlanner.DuelRoom(map, corridor.Node, corridor.EnteredFromRoomId)
                 : -1;
+
+        public override LocalizedString Prompt => duelPrompt;
+
+        /// <summary>Solo con un duelo pendiente en este sentido y sin otra partida en marcha.</summary>
+        public override bool CanInteract => !busy && !PartidaCartasLauncher.IsActive && DuelRoomId >= 0;
 
         internal void Bind(CorridorController owner, FloorMap floor)
         {
@@ -97,13 +105,11 @@ namespace Balatruc.Map
             }
         }
 
-        private void OnTriggerEnter(Collider other)
+        public override void Interact(PlayerInteractor player)
         {
-            if (busy || PartidaCartasLauncher.IsActive) return;
+            if (busy || PartidaCartasLauncher.IsActive || player == null) return;
             int roomId = DuelRoomId;
             if (roomId < 0) return;
-            var player = other.GetComponentInParent<PlayerInteractor>();
-            if (player == null) return;
 
             busy = true;
             player.LockControls(true);

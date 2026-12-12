@@ -278,7 +278,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10067
-    m_Localized: "Als corredors es juguen els duels. Avan\u00e7a fins al rival."
+    m_Localized: "Als corredors es juguen els duels. Acosta't al rival i prem E per a reptar-lo."
     m_Metadata:
       m_Items: []
   - m_Id: 10068
@@ -739,6 +739,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10182
     m_Localized: "Vista de les cartes: CraftCards, d'Ace Horizon Studios\nAnimacions del xiquet: Mixamo\nFet amb Unity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10183
+    m_Localized: "Volum general"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10184
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10185
+    m_Localized: "Efectes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10186
+    m_Localized: "Reptar el rival"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10187
+    m_Localized: "Guanyar els duels sense jugar (depuraci\u00f3)"
     m_Metadata:
       m_Items: []
   references:

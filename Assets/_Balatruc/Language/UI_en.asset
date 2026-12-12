@@ -277,7 +277,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10067
-    m_Localized: "Duels are played in the corridors. Walk on to the rival."
+    m_Localized: "Duels are played in the corridors. Walk up to the rival and press E to challenge them."
     m_Metadata:
       m_Items: []
   - m_Id: 10068
@@ -738,6 +738,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10182
     m_Localized: "Card display: CraftCards by Ace Horizon Studios\nBoy's animations: Mixamo\nMade with Unity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10183
+    m_Localized: "Master volume"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10184
+    m_Localized: "Music"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10185
+    m_Localized: "Sound effects"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10186
+    m_Localized: "Challenge the rival"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10187
+    m_Localized: "Win duels without playing (debug)"
     m_Metadata:
       m_Items: []
   references:

@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10067
-    m_Localized: "En los pasillos se juegan los duelos. Avanza hasta el rival."
+    m_Localized: "En los pasillos se juegan los duelos. Ac\u00e9rcate al rival y pulsa E para retarle."
     m_Metadata:
       m_Items: []
   - m_Id: 10068
@@ -740,6 +740,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10182
     m_Localized: "Vista de las cartas: CraftCards, de Ace Horizon Studios\nAnimaciones del ni\xF1o: Mixamo\nHecho con Unity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10183
+    m_Localized: "Volumen general"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10184
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10185
+    m_Localized: "Efectos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10186
+    m_Localized: "Retar al rival"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10187
+    m_Localized: "Ganar los duelos sin jugar (depuraci\u00f3n)"
     m_Metadata:
       m_Items: []
   references:

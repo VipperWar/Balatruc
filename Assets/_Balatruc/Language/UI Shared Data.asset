@@ -731,6 +731,26 @@ MonoBehaviour:
     m_Key: credits.thirdparty.body
     m_Metadata:
       m_Items: []
+  - m_Id: 10183
+    m_Key: options.sound.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10184
+    m_Key: options.sound.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10185
+    m_Key: options.sound.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10186
+    m_Key: map.corridor.duel.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10187
+    m_Key: options.debug.autowin
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
