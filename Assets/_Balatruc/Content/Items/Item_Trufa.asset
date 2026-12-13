@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Item_Trufa
   m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
   id: trufa
-  displayName: "Trufa, la perra"
-  description: "Una vez por duelo, Trufa entierra una carta de tu mano y te la devuelve en la mano siguiente, en lugar de una de las que te repartan."
-  icon: {fileID: 0}
+  displayName: Trufa, la perra
+  description: Una vez por duelo, Trufa entierra una carta de tu mano y te la devuelve
+    en la mano siguiente, en lugar de una de las que te repartan.
+  icon: {fileID: 1181370106, guid: b3d7ad8404989ad46a3dac0394cfb721, type: 3}
   rarity: 1
   basePrice: 25
   kind: 3

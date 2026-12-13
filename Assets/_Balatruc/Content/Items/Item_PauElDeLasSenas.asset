@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
   id: pau_el_de_las_senas
   displayName: "Pau, el de las se\xF1as"
-  description: "Tu compa\xF1ero te hace se\xF1as desde detr\xE1s del rival. Una vez por mano (3 por duelo), te dice si el rival lleva alguna carta grande: as de espadas, as de bastos, 7 de espadas o 7 de oros."
-  icon: {fileID: 0}
+  description: "Tu compa\xF1ero te hace se\xF1as desde detr\xE1s del rival. Una vez
+    por mano (3 por duelo), te dice si el rival lleva alguna carta grande: as de
+    espadas, as de bastos, 7 de espadas o 7 de oros."
+  icon: {fileID: -1313892639, guid: 74fb71419d1f1f44c9592f2cd52ffdea, type: 3}
   rarity: 1
   basePrice: 25
   kind: 3

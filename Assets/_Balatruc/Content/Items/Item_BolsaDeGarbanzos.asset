@@ -15,11 +15,12 @@ MonoBehaviour:
   id: bolsa_de_garbanzos
   displayName: Bolsa de garbanzos
   description: "Un pu\xF1ado de garbanzos para la bolsa de la expedici\xF3n."
-  icon: {fileID: 0}
+  icon: {fileID: -1487950424, guid: ed9d5711d56499643b41db59bd648e29, type: 3}
   rarity: 0
   basePrice: 0
   kind: 2
   singleUse: 0
+  usesPerDuel: 1
   charges: 1
   recharge: 0
   rechargeSeconds: 30

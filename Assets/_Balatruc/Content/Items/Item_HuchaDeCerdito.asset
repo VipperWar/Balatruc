@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Item_HuchaDeCerdito
   m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
   id: hucha_de_cerdito
-  displayName: "Hucha de cerdito"
-  description: "Al salir de cada piso, ganas 1 garbanzo por cada 5 que lleves en la bolsa (como m\xE1ximo, 10)."
-  icon: {fileID: 0}
+  displayName: Hucha de cerdito
+  description: "Al salir de cada piso, ganas 1 garbanzo por cada 5 que lleves en
+    la bolsa (como m\xE1ximo, 10)."
+  icon: {fileID: 1118004299, guid: fcdf078d3dd64e647a5fefedc95721df, type: 3}
   rarity: 0
   basePrice: 15
   kind: 0

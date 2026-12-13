@@ -21,7 +21,17 @@ Un **objeto** es un asset con sus datos y lo que hace (sus *efectos*). Una **poo
 | Cartas (también pueden ir en pools) | `Assets/_Balatruc/Content/Cards/` | *Create › Balatruc › Card Definition* |
 | Catálogo de objetos | `Assets/_Balatruc/Resources/ItemCatalog.asset` | Se crea y se rellena solo. **No lo edites a mano** |
 | Tipos de efecto (código) | `Assets/_Balatruc/Code/Data/Items/Effects/` | Una clase C# por tipo (ver §6) |
-| Iconos | Donde quieras dentro de `Art/`; se arrastran al campo *Icon* | Sprite (*Texture Type: Sprite (2D and UI)*) |
+| Iconos | `Assets/_Balatruc/Art/Items/<nombre-en-ingles>.png`; se arrastran al campo *Icon* | Renderizados en Blender (ver *Iconos* abajo) e importados como Sprite |
+| Fuente de los iconos | `ArtSource/Blender/item_icons.blend` (fuera de `Assets`: Unity no lo importa) | Una colección por objeto, con la cámara, las luces y el render compartidos |
+
+**Iconos.** Todos los objetos actuales tienen icono: `lenses-of-truth`, `firecracker-string`, `piggy-bank`, `permanent-marker`, `companion-pau`, `companion-trufa` y `chickpea-bag`.
+
+- **Estilo:** objeto 3D de juguete, formas redondeadas, colores saturados con brillo suave y **sin contorno**, en 3/4 ligeramente desde arriba, centrado y ocupando ~80 % del lienzo. Tiene que leerse a **64 px** (el recuadro del HUD) y sobre fondo tinta: nada de detalles finos ni colores muy oscuros en el borde.
+- **PNG:** 256×256, RGBA, fondo transparente.
+- **Importación** (igual que `lenses-of-truth.png`): *Texture Type* Sprite (2D and UI), *Sprite Mode* **Multiple** con un único sprite `<nombre>_0` de 256×256, *Alpha Is Transparency*, sin mipmaps. El campo *Icon* apunta a ese `_0`.
+- **Render de los seis iconos escolares.** Cycles, 12 muestras con reducción de ruido y vista Standard. La bolsa usa [Hessian 230 de Poly Haven](https://polyhaven.com/a/hessian_230) de Rico Cilliers y colormass, empaquetada en el archivo de Blender.
+- **Cambiar de icono en Blender.** La escena abre con Pau. Tras cargar las funciones de `icon_lib.py`, usa `solo('Pau')`, `solo('Piggy')` o `solo('ChickpeaBag')` para mostrar el modelo correspondiente con la misma cámara y las mismas luces en el visor y el render.
+- **Uno nuevo en Blender:** en `item_icons.blend` hay un texto `icon_lib.py` con las funciones. Crea una colección con un vacío `ROOT_<Nombre>` como padre de todas las piezas; `fit('<Colección>', 'ROOT_<Nombre>')` lo escala y centra para que ocupe el 80 % del encuadre y `render('<Colección>', ruta)` renderiza solo esa colección. No muevas la cámara `IconCam` ni las luces de la colección `Rig`: así todos salen con el mismo tamaño aparente y la misma luz.
 
 Pools que hay:
 
@@ -46,7 +56,7 @@ Pools que hay:
 | **Id** | Identificador único, en minúsculas y con guiones bajos: `lentes_de_la_verdad`. Es lo que guarda la partida, así que **no lo cambies** si ya hay partidas guardadas. Tampoco lo repitas, ni siquiera con una carta |
 | **Display Name** | Nombre que ve el jugador. Si se deja vacío, se usa el del asset |
 | **Description** | Texto de la tienda o del cofre |
-| **Icon** | El sprite. Sin icono, el HUD muestra las iniciales del nombre |
+| **Icon** | El sprite (el `_0` del PNG, ver *Iconos* arriba). Lo usan el recuadro del activo y la lista de pasivos del HUD, la tienda y la carta del acompañante en la mesa de Truc. Sin icono, muestran las iniciales del nombre |
 | **Rarity** | *Common*, *Rare* o *Special* (GDD 9.3) |
 | **Base Price** | Garbanzos en la tienda, antes del multiplicador de la pool |
 | **Kind** | *Passive*, *Active*, *Instant* o *Companion* (ver la tabla de arriba) |

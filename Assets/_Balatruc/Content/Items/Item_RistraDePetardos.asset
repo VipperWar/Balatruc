@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: Item_RistraDePetardos
   m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
   id: ristra_de_petardos
-  displayName: "Ristra de petardos"
-  description: "T\xEDralos en un pasillo con duelo: el rival se asusta, huye y pasas sin jugar (pero sin premio). El guardi\xE1n y el jefe no huyen, aunque empiezas el duelo ganando 3\u20130."
-  icon: {fileID: 0}
+  displayName: Ristra de petardos
+  description: "T\xEDralos en un pasillo con duelo: el rival se asusta, huye y pasas
+    sin jugar (pero sin premio). El guardi\xE1n y el jefe no huyen, aunque empiezas
+    el duelo ganando 3\u20130."
+  icon: {fileID: 1470239859, guid: 6a0da37d0eacb5e4984d14b34bff00ca, type: 3}
   rarity: 1
   basePrice: 20
   kind: 1

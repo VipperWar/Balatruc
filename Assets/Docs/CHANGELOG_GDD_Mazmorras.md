@@ -14,6 +14,66 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · sábado 12 de diciembre de 2026
 
+**Retoques de Pau, la hucha y la bolsa de garbanzos (GDD 9 y 10.2)**
+
+| Pieza | Cambio |
+|---|---|
+| Pau, el de las señas | 🔄 Flequillo de mechones curvos, manga flexionada y mano con los dedos separados de la cara para leer la V a 64 px. |
+| Hucha de cerdito | 🔄 Ranura con cavidad y bisel de cerámica, garbanzo con pico y surco, orejas redondeadas y cola en espiral. |
+| Bolsa de garbanzos | 🔄 Base ancha, pliegues de yute en el cuello y el pie, lazo de dos vueltas y garbanzos modelados de una pieza. |
+| Blender | 🔄 La escena abre con Pau visible. La función de aislamiento del texto `icon_lib.py` sincroniza el visor y el render. |
+| Unity | 🔄 Se conservan las referencias originales. AssetDatabase confirmó los tres sprites. En Play se probó a Pau en la carta de PartidaCartas cargada sobre Sandbox_Map y se mostraron la hucha y la bolsa en celdas temporales del HUD para comparar su legibilidad. La bolsa sigue siendo instantánea. |
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Revisión de los seis iconos escolares (GDD 9 y 10.2)**
+
+| Pieza | Cambio |
+|---|---|
+| Pau y Trufa | 🔄 Dedos separados en V, flequillo asimétrico y carta de oros más baja para dejar visibles ambos ojos de Trufa. |
+| Ristra, hucha y rotulador | 🔄 Bandas doradas, ranura más visible y gota de tinta en la punta. |
+| Bolsa de garbanzos | ➕ Yute Hessian 230 de Poly Haven empaquetado en Blender, pliegues y lazo rojo más grande. |
+| Escena y sprites | 🔄 Cycles con cámara y luces compartidas. Se conservan los GUID y las seis referencias de ItemDefinition. |
+| Pruebas | 🔄 PNG revisados a 64 px. AssetDatabase confirmó los seis sprites. En Play en Sandbox_Map se comprobó la imagen activa del HUD (60 × 60) y la de Pau y Trufa en una instancia temporal de DuelCompanionSession (152 × 122). |
+| Mesa | 🔄 Prueba visual en Play desde Sandbox_Map con PartidaCartas cargada de forma aditiva. Se mostraron los petardos en el HUD y, por separado, Pau y Trufa en la carta real de DuelCompanionSession sin iniciales. La prueba inyectó los objetos en las vistas y no recorrió un duelo completo. |
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Iconos de los objetos (GDD 9 y 10.2)**
+
+Hasta ahora solo las Lentes de la verdad tenían icono; el resto salía con sus iniciales. Los nuevos imitan a las Lentes: objeto 3D de juguete, sin contorno, en 3/4 desde arriba y ocupando ~80 % del lienzo, con la paleta del sistema de diseño (§3).
+
+| Pieza | Cambio |
+|---|---|
+| `Art/Items/firecracker-string.png` | ➕ Ristra de petardos: manojo de petardos rojos con bandas oro y tapas crema, unidos por la mecha, con la chispa encendida |
+| `Art/Items/piggy-bank.png` | ➕ Hucha de cerdito: cerdito rosa de cerámica con un **garbanzo** (con su pico y su surco) entrando por la ranura |
+| `Art/Items/permanent-marker.png` | ➕ Rotulador permanente: cuerpo marfil con la franja de los cuatro palos (oros, copas, espadas, bastos), punta mojada y capuchón al lado. Capuchón y tinta en **rojo envit**: en azul marino desaparecían sobre el HUD oscuro |
+| `Art/Items/companion-pau.png` | ➕ Pau, el de las señas: busto chibi guiñando un ojo y haciendo la V junto a la cara. **Pelirrojo** con jersey verde, para que no se confunda con el protagonista (castaño, sudadera mostaza) y se lea sobre fondo oscuro |
+| `Art/Items/companion-trufa.png` | ➕ Trufa: perrita chibi color chocolate con un naipe de oros en la boca, collar rojo y las patas manchadas de tierra |
+| `Art/Items/chickpea-bag.png` | ➕ Bolsa de garbanzos: saco de tela atado con cuerda roja, con garbanzos asomando y otros caídos delante |
+| Importación de los PNG | ➕ Los mismos ajustes que `lenses-of-truth.png.meta`: Sprite (2D and UI), *Sprite Mode* Multiple con un único sprite `<nombre>_0` de 256×256, *Alpha Is Transparency*, sin mipmaps |
+| `Item_*.asset` (los seis) | 🔄 Campo `icon` asignado al sprite `_0` de su PNG. Unity, al guardarlos, parte en varias líneas las descripciones largas (el texto no cambia) y añade `usesPerDuel: 1` (su valor por defecto) a la Bolsa de garbanzos |
+| `ArtSource/Blender/item_icons.blend` | ➕ Fuente de los iconos, fuera de `Assets`. Una colección por objeto; cámara (`IconCam`, 70 mm), tres luces de área y el render (EEVEE, AgX Punchy, 256×256 transparente) compartidos en la colección `Rig`. El texto `icon_lib.py` trae `fit` (escala y centra cada objeto al 80 % del encuadre) y `render` (renderiza solo una colección) |
+| `Objetos_Guia.md` | 🔄 Dónde van los iconos, su estilo, cómo se importan y cómo hacer uno nuevo con el `.blend` |
+
+**Validación:** cada PNG revisado a 256 px y reducido a **64 px sobre fondo tinta** (el del HUD), junto a las Lentes. Con `AssetDatabase`, los siete `ItemDefinition` tienen `icon` (ninguno vacío). **Probado en Play** (Sandbox_Map, sin guardado): la ristra de petardos sale en el recuadro del activo y la hucha en la lista de pasivos; en la mesa de Truc, la carta del acompañante (`DuelCompanionSession`) muestra el icono de Pau y luego el de Trufa en lugar de las iniciales. Para abrir la mesa se desactivó un momento `DebugAutoWinDuels` y se volvió a dejar activado; `run.json` no cambió.
+
+**Pendiente:** ⏳ el recuadro del activo y la carta del acompañante muestran el icono bastante pequeño (el objeto ya deja un 10 % de margen por lado, más el margen de la propia UI); ⏳ el saco de garbanzos y la perrita son de tonos marrones oscuros y pierden algo de contraste sobre el fondo tinta.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
 **Rotulador permanente: pintar una carta para el envit (GDD 9.2 «mejora temporal»)**
 
 Decisiones de diseño: la carta pintada cambia de palo **solo para el envit** (en las bazas conserva su fuerza, así no se pueden fabricar manillas) y se elige en la **gestión de mazo**.
