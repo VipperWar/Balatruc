@@ -13,6 +13,12 @@ namespace Balatruc.Data
         /// <summary>Suma garbanzos a la bolsa de la run (resta si es negativo; la bolsa no baja de 0).</summary>
         void AddChickpeas(int amount);
 
+        /// <summary>Llaves de la expedición (Llave). Cada una abrirá una cerradura y se gastará.</summary>
+        int Keys { get; }
+
+        /// <summary>Suma llaves a la expedición (resta si es negativo; nunca bajan de 0).</summary>
+        void AddKeys(int amount);
+
         /// <summary>Piso actual (0 = el primero).</summary>
         int FloorIndex { get; }
 

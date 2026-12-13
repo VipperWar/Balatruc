@@ -17,6 +17,7 @@ namespace Balatruc.Map
     ///   · A su izquierda, la barra de carga: vertical, una parte por carga, se llena de abajo arriba (la de tiempo,
     ///     poco a poco). Llena, la barra y el marco se vuelven oro y laten (quietos con «Reducir animaciones»).
     ///     Al usarlo, el recuadro da un salto; sin carga, tiembla. Los activos de un solo uso no tienen barra.
+    ///   · A la izquierda de la barra, las llaves (objeto Llave): su icono y «×N». Solo si hay alguna.
     ///   · Algo más abajo, los pasivos: sin marco ni fondo, en filas de derecha a izquierda. Solo con
     ///     Opciones › Accesibilidad › Mostrar objetos pasivos, y con su opacidad.
     /// Lee RunManager.Instance.Items: la lista se rehace solo cuando cambia; la barra se pinta en cada fotograma.
@@ -36,6 +37,9 @@ namespace Balatruc.Map
         private const float BarGap = 6f;          // entre la barra y el recuadro
         private const float BarPadding = 3f;
         private const float SegmentGap = 2f;
+        private const float KeysSize = 44f;       // contador de llaves, a la izquierda de la barra
+        private const float KeysGap = 12f;
+        private const string KeyItemId = "llave";
 
         private static readonly Color Oro = new Color32(0xF9, 0xAC, 0x13, 0xFF);
 
@@ -53,6 +57,11 @@ namespace Balatruc.Map
         private Image barFrame;
         private RectTransform segmentsArea;
         private readonly List<(Image back, Image fill, RectTransform fillRect)> segments = new List<(Image, Image, RectTransform)>();
+
+        private RectTransform keys;
+        private Image keysIcon;
+        private Text keysCount;
+        private int shownKeys = -1;
 
         private RectTransform list;
         private CanvasGroup listGroup;
@@ -90,6 +99,7 @@ namespace Balatruc.Map
         {
             if (slot == null) return;
             Refresh();
+            UpdateKeys();
             UpdateBar();
             Animate();
         }
@@ -124,6 +134,25 @@ namespace Balatruc.Map
             activeIcon.sprite = hasIcon ? item.Icon : null;
             activeInitials.enabled = hasActive && !hasIcon;
             activeInitials.text = hasActive ? Initials(item) : "";
+        }
+
+        /// <summary>Contador de llaves (objeto Llave): el icono de la Llave y «×N». Oculto sin llaves.</summary>
+        private void UpdateKeys()
+        {
+            var run = RunManager.Instance;
+            int count = run != null && run.State != null ? run.Items.Keys : 0;
+            if (count == shownKeys) return;
+            shownKeys = count;
+
+            keys.gameObject.SetActive(count > 0);
+            if (count <= 0) return;
+            if (keysIcon.sprite == null)
+            {
+                var key = ItemCatalog.Instance != null ? ItemCatalog.Instance.Find(KeyItemId) : null;
+                keysIcon.sprite = key != null ? key.Icon : null;
+                keysIcon.enabled = keysIcon.sprite != null;
+            }
+            keysCount.text = keysIcon.enabled ? $"×{count}" : $"Llaves ×{count}";
         }
 
         private void UpdateBar()
@@ -266,6 +295,25 @@ namespace Balatruc.Map
             barFrame.raycastTarget = false;
             segmentsArea = Stretch(bar, "Segments", BarPadding);
             barGo.SetActive(false);
+
+            // Llaves: a la izquierda de la barra, centradas con el recuadro. Solo con alguna.
+            var keysGo = new GameObject("Keys", typeof(RectTransform));
+            keysGo.transform.SetParent(parent, false);
+            keys = (RectTransform)keysGo.transform;
+            keys.anchorMin = keys.anchorMax = keys.pivot = new Vector2(1f, 1f);
+            keys.anchoredPosition = new Vector2(-(SlotSize + BarGap + BarWidth + KeysGap), -(SlotSize - KeysSize) * 0.5f);
+            keys.sizeDelta = new Vector2(KeysSize * 2f, KeysSize);
+            var iconRect = new GameObject("Icon", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+            iconRect.SetParent(keys, false);
+            iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = new Vector2(0f, 0.5f);
+            iconRect.sizeDelta = Vector2.one * KeysSize;
+            keysIcon = iconRect.GetComponent<Image>();
+            keysIcon.preserveAspect = true;
+            keysIcon.raycastTarget = false;
+            keysCount = ExplorationHud.NewText(keys, "Count", new Vector2(1f, 0.5f), Vector2.zero, new Vector2(KeysSize * 2f, KeysSize), 26);
+            keysCount.alignment = TextAnchor.MiddleRight;
+            keysCount.horizontalOverflow = HorizontalWrapMode.Overflow; // sin icono, «Llaves ×N» no cabe: crece a la izquierda
+            keysGo.SetActive(false);
 
             // Pasivos: transparentes, sin marco.
             var listGo = new GameObject("Passives", typeof(RectTransform), typeof(GridLayoutGroup), typeof(CanvasGroup));

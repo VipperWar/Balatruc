@@ -20,6 +20,8 @@ namespace Balatruc.Tests
             public int Refunds { get; private set; }
             public void RefundCompanionUse() => Refunds++;
             public void AddChickpeas(int amount) => Chickpeas = System.Math.Max(0, Chickpeas + amount);
+            public int Keys { get; set; }
+            public void AddKeys(int amount) => Keys = System.Math.Max(0, Keys + amount);
             public int ConcealedSecretRoomsNextToPlayer { get; set; }
             public int PaintRequests { get; private set; }
             public void ChooseDeckCardToPaint() => PaintRequests++;
@@ -80,6 +82,26 @@ namespace Balatruc.Tests
         }
 
         // ------------------------------------------------------------------ Hucha de cerdito
+
+        [Test]
+        public void Key_AddsOneKeyEachTime()
+        {
+            var context = new FakeContext();
+            var key = new GrantKeysEffect();
+
+            key.Apply(context);
+            key.Apply(context);
+
+            Assert.AreEqual(2, context.Keys); // se acumulan, como en Isaac
+        }
+
+        [Test]
+        public void Key_NegativeAmountNeverGoesBelowZero()
+        {
+            var context = new FakeContext { Keys = 1 };
+            new GrantKeysEffect { amount = -3 }.Apply(context);
+            Assert.AreEqual(0, context.Keys);
+        }
 
         [Test]
         public void Piggy_PaysInterestWhenLeavingAFloor()

@@ -25,6 +25,9 @@ namespace Balatruc.Data
         {
             if (runEvent.Kind != RunEventKind.FloorLeft) return;
             int interest = ChickpeaRules.Interest(context.Chickpeas, perChickpeas, maxPerFloor);
+            ItemLog.Effect("Hucha de cerdito", this, interest > 0
+                ? $"+{interest} de interés por {context.Chickpeas} en la bolsa (1 cada {perChickpeas}, máx. {maxPerFloor})."
+                : $"sin interés: {context.Chickpeas} en la bolsa (hace falta {perChickpeas}).");
             if (interest > 0) context.AddChickpeas(interest);
         }
     }

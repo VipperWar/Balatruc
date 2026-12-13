@@ -2,6 +2,7 @@
 
 > Guía para quien añada objetos o cartas a la tienda, la sala secreta, los eventos o las recompensas. Escrita por Steven Silva el miércoles 2 de diciembre de 2026.
 > Los cambios y sus motivos están en `CHANGELOG_GDD_Mazmorras.md`, en las entradas del 2/12.
+> La ficha de cada objeto que ya existe (tipo, rareza, precio, carga, pools, efecto e icono) está en [Objetos_Catalogo.md](Objetos_Catalogo.md). Si cambias o añades un objeto, actualiza también su ficha.
 
 Los objetos funcionan como en *The Binding of Isaac*. Hay cuatro tipos:
 
@@ -24,7 +25,7 @@ Un **objeto** es un asset con sus datos y lo que hace (sus *efectos*). Una **poo
 | Iconos | `Assets/_Balatruc/Art/Items/<nombre-en-ingles>.png`; se arrastran al campo *Icon* | Renderizados en Blender (ver *Iconos* abajo) e importados como Sprite |
 | Fuente de los iconos | `ArtSource/Blender/item_icons.blend` (fuera de `Assets`: Unity no lo importa) | Una colección por objeto, con la cámara, las luces y el render compartidos |
 
-**Iconos.** Todos los objetos actuales tienen icono: `lenses-of-truth`, `firecracker-string`, `piggy-bank`, `permanent-marker`, `companion-pau`, `companion-trufa` y `chickpea-bag`.
+**Iconos.** Tienen icono todos los objetos: `lenses-of-truth`, `firecracker-string`, `piggy-bank`, `permanent-marker`, `companion-pau`, `companion-trufa`, `chickpea-bag` y `key`. El de la Llave parte de un modelo de Sketchfab con licencia CC BY: su crédito está en la ficha del [catálogo](Objetos_Catalogo.md#48-llave). Si usas otro modelo de fuera, apunta autor, enlace y licencia en su ficha.
 
 - **Estilo:** objeto 3D de juguete, formas redondeadas, colores saturados con brillo suave y **sin contorno**, en 3/4 ligeramente desde arriba, centrado y ocupando ~80 % del lienzo. Tiene que leerse a **64 px** (el recuadro del HUD) y sobre fondo tinta: nada de detalles finos ni colores muy oscuros en el borde.
 - **PNG:** 256×256, RGBA, fondo transparente.
@@ -37,7 +38,7 @@ Pools que hay:
 
 | Pool | Qué tiene |
 |---|---|
-| `Pool_Tienda` | Lentes de la verdad, ristra de petardos, hucha de cerdito y rotulador permanente |
+| `Pool_Tienda` | Lentes de la verdad, ristra de petardos, hucha de cerdito, rotulador permanente y llave |
 | `Pool_Recompensas` | Bolsa de garbanzos, ristra de petardos y rotulador permanente |
 | `Pool_Eventos` | Bolsa de garbanzos y los acompañantes: Pau, el de las señas, y Trufa, la perra |
 | `Pool_SalaSecreta` | Hucha de cerdito y rotulador permanente |
@@ -85,6 +86,7 @@ Tipos de efecto que hay:
 | Efecto | Parámetros | Qué hace |
 |---|---|---|
 | *Dar garbanzos* | `Amount` | Suma garbanzos a la bolsa de la expedición, o los resta si es negativo |
+| *Dar llaves* | `Amount` | Llave. Suma llaves a la expedición (`RunState.keys`), o las resta si es negativo; nunca bajan de 0. Se ven en el HUD, a la izquierda de la barra del activo (icono de la Llave y «×N»). Cada cerradura gastará una con `RunInventory.TrySpendKey`. ⏳ Aún no hay puertas ni cofres con cerradura |
 | *Revelar salas secretas* | — | Lentes de la verdad. Si estás en una sala con entrada directa a una sala secreta aún sin descubrir, la descubre: su pared falsa se abre, su pasillo se puede cruzar, sale en el mapa y sigue así al guardar. Suena *Secret Room Discovered* de `Resources/AudioLibrary.asset` (vacío: nada). En cualquier otro sitio (otra sala, un pasillo, la propia secreta) no pasa nada: el recuadro tiembla y no gasta la carga |
 | *Asustar al rival del pasillo* | `Guardian Head Start` | Ristra de petardos. Con un rival normal al lado (en su pasillo), huye y se pasa sin jugar: sin garbanzos ni carga. El guardián o el jefe no huyen, pero su duelo empieza con esos tantos a favor (se guarda con la partida hasta jugarlo). Sin duelo al lado, o en el tutorial, no se puede usar y no gasta la carga |
 | *Seña de las cartas grandes del rival* | — | Pau, el de las señas. En el duelo, dice cuáles de las cartas grandes lleva el rival en esta mano (as de espadas, as de bastos, 7 de espadas y 7 de oros), o que no lleva ninguna. Solo dentro de un duelo |
@@ -154,7 +156,16 @@ La tecla para usar el activo es la acción **Player/UseItem** de `Assets/Setting
 
   Las teclas de prueba no llevan Mayús porque Mayús es correr.
 
-  La consola explica lo que pasa con mensajes que empiezan por `[Objetos]`.
+  La consola explica lo que pasa con mensajes que empiezan por `[Objetos]` (filtra por esa palabra). Salen en el editor y en builds de desarrollo, no en la build final (`ItemLog`):
+
+  | Mensaje | Cuándo |
+  |---|---|
+  | `▶ Usa el activo X.` / `▶ Interviene el acompañante X (uso 1/3).` | Se usa un activo o interviene el acompañante |
+  | `  · X → Efecto` | Cada efecto que se aplica (también al conseguir un pasivo o un instantáneo) |
+  | `  · X → Efecto: qué ha pasado` | El resultado de los efectos que reaccionan solos: la hucha al salir del piso, los petardos (huye o empieza con ventaja). Lentes, rotulador, Pau y Trufa dicen lo que pasa con sus propios mensajes |
+  | `✗ X: no se usa. Motivo` | No se ha podido usar: sin activo, barra sin llenar (`1/3`) o recargándose, el efecto no se puede ahora (sin duelo al lado, no estás en la sala de la secreta...) o el acompañante fuera de un duelo, sin usos o sin que te toque |
+
+  Para un efecto nuevo: escribe lo que hace con `ItemLog.Effect(nombre, this, "qué ha pasado")`; si tiene condición (`IItemUseCondition`), añade su motivo en `RunInventory.WhyNot`.
 - Si un objeto nuevo no aparece con I, usa **Balatruc › Objetos › Actualizar catálogo**.
 
 ---

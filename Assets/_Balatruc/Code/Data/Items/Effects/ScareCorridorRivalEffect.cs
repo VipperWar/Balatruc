@@ -29,9 +29,15 @@ namespace Balatruc.Data
             if (encounter == null) return;
 
             if (encounter.CanBeSkipped)
+            {
+                ItemLog.Effect("Petardos", this, $"el rival ({encounter.Kind}) huye y el duelo se pasa sin jugar, sin premio.");
                 encounter.Skip();
+            }
             else if (encounter.Kind.IsGuardianOrBoss() && guardianHeadStart > 0)
+            {
+                ItemLog.Effect("Petardos", this, $"el {encounter.Kind} no huye: su duelo empieza {guardianHeadStart}–0 a tu favor.");
                 encounter.AddStartScore(guardianHeadStart, 0);
+            }
         }
     }
 }

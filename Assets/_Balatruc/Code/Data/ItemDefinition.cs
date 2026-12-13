@@ -69,11 +69,27 @@ namespace Balatruc.Data
 
         public IReadOnlyList<IItemEffect> Effects => effects;
 
-        /// <summary>Aplica todos los efectos (al conseguirlo, o al usarlo si es activo o acompañante).</summary>
+        /// <summary>
+        /// Aplica todos los efectos (al conseguirlo, o al usarlo si es activo o acompañante). Deja en la consola cada
+        /// efecto que aplica (ItemLog).
+        /// </summary>
         public void Apply(IItemContext context)
         {
+            if (effects.Count == 0) ItemLog.Info($"  · {DisplayName}: no tiene efectos.");
             foreach (var effect in effects)
-                effect?.Apply(context);
+            {
+                if (effect == null) continue;
+                ItemLog.Info($"  · {DisplayName} → {ItemLog.LabelOf(effect)}");
+                effect.Apply(context);
+            }
+        }
+
+        /// <summary>El primer efecto que no deja usarlo ahora (IItemUseCondition), o null si se puede.</summary>
+        public IItemEffect BlockingEffect(IItemContext context)
+        {
+            foreach (var effect in effects)
+                if (effect is IItemUseCondition condition && !condition.CanApply(context)) return effect;
+            return null;
         }
     }
 }

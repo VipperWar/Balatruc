@@ -45,6 +45,68 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · domingo 13 de diciembre de 2026
+
+**Mensajes de consola de los objetos, para depurar**
+
+| Pieza | Cambio |
+|---|---|
+| `ItemLog` (`Data/Items/`) | ➕ Mensajes de los objetos, todos con «[Objetos]»: uso (▶), efecto aplicado (·), resultado de un efecto y motivo de que no se use (✗). Solo en el editor y en builds de desarrollo (`Debug.isDebugBuild`) |
+| `ItemDefinition.Apply` | 🔄 Escribe cada efecto que aplica. ➕ `BlockingEffect`: el efecto que no deja usarlo ahora |
+| `RunInventory.UseActive` | 🔄 Dice por qué no se usa: sin activo, barra sin llenar con cuánto lleva (`1/3`) o los segundos que le faltan, o qué efecto lo impide y por qué (`WhyNot`: sin duelo al lado, fuera de la sala de la secreta, en un duelo...) |
+| `RunInventory.UseCompanion` | 🔄 Dice el uso que gasta (`uso 1/3`) y por qué no interviene: fuera de un duelo, sin usos, aún no te toca o su efecto no puede |
+| Hucha de cerdito, Ristra de petardos | ➕ Dicen lo que hacen: el interés y por qué (o que no hay), y si el rival huye o empieza con ventaja |
+
+**Validación:** compila en Unity sin errores. Los tests de los objetos (`ItemEffectsTests`, `CardPaintTests`, `SecretRoomTests`: 32) pasan **llamados dentro del editor**. Fuera de Unity fallan 6 de ellos (hucha y petardos) porque ahora escriben en la consola y `Debug.Log` es una llamada nativa de Unity: es una limitación de ese ejecutor, no del juego. **Probado en Play** (Sandbox_Map), leyendo la consola: Q sin activo; Lentes fuera de la sala de la secreta (motivo y sin gastar carga) y desde el tesoro (▶, el efecto, «Sala secreta 4 descubierta» y luego «barra sin llenar»); petardos sin duelo al lado; barra a 1/3; hucha y bolsa al conseguirlas y el interés al salir del piso (+2 con 10 garbanzos); Pau fuera de un duelo.
+
+---
+
+---
+
+## Steven Silva · domingo 13 de diciembre de 2026
+
+**Llave: nuevo objeto de la tienda y contador de llaves (GDD 9)**
+
+Decisiones de diseño: la Llave es un **consumible acumulable**, como las llaves de *The Binding of Isaac*: cada compra suma una y cada cerradura gastará una. Es **instantánea** y **común**, así que puede volver a salir en la tienda.
+
+| Pieza | Cambio |
+|---|---|
+| `Item_Llave.asset` | ➕ Llave: instantáneo, común, 8 garbanzos, efecto *Dar llaves* ×1. Texto: «Suma una llave a la expedición. Cada llave abre una puerta cerrada o un cofre con cerradura, y se gasta al usarla.» |
+| `Pool_Tienda` | 🔄 Añadida la Llave (peso 1). Al guardarla, Unity cambia `item:` por `loot:` en las demás entradas (el campo ya se llamaba así, con `FormerlySerializedAs`): mismo contenido |
+| `GrantKeysEffect` (*Dar llaves*) | ➕ Suma (o resta) llaves; nunca bajan de 0 |
+| `RunState.keys`, `SaveSystem` | ➕ Llaves de la expedición, guardadas con la partida. Las partidas de antes cargan con 0 (no cambia `FormatVersion`); un valor negativo se corrige a 0 |
+| `IItemContext.Keys`, `AddKeys` · `RunInventory` | ➕ Leer y sumar llaves; `TrySpendKey()` gasta una y guarda, para las cerraduras. `Clear()` también las vacía |
+| HUD (`ItemsHudView`) | ➕ Contador a la izquierda de la barra del activo: icono de la Llave (del catálogo) y «×N». Solo con alguna llave; sin icono, «Llaves ×N» |
+| `ItemCatalog` | 🔄 Incluye la Llave |
+| Icono `Art/Items/key.png` | ➕ Llave dorada de anillo redondo, de «Golden Key» de **pigeonmage** en Sketchfab (CC BY 4.0, hay que citarlo; crédito en la ficha del catálogo). Importada con el MCP de Blender de la comunidad a la colección `Key` de `item_icons.blend`, engordada y con el dorado de la familia de iconos, y renderizada con la luz y la cámara compartidas. `.meta` como el de las Lentes; asignado a `Item_Llave.icon` |
+| Tests | ➕ 2 en `ItemEffectsTests` (se acumulan; nunca bajan de 0) |
+| `Objetos_Catalogo.md`, `Objetos_Guia.md` | 🔄 Ficha de la Llave, pool de la tienda y efecto *Dar llaves* |
+
+**Validación:** compila en Unity sin errores. Tests de EditMode en Unity: 142 bien, incluidos los 2 nuevos; fallan 6 de `SpecialCardsTests` (cartas especiales, que no se han tocado). **Probado en Play** (escena `Tutorial_PruebaModelos`, que no guarda en disco): 3 llaves dadas y 1 gastada dejan `keys` = 2 y el HUD muestra «Llaves ×2»; con el icono ya puesto, 2 llaves muestran el icono `key_0` y «×2». La Llave puede volver a salir (`CanAppear`). El icono se revisó a 64 px sobre el fondo tinta junto a los demás. `run.json` no cambió.
+
+**Pendiente:** ⏳ citar el modelo en los créditos del juego cuando existan; ⏳ **no hay cerraduras todavía**: ni puertas cerradas (las puertas solo son pared, abiertas u ocultas) ni cofres (la sala de cofre aún no tiene comportamiento). Las llaves solo se cuentan hasta que existan.
+
+---
+
+---
+
+## Steven Silva · domingo 13 de diciembre de 2026
+
+**Catálogo de objetos (GDD 9)**
+
+| Pieza | Cambio |
+|---|---|
+| `Objetos_Catalogo.md` | ➕ Documento nuevo con la ficha de cada uno de los siete objetos: asset, id, tipo, rareza, precio base, carga o usos, pools (con su peso), efecto con sus parámetros, icono, texto del juego, cómo funciona, cuándo no se puede usar y lo pendiente. Incluye un resumen, los tipos de objeto, las pools (con qué tiene cada una y dónde se usa) y la tabla de efectos |
+| `Objetos_Guia.md` | 🔄 Enlaza al catálogo y pide mantener la ficha al cambiar un objeto |
+
+**Revisado contra el código y los assets:** solo `Pool_Tienda` se usa en el juego (la tienda); `Pool_Recompensas`, `Pool_Eventos` y `Pool_SalaSecreta` aún no las usa nada, así que hoy Pau, Trufa y la Bolsa de garbanzos solo se consiguen con las herramientas de depuración.
+
+**Pendiente:** ⏳ la descripción de Pau dice «una vez por mano (3 por duelo)», pero el código solo limita los 3 usos por duelo: hay que decidir si se añade el límite por mano o se cambia el texto; ⏳ conectar las otras tres pools a las recompensas, los eventos y la sala secreta.
+
+---
+
+---
+
 ## Steven Silva · sábado 12 de diciembre de 2026
 
 **Iconos de los objetos (GDD 9 y 10.2)**

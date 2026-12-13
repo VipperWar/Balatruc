@@ -40,6 +40,12 @@ namespace Balatruc.Run
         /// <summary>Garbanzos de la bolsa de expedición (GDD 9.5): se gastan en la tienda. Nunca baja de 0.</summary>
         public int chickpeas;
 
+        /// <summary>
+        /// Llaves de la expedición (objeto Llave), como en The Binding of Isaac: cada una abrirá una cerradura (puerta o
+        /// cofre) y se gastará. Nunca baja de 0. Las partidas de antes de las llaves cargan con 0.
+        /// </summary>
+        public int keys;
+
         /// <summary>Id (ItemDefinition.Id) del objeto activable que lleva el jugador; vacío si no lleva. Solo cabe uno.</summary>
         public string activeItemId = "";
 

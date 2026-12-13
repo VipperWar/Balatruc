@@ -221,14 +221,27 @@ namespace Balatruc.Run
         public UseResult UseActive()
         {
             var item = ActiveItem;
-            if (item == null) return UseResult.NoItem;
-            if (!ActiveReady) return UseResult.NotCharged;
-            if (!CanApply(item))
+            if (item == null)
             {
-                Debug.Log($"[Objetos] {item.DisplayName}: ahora no se puede usar.");
+                ItemLog.Denied("Activo", "No llevas ningún objeto activo.");
+                return UseResult.NoItem;
+            }
+            if (!ActiveReady)
+            {
+                var charge = State.activeItemCharge;
+                ItemLog.Denied(item.DisplayName, item.Recharge == RechargeMode.Time
+                    ? $"Aún se está recargando ({charge.timer:0} de {item.RechargeSeconds:0} s)."
+                    : $"La barra aún no está llena ({charge.charge}/{item.Charges}; se llena ganando duelos).");
+                return UseResult.NotCharged;
+            }
+            var blocking = item.BlockingEffect(this);
+            if (blocking != null)
+            {
+                ItemLog.Denied(item.DisplayName, $"Ahora no se puede: {ItemLog.LabelOf(blocking)} ({WhyNot(blocking)}). No gasta la carga.");
                 return UseResult.Unavailable;
             }
 
+            ItemLog.Info($"▶ Usa el activo {item.DisplayName}.");
             item.Apply(this);
             if (item.SingleUse)
             {
@@ -310,10 +323,25 @@ namespace Balatruc.Run
         public UseResult UseCompanion()
         {
             var result = CanUseCompanion();
-            if (result != UseResult.Used) return result;
+            if (result != UseResult.Used)
+            {
+                var item = CompanionItem;
+                ItemLog.Denied(item != null ? item.DisplayName : "Acompañante", result switch
+                {
+                    UseResult.NoItem => "No llevas acompañante.",
+                    _ when CurrentDuel == null => "Solo interviene dentro de un duelo.",
+                    UseResult.NotCharged => $"No le quedan usos en este duelo (0/{item?.UsesPerDuel}).",
+                    _ => CurrentDuel == null ? "Solo interviene dentro de un duelo."
+                       : !CurrentDuel.PlayerCanAct ? "Aún no te toca decidir."
+                       : item?.BlockingEffect(this) is IItemEffect blocking ? $"{ItemLog.LabelOf(blocking)} ({WhyNot(blocking)})."
+                       : "Ahora no puede.",
+                });
+                return result;
+            }
 
             var companion = CompanionItem;
             companionUsesLeft--;
+            ItemLog.Info($"▶ Interviene el acompañante {companion.DisplayName} (uso {companion.UsesPerDuel - companionUsesLeft}/{companion.UsesPerDuel}).");
             companion.Apply(this);
             if (companion.SingleUse)
             {
@@ -340,6 +368,26 @@ namespace Balatruc.Run
             Debug.Log($"[Objetos] {companion.DisplayName} no ha llegado a intervenir: recupera el uso ({companionUsesLeft}/{companion.UsesPerDuel}).");
         }
 
+        // Por qué un efecto no se puede aplicar ahora (para la consola).
+        private string WhyNot(IItemEffect effect)
+        {
+            switch (effect)
+            {
+                case ScareCorridorRivalEffect _:
+                    return CurrentEncounter == null ? "no hay ningún duelo al lado" : "este rival no huye y no da ventaja";
+                case RevealSecretRoomsEffect _:
+                    return MapExploration.Current == null ? "no hay mapa"
+                         : DuelSessions.Current != null ? "en un duelo no"
+                         : "no estás en la sala que da a una sala secreta sin descubrir";
+                case SignalRivalTopCardsEffect _:
+                    return "solo dentro de un duelo";
+                case BuryCardForNextHandEffect _:
+                    return CurrentDuel == null ? "solo dentro de un duelo" : "ahora no se puede enterrar ninguna carta";
+                default:
+                    return "su condición no se cumple";
+            }
+        }
+
         /// <summary>Pruebas: quita todos los objetos y olvida los perdidos.</summary>
         public void Clear()
         {
@@ -350,6 +398,7 @@ namespace Balatruc.Run
             companionUsesLeft = 0;
             State.itemIds.Clear();
             State.lostLootIds.Clear();
+            State.keys = 0;
         }
 
         private static string Describe(ItemDefinition item)
@@ -442,6 +491,28 @@ namespace Balatruc.Run
             if (State == null) return;
             State.chickpeas = Mathf.Max(0, State.chickpeas + amount);
             Debug.Log($"[Objetos] Bolsa: {(amount >= 0 ? "+" : "")}{amount} garbanzos (total {State.chickpeas}).");
+        }
+
+        public int Keys => State?.keys ?? 0;
+
+        public void AddKeys(int amount)
+        {
+            if (State == null) return;
+            State.keys = Mathf.Max(0, State.keys + amount);
+            Debug.Log($"[Objetos] Llaves: {(amount >= 0 ? "+" : "")}{amount} (total {State.keys}).");
+        }
+
+        /// <summary>
+        /// Gasta una llave para abrir una cerradura (puerta o cofre) y guarda. false si no hay ninguna. Lo usarán las
+        /// cerraduras cuando existan.
+        /// </summary>
+        public bool TrySpendKey()
+        {
+            if (State == null || State.keys <= 0) return false;
+            State.keys--;
+            Debug.Log($"[Objetos] Se gasta una llave (quedan {State.keys}).");
+            run.Save();
+            return true;
         }
 
         public int ConcealedSecretRoomsNextToPlayer =>
