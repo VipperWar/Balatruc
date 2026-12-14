@@ -55,7 +55,8 @@ namespace Balatruc.Map
         private Vector2 cell;
         private Vector3 look;
 
-        public bool FollowPlayer => followPlayer;
+        private bool UsePerspective => framed && framed.CameraFloor && framed.PerspectiveWallHeight > 0f;
+        public bool FollowPlayer => followPlayer || UsePerspective;
 
         private void Awake()
         {
@@ -82,6 +83,18 @@ namespace Balatruc.Map
 
             room.SetCameraSideVisible(!hideCameraSideWall);
 
+            framed = room;
+            if (UsePerspective)
+            {
+                cam.orthographic = false;
+                cam.fieldOfView = 36f;
+                baseSize = 3.2f;
+                target = follow;
+                look = target ? target.position : room.CameraFocus.position;
+                ApplyPerspective();
+                return;
+            }
+
             cam.orthographic = orthographic;
             if (orthographic)
             {
@@ -90,7 +103,6 @@ namespace Balatruc.Map
                 cam.orthographicSize = ZoomedSize;
             }
 
-            framed = room;
             cell = cellSize;
             target = followPlayer ? follow : null;
             look = target != null ? Clamp(target.position) : room.CameraFocus.position;
@@ -108,6 +120,14 @@ namespace Balatruc.Map
         {
             if (DeckManagementLauncher.IsActive) return;
             if (framed == null) return;
+            if (UsePerspective)
+            {
+                if (target)
+                    look = followSmoothing <= 0f ? target.position :
+                        Vector3.Lerp(look, target.position, 1f - Mathf.Exp(-followSmoothing * Time.deltaTime));
+                ApplyPerspective();
+                return;
+            }
             if (orthographic) cam.orthographicSize = ZoomedSize;
             if (target == null) return;
             var goal = Clamp(target.position);
@@ -138,6 +158,32 @@ namespace Balatruc.Map
             return new Vector3(center.x + Mathf.Clamp(worldPos.x - center.x, -maxX, maxX),
                                center.y,
                                center.z + Mathf.Clamp(worldPos.z - center.z, -maxZ, maxZ));
+        }
+
+        private void ApplyPerspective()
+        {
+            const float tilt = 39f;
+            const float eyeHeight = 0.8f;
+            var floor = framed.CameraFloor.bounds;
+            float angle = tilt * Mathf.Deg2Rad;
+            float half = cam.fieldOfView * 0.5f * Mathf.Deg2Rad;
+            float bottom = 1f / Mathf.Tan(angle + half);
+            float top = 1f / Mathf.Tan(angle - half);
+            float wall = framed.PerspectiveWallHeight;
+            // Intersecciones de los rayos inferior y superior con el suelo sur y la coronación norte.
+            float maxHeight = (floor.size.z + wall * top) / (top - bottom);
+            float widthFactor = cam.aspect * Mathf.Sin(half) / Mathf.Sin(angle + half);
+            float height = eyeHeight + ZoomedSize * Mathf.Sin(angle) / Mathf.Tan(half);
+            height = Mathf.Min(height, maxHeight, floor.extents.x / widthFactor);
+            float south = floor.min.z - height * bottom;
+            float north = floor.max.z - (height - wall) * top;
+            float z = Mathf.Clamp(look.z - (height - eyeHeight) / Mathf.Tan(angle), south, Mathf.Max(south, north));
+            // Junto a las esquinas sur, la cabeza queda más cerca de la cámara que los pies.
+            float headDepth = (height - 1.6f) * Mathf.Sin(angle) + (look.z - z) * Mathf.Cos(angle);
+            float halfWidth = Mathf.Min(height * widthFactor, headDepth * Mathf.Tan(half) * cam.aspect);
+            float travel = Mathf.Max(0f, floor.extents.x - halfWidth);
+            float x = Mathf.Clamp(look.x, floor.center.x - travel, floor.center.x + travel);
+            transform.SetPositionAndRotation(new Vector3(x, floor.max.y + height, z), Quaternion.Euler(tilt, 0f, 0f));
         }
 
         private void Apply(Vector3 point)

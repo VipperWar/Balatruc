@@ -31,6 +31,15 @@ namespace Balatruc.Map
         public Transform SpawnPoint => spawnPoint;
         public DoorState State { get; private set; } = DoorState.Wall;
         public RoomController Room { get; internal set; }
+        private BoxCollider stop;
+        private Vector3 Outward
+        {
+            get
+            {
+                var offset = direction.Offset();
+                return new Vector3(offset.x, 0f, offset.y);
+            }
+        }
 
         public void Configure(DoorState state)
         {
@@ -48,6 +57,9 @@ namespace Balatruc.Map
             }
 
             if (trigger) trigger.enabled = state == DoorState.Open;
+            if (Application.isPlaying && state == DoorState.Open && !stop)
+                stop = TransitionThreshold.CreateStop(trigger as BoxCollider, Outward);
+            if (stop) stop.enabled = state == DoorState.Open;
         }
 
         /// <summary>Descubre la entrada a la sala secreta (cómo se descubre está pendiente de diseño).</summary>
@@ -70,6 +82,11 @@ namespace Balatruc.Map
         private void OnTriggerEnter(Collider other)
         {
             if (State == DoorState.Open && Room != null) Room.NotifyDoorCrossed(this, other);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            if (TransitionThreshold.WantsExit(other, Outward)) OnTriggerEnter(other);
         }
 
         private void Reset() => trigger = GetComponent<Collider>();

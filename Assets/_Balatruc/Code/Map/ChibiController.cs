@@ -54,6 +54,15 @@ namespace Balatruc.Map
 
         /// <summary>true = ignora las teclas (frena y pasa a idle con la animación mezclada). Lo usa PlayerInteractor.</summary>
         public bool InputLocked { get; set; }
+        private IMapNavigator transition;
+        internal Vector3 MoveIntent { get; private set; }
+
+        // El fundido no debe liberar el bloqueo de un diálogo ni conservar la inercia de entrada.
+        internal void PauseForTransition(IMapNavigator owner)
+        {
+            transition = owner;
+            ResetMotion();
+        }
 
         /// <summary>true mientras está atado a la línea de un pasillo (LockToLine).</summary>
         public bool OnLine => onLine;
@@ -82,6 +91,7 @@ namespace Balatruc.Map
         /// <summary>Para tras un teletransporte: sin inercia ni caída acumulada (la animación se mezcla sola).</summary>
         public void ResetMotion()
         {
+            MoveIntent = Vector3.zero;
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
         }
@@ -107,7 +117,11 @@ namespace Balatruc.Map
 
         private void Update()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive)
+            {
+                MoveIntent = Vector3.zero;
+                return;
+            }
             Vector2 input = moveAction != null && !InputLocked ? moveAction.action.ReadValue<Vector2>() : Vector2.zero;
             bool sprinting = !InputLocked && sprintAction != null && sprintAction.action.IsPressed();
             Step(input, sprinting, Time.deltaTime);
@@ -116,6 +130,8 @@ namespace Balatruc.Map
         // Un paso de movimiento con estas teclas (separado de la lectura del Input System).
         private void Step(Vector2 input, bool sprinting, float deltaTime)
         {
+            if (transition != null && transition.IsTransitioning) return;
+            transition = null;
             Vector3 direction;
             if (onLine)
             {
@@ -132,6 +148,7 @@ namespace Balatruc.Map
             }
 
             float targetSpeed = (sprinting ? runSpeed : walkSpeed) * input.magnitude;
+            MoveIntent = direction;
             horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, direction * targetSpeed, acceleration * deltaTime);
 
             // Pegado al suelo mientras está apoyado; si no, cae.

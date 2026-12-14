@@ -479,3 +479,17 @@ Las fuentes van incrustadas en el .docx, así que el documento se ve igual aunqu
 - [ ] Maqueta del HUD de duelo aplicando el sistema (a partir del boceto del GDD 10.2).
 - [ ] Identidad sonora alineada con el movimiento (cantos, subida de apuesta, garbanzos).
 - [ ] Decidir si el fondo en espiral del duelo cambia de color por sector.
+
+### Encuadre de prueba del aula 03
+
+La cámara de exploración tiene 39° de inclinación y 36° de campo visual vertical. Para revisar una variante, recorrer las cuatro esquinas y comprobar que el niño conserva pies y cabeza dentro del encuadre. La pizarra queda al norte y la pared sur se oculta desde la cámara. Las placas identifican el aula desde el pasillo.
+
+### Pasillo interior del colegio
+
+En las dos paredes laterales, colocar las placas junto al marco hacia el fondo del pasillo (Z local +0,80 m). Así quedan dentro del encuadre cuando la cámara alcanza el límite de cada extremo.
+
+Colocar la identificación del aula junto a la puerta y reservar la señal superior de salida para el acceso al patio. Las aulas genéricas usan las placas 01–06 y, desde la 07, una placa con texto variable. La numeración sigue el orden de identificadores de las aulas genéricas de la planta. En las tres aulas básicas, el módulo de puerta tiene un desplazamiento de 0,15 m hacia fuera en el eje Z local del hueco para alinear su pared interior. Mantener el trigger y el punto de aparición en sus posiciones originales.
+
+Las flechas de la pared del fondo indican el destino físico de cada extremo. `CorridorSignage` conserva la flecha izquierda arriba y la derecha abajo aunque se recorra el pasillo en sentido inverso. En el prefab de sala, `RoomController > Sign Destination` admite `Classroom` (Aulas), `Playground` (Patio), `Library` (Biblioteca) y `Unknown` (flecha sin texto). Para un aula especializada, elegir `Classroom` y asignar su placa específica en `Corridor Plate`. Evitar números fijos en formas reutilizables. Los anclajes se rellenan al generar el mapa y quedan vacíos en la vista del prefab.
+
+En `Corridor_Pasillo_Interior_02` las puertas cierran los laterales y el frente queda abierto a cámara. La referencia de Blender usa una perspectiva lateral de 3,75° de inclinación y unos 26° de campo vertical en 16:9. Son valores de composición para comparar con la cámara del juego. Mantener el eje de paso libre, alternar las familias de taquillas y reservar asientos para los NPC. Las placas de orientación van en la pared y deben coincidir con los destinos del patrón.

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.RoomCatalog
   cellSize: {x: 20, y: 12}
   shapes:
-  - {fileID: 3106558496109714487, guid: a36804dc42bcd1d4289bc6fd7c77bbbb, type: 3}
+  - {fileID: 7702590917550756087, guid: 5d0e559cabbf70a458e944bffec935d2, type: 3}
   shapesByType: []
   contents:
   - type: 0
@@ -32,3 +32,4 @@ MonoBehaviour:
   - type: 6
     prefab: {fileID: 6057043113634985339, guid: a940356551124b944a26331c4509f976, type: 3}
   guardianContent: {fileID: 7553438919672810709, guid: 79662c2ef6a77a04d858d1b9f46b7f42, type: 3}
+  fixedRooms: []

@@ -6,6 +6,9 @@ using UnityEngine.Rendering;
 
 namespace Balatruc.Map
 {
+    // El entorno de la forma es independiente del encuentro (RoomType) y de la semilla.
+    public enum SignDestination { Unknown = 0, Classroom = 1, Playground = 2, Library = 3 }
+
     /// <summary>
     /// Comportamiento de una sala en escena: raíz del prefab de una FORMA de sala (decorado, colisiones y puertas).
     /// El contenido (mesa de duelo, cofre, tienda...) lo coloca MapBuilder aparte según el tipo.
@@ -18,6 +21,15 @@ namespace Balatruc.Map
     /// </summary>
     public sealed class RoomController : MonoBehaviour
     {
+        [Tooltip("Entorno indicado por las flechas de los pasillos conectados a esta sala.")]
+        [SerializeField] private SignDestination signDestination;
+        public SignDestination Destination => signDestination;
+
+        [Tooltip("Placa opcional de esta sala para las puertas del pasillo. Dejar vacía si no tiene identificación propia.")]
+        [SerializeField] private GameObject corridorPlate;
+        public GameObject CorridorPlate => corridorPlate;
+        public int ClassroomNumber { get; internal set; }
+
         [Tooltip("Se rellena solo con los RoomTransitionTrigger hijos.")]
         [SerializeField] private RoomTransitionTrigger[] doors = Array.Empty<RoomTransitionTrigger>();
 
@@ -37,6 +49,10 @@ namespace Balatruc.Map
         [SerializeField] private Collider cameraFloor;
 
         public Collider CameraFloor => cameraFloor;
+
+        [Tooltip("Altura del muro norte en metros para el seguimiento en perspectiva. Cero usa la cámara habitual.")]
+        [SerializeField, Min(0f)] private float perspectiveWallHeight;
+        public float PerspectiveWallHeight => perspectiveWallHeight;
 
         /// <summary>Profundidad (m) desde el borde South en la que una pieza cuenta como pared del lado de la cámara.</summary>
         private const float CameraSideDepth = 1f;

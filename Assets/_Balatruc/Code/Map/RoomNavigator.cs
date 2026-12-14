@@ -53,7 +53,12 @@ namespace Balatruc.Map
         }
 
         private void OnEnable()  { if (builder) builder.DoorCrossed += OnDoorCrossed; }
-        private void OnDisable() { if (builder) builder.DoorCrossed -= OnDoorCrossed; }
+        private void OnDisable()
+        {
+            if (builder) builder.DoorCrossed -= OnDoorCrossed;
+            StopAllCoroutines();
+            IsTransitioning = false;
+        }
 
         /// <summary>Coloca al jugador en una sala del piso recién construido (la entrada, o la guardada al continuar).</summary>
         public void Begin(int roomId)
@@ -101,6 +106,7 @@ namespace Balatruc.Map
         private IEnumerator Transition(int target, Direction entryDoor)
         {
             IsTransitioning = true;
+            if (player) player.GetComponent<ChibiController>()?.PauseForTransition(this);
             yield return Fade(1f);
             Enter(target, entryDoor);
             yield return Fade(0f);

@@ -463,7 +463,7 @@ Los textos pueden avanzarse con confirmación. No se usa avance automático para
 | Elemento | Tipo | Descripción y función |
 |---|---|---|
 | Mesas, bancos y pizarras | Decoración y límites | Identificar aula o patio; colisión solo cuando delimita el camino. |
-| Puertas y pasillos | Acceso | Conectar salas y cargar el contenido conservando el estado. |
+| Puertas y pasillos | Acceso | Conectar salas y cargar el contenido conservando el estado. Durante el fundido se detiene el movimiento. Si el jugador vuelve al umbral antes de que se habilite el cruce, puede regresar manteniendo la dirección de salida. Si suelta el control, se queda en el lado actual. |
 | Mesa de duelo | Punto de encuentro | Confirmar el desafío y realizar la transición de cámara. |
 | Caja de cromos o estuche | Tesoro | Elegir una recompensa y marcar el contenedor como abierto. |
 | Puesto de intercambio | Tienda | Mostrar inventario, precio y resultado de cada compra. |
@@ -554,6 +554,12 @@ Se propone tamaño de texto configurable, símbolos además de color para rareza
 ### 10.3 Perspectiva de cámara
 
 Cámara de tercera persona oblicua con seguimiento lateral y encuadre suficientemente elevado para leer la profundidad del suelo. El personaje puede moverse en dos ejes del escenario tridimensional. El encuadre tiene límites por sala y evita que un obstáculo oculte al protagonista. El jugador no necesita manejar una cámara libre.
+
+En la prueba de aula 03, la cámara sigue al niño en perspectiva. Al llegar al perímetro, el encuadre se detiene tomando como referencias la coronación del muro norte, el borde sur del suelo y los lados próximos de la sala. El pasillo utiliza su propia cámara.
+
+El patrón de pasillo interior del colegio utiliza un escenario de 24 × 5 m y desplazamiento horizontal entre dos puertas laterales. El fondo reúne taquillas, ventanas y zonas de descanso. El prefab de prueba conserva los puntos de aparición y encuentro del pasillo gris. Queda validar el encuadre con el personaje en partida.
+
+Al generar cada pasillo del colegio, las flechas identifican el entorno de las salas conectadas a izquierda y derecha, independientemente del encuentro y del sentido de recorrido. Si se desconoce el destino aparece una flecha sin texto. Las aulas genéricas reciben un número por planta que se mantiene en todos sus accesos. Una placa específica tiene prioridad sobre la numeración. Solo las puertas que conducen al patio llevan señal de salida encima.
 
 Durante el duelo, la cámara se aproxima a una mesa y adopta un encuadre estable. Las cartas y el HUD priorizan legibilidad sobre realismo. Al finalizar, la cámara regresa al punto de exploración. No se cambia el modo de control hasta que termina la transición.
 
