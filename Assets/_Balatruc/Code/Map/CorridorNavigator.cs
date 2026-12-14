@@ -54,6 +54,7 @@ namespace Balatruc.Map
 
         public void Begin(int roomId)
         {
+            blockedUntil = 0f;
             StopAllCoroutines();
             IsTransitioning = false;
             LeaveCorridor();
@@ -68,7 +69,7 @@ namespace Balatruc.Map
         /// </summary>
         public bool Move(Direction direction)
         {
-            if (IsTransitioning || builder == null || rooms == null) return false;
+            if (IsTransitioning || builder == null || rooms == null || rooms.IsTransitioning) return false;
 
             if (Current != null)
             {
@@ -133,6 +134,7 @@ namespace Balatruc.Map
         private IEnumerator EnterCorridor(CorridorController corridor, CorridorEnd end)
         {
             IsTransitioning = true;
+            if (Player) Player.GetComponent<ChibiController>()?.PauseForTransition(this);
             yield return FadeTo(1f);
 
             var node = corridor.Node;
@@ -172,6 +174,7 @@ namespace Balatruc.Map
         private IEnumerator ExitCorridor(CorridorEnd end)
         {
             IsTransitioning = true;
+            if (Player) Player.GetComponent<ChibiController>()?.PauseForTransition(this);
             yield return FadeTo(1f);
 
             var node = Current.Node;

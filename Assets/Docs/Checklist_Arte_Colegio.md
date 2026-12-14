@@ -59,7 +59,7 @@ Guardar el editable, los FBX independientes y la carpeta `Texturas` juntos. El e
 
 | Patrón visual | Composición para la cámara del juego |
 |---|---|
-| Pasillo interior | Recorrido lateral con decorado 3D. Alternar pared ciega, puertas y ventanas a lo largo del fondo. La esquina de 4 m de `Esquina_Aula_01` aporta módulos para este patrón. Dejar visibles al niño y los extremos del recorrido. |
+| Pasillo interior | Recorrido lateral con decorado 3D. Colocar las puertas en los extremos y alternar paredes ciegas y ventanas al fondo. Dejar libre el recorrido horizontal del niño. |
 | Pasillo exterior | Camino lateral de recreo. Proponer un murete bajo, una valla y arbolado a distintas profundidades, compartiendo colores y motivos con la sala de patio. |
 | Sala interior de aula | Espacio jugable con profundidad y cámara elevada. Tomar el aula toon de referencia para distribuir el frente docente, los ventanales y las filas o islas de pupitres. Biología, laboratorio, artes y música son variantes de esta familia. |
 | Sala exterior de patio | Espacio abierto con profundidad y accesos de sala. Usar la pista como superficie transitable, con bancos, árboles y canasta en el perímetro. La ilustración vista por el ventanal sirve como referencia visual. |
@@ -120,7 +120,7 @@ Esta sección reúne el kit arquitectónico común y las variantes de aula. Las 
 - [x] **Tramo de pared ciega.** Módulo de 4 m con yeso crema, franja salvia y rodapié. El FBX independiente `12_Pared_Ciega` enlaza con la pared de ventana. Encaje comprobado en Blender desde una vista lateral. La prueba en el pasillo de Unity queda pendiente.
 - [ ] **Esquina interior y remate exterior.** Hacer coincidir las dos franjas de pintura al doblar la esquina. Redondear el canto expuesto con el mismo bisel del mobiliario y comprobar que el encuentro no deja ver el exterior.
 - [ ] **Rodapié y terminal.** Perfil bajo y oscuro con una cara superior que recoja luz. Incluir tramo recto, encuentro en esquina y terminación junto al marco de puerta para evitar cortes en mitad de un vano.
-- [ ] **Techo modular.** Placas amplias de tono marfil con juntas suaves y una pieza lisa alrededor de las luminarias. Dividirlo según las paredes para poder enseñar solo el tramo que entra en el encuadre.
+- [x] **Techo modular.** Reutilizar los tramos marfil de 4 × 5 m y las placas de 2 × 1 m de `Techo_Pasillo_01`.
 - [ ] **Pilar o resalte de pared.** Una pilastra estrecha con la pintura inferior alineada a la pared sirve para rematar dos paños o señalar el rincón del profesor. Darle sección suficiente para que la luz dibuje un canto reconocible.
 - [x] **Vano y marco de puerta.** El módulo de 2 m reúne el paño y el cerco. Se coloca en cualquiera de las cuatro reservas del aula.
 - [x] **Hoja de puerta del aula.** La hoja cerrada gira desde `Hoja_Bisagra`. Pendiente comprobar el barrido con el personaje en Unity.
@@ -136,10 +136,10 @@ Esta sección reúne el kit arquitectónico común y las variantes de aula. Las 
 
 ### Luz, instalaciones y vistas exteriores
 
-- [ ] **Luminaria lineal de techo.** Carcasa crema con difusor opalino y tapas oscuras. Modelar una sola unidad que pueda repetirse sobre filas de pupitres y revisar que el difusor conserve volumen en la luz de mañana.
+- [x] **Luminaria lineal de techo.** `ENV_Fluorescente_Doble_01` tiene carcasa crema y tubos emisivos. La iluminación de la escena se ajusta aparte.
 - [ ] **Lámpara suspendida de taller.** Campana esmaltada grande con interior crema y cable de longitud ajustable. Colocarla sobre la mesa compartida de artes, alta suficiente para que la pantalla no tape a los alumnos.
 - [ ] **Interruptor y enchufe.** Dos placas de la misma familia de plástico marfil, una con tecla grande y otra con dos tomas simplificadas. Distribuirlas junto a puerta y mesa docente a alturas diferenciadas.
-- [ ] **Radiador bajo ventana.** Construir un cuerpo con pocas aletas profundas, patas cortas y una llave lateral. La sombra entre aletas debe explicar la forma incluso cuando la ventana se vea desde el otro lado del aula.
+- [x] **Radiador bajo ventana.** Reutilizar `ENV_Radiador_Pasillo_01` con soportes de pared, tuberías y válvula. En el pasillo el pivote queda a 0,50 m del suelo.
 - [ ] **Rejilla de ventilación.** Marco cuadrado con cinco lamas anchas y fondo oscuro. Integrarla alta en una pared ciega, con una versión alargada que pueda aparecer sobre un armario.
 - [ ] **Altavoz de avisos.** Caja pequeña con esquinas redondeadas, tela frontal en dos tonos y soporte inclinado. Situarlo sobre la puerta y agrupar la rejilla en manchas para evitar vibración a distancia.
 - [x] **Fondo exterior lejano.** Las vistas de cancha, huerto y barrio incluyen un plano lejano con suelo y entorno.
@@ -263,6 +263,14 @@ Esta sección reúne el kit arquitectónico común y las variantes de aula. Las 
 
 ## Pasillo interior
 
+**Integración del 14 de diciembre de 2026.** [Corridor_Pasillo_Interior_02](../_Balatruc/Prefabs/Rooms/Colegio/Corridor_Pasillo_Interior_02.prefab) mide 24 × 5 m. El lote incluye 55 FBX con sus 55 prefabs de entorno, 54 texturas y 54 materiales URP externos. La arquitectura reutiliza materiales del colegio. Se verificaron 126 remapeos y tres vistas del prefab en el editor. El catálogo activo sigue sin cambios.
+
+- [x] **Arquitectura de 24 m.** Seis tramos de techo, dos ventanales con fondos por capas, puertas en los extremos y dos disparadores de salida.
+- [x] **Mobiliario.** Banco, fuente de agua, cinco módulos de taquillas y dos radiadores. Conservar espacio para personajes junto al corcho y los bancos.
+- [x] **Material escolar.** Ocho mochilas independientes en cuatro colores y dos posturas. La composición utiliza dos.
+- [x] **Pared.** Tres carteles, tres dibujos, extintor con soporte y señal, placas de aula, flechas y salidas. En Unity, `CorridorSignage` coloca las flechas, las placas numeradas de aula y la salida solo sobre puertas hacia el patio. Al crear un prefab de sala, elegir `Sign Destination` en `RoomController` y asignar `Corridor Plate` solo si tiene una placa propia.
+- [ ] **Prueba jugable.** Seleccionar el prefab en un catálogo de prueba, recorrerlo en ambos sentidos y comprobar encuadre, colisiones, encuentro y regreso a sala con el personaje.
+
 El niño cruza la pantalla de lado. Componer el fondo como una secuencia reconocible desde ambos sentidos: una puerta, un grupo de piezas bajas y un hito alto. Dejar despejados los extremos del recorrido. Reutilizar del aula el linóleo, el rodapié, la pared ciega de 4 m, el ventanal con patio por capas, los cercos, las placas, el radiador y el altavoz. La esquina exportada sirve para ensayar esos encuentros.
 
 ### Arquitectura y orientación
@@ -277,7 +285,7 @@ El niño cruza la pantalla de lado. Componer el fondo como una secuencia reconoc
 
 ### Guardar, esperar y exponer
 
-- [ ] **Taquillas metálicas.** Módulo de dos puertas altas con respiraderos pintados, ranura de etiqueta y tirador hundido. Separar una hoja para mostrar una mochila. Alternar bloques cerrados con una taquilla abierta junto al vestuario.
+- [x] **Taquillas metálicas.** Usar `Taquillas_Pasillo_01` y `Taquillas_Pasillo_02`. Cada módulo de 1,20 m tiene seis hojas con pivote independiente. La numeración va del 01 al 30.
 - [ ] **Vitrina mural.** Caja poco profunda con dos baldas y marco de madera miel. Representar el cristal con un reflejo discreto que deje ver los trofeos. Vacía también sirve para minerales o trabajos de artes.
 - [ ] **Copa y placa de torneo.** Copa ancha de dos asas y placa rectangular sobre peanas independientes. Exagerar la silueta y emplear latón mate. Usarlas en la vitrina o en una mesa del torneo del recreo.
 - [ ] **Tablero de anuncios del centro.** Componer dos corchos existentes bajo una cabecera común. Crear solo la cabecera y un juego de avisos de excursión, comedor y torneo, con tamaños distintos. El mismo conjunto viste la entrada principal.

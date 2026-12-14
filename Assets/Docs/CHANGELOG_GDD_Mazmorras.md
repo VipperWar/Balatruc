@@ -12,6 +12,53 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Codex · lunes 14 de diciembre de 2026
+
+**Alineación de las puertas y numeración de aulas**
+
+- **Visibilidad.** Se movieron los dos anclajes de las placas hacia el fondo del pasillo. En la prueba de cámara desde los puntos de aparición, las doce placas de los seis pasillos quedaron dentro del encuadre.
+- **10.3.** Se desplazaron 15 cm hacia fuera los doce módulos de puerta de las tres aulas básicas y se orientaron los cierres ciegos de las variantes 01 y 02. Se mantuvieron los puntos de aparición y las zonas de transición.
+- **Orientación.** Las aulas genéricas reciben un número por planta en orden de ID. Los accesos comparten la misma placa, con texto variable desde la 07. La señal superior de salida se reserva para puertas hacia el patio.
+- **Prueba en Sandbox_Map.** Se comprobaron los doce extremos de los seis pasillos y la numeración de las siete aulas. En conexiones simuladas con patio a la izquierda y a la derecha solo apareció la salida del lado correspondiente.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Señalización dinámica del colegio**
+
+- **10.3.** `MapBuilder` consulta las salas de ambos extremos mediante `RoomAt`. `CorridorSignage` coloca en el pasillo las flechas de Aulas, Patio o Biblioteca y las placas opcionales definidas por las salas. Las tres formas de aula se identifican como `Classroom`.
+- **Prueba en Sandbox_Map.** Las siete salas eran aulas y los seis pasillos indicaron Aulas en ambos sentidos. En copias temporales se probaron las conexiones este y oeste con patio, norte con biblioteca y sur con destino desconocido (flecha neutra).
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Giro rápido al cruzar una puerta**
+
+- **Transiciones.** El niño se detiene durante el fundido. Un tope físico en la mitad exterior del umbral evita que salga del mapa. Si alcanza la puerta durante el bloqueo y sigue avanzando hacia fuera, el cruce se reintenta al terminar el bloqueo.
+- **Prueba en Sandbox_Map.** En Play Mode se simularon 18 cruces con inversión de dirección durante el fundido, nueve en cada extremo del pasillo. El niño se mantuvo sobre el suelo. También se probó soltar la dirección antes de terminar un bloqueo ampliado temporalmente a 1,25 s en ambos extremos, sin retornos involuntarios.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Pasillo interior del colegio**
+
+- **10.3.** Se añadió `Corridor_Pasillo_Interior_02` en `Prefabs/Rooms/Colegio` con las dos salidas, puntos de aparición y anclaje de encuentro del pasillo gris. Se mantuvieron el catálogo y la cámara del juego.
+- **Arte.** Se incorporaron 55 prefabs de entorno, sus FBX, 54 texturas y 54 materiales externos. La composición usa cinco módulos de taquillas, dos mochilas y puertas laterales.
+- **Comprobación.** Se revisaron las referencias, los materiales y tres vistas en el editor. Queda probar el recorrido y las transiciones en Play Mode.
+
+---
+
+---
+
 ## Codex · domingo 13 de diciembre de 2026
 
 **Aula 03 y seguimiento de cámara en Sandbox_Map**

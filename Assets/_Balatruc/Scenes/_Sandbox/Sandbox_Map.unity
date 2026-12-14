@@ -223,7 +223,7 @@ MonoBehaviour:
   roomsParent: {fileID: 125752680}
   navigator: {fileID: 739223876}
   buildOnStart: 1
-  corridorCatalog: {fileID: 11400000, guid: 7cd97c43861c0b64db5ba3911a1324de, type: 2}
+  corridorCatalog: {fileID: 11400000, guid: c40d053482cc39348a2415f2e0f0e2bb, type: 2}
   corridorNavigator: {fileID: 739223877}
   corridorsParent: {fileID: 876660326}
   corridorsOrigin: {x: 0, y: 0, z: -200}
@@ -875,7 +875,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.RoomCamera
   pitch: 20
   distance: 30
-  orthographic: 1
+  orthographic: 0
   visibleWidth: 0
   margin: 1.1
   offset: {x: 0, y: 1.5, z: 0}
@@ -940,12 +940,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c0196dfd9b5830459a1d2e516680877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.CorridorCamera
-  pitch: 5
+  pitch: 3.75
   distance: 30
-  orthographic: 1
-  fieldOfView: 22
-  visibleWidth: 16
-  offset: {x: 0, y: 1.5, z: 0}
+  orthographic: 0
+  fieldOfView: 26
+  visibleWidth: 8.2
+  offset: {x: 0, y: 1.38, z: 0}
   smoothing: 8
 --- !u!1001 &1866209402
 PrefabInstance:

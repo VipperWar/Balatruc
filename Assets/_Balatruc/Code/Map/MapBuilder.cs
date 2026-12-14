@@ -158,6 +158,7 @@ namespace Balatruc.Map
             ApplyMode();
             var rng = new SeededRng(map.visualSeed);
 
+            int classroomNumber = 0;
             foreach (var node in map.rooms.OrderBy(r => r.id))
             {
                 var directions = DirectionExtensions.All.Where(d => map.TryGetNeighbor(node.id, d, out _)).ToList();
@@ -177,6 +178,9 @@ namespace Balatruc.Map
                 var room = Instantiate(prefab, PositionOf(node.pos), Quaternion.identity, Parent);
                 room.name = $"Room {node.id} · {node.type} {node.pos}";
                 room.Bind(node);
+                // Todos los pasillos conectados a una misma aula deben enseñar el mismo número.
+                if (room.Destination == SignDestination.Classroom && !room.CorridorPlate)
+                    room.ClassroomNumber = ++classroomNumber;
                 PlaceDoorFrames(room, directions, map.visualSeed, node.id);
                 
                 if (room.TryGetComponent<DreamDecorationGenerator>(out var decoration))
@@ -294,6 +298,8 @@ namespace Balatruc.Map
                 corridor.name = $"Corridor {node.id} · {node.fromId}→{node.toId}" +
                                 (node.encounter == CorridorEncounter.Combat ? (toGuardian ? " · guardián" : " · duelo") : "");
                 corridor.Bind(node);
+                if (corridor.TryGetComponent<CorridorSignage>(out var signs))
+                    signs.Place(Room(corridor.RoomAt(CorridorEnd.Start)), Room(corridor.RoomAt(CorridorEnd.End)));
                 PlaceCorridorCards(corridor, map.visualSeed, node.id);
 
                 // Genera la decoración flotante una vez al construir este pasillo.

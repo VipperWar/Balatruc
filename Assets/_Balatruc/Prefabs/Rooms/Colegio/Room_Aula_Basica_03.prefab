@@ -15392,6 +15392,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72bf36902569c524c989e8a04c443dff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.RoomController
+  signDestination: 1
+  corridorPlate: {fileID: 0}
   doors:
   - {fileID: 2918789983550767089}
   - {fileID: 1952815974223336545}
@@ -18680,7 +18682,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.1500001
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalRotation.w
@@ -18798,7 +18800,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -1.7763568e-15
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalPosition.y
@@ -18806,7 +18808,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.14999963
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalRotation.w
@@ -19112,7 +19114,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 1.7763568e-15
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalPosition.y
@@ -19120,7 +19122,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.14999963
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalRotation.w
@@ -21117,7 +21119,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.1500001
       objectReference: {fileID: 0}
     - target: {fileID: 7516424119538756119, guid: b2f50caf06ef8204781038d6e73ede21, type: 3}
       propertyPath: m_LocalRotation.w

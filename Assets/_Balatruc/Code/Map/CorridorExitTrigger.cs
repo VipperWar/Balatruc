@@ -11,6 +11,14 @@ namespace Balatruc.Map
 
         public CorridorEnd End => end;
         public CorridorController Corridor { get; internal set; }
+        private Vector3 Outward => end == CorridorEnd.Start ? Vector3.left : Vector3.right;
+
+        private void Start() => TransitionThreshold.CreateStop(GetComponent<BoxCollider>(), Outward);
+
+        private void OnTriggerStay(Collider other)
+        {
+            if (TransitionThreshold.WantsExit(other, Outward)) OnTriggerEnter(other);
+        }
 
         private void OnTriggerEnter(Collider other)
         {
