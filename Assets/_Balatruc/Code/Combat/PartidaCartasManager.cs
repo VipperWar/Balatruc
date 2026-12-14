@@ -148,6 +148,7 @@ namespace Balatruc.Combat
         private MatchRules _matchRules;
         private ScoreBoard _scoreBoard;
         private TrucHand _currentHand;
+        private readonly int[] _exodiaProgressPorBando = new int[2];
         private List<CardModel> _modelosReyesJugador;
         private List<CardModel> _modelosReyesRival;
         private INpcBrain _npcBrain;
@@ -366,6 +367,8 @@ namespace Balatruc.Combat
             if (Application.isPlaying && ScoreBoard.IsFinished)
             {
                 ScoreBoard.Reset();
+                _exodiaProgressPorBando[0] = 0;
+                _exodiaProgressPorBando[1] = 0;
                 _nextOpeningSide = ScoreBoard.Player;
                 _modelosReyesJugador = null;
                 _modelosReyesRival = null;
@@ -902,7 +905,7 @@ namespace Balatruc.Combat
             _cartasEnManoRival.RemoveAt(indiceEnManoRival);
 
             GameObject nuevaCartaObj = Instantiate(prefab, _zonaJuegoCentral.transform);
-            ConfigurarCartaEspanyola(nuevaCartaObj, datosCarta);
+            ConfigurarCartaEspanyola(nuevaCartaObj, datosCarta, ScoreBoard.Opponent);
             nuevaCartaObj.name = $"Carta_Rival_{datosCarta.cardName}";
 
             CardInteraction interaction = nuevaCartaObj.GetComponent<CardInteraction>();
@@ -1820,7 +1823,7 @@ namespace Balatruc.Combat
             return new Vector2(178f, 256f);
         }
 
-        private void ConfigurarCartaEspanyola(GameObject cartaObj, CardData data)
+        private void ConfigurarCartaEspanyola(GameObject cartaObj, CardData data, int side = ScoreBoard.Player)
         {
             if (cartaObj == null) return;
 
@@ -1917,6 +1920,47 @@ namespace Balatruc.Combat
                     }
                 }
             }
+
+            AplicarVisualExodiaSiCorresponde(cartaObj, data, side);
+        }
+
+        private int ObtenerProgresoExodia(int side)
+        {
+            if (side < 0 || side > 1) return 0;
+            return _exodiaProgressPorBando[side];
+        }
+
+        private void AplicarVisualExodiaSiCorresponde(GameObject cartaObj, CardData data, int side)
+        {
+            if (cartaObj == null || data == null) return;
+            if (!ExodiaPieceModifier.IsExodiaId(data.id) && !ExodiaPieceModifier.IsExodiaId(data.name)) return;
+
+            int stageIndex = ExodiaPieceModifier.ClampStageIndex(ObtenerProgresoExodia(side));
+            Sprite stageSprite = CardTooltipAssets.Instance != null
+                ? CardTooltipAssets.Instance.GetExodiaStageSprite(stageIndex)
+                : null;
+            if (stageSprite == null) return;
+
+            Transform visuals = cartaObj.transform.Find("Visuals");
+            Transform illustration = visuals != null ? visuals.Find("Illustration") : null;
+            if (illustration != null && illustration.TryGetComponent<Image>(out var artImg))
+            {
+                artImg.sprite = stageSprite;
+            }
+        }
+
+        private void RefrescarVisualesExodiaEnMano()
+        {
+            if (_manoJugador == null) return;
+            for (int i = 0; i < _manoJugador.transform.childCount; i++)
+            {
+                Transform child = _manoJugador.transform.GetChild(i);
+                if (child == null) continue;
+                if (child.TryGetComponent<CardRenderer>(out var renderer) && renderer.Data != null)
+                {
+                    AplicarVisualExodiaSiCorresponde(child.gameObject, renderer.Data, ScoreBoard.Player);
+                }
+            }
         }
 
         // ---------------------------------------------------------------------
@@ -1949,6 +1993,8 @@ namespace Balatruc.Combat
             int objetivo = _puntosObjetivoPartida > 0 ? _puntosObjetivoPartida : 15;
             _matchRules = new MatchRules(objetivo);
             _scoreBoard = new ScoreBoard(objetivo);
+            _exodiaProgressPorBando[0] = 0;
+            _exodiaProgressPorBando[1] = 0;
             _npcBrain = CrearCerebroNpc();
             _nextOpeningSide = ScoreBoard.Player;
             _envitScoredForCurrentHand = false;
@@ -2048,6 +2094,8 @@ namespace Balatruc.Combat
             _nextOpeningSide = 1 - _nextOpeningSide;
 
             var context = new TrucContext(ScoreBoard);
+            context.SetExodiaProgress(ScoreBoard.Player, _exodiaProgressPorBando[ScoreBoard.Player]);
+            context.SetExodiaProgress(ScoreBoard.Opponent, _exodiaProgressPorBando[ScoreBoard.Opponent]);
             List<CardModel> reyesJugador = ObtenerModelosReyesJugador();
             List<CardModel> reyesRival = ObtenerModelosReyesRival();
             context.SetActiveKings(ScoreBoard.Player, reyesJugador);
@@ -2277,6 +2325,17 @@ namespace Balatruc.Combat
             bool huboBazaResuelta = _currentHand.TrucWinners.Count > bazasAntes;
             if (huboBazaResuelta)
             {
+                if (_currentHand.Context != null)
+                {
+                    int prevPlayerExodia = _exodiaProgressPorBando[ScoreBoard.Player];
+                    _exodiaProgressPorBando[ScoreBoard.Player] = _currentHand.Context.GetExodiaPieceCount(ScoreBoard.Player);
+                    _exodiaProgressPorBando[ScoreBoard.Opponent] = _currentHand.Context.GetExodiaPieceCount(ScoreBoard.Opponent);
+                    if (_exodiaProgressPorBando[ScoreBoard.Player] != prevPlayerExodia)
+                    {
+                        RefrescarVisualesExodiaEnMano();
+                    }
+                }
+
                 int indiceBaza = _currentHand.TrucWinners.Count - 1;
                 if (_anunciosPartidaView != null && _currentHand.Phase != HandPhase.Finished)
                 {
@@ -2304,7 +2363,9 @@ namespace Balatruc.Combat
                 _puntosJugadorEnManoActual += resumenPuntuacion.PointsFor(ScoreBoard.Player);
                 _puntosRivalEnManoActual += resumenPuntuacion.PointsFor(ScoreBoard.Opponent);
 
-                bool huboCambiosMarcador = resumenPuntuacion.EnvitPointsApplied > 0 || resumenPuntuacion.TrucPointsApplied > 0;
+                bool huboCambiosMarcador = resumenPuntuacion.EnvitPointsApplied > 0 ||
+                                           resumenPuntuacion.TrucPointsApplied > 0 ||
+                                           (_currentHand.LastTruc.InstantMatchOver && ScoreBoard.IsFinished);
 
                 if (huboCambiosMarcador)
                 {

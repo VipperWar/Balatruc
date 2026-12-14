@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: ANI_IKE_AETHER
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: ANI_IKE_AETHER
+  cardName: "Ike \xB7 \xC9ter"
+  rarity: {fileID: 11400000, guid: 11b1ac5aa38e08948b8909ae8950b05b, type: 2}
+  description: Los efectos sobre Ike valen el doble y los efectos sobre la carta
+    rival valen la mitad (si ambas cartas tienen +2 niveles, Ike pasa a +4 y el rival
+    a +1).
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: 338e051e313f4924f95b3357588de1bc, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 21300000, guid: 5cbe4c936665a3b4ebf7bdb63b7fa25a, type: 3}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.14, g: 0.28, b: 0.52, a: 1}
+  gemColor: {r: 0.35, g: 0.75, b: 0.95, a: 1}
+  gemIcon: {fileID: 21300000, guid: 1ed5cced957934c49af170953f6962ca, type: 3}
+  stats:
+  - statName: Numero
+    value: 1
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
+  tags:
+  - Anime
+  - Especial
+  - Bastos
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

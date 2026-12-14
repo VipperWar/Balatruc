@@ -65,11 +65,7 @@ namespace Balatruc.Core.Cards
                 [MagikarpEvolutionModifier.CardId] = CreateMagikarp,
                 [EdwardElricModifier.CardId] = CreateEdwardElric,
                 [RudeusPremonitionModifier.CardId] = CreateRudeus,
-                [ExodiaPieceModifier.HeadId] = CreateExodiaHead,
-                [ExodiaPieceModifier.LeftArmId] = CreateExodiaLeftArm,
-                [ExodiaPieceModifier.RightArmId] = CreateExodiaRightArm,
-                [ExodiaPieceModifier.LeftLegId] = CreateExodiaLeftLeg,
-                [ExodiaPieceModifier.RightLegId] = CreateExodiaRightLeg,
+                [ExodiaPieceModifier.CardId] = CreateExodia,
                 [ReinaAjedrezModifier.CardId] = CreateReinaAjedrez,
                 [SevenWondersEra1Modifier.CardId] = CreateSevenWondersEra1,
                 [SevenWondersEra2Modifier.CardId] = CreateSevenWondersEra2,
@@ -80,7 +76,17 @@ namespace Balatruc.Core.Cards
                 [PeonAjedrezModifier.CardId] = CreatePeonAjedrez,
                 [DobleDominoModifier.CardId] = CreateDobleDomino,
                 [DadoD20Modifier.CardId] = CreateDadoD20,
-                [RelojArenaModifier.CardId] = CreateRelojArena
+                [RelojArenaModifier.CardId] = CreateRelojArena,
+
+                // Lote 5 (Nuevas cartas temáticas y Reyes)
+                [SeleccionEspanolaModifier.CardId] = CreateSeleccionEspanola,
+                [XaviIniestaModifier.CardId] = CreateXaviIniesta,
+                [PikachuShockModifier.CardId] = CreatePikachu,
+                [RojoMonstruosModifier.CardId] = CreateRojo,
+                [BalatroComboModifier.CardId] = CreateBalatro,
+                [IkeAetherModifier.CardId] = CreateIke,
+                [GokuInstinctModifier.CardId] = CreateGoku,
+                [NarutoCloneModifier.CardId] = CreateNaruto
             };
 
         public static CardModel CreateCoinFlip() =>
@@ -113,7 +119,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 CreeperExplosionModifier.CardId,
                 "Creeper · Sssss... ¡BOOM!",
-                CardFamily.Videojuegos,
+                CardFamily.Criaturas,
                 CardRarity.Rara,
                 suit: null,
                 number: 0,
@@ -139,7 +145,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 DittoTransformModifier.CardId,
                 "Ditto · Transformación",
-                CardFamily.TGCAnime,
+                CardFamily.Criaturas,
                 CardRarity.Rara,
                 suit: null,
                 number: 0,
@@ -178,7 +184,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 LuffyGearFifthModifier.CardId,
                 "Luffy · Gear Fifth",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Especial,
                 suit: Suit.Bastos,
                 number: 4,
@@ -258,7 +264,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 BlackLotusModifier.CardId,
                 "Loto Negro · Poder prestado",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Especial,
                 suit: null,
                 number: 0,
@@ -271,7 +277,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 LeeroyJenkinsModifier.CardId,
                 "Leeroy Jenkins · Entrada sin plan",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Comun,
                 suit: Suit.Oros,
                 number: 7,
@@ -336,7 +342,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 MagnusCarlsenModifier.CardId,
                 "Magnus Carlsen · Gran Maestro",
-                CardFamily.JuegosMesa,
+                CardFamily.Deportes,
                 CardRarity.Especial,
                 suit: Suit.Espadas,
                 number: 12,
@@ -349,7 +355,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 VioletLetterModifier.CardId,
                 "Violet Evergarden · La carta de los recuerdos",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Especial,
                 suit: Suit.Copas,
                 number: 6,
@@ -362,7 +368,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 SubaruNatsukiModifier.CardId,
                 "Subaru Natsuki · Retorno por la Muerte",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Especial,
                 suit: Suit.Copas,
                 number: 12,
@@ -375,7 +381,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 ArceusMultitypeModifier.CardId,
                 "Arceus · Multitipo Alfa",
-                CardFamily.TGCAnime,
+                CardFamily.Criaturas,
                 CardRarity.Especial,
                 suit: Suit.Oros,
                 number: 12,
@@ -611,7 +617,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 NicolBolasModifier.CardId,
                 "Nicol Bolas · Someter al Rey",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Especial,
                 suit: Suit.Oros,
                 number: 3,
@@ -624,7 +630,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 DoraemonPocketModifier.CardId,
                 "Doraemon · Bolsillo de herramientas",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Especial,
                 suit: Suit.Oros,
                 number: 12,
@@ -637,7 +643,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 MusashiDuelModifier.CardId,
                 "Musashi Miyamoto · Duelo puro",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Rara,
                 suit: Suit.Oros,
                 number: 7,
@@ -650,7 +656,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 DioTheWorldModifier.CardId,
                 "Dio Brando · El mundo detenido",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Especial,
                 suit: Suit.Oros,
                 number: 6,
@@ -663,7 +669,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 MagikarpEvolutionModifier.CardId,
                 "Magikarp · Potencial escondido",
-                CardFamily.TGCAnime,
+                CardFamily.Criaturas,
                 CardRarity.Especial,
                 suit: Suit.Oros,
                 number: 4,
@@ -676,7 +682,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 EdwardElricModifier.CardId,
                 "Edward Elric · Intercambio equivalente",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Rara,
                 suit: Suit.Oros,
                 number: 5,
@@ -689,7 +695,7 @@ namespace Balatruc.Core.Cards
             new CardModel(
                 RudeusPremonitionModifier.CardId,
                 "Rudeus Greyrat · Ojo de Premonición",
-                CardFamily.TGCAnime,
+                CardFamily.Anime,
                 CardRarity.Especial,
                 suit: Suit.Copas,
                 number: 4,
@@ -698,70 +704,20 @@ namespace Balatruc.Core.Cards
                 envitValue: 4,
                 modifier: new RudeusPremonitionModifier());
 
-        public static CardModel CreateExodiaHead() =>
+        public static CardModel CreateExodia() =>
             new CardModel(
-                ExodiaPieceModifier.HeadId,
-                "Exodia · Cabeza del Prohibido",
-                CardFamily.TGCAnime,
+                ExodiaPieceModifier.CardId,
+                "Exodia El Prohibido",
+                CardFamily.Anime,
                 CardRarity.Especial,
                 suit: null,
                 number: 0,
                 basePower: 0,
                 countsForEnvit: false,
                 envitValue: 0,
-                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.HeadId, "Exodia · Cabeza del Prohibido"));
+                modifier: new ExodiaPieceModifier());
 
-        public static CardModel CreateExodiaLeftArm() =>
-            new CardModel(
-                ExodiaPieceModifier.LeftArmId,
-                "Exodia · Brazo Izquierdo",
-                CardFamily.TGCAnime,
-                CardRarity.Especial,
-                suit: null,
-                number: 0,
-                basePower: 0,
-                countsForEnvit: false,
-                envitValue: 0,
-                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.LeftArmId, "Exodia · Brazo Izquierdo"));
-
-        public static CardModel CreateExodiaRightArm() =>
-            new CardModel(
-                ExodiaPieceModifier.RightArmId,
-                "Exodia · Brazo Derecho",
-                CardFamily.TGCAnime,
-                CardRarity.Especial,
-                suit: null,
-                number: 0,
-                basePower: 0,
-                countsForEnvit: false,
-                envitValue: 0,
-                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.RightArmId, "Exodia · Brazo Derecho"));
-
-        public static CardModel CreateExodiaLeftLeg() =>
-            new CardModel(
-                ExodiaPieceModifier.LeftLegId,
-                "Exodia · Pierna Izquierda",
-                CardFamily.TGCAnime,
-                CardRarity.Especial,
-                suit: null,
-                number: 0,
-                basePower: 0,
-                countsForEnvit: false,
-                envitValue: 0,
-                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.LeftLegId, "Exodia · Pierna Izquierda"));
-
-        public static CardModel CreateExodiaRightLeg() =>
-            new CardModel(
-                ExodiaPieceModifier.RightLegId,
-                "Exodia · Pierna Derecha",
-                CardFamily.TGCAnime,
-                CardRarity.Especial,
-                suit: null,
-                number: 0,
-                basePower: 0,
-                countsForEnvit: false,
-                envitValue: 0,
-                modifier: new ExodiaPieceModifier(ExodiaPieceModifier.RightLegId, "Exodia · Pierna Derecha"));
+        public static CardModel CreateExodiaHead() => CreateExodia();
 
         public static CardModel CreateReinaAjedrez() =>
             new CardModel(
@@ -905,6 +861,112 @@ namespace Balatruc.Core.Cards
                 countsForEnvit: true,
                 envitValue: 5,
                 modifier: new RelojArenaModifier());
+
+        // --- Lote 5: Nuevas cartas temáticas y Reyes ---
+
+        public static CardModel CreateSeleccionEspanola() =>
+            new CardModel(
+                SeleccionEspanolaModifier.CardId,
+                "Selección Española · La Roja",
+                CardFamily.Deportes,
+                CardRarity.Especial,
+                suit: Suit.Bastos,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new SeleccionEspanolaModifier());
+
+        public static CardModel CreateXaviIniesta() =>
+            new CardModel(
+                XaviIniestaModifier.CardId,
+                "Xavi e Iniesta · Tiki-Taka",
+                CardFamily.Deportes,
+                CardRarity.Rara,
+                suit: Suit.Bastos,
+                number: 3,
+                basePower: TrucPowerTable.ThreePower,
+                countsForEnvit: true,
+                envitValue: 3,
+                modifier: new XaviIniestaModifier());
+
+        public static CardModel CreatePikachu() =>
+            new CardModel(
+                PikachuShockModifier.CardId,
+                "Pikachu · Onda Trueno",
+                CardFamily.Criaturas,
+                CardRarity.Rara,
+                suit: Suit.Oros,
+                number: 7,
+                basePower: TrucPowerTable.SevenOrosPower,
+                countsForEnvit: true,
+                envitValue: 7,
+                modifier: new PikachuShockModifier());
+
+        public static CardModel CreateRojo() =>
+            new CardModel(
+                RojoMonstruosModifier.CardId,
+                "Rojo · Entrenador Maestro",
+                CardFamily.Criaturas,
+                CardRarity.Especial,
+                suit: Suit.Espadas,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new RojoMonstruosModifier());
+
+        public static CardModel CreateBalatro() =>
+            new CardModel(
+                BalatroComboModifier.CardId,
+                "Balatro · Multiplicador de Combos",
+                CardFamily.JuegosMesa,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new BalatroComboModifier());
+
+        public static CardModel CreateIke() =>
+            new CardModel(
+                IkeAetherModifier.CardId,
+                "Ike · Éter",
+                CardFamily.Anime,
+                CardRarity.Especial,
+                suit: Suit.Bastos,
+                number: 1,
+                basePower: TrucPowerTable.AceBastosPower,
+                countsForEnvit: true,
+                envitValue: 1,
+                modifier: new IkeAetherModifier());
+
+        public static CardModel CreateGoku() =>
+            new CardModel(
+                GokuInstinctModifier.CardId,
+                "Goku · Super Saiyan",
+                CardFamily.Anime,
+                CardRarity.Especial,
+                suit: Suit.Oros,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new GokuInstinctModifier());
+
+        public static CardModel CreateNaruto() =>
+            new CardModel(
+                NarutoCloneModifier.CardId,
+                "Naruto · Clones de Sombra",
+                CardFamily.Anime,
+                CardRarity.Especial,
+                suit: Suit.Copas,
+                number: 12,
+                basePower: 0,
+                countsForEnvit: false,
+                envitValue: 0,
+                modifier: new NarutoCloneModifier());
 
         public static bool TryGet(string id, out CardModel card)
         {

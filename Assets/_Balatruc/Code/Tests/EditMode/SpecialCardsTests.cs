@@ -26,13 +26,13 @@ namespace Balatruc.Tests
             Assert.AreEqual(4, messi.EnvitValue);
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(CreeperExplosionModifier.CardId, out var creeper));
-            Assert.AreEqual(CardFamily.Videojuegos, creeper.Family);
+            Assert.AreEqual(CardFamily.Criaturas, creeper.Family);
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(UnoReverseModifier.CardId, out var uno));
             Assert.AreEqual(CardFamily.JuegosMesa, uno.Family);
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(DittoTransformModifier.CardId, out var ditto));
-            Assert.AreEqual(CardFamily.TGCAnime, ditto.Family);
+            Assert.AreEqual(CardFamily.Criaturas, ditto.Family);
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(BlueShellModifier.CardId, out var blueShell));
             Assert.AreEqual(CardFamily.Videojuegos, blueShell.Family);
@@ -41,7 +41,7 @@ namespace Balatruc.Tests
             Assert.AreEqual(CardFamily.Videojuegos, sonic.Family);
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(LuffyGearFifthModifier.CardId, out var luffy));
-            Assert.AreEqual(CardFamily.TGCAnime, luffy.Family);
+            Assert.AreEqual(CardFamily.Anime, luffy.Family);
             Assert.AreEqual(Suit.Bastos, luffy.Suit);
 
             // Nuevas cartas
@@ -62,10 +62,10 @@ namespace Balatruc.Tests
             Assert.AreEqual(CardFamily.JuegosMesa, uno4.Family);
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(BlackLotusModifier.CardId, out var lotus));
-            Assert.AreEqual(CardFamily.TGCAnime, lotus.Family);
+            Assert.AreEqual(CardFamily.Anime, lotus.Family);
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(LeeroyJenkinsModifier.CardId, out var leeroy));
-            Assert.AreEqual(CardFamily.TGCAnime, leeroy.Family);
+            Assert.AreEqual(CardFamily.Anime, leeroy.Family);
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(MuhammadAliModifier.CardId, out var ali));
             Assert.AreEqual(CardFamily.Deportes, ali.Family);
@@ -464,7 +464,7 @@ namespace Balatruc.Tests
         {
             Assert.IsTrue(SpecialCardCatalog.TryGet(ArceusMultitypeModifier.CardId, out var arceus));
             Assert.IsNotNull(arceus.Modifier);
-            Assert.AreEqual(CardFamily.TGCAnime, arceus.Family);
+            Assert.AreEqual(CardFamily.Criaturas, arceus.Family);
         }
 
         [Test]
@@ -796,37 +796,40 @@ namespace Balatruc.Tests
         }
 
         [Test]
-        public void Exodia_CincoPiezasDistintasOtorganVictoriaInstantanea()
+        public void Exodia_CincoFasesProgresivasOtorganVictoriaInstantanea()
         {
             var score = new ScoreBoard(15);
             score.Add(ScoreBoard.Opponent, 14); // Rival a 1 punto de ganar
             var context = new TrucContext(score);
             var rivalCard = new CardModel(Suit.Oros, 4);
+            var exodia = SpecialCardCatalog.CreateExodia();
 
-            var pieces = new[]
+            string[] expectedStages =
             {
-                SpecialCardCatalog.CreateExodiaHead(),
-                SpecialCardCatalog.CreateExodiaLeftArm(),
-                SpecialCardCatalog.CreateExodiaRightArm(),
-                SpecialCardCatalog.CreateExodiaLeftLeg(),
-                SpecialCardCatalog.CreateExodiaRightLeg()
+                "Pierna Izquierda",
+                "Pierna Derecha",
+                "Brazo Izquierdo",
+                "Brazo Derecho"
             };
 
-            // Jugar 4 piezas (y repetir una) no debe completar Exodia
+            // Jugar las 4 primeras piezas (piernas y brazos) avanza el progreso sin terminar el duelo
             for (int i = 0; i < 4; i++)
             {
-                var r = TrucResolver.Resolve(pieces[i], ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
+                Assert.AreEqual(expectedStages[i], ExodiaPieceModifier.GetStageName(i));
+                var r = TrucResolver.Resolve(exodia, ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
                 Assert.IsFalse(r.InstantMatchOver);
+                Assert.AreEqual(i + 1, context.GetExodiaPieceCount(ScoreBoard.Player));
+                StringAssert.Contains(expectedStages[i], r.SpecialMessage);
             }
-            var dup = TrucResolver.Resolve(pieces[0], ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
-            Assert.IsFalse(dup.InstantMatchOver);
-            Assert.AreEqual(4, context.GetExodiaPieceCount(ScoreBoard.Player));
 
-            // 5ª pieza distinta -> ¡VICTORIA INSTANTÁNEA!
-            var finalRes = TrucResolver.Resolve(pieces[4], ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
+            // 5ª jugada (Cabeza) -> ¡VICTORIA INSTANTÁNEA!
+            Assert.AreEqual("Cabeza del Prohibido", ExodiaPieceModifier.GetStageName(4));
+            Assert.AreEqual("Exodia El Prohibido", ExodiaPieceModifier.GetDisplayNameForStage(4));
+            var finalRes = TrucResolver.Resolve(exodia, ScoreBoard.Player, rivalCard, ScoreBoard.Opponent, context);
             Assert.IsTrue(finalRes.InstantMatchOver);
             Assert.AreEqual(ScoreBoard.Player, finalRes.MatchWinner);
             Assert.AreEqual(ScoreBoard.Player, score.Winner);
+            Assert.AreEqual(5, context.GetExodiaPieceCount(ScoreBoard.Player));
         }
 
         [Test]
@@ -978,6 +981,236 @@ namespace Balatruc.Tests
             TrucResolver.Resolve(c4, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
             Assert.AreEqual(0, context.GetHourglassRemaining(ScoreBoard.Player));
             Assert.AreEqual(20, context.GetPendingPowerBonus(ScoreBoard.Player));
+        }
+
+        // --- Lote 5: Reclasificaciones y 8 cartas nuevas ---
+
+        [Test]
+        public void Reclasificaciones_FamiliasActualizadasCorrectamente()
+        {
+            Assert.AreEqual(CardFamily.Deportes, SpecialCardCatalog.CreateCarlsen().Family);
+            Assert.AreEqual(CardFamily.Criaturas, SpecialCardCatalog.CreateArceus().Family);
+            Assert.AreEqual(CardFamily.Criaturas, SpecialCardCatalog.CreateDitto().Family);
+            Assert.AreEqual(CardFamily.Criaturas, SpecialCardCatalog.CreateMagikarp().Family);
+            Assert.AreEqual(CardFamily.Criaturas, SpecialCardCatalog.CreateCreeper().Family);
+            Assert.AreEqual(CardFamily.Anime, SpecialCardCatalog.CreateLuffy().Family);
+            Assert.AreEqual(CardFamily.Anime, SpecialCardCatalog.CreateIke().Family);
+            Assert.AreEqual(CardFamily.Anime, SpecialCardCatalog.CreateGoku().Family);
+            Assert.AreEqual(CardFamily.Anime, SpecialCardCatalog.CreateNaruto().Family);
+            Assert.AreEqual(71, SpecialCardCatalog.AllIds.Count);
+        }
+
+        [Test]
+        public void ReySeleccionEspanola_SubeNivelYEnvitDeTodosLosDeportistas()
+        {
+            var ctx = new TrucContext(new ScoreBoard());
+            ctx.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateSeleccionEspanola() });
+
+            // Nivel: Bolt (Deportes, base 50) + Selección (+10) = 60 -> empata con 5 clásico (60)
+            var bolt = SpecialCardCatalog.CreateUsainBolt(); // 4 de Bastos (base 50)
+            var cincoOros = new CardModel(Suit.Oros, 5); // base 60
+            var res = TrucResolver.Resolve(cincoOros, ScoreBoard.Opponent, bolt, ScoreBoard.Player, ctx);
+            Assert.IsTrue(res.IsTie, "Selección Española debe subir +1 nivel (+10) a Usain Bolt.");
+
+            // Envit: Messi (Copas 4) + Biles (Copas 7) + 4 Oros clásico
+            // Sin Rey: 20 + 7 + 4 = 31. Con Rey Selección: 20 + (7+1) + (4+1) = 33.
+            var playerHand = new[]
+            {
+                SpecialCardCatalog.CreateMessi(),
+                SpecialCardCatalog.CreateBiles(),
+                new CardModel(Suit.Oros, 4)
+            };
+            var oppHand = new[]
+            {
+                new CardModel(Suit.Espadas, 4),
+                new CardModel(Suit.Bastos, 5),
+                new CardModel(Suit.Copas, 6)
+            };
+            var hand = new TrucHand(playerHand, oppHand, ScoreBoard.Player, new MatchRules(), ctx);
+            Assert.AreEqual(33, hand.PlayerEnvit, "Selección Española debe sumar +1 de Envit a cada carta de Deportes.");
+        }
+
+        [Test]
+        public void XaviIniesta_SumaMas2SoloSiSiguienteCartaEsDeportista()
+        {
+            var ctx = new TrucContext(new ScoreBoard());
+            var xavi = SpecialCardCatalog.CreateXaviIniesta(); // Deportes, 3 (base 90)
+            var cuatroOros = new CardModel(Suit.Oros, 4);
+
+            // Baza 1: jugar Xavi e Iniesta prepara bono +20 para Deportes
+            TrucResolver.Resolve(xavi, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, ctx);
+
+            // Baza 2: siguiente carta es Deportista (Messi, base 50 -> 70) empata contra 6 clásico (70)
+            var messi = SpecialCardCatalog.CreateMessi();
+            var seisEspadas = new CardModel(Suit.Espadas, 6); // base 70
+            var resDeporte = TrucResolver.Resolve(messi, ScoreBoard.Player, seisEspadas, ScoreBoard.Opponent, ctx);
+            Assert.IsTrue(resDeporte.IsTie, "Xavi e Iniesta debe sumar +2 niveles (+20) si la siguiente carta es Deportes.");
+
+            // Si la siguiente carta NO es Deportes, no suma y se consume el pendiente
+            var ctx2 = new TrucContext(new ScoreBoard());
+            TrucResolver.Resolve(SpecialCardCatalog.CreateXaviIniesta(), ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, ctx2);
+            var cuatroCopas = new CardModel(Suit.Copas, 4); // Clásica, base 50
+            var cincoCopas = new CardModel(Suit.Copas, 5); // base 60
+            var resNoDeporte = TrucResolver.Resolve(cuatroCopas, ScoreBoard.Player, cincoCopas, ScoreBoard.Opponent, ctx2);
+            Assert.AreEqual(ScoreBoard.Opponent, resNoDeporte.Winner, "Si la siguiente carta no es Deportes no recibe +2.");
+            Assert.IsFalse(ctx2.TryGetPendingFamilyPowerBonus(ScoreBoard.Player, out _, out _));
+        }
+
+        [Test]
+        public void Pikachu_AnulaEfectosPropiosEstaBazaSiVaPrimeroOSiguienteSiVaSegundo()
+        {
+            // Caso 1: Pikachu va PRIMERO contra Simone Biles (que sin silenciar sube a 140 y ganaría a Pikachu 100)
+            var ctxFirst = new TrucContext(new ScoreBoard());
+            var pikachu = SpecialCardCatalog.CreatePikachu(); // 7 Oros (base 100)
+            var biles = SpecialCardCatalog.CreateBiles(); // 7 Copas (base 80, efecto propio sube a 140)
+            var resFirst = TrucResolver.Resolve(pikachu, ScoreBoard.Player, biles, ScoreBoard.Opponent, ctxFirst);
+            Assert.AreEqual(ScoreBoard.Player, resFirst.Winner, "Pikachu yendo primero debe anular el efecto propio de Biles (100 vs 80).");
+            Assert.IsFalse(ctxFirst.IsNextCardSilenced(ScoreBoard.Opponent), "Al ir primero no debe silenciar además la baza siguiente.");
+
+            // Caso 2: Pikachu va SEGUNDO contra Biles -> Biles SÍ aplica su efecto en esta baza, y la SIGUIENTE carta rival queda silenciada
+            var ctxSecond = new TrucContext(new ScoreBoard());
+            var resSecond = TrucResolver.Resolve(SpecialCardCatalog.CreateBiles(), ScoreBoard.Opponent, SpecialCardCatalog.CreatePikachu(), ScoreBoard.Player, ctxSecond);
+            Assert.AreEqual(ScoreBoard.Opponent, resSecond.Winner, "Pikachu yendo segundo no silencia la carta rival ya jugada.");
+            Assert.IsTrue(ctxSecond.IsNextCardSilenced(ScoreBoard.Opponent), "Pikachu yendo segundo debe silenciar la siguiente carta rival.");
+
+            // Baza siguiente de la misma mano: Messi rival (perdiendo) queda silenciado -> base 50 pierde contra 5 clásico (60)
+            var scoreLosing = new ScoreBoard(15);
+            scoreLosing.Add(ScoreBoard.Player, 4); // Rival va perdiendo
+            var ctxHand = new TrucContext(scoreLosing);
+            ctxHand.SetSilenceNextCard(ScoreBoard.Opponent, true);
+            var resNext = TrucResolver.Resolve(new CardModel(Suit.Oros, 5), ScoreBoard.Player, SpecialCardCatalog.CreateMessi(), ScoreBoard.Opponent, ctxHand);
+            Assert.AreEqual(ScoreBoard.Player, resNext.Winner, "La siguiente carta rival (Messi) debe quedar silenciada.");
+            Assert.IsFalse(ctxHand.IsNextCardSilenced(ScoreBoard.Opponent));
+
+            // Al finalizar la mano, la anulación de Pikachu se limpia y no pasa a manos posteriores
+            var hand = new TrucHand(
+                new[] { new CardModel(Suit.Oros, 4), new CardModel(Suit.Copas, 5), new CardModel(Suit.Bastos, 6) },
+                new[] { new CardModel(Suit.Espadas, 4), new CardModel(Suit.Oros, 5), new CardModel(Suit.Copas, 6) },
+                ScoreBoard.Player,
+                new MatchRules(),
+                ctxHand);
+            ctxHand.SetSilenceNextCard(ScoreBoard.Opponent, true);
+            Assert.IsTrue(hand.TryApply(PlayerAction.Fold(ScoreBoard.Player)));
+            Assert.IsFalse(ctxHand.IsNextCardSilenced(ScoreBoard.Opponent), "Al terminar la mano Pikachu no puede afectar a la mano siguiente.");
+        }
+
+        [Test]
+        public void ReyRojo_SubeMas3ACriaturasSoloContraCriaturas()
+        {
+            var ctx = new TrucContext(new ScoreBoard());
+            ctx.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateRojo() });
+
+            // Hidra (Criaturas, base 50) + Rojo (+30) = 80 vs Fénix (Criaturas, base 80) -> Empate!
+            var resVsMonstruo = TrucResolver.Resolve(SpecialCardCatalog.CreateHidra(), ScoreBoard.Player, SpecialCardCatalog.CreateFenix(), ScoreBoard.Opponent, ctx);
+            Assert.IsTrue(resVsMonstruo.IsTie, "Rojo debe dar +3 niveles (+30) a Criaturas contra otra Criatura.");
+
+            // Contra carta NO Criatura (5 clásico, base 60): Hidra se queda en 50 y pierde
+            var resVsClasica = TrucResolver.Resolve(SpecialCardCatalog.CreateHidra(), ScoreBoard.Player, new CardModel(Suit.Oros, 5), ScoreBoard.Opponent, ctx);
+            Assert.AreEqual(ScoreBoard.Opponent, resVsClasica.Winner, "Rojo no debe activarse contra cartas que no sean Criaturas.");
+        }
+
+        [Test]
+        public void ReyBalatro_SumaMas1PorCadaEfectoAPartirDelSegundoSinContarse()
+        {
+            // 1 efecto (solo Alcaraz segundo +10): Balatro da +0 -> 70 + 10 = 80 (empata con 7 Copas = 80)
+            var ctx1 = new TrucContext(new ScoreBoard());
+            ctx1.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateBalatro() });
+            var res1 = TrucResolver.Resolve(new CardModel(Suit.Copas, 7), ScoreBoard.Opponent, SpecialCardCatalog.CreateAlcaraz(), ScoreBoard.Player, ctx1);
+            Assert.IsTrue(res1.IsTie, "Con solo 1 efecto (sin contar Balatro), Balatro no debe sumar.");
+
+            // 2 efectos (Alcaraz +10 y Selección Española +10): Balatro suma +10 -> 70 + 10 + 10 + 10 = 100 (empata con 7 Oros = 100)
+            var ctx2 = new TrucContext(new ScoreBoard());
+            ctx2.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateBalatro(), SpecialCardCatalog.CreateSeleccionEspanola() });
+            var res2 = TrucResolver.Resolve(new CardModel(Suit.Oros, 7), ScoreBoard.Opponent, SpecialCardCatalog.CreateAlcaraz(), ScoreBoard.Player, ctx2);
+            Assert.IsTrue(res2.IsTie, "Con 2 efectos (propio + 1 Rey), Balatro debe sumar +1 nivel (+10).");
+
+            // 3 efectos (Alcaraz +10, Selección +10, bono pendiente +10): Balatro suma +20 -> 70 + 10 + 10 + 10 + 20 = 120 (empata con As Bastos = 120)
+            var ctx3 = new TrucContext(new ScoreBoard());
+            ctx3.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateBalatro(), SpecialCardCatalog.CreateSeleccionEspanola() });
+            ctx3.SetPendingPowerBonus(ScoreBoard.Player, 10);
+            var res3 = TrucResolver.Resolve(new CardModel(Suit.Bastos, 1), ScoreBoard.Opponent, SpecialCardCatalog.CreateAlcaraz(), ScoreBoard.Player, ctx3);
+            Assert.IsTrue(res3.IsTie, "Con 3 efectos, Balatro debe sumar +2 niveles (+20).");
+        }
+
+        [Test]
+        public void Ike_DuplicaEfectosPropiosYDivideALaMitadLosDelRival()
+        {
+            // Escenario exacto: ambas cartas tienen +2 niveles (+20).
+            // Ike (base 120) + 20 -> ×2 = +40 -> 160.
+            // Rival: Quetzalcóatl (base 130) + 20 (baza 3) -> ÷2 = +10 -> 140.
+            // Gana Ike (160 > 140).
+            var ctx = new TrucContext(new ScoreBoard()) { CurrentTrucIndex = 2 };
+            ctx.SetPendingPowerBonus(ScoreBoard.Player, 20); // +2 niveles a Ike
+            var ike = SpecialCardCatalog.CreateIke(); // base 120
+            var quetzal = SpecialCardCatalog.CreateQuetzalcoatl(); // base 130, +20 en baza 3
+
+            var res = TrucResolver.Resolve(ike, ScoreBoard.Player, quetzal, ScoreBoard.Opponent, ctx);
+            Assert.AreEqual(ScoreBoard.Player, res.Winner, "Ike (120 + 40 = 160) debe vencer a Quetzalcóatl (130 + 10 = 140).");
+
+            // Verificación exacta de empate: Ike (base 120, +10 -> +20 = 140) vs As Espadas (base 130, +20 -> +10 = 140) -> Empate!
+            var ctxTie = new TrucContext(new ScoreBoard());
+            ctxTie.SetPendingPowerBonus(ScoreBoard.Player, 10);   // +1 -> ×2 = +2 (+20) => 140
+            ctxTie.SetPendingPowerBonus(ScoreBoard.Opponent, 20); // +2 -> ÷2 = +1 (+10) => 140
+            var resTie = TrucResolver.Resolve(SpecialCardCatalog.CreateIke(), ScoreBoard.Player, new CardModel(Suit.Espadas, 1), ScoreBoard.Opponent, ctxTie);
+            Assert.IsTrue(resTie.IsTie, "Ike (+1->+2 = 140) debe empatar con As de Espadas (+2->+1 = 140).");
+        }
+
+        [Test]
+        public void ReyGoku_ActivaMas2CuandoAlRivalLeQuedanMenosDe3Garbanzos()
+        {
+            // Rival con 12 de 15 (le quedan 3) -> Goku INACTIVO
+            var board12 = new ScoreBoard(15);
+            board12.Add(ScoreBoard.Opponent, 12);
+            var ctx12 = new TrucContext(board12);
+            ctx12.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateGoku() });
+            var res12 = TrucResolver.Resolve(new CardModel(Suit.Oros, 4), ScoreBoard.Player, new CardModel(Suit.Copas, 6), ScoreBoard.Opponent, ctx12);
+            Assert.AreEqual(ScoreBoard.Opponent, res12.Winner, "Con rival en 12/15 (le quedan 3), Goku no debe activarse.");
+
+            // Rival con 13 de 15 (le quedan 2 < 3) -> Goku ACTIVO (+20): 4 (50) + 20 = 70 empata con 6 (70)
+            var board13 = new ScoreBoard(15);
+            board13.Add(ScoreBoard.Opponent, 13);
+            var ctx13 = new TrucContext(board13);
+            ctx13.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateGoku() });
+            var res13 = TrucResolver.Resolve(new CardModel(Suit.Oros, 4), ScoreBoard.Player, new CardModel(Suit.Copas, 6), ScoreBoard.Opponent, ctx13);
+            Assert.IsTrue(res13.IsTie, "Con rival en 13/15 (le quedan 2), Goku debe sumar +2 niveles (+20).");
+        }
+
+        [Test]
+        public void ReyNaruto_MenorAnimeCopiaNivelBaseDeMayorAnimeEnLaMano()
+        {
+            // Mano: Luffy (Anime, base 50), 5 Oros (Clásica, base 60), Ike (Anime, base 120)
+            // Menor = Luffy (Anime, 50), Mayor = Ike (Anime, 120) -> Luffy copia base 120 (empata con As Bastos 120)
+            var ctx = new TrucContext(new ScoreBoard());
+            ctx.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateNaruto() });
+            var luffy = SpecialCardCatalog.CreateLuffy();
+            var cincoOros = new CardModel(Suit.Oros, 5);
+            var ike = SpecialCardCatalog.CreateIke();
+
+            var hand = new TrucHand(
+                new[] { luffy, cincoOros, ike },
+                new[] { new CardModel(Suit.Bastos, 1), new CardModel(Suit.Oros, 4), new CardModel(Suit.Copas, 4) },
+                ScoreBoard.Player,
+                new MatchRules(),
+                ctx);
+
+            // Jugar Luffy (index 0) vs As de Bastos rival (index 0, base 120) -> Empate!
+            Assert.IsTrue(hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0)));
+            Assert.IsTrue(hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
+            Assert.IsTrue(hand.LastTruc.IsTie, "Naruto debe hacer que Luffy (50) copie el nivel base de Ike (120).");
+
+            // Si no hay 2 cartas de Anime en la mano -> no hace nada
+            var ctxNoAnime = new TrucContext(new ScoreBoard());
+            ctxNoAnime.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateNaruto() });
+            var luffySolo = SpecialCardCatalog.CreateLuffy();
+            var handNoAnime = new TrucHand(
+                new[] { luffySolo, new CardModel(Suit.Oros, 5), new CardModel(Suit.Espadas, 1) },
+                new[] { new CardModel(Suit.Copas, 5), new CardModel(Suit.Oros, 4), new CardModel(Suit.Copas, 4) },
+                ScoreBoard.Player,
+                new MatchRules(),
+                ctxNoAnime);
+            Assert.IsTrue(handNoAnime.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0)));
+            Assert.IsTrue(handNoAnime.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
+            Assert.AreEqual(ScoreBoard.Opponent, handNoAnime.LastTruc.Winner, "Sin 2 cartas de Anime, Naruto no debe hacer nada.");
         }
 
         private sealed class DeterministicMockRng : Random

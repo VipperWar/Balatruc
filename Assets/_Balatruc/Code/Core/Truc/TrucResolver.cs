@@ -1,6 +1,8 @@
 namespace Balatruc.Core.Truc
 {
+    using System;
     using Balatruc.Core.Cards;
+    using Balatruc.Core.Cards.Special;
 
     /// <summary>
     /// Resuelve una baza (incluida la parda) y decide el ganador de la mano.
@@ -33,9 +35,24 @@ namespace Balatruc.Core.Truc
                 context.RecordCardPlayed(secondSide, secondCard);
             }
 
+            bool firstOwnSilenced = context != null && context.ConsumeSilenceNextCard(firstSide);
+            bool secondOwnSilenced = context != null && context.ConsumeSilenceNextCard(secondSide);
+
+            // Pikachu saliendo primero anula los efectos propios de la carta rival en esta misma baza
+            if (!firstOwnSilenced && firstCard?.Modifier is PikachuShockModifier)
+            {
+                secondOwnSilenced = true;
+            }
+
             // Hook BeforeTrucComparison (ej. UNO Reverse, Musashi, Gato Explosivo) + Reyes activos
-            firstCard?.Modifier?.BeforeTrucComparison(firstCard, secondCard, firstSide, context);
-            secondCard?.Modifier?.BeforeTrucComparison(secondCard, firstCard, secondSide, context);
+            if (!firstOwnSilenced)
+            {
+                firstCard?.Modifier?.BeforeTrucComparison(firstCard, secondCard, firstSide, context);
+            }
+            if (!secondOwnSilenced)
+            {
+                secondCard?.Modifier?.BeforeTrucComparison(secondCard, firstCard, secondSide, context);
+            }
             InvokeActiveKingsBeforeComparison(firstCard, secondCard, firstSide, context);
             InvokeActiveKingsBeforeComparison(secondCard, firstCard, secondSide, context);
 
@@ -49,26 +66,54 @@ namespace Balatruc.Core.Truc
 
             if (!ignoreTemp)
             {
+                int firstEffectCount = 0;
+                int secondEffectCount = 0;
+
                 // Modificaciones específicas de carta
-                if (firstCard?.Modifier != null)
+                if (!firstOwnSilenced && firstCard?.Modifier != null)
                 {
-                    firstPower = firstCard.Modifier.ModifyPower(firstCard, secondCard, firstSide, context, firstPower);
+                    int updated = firstCard.Modifier.ModifyPower(firstCard, secondCard, firstSide, context, firstPower);
+                    if (updated != firstPower) firstEffectCount++;
+                    firstPower = updated;
                 }
 
-                if (secondCard?.Modifier != null)
+                if (!secondOwnSilenced && secondCard?.Modifier != null)
                 {
-                    secondPower = secondCard.Modifier.ModifyPower(secondCard, firstCard, secondSide, context, secondPower);
+                    int updated = secondCard.Modifier.ModifyPower(secondCard, firstCard, secondSide, context, secondPower);
+                    if (updated != secondPower) secondEffectCount++;
+                    secondPower = updated;
                 }
 
-                // Modificaciones de Reyes pasivos activos (ej. Muhammad Ali, Siren Head, Magnus Carlsen, Tony Hawk, Jörmungandr)
-                firstPower = ApplyActiveKingsPower(firstCard, secondCard, firstSide, context, firstPower);
-                secondPower = ApplyActiveKingsPower(secondCard, firstCard, secondSide, context, secondPower);
+                // Modificaciones de Reyes pasivos activos (excluyendo Balatro, que se evalúa tras contar efectos)
+                firstPower = ApplyActiveKingsPower(firstCard, secondCard, firstSide, context, firstPower, ref firstEffectCount);
+                secondPower = ApplyActiveKingsPower(secondCard, firstCard, secondSide, context, secondPower, ref secondEffectCount);
 
                 // Aplicar penalizaciones y bonificaciones pendientes de turnos previos
                 if (context != null)
                 {
-                    firstPower = ApplyPendingModifiers(firstCard, firstSide, firstPower, context);
-                    secondPower = ApplyPendingModifiers(secondCard, secondSide, secondPower, context);
+                    firstPower = ApplyPendingModifiers(firstCard, firstSide, firstPower, context, ref firstEffectCount);
+                    secondPower = ApplyPendingModifiers(secondCard, secondSide, secondPower, context, ref secondEffectCount);
+                }
+
+                // Rey Balatro: +1 nivel por cada efecto a partir del 2.º (sin contarse a sí mismo)
+                firstPower = ApplyBalatroKingBonus(firstSide, context, firstPower, firstEffectCount);
+                secondPower = ApplyBalatroKingBonus(secondSide, context, secondPower, secondEffectCount);
+
+                // Ike: duplica los efectos sobre sí mismo y divide a la mitad los efectos sobre el rival
+                bool firstIsIke = !firstOwnSilenced && firstCard?.Modifier is IkeAetherModifier;
+                bool secondIsIke = !secondOwnSilenced && secondCard?.Modifier is IkeAetherModifier;
+                if (firstIsIke || secondIsIke)
+                {
+                    float firstMult = (firstIsIke ? IkeAetherModifier.SelfEffectMultiplier : 1f) *
+                                      (secondIsIke ? IkeAetherModifier.OpponentEffectMultiplier : 1f);
+                    float secondMult = (secondIsIke ? IkeAetherModifier.SelfEffectMultiplier : 1f) *
+                                       (firstIsIke ? IkeAetherModifier.OpponentEffectMultiplier : 1f);
+
+                    int firstDelta = firstPower - firstBasePower;
+                    int secondDelta = secondPower - secondBasePower;
+
+                    firstPower = Math.Max(0, firstBasePower + (int)Math.Round(firstDelta * firstMult, MidpointRounding.AwayFromZero));
+                    secondPower = Math.Max(0, secondBasePower + (int)Math.Round(secondDelta * secondMult, MidpointRounding.AwayFromZero));
                 }
             }
 
@@ -98,9 +143,15 @@ namespace Balatruc.Core.Truc
             context?.TickHourglass(firstSide);
             context?.TickHourglass(secondSide);
 
-            // Hook OnTrucResolved (respetando aplazamiento de Dio Brando si procede) + Reyes activos
-            InvokeOnTrucResolved(firstCard, secondCard, firstSide, context, ref result);
-            InvokeOnTrucResolved(secondCard, firstCard, secondSide, context, ref result);
+            // Hook OnTrucResolved (respetando aplazamiento de Dio Brando y anulación de Pikachu) + Reyes activos
+            if (!firstOwnSilenced)
+            {
+                InvokeOnTrucResolved(firstCard, secondCard, firstSide, context, ref result);
+            }
+            if (!secondOwnSilenced)
+            {
+                InvokeOnTrucResolved(secondCard, firstCard, secondSide, context, ref result);
+            }
             InvokeActiveKingsOnResolved(firstCard, secondCard, firstSide, context, ref result);
             InvokeActiveKingsOnResolved(secondCard, firstCard, secondSide, context, ref result);
 
@@ -122,15 +173,31 @@ namespace Balatruc.Core.Truc
             }
         }
 
-        private static int ApplyActiveKingsPower(CardModel card, CardModel opponentCard, int side, TrucContext context, int power)
+        private static int ApplyActiveKingsPower(CardModel card, CardModel opponentCard, int side, TrucContext context, int power, ref int effectCount)
         {
             if (context == null || context.IsKingDisabled(side)) return power;
             var kings = context.GetActiveKings(side);
             for (int i = 0; i < kings.Count; i++)
             {
-                if (kings[i]?.Modifier != null)
+                ICardModifier mod = kings[i]?.Modifier;
+                if (mod == null || mod is BalatroComboModifier) continue;
+
+                int updated = mod.ModifyPower(card, opponentCard, side, context, power);
+                if (updated != power) effectCount++;
+                power = updated;
+            }
+            return power;
+        }
+
+        private static int ApplyBalatroKingBonus(int side, TrucContext context, int power, int effectCount)
+        {
+            if (context == null || context.IsKingDisabled(side)) return power;
+            var kings = context.GetActiveKings(side);
+            for (int i = 0; i < kings.Count; i++)
+            {
+                if (kings[i]?.Modifier is BalatroComboModifier)
                 {
-                    power = kings[i].Modifier.ModifyPower(card, opponentCard, side, context, power);
+                    power += BalatroComboModifier.CalculateBonus(effectCount);
                 }
             }
             return power;
@@ -146,7 +213,7 @@ namespace Balatruc.Core.Truc
             }
         }
 
-        private static int ApplyPendingModifiers(CardModel card, int side, int power, TrucContext context)
+        private static int ApplyPendingModifiers(CardModel card, int side, int power, TrucContext context, ref int effectCount)
         {
             // Comprobar marca de palo debilitado (Dullahan / Basilisco)
             var markedSuit = context.GetMarkedWeakSuit(side);
@@ -156,6 +223,7 @@ namespace Balatruc.Core.Truc
                 if (!context.ConsumePenaltyShield(side))
                 {
                     power = System.Math.Max(0, power - 10);
+                    effectCount++;
                 }
             }
 
@@ -166,6 +234,7 @@ namespace Balatruc.Core.Truc
                 if (!context.ConsumePenaltyShield(side))
                 {
                     power = System.Math.Max(0, power - penalty);
+                    effectCount++;
                 }
             }
 
@@ -173,7 +242,18 @@ namespace Balatruc.Core.Truc
             if (bonus > 0)
             {
                 power += bonus;
+                effectCount++;
                 context.ConsumePowerBonus(side);
+            }
+
+            if (context.TryGetPendingFamilyPowerBonus(side, out CardFamily requiredFamily, out int familyBonus))
+            {
+                context.ConsumePendingFamilyPowerBonus(side);
+                if (card != null && card.Family == requiredFamily && familyBonus > 0)
+                {
+                    power += familyBonus;
+                    effectCount++;
+                }
             }
 
             return power;

@@ -42,16 +42,21 @@ namespace Balatruc.Core.Cards
                 : Array.Empty<CardModel>();
 
             bool hasArceus = false;
+            int deportesEnvitBonus = 0;
             for (int i = 0; i < kings.Count; i++)
             {
-                if (kings[i] != null && string.Equals(kings[i].Id, ArceusMultitypeModifier.CardId, StringComparison.OrdinalIgnoreCase))
+                if (kings[i] == null) continue;
+                if (string.Equals(kings[i].Id, ArceusMultitypeModifier.CardId, StringComparison.OrdinalIgnoreCase))
                 {
                     hasArceus = true;
-                    break;
+                }
+                else if (string.Equals(kings[i].Id, SeleccionEspanolaModifier.CardId, StringComparison.OrdinalIgnoreCase))
+                {
+                    deportesEnvitBonus += SeleccionEspanolaModifier.DeportesEnvitBonus;
                 }
             }
 
-            int total = CalculateBase(hand, treatAllAsSameSuit: hasArceus);
+            int total = CalculateBase(hand, treatAllAsSameSuit: hasArceus, deportesEnvitBonus: deportesEnvitBonus);
 
             // Modificadores de Envit de las cartas propias de la mano
             for (int i = 0; i < hand.Count; i++)
@@ -118,7 +123,7 @@ namespace Balatruc.Core.Cards
             return Math.Max(0, total);
         }
 
-        private static int CalculateBase(IReadOnlyList<CardModel> hand, bool treatAllAsSameSuit)
+        private static int CalculateBase(IReadOnlyList<CardModel> hand, bool treatAllAsSameSuit, int deportesEnvitBonus = 0)
         {
             if (treatAllAsSameSuit)
             {
@@ -129,7 +134,7 @@ namespace Balatruc.Core.Cards
                 {
                     if (hand[i] == null || !hand[i].CountsForEnvit) continue;
                     count++;
-                    int value = hand[i].EnvitValue;
+                    int value = GetEffectiveEnvitValue(hand[i], deportesEnvitBonus);
                     if (value >= highest) { second = highest; highest = value; }
                     else if (value > second) second = value;
                 }
@@ -153,7 +158,7 @@ namespace Balatruc.Core.Cards
                     if (!effectiveSuit.HasValue || effectiveSuit.Value != suit) continue;
 
                     count++;
-                    int value = card.EnvitValue;
+                    int value = GetEffectiveEnvitValue(card, deportesEnvitBonus);
                     if (value >= highest) { second = highest; highest = value; }
                     else if (value > second) second = value;
                 }
@@ -167,10 +172,20 @@ namespace Balatruc.Core.Cards
             {
                 if (hand[i] != null && hand[i].CountsForEnvit)
                 {
-                    highCard = Math.Max(highCard, hand[i].EnvitValue);
+                    highCard = Math.Max(highCard, GetEffectiveEnvitValue(hand[i], deportesEnvitBonus));
                 }
             }
             return highCard;
+        }
+
+        private static int GetEffectiveEnvitValue(CardModel card, int deportesEnvitBonus)
+        {
+            int value = card.EnvitValue;
+            if (deportesEnvitBonus > 0 && card.Family == CardFamily.Deportes)
+            {
+                value += deportesEnvitBonus;
+            }
+            return value;
         }
 
         private static Suit? GetEffectiveEnvitSuit(CardModel card)

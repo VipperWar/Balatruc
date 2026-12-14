@@ -12,9 +12,13 @@ namespace Balatruc.Core.Truc
     {
         private readonly List<CardModel> playerPlayedCards = new List<CardModel>(3);
         private readonly List<CardModel> opponentPlayedCards = new List<CardModel>(3);
+        private readonly List<CardModel>[] initialHandCards = { new List<CardModel>(3), new List<CardModel>(3) };
         private readonly List<CardModel>[] activeKings = { new List<CardModel>(2), new List<CardModel>(2) };
         private readonly int[] pendingPowerPenalty = new int[2];
         private readonly int[] pendingPowerBonus = new int[2];
+        private readonly CardFamily?[] pendingFamilyBonusTarget = new CardFamily?[2];
+        private readonly int[] pendingFamilyBonusAmount = new int[2];
+        private readonly bool[] silenceNextCard = new bool[2];
         private readonly bool[] penaltyShield = new bool[2];
         private readonly Suit?[] lastHandLastSuit = new Suit?[2];
         private readonly Suit?[] markedWeakSuit = new Suit?[2];
@@ -29,7 +33,7 @@ namespace Balatruc.Core.Truc
         private readonly int[] pendingEnvitDelta = new int[2];
         private readonly bool[] orderBlocked = new bool[2];
         private readonly bool[] recoveredDuelAbility = new bool[2];
-        private readonly HashSet<string>[] exodiaPieces = { new HashSet<string>(StringComparer.OrdinalIgnoreCase), new HashSet<string>(StringComparer.OrdinalIgnoreCase) };
+        private readonly int[] exodiaProgress = new int[2];
         private readonly List<CardFamily>[] familyStreak = { new List<CardFamily>(3), new List<CardFamily>(3) };
 
         public TrucContext(ScoreBoard scoreBoard = null, Random rng = null)
@@ -65,6 +69,24 @@ namespace Balatruc.Core.Truc
         public IReadOnlyList<CardModel> GetPlayedCards(int side)
         {
             return side == ScoreBoard.Player ? playerPlayedCards : opponentPlayedCards;
+        }
+
+        // --- Mano inicial de la ronda actual (Naruto) ---
+
+        public void SetInitialHand(int side, IEnumerable<CardModel> cards)
+        {
+            if (!IsValidSide(side)) return;
+            initialHandCards[side].Clear();
+            if (cards == null) return;
+            foreach (var card in cards)
+            {
+                if (card != null) initialHandCards[side].Add(card);
+            }
+        }
+
+        public IReadOnlyList<CardModel> GetInitialHand(int side)
+        {
+            return IsValidSide(side) ? initialHandCards[side] : Array.Empty<CardModel>();
         }
 
         // --- Reyes pasivos activos por bando ---
@@ -109,6 +131,64 @@ namespace Balatruc.Core.Truc
         public void ConsumePowerBonus(int side)
         {
             if (IsValidSide(side)) pendingPowerBonus[side] = 0;
+        }
+
+        // --- Bonificación pendiente condicionada por familia (Xavi e Iniesta) ---
+
+        public void SetPendingFamilyPowerBonus(int side, CardFamily family, int bonus)
+        {
+            if (!IsValidSide(side)) return;
+            if (bonus <= 0)
+            {
+                pendingFamilyBonusTarget[side] = null;
+                pendingFamilyBonusAmount[side] = 0;
+                return;
+            }
+            pendingFamilyBonusTarget[side] = family;
+            pendingFamilyBonusAmount[side] = bonus;
+        }
+
+        public bool TryGetPendingFamilyPowerBonus(int side, out CardFamily family, out int bonus)
+        {
+            if (IsValidSide(side) && pendingFamilyBonusTarget[side].HasValue && pendingFamilyBonusAmount[side] > 0)
+            {
+                family = pendingFamilyBonusTarget[side].Value;
+                bonus = pendingFamilyBonusAmount[side];
+                return true;
+            }
+
+            family = default;
+            bonus = 0;
+            return false;
+        }
+
+        public void ConsumePendingFamilyPowerBonus(int side)
+        {
+            if (!IsValidSide(side)) return;
+            pendingFamilyBonusTarget[side] = null;
+            pendingFamilyBonusAmount[side] = 0;
+        }
+
+        // --- Anulación de efectos propios de la siguiente carta en esta mano (Pikachu) ---
+
+        public void SetSilenceNextCard(int side, bool silenced)
+        {
+            if (IsValidSide(side)) silenceNextCard[side] = silenced;
+        }
+
+        public bool IsNextCardSilenced(int side) => IsValidSide(side) && silenceNextCard[side];
+
+        public bool ConsumeSilenceNextCard(int side)
+        {
+            if (!IsValidSide(side) || !silenceNextCard[side]) return false;
+            silenceNextCard[side] = false;
+            return true;
+        }
+
+        public void ClearSilenceNextCard()
+        {
+            silenceNextCard[0] = false;
+            silenceNextCard[1] = false;
         }
 
         // --- Escudos contra reducciones de fuerza (Carolina Marín, Doraemon, Reina, Época III, Peón) ---
@@ -285,16 +365,25 @@ namespace Balatruc.Core.Truc
             return victim;
         }
 
-        // --- Exodia · El Prohibido (5 piezas distintas) ---
+        // --- Exodia El Prohibido (progresión de 5 piezas en una sola carta) ---
 
-        public int RecordExodiaPiece(int side, string pieceId)
+        public int AdvanceExodiaProgress(int side)
         {
-            if (!IsValidSide(side) || string.IsNullOrWhiteSpace(pieceId)) return 0;
-            exodiaPieces[side].Add(pieceId.Trim());
-            return exodiaPieces[side].Count;
+            if (!IsValidSide(side)) return 0;
+            if (exodiaProgress[side] < 5)
+            {
+                exodiaProgress[side]++;
+            }
+            return exodiaProgress[side];
         }
 
-        public int GetExodiaPieceCount(int side) => IsValidSide(side) ? exodiaPieces[side].Count : 0;
+        public void SetExodiaProgress(int side, int count)
+        {
+            if (!IsValidSide(side)) return;
+            exodiaProgress[side] = Math.Max(0, Math.Min(5, count));
+        }
+
+        public int GetExodiaPieceCount(int side) => IsValidSide(side) ? exodiaProgress[side] : 0;
 
         public bool HasCompletedExodia(int side) => GetExodiaPieceCount(side) >= 5;
 

@@ -40,6 +40,9 @@ namespace Balatruc.Core.Truc
             this.openingSide = openingSide;
             this.rules = rules ?? MatchRules.Default;
             this.context = context ?? new TrucContext();
+            this.context.SetInitialHand(ScoreBoard.Player, initialHands[ScoreBoard.Player]);
+            this.context.SetInitialHand(ScoreBoard.Opponent, initialHands[ScoreBoard.Opponent]);
+            this.context.ClearSilenceNextCard();
             Bets = new BetState(openingSide);
             Phase = HandPhase.AwaitingAction;
             Turn = openingSide;
@@ -318,6 +321,9 @@ namespace Balatruc.Core.Truc
             Phase = HandPhase.Finished;
             firstCard = null;
             firstCardSide = -1;
+            context.ClearSilenceNextCard();
+            context.ConsumePendingFamilyPowerBonus(ScoreBoard.Player);
+            context.ConsumePendingFamilyPowerBonus(ScoreBoard.Opponent);
         }
 
         private static void ValidateHand(IReadOnlyList<CardModel> hand, string name)

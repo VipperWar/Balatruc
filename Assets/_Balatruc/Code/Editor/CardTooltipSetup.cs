@@ -18,6 +18,12 @@ namespace Balatruc.EditorTools
         private const string LogoCopasPath = SuitLogosFolder + "/logo_copas.png";
         private const string LogoEspadasPath = SuitLogosFolder + "/logo_espadas.png";
         private const string LogoBastosPath = SuitLogosFolder + "/logo_bastos.png";
+        private const string SpecialCardsArtFolder = "Assets/_Balatruc/Art/Cards/Special";
+        private const string ExodiaLeftLegPath = SpecialCardsArtFolder + "/exodia-pierna-izquierda.png";
+        private const string ExodiaRightLegPath = SpecialCardsArtFolder + "/exodia-pierna-derecha.png";
+        private const string ExodiaLeftArmPath = SpecialCardsArtFolder + "/exodia-brazo-izquierdo.png";
+        private const string ExodiaRightArmPath = SpecialCardsArtFolder + "/exodia-brazo-derecho.png";
+        private const string ExodiaHeadPath = SpecialCardsArtFolder + "/exodia-cabeza.png";
 
         [MenuItem("Balatruc/Cartas/Configurar ventana de ayuda (Tooltip)")]
         public static void SetupMenu()
@@ -48,6 +54,14 @@ namespace Balatruc.EditorTools
 
             // Los 4 palos españoles usan sus logos y los palos especiales usan la espada como placeholder.
             assets.SetLogos(oros, copas, espadas, bastos);
+
+            Sprite exodiaLeftLeg = LoadOrConfigureSprite(ExodiaLeftLegPath);
+            Sprite exodiaRightLeg = LoadOrConfigureSprite(ExodiaRightLegPath);
+            Sprite exodiaLeftArm = LoadOrConfigureSprite(ExodiaLeftArmPath);
+            Sprite exodiaRightArm = LoadOrConfigureSprite(ExodiaRightArmPath);
+            Sprite exodiaHead = LoadOrConfigureSprite(ExodiaHeadPath);
+            assets.SetExodiaStageSprites(exodiaLeftLeg, exodiaRightLeg, exodiaLeftArm, exodiaRightArm, exodiaHead);
+
             EditorUtility.SetDirty(assets);
 
             bool prefabUpdated = AttachTriggerToCardTemplate();

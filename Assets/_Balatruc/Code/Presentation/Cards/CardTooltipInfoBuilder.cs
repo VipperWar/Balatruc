@@ -180,6 +180,11 @@ namespace Balatruc.Presentation.Cards
 
             int highlightedSlot = isKing ? -1 : ResolveBaseRankSlot(model, hasModel);
             string title = ResolveTitle(data, model, hasModel, isKing, isSpecial);
+            if (hasModel && isSpecial && ExodiaPieceModifier.IsExodiaId(model.Id))
+            {
+                int exodiaProgress = hand.Context != null ? hand.Context.GetExodiaPieceCount(side) : 0;
+                title = ExodiaPieceModifier.GetDisplayNameForStage(exodiaProgress);
+            }
             string description = ResolveDescription(data, model, hasModel, isKing, isSpecial);
             ResolveSuitVisual(data, model, hasModel, isSpecial, assets, out Sprite suitSprite, out string suitLabel);
 
@@ -386,8 +391,11 @@ namespace Balatruc.Presentation.Cards
             string cardShortName = GetShortName(model, "Carta");
             string id = model.Id ?? string.Empty;
 
+            bool ownSilenced = (context != null && context.IsNextCardSilenced(side)) ||
+                               (oppCardOnTable != null && oppCardOnTable.Modifier is PikachuShockModifier);
+
             // Musashi anula todos los modificadores temporales (propios, reyes y pendientes)
-            if (isSpecial && id.Equals(MusashiDuelModifier.CardId, StringComparison.OrdinalIgnoreCase))
+            if (!ownSilenced && isSpecial && id.Equals(MusashiDuelModifier.CardId, StringComparison.OrdinalIgnoreCase))
             {
                 breakdown = $"{cardShortName} (solo nivel base)";
                 return;
@@ -395,31 +403,43 @@ namespace Balatruc.Presentation.Cards
 
             bool clearsPendingPenalties = false;
             bool grantsOwnShield = false;
+            int activePowerEffectCount = 0;
 
-            // 1. Efecto propio de la carta (solo si está activo ahora)
+            // 1. Efecto propio de la carta (solo si está activo ahora y no ha sido anulado por Pikachu)
             if (isSpecial)
             {
-                EvaluateOwnCardActiveContribution(
-                    model,
-                    cardShortName,
-                    id,
-                    side,
-                    otherSide,
-                    currentTrickIndex,
-                    oppCardOnTable,
-                    hand,
-                    context,
-                    entries,
-                    ref totalLevels,
-                    ref clearsPendingPenalties,
-                    ref grantsOwnShield,
-                    ref hasPositiveSpecial,
-                    ref hasNegativeSpecial);
+                if (ownSilenced)
+                {
+                    entries.Add("Efecto anulado (Pikachu)");
+                    hasNegativeSpecial = true;
+                }
+                else
+                {
+                    float beforeOwn = totalLevels;
+                    EvaluateOwnCardActiveContribution(
+                        model,
+                        cardShortName,
+                        id,
+                        side,
+                        otherSide,
+                        currentTrickIndex,
+                        oppCardOnTable,
+                        hand,
+                        context,
+                        entries,
+                        ref totalLevels,
+                        ref clearsPendingPenalties,
+                        ref grantsOwnShield,
+                        ref hasPositiveSpecial,
+                        ref hasNegativeSpecial);
+                    if (Math.Abs(totalLevels - beforeOwn) > 0.005f) activePowerEffectCount++;
+                }
             }
 
-            // 2. Efectos de los Reyes pasivos activos sobre esta carta
+            // 2. Efectos de los Reyes pasivos activos sobre esta carta (excluyendo Balatro, que se calcula al final)
             int tragaperrasAttributedBonus = 0;
             bool kingGrantsShield = false;
+            CardModel activeBalatroKing = null;
             if (activeKings != null && (context == null || !context.IsKingDisabled(side)))
             {
                 for (int i = 0; i < activeKings.Count; i++)
@@ -427,6 +447,13 @@ namespace Balatruc.Presentation.Cards
                     CardModel king = activeKings[i];
                     if (king == null || !king.IsSpecial) continue;
 
+                    if (king.Modifier is BalatroComboModifier)
+                    {
+                        activeBalatroKing = king;
+                        continue;
+                    }
+
+                    float beforeKing = totalLevels;
                     EvaluateKingContributionOnCard(
                         king,
                         model,
@@ -440,6 +467,7 @@ namespace Balatruc.Presentation.Cards
                         ref totalLevels,
                         ref tragaperrasAttributedBonus,
                         ref kingGrantsShield);
+                    if (Math.Abs(totalLevels - beforeKing) > 0.005f) activePowerEffectCount++;
                 }
             }
 
@@ -454,7 +482,17 @@ namespace Balatruc.Presentation.Cards
                 {
                     float delta = remainingPendingBonus / PowerPerLevel;
                     totalLevels += delta;
+                    activePowerEffectCount++;
                     entries.Add($"Bono pendiente {FormatSignedLevels(delta)}");
+                }
+
+                if (context.TryGetPendingFamilyPowerBonus(side, out CardFamily requiredFamily, out int familyBonus) &&
+                    model.Family == requiredFamily && familyBonus > 0)
+                {
+                    float delta = familyBonus / PowerPerLevel;
+                    totalLevels += delta;
+                    activePowerEffectCount++;
+                    entries.Add($"Xavi e Iniesta {FormatSignedLevels(delta)}");
                 }
 
                 int pendingPenalty = context.GetPendingPowerPenalty(side);
@@ -469,6 +507,7 @@ namespace Balatruc.Presentation.Cards
                     {
                         float delta = -pendingPenalty / PowerPerLevel;
                         totalLevels += delta;
+                        activePowerEffectCount++;
                         entries.Add($"Penalización {FormatSignedLevels(delta)}");
                     }
                 }
@@ -484,8 +523,33 @@ namespace Balatruc.Presentation.Cards
                     if (!hasShield && !clearsPendingPenalties)
                     {
                         totalLevels -= 1f;
+                        activePowerEffectCount++;
                         entries.Add($"Palo debilitado -1");
                     }
+                }
+            }
+
+            // 4. Rey Balatro: +1 nivel por cada efecto a partir del 2.º (sin contarse a sí mismo)
+            if (activeBalatroKing != null)
+            {
+                int balatroBonus = BalatroComboModifier.CalculateBonus(activePowerEffectCount);
+                if (balatroBonus > 0)
+                {
+                    AddLevelEntry(entries, GetShortName(activeBalatroKing, "Balatro"), balatroBonus / PowerPerLevel, ref totalLevels);
+                }
+            }
+
+            // 5. Ike: duplica los efectos sobre sí mismo y divide a la mitad los del rival
+            bool selfIsIke = !ownSilenced && isSpecial && id.Equals(IkeAetherModifier.CardId, StringComparison.OrdinalIgnoreCase);
+            bool oppIsIke = oppCardOnTable != null && oppCardOnTable.Modifier is IkeAetherModifier;
+            if ((selfIsIke || oppIsIke) && Math.Abs(totalLevels) > 0.005f)
+            {
+                float mult = (selfIsIke ? IkeAetherModifier.SelfEffectMultiplier : 1f) *
+                             (oppIsIke ? IkeAetherModifier.OpponentEffectMultiplier : 1f);
+                if (Math.Abs(mult - 1f) > 0.005f)
+                {
+                    totalLevels *= mult;
+                    entries.Add(mult > 1f ? "Ike ×2" : "Ike ÷2");
                 }
             }
 
@@ -837,18 +901,19 @@ namespace Balatruc.Presentation.Cards
                 return;
             }
 
-            if (id.Equals(ExodiaPieceModifier.HeadId, StringComparison.OrdinalIgnoreCase) ||
-                id.Equals(ExodiaPieceModifier.LeftArmId, StringComparison.OrdinalIgnoreCase) ||
-                id.Equals(ExodiaPieceModifier.RightArmId, StringComparison.OrdinalIgnoreCase) ||
-                id.Equals(ExodiaPieceModifier.LeftLegId, StringComparison.OrdinalIgnoreCase) ||
-                id.Equals(ExodiaPieceModifier.RightLegId, StringComparison.OrdinalIgnoreCase))
+            if (ExodiaPieceModifier.IsExodiaId(id))
             {
                 int count = context != null ? context.GetExodiaPieceCount(side) : 0;
-                if (count > 0)
+                int stageIndex = ExodiaPieceModifier.ClampStageIndex(count);
+                if (count >= ExodiaPieceModifier.TotalStages - 1)
                 {
-                    entries.Add($"Exodia ({count}/5)");
-                    hasPositiveSpecial = true;
+                    entries.Add($"Exodia ({count}/{ExodiaPieceModifier.TotalStages} · ¡Cabeza: victoria al instante!)");
                 }
+                else
+                {
+                    entries.Add($"Exodia ({count}/{ExodiaPieceModifier.TotalStages} · {ExodiaPieceModifier.GetStageName(stageIndex)})");
+                }
+                hasPositiveSpecial = true;
                 return;
             }
         }
@@ -964,6 +1029,51 @@ namespace Balatruc.Presentation.Cards
                     if (envitBonus > 0)
                     {
                         entries.Add($"{kingShortName} (+{envitBonus} Envit)");
+                    }
+                }
+                return;
+            }
+
+            if (kingId.Equals(SeleccionEspanolaModifier.CardId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (cardModel != null && cardModel.Family == CardFamily.Deportes)
+                {
+                    AddLevelEntry(entries, kingShortName, SeleccionEspanolaModifier.DeportesPowerBonus / PowerPerLevel, ref totalLevels);
+                    if (hand.CanCallEnvit && cardModel.CountsForEnvit)
+                    {
+                        entries.Add($"+{SeleccionEspanolaModifier.DeportesEnvitBonus} Envit");
+                    }
+                }
+                return;
+            }
+
+            if (kingId.Equals(RojoMonstruosModifier.CardId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (cardModel != null && cardModel.Family == CardFamily.Criaturas &&
+                    oppCardOnTable != null && oppCardOnTable.Family == CardFamily.Criaturas)
+                {
+                    AddLevelEntry(entries, kingShortName, RojoMonstruosModifier.VsCriaturasBonus / PowerPerLevel, ref totalLevels);
+                }
+                return;
+            }
+
+            if (kingId.Equals(GokuInstinctModifier.CardId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (GokuInstinctModifier.IsActiveFor(side, context))
+                {
+                    AddLevelEntry(entries, kingShortName, GokuInstinctModifier.BonusPower / PowerPerLevel, ref totalLevels);
+                }
+                return;
+            }
+
+            if (kingId.Equals(NarutoCloneModifier.CardId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (cardModel != null && NarutoCloneModifier.TryGetCopiedBasePower(context?.GetInitialHand(side), cardModel, out int copiedPower))
+                {
+                    int deltaPower = copiedPower - TrucPowerTable.GetPower(cardModel);
+                    if (deltaPower > 0)
+                    {
+                        AddLevelEntry(entries, kingShortName, deltaPower / PowerPerLevel, ref totalLevels);
                     }
                 }
             }
@@ -1176,6 +1286,63 @@ namespace Balatruc.Presentation.Cards
                     breakdown = $"{shortName} (1ª carta)";
                     isPositive = true;
                 }
+                return;
+            }
+
+            if (id.Equals(SeleccionEspanolaModifier.CardId, StringComparison.OrdinalIgnoreCase))
+            {
+                int deportesCount = 0;
+                IReadOnlyList<CardModel> currentHand = hand.GetHand(side);
+                for (int i = 0; i < currentHand.Count; i++)
+                {
+                    if (currentHand[i] != null && currentHand[i].Family == CardFamily.Deportes)
+                        deportesCount++;
+                }
+
+                if (deportesCount > 0)
+                {
+                    levelDelta = SeleccionEspanolaModifier.DeportesPowerBonus / PowerPerLevel;
+                    bigText = FormatSignedLevels(levelDelta);
+                    breakdown = $"{shortName} {bigText} ({deportesCount} Deporte{(deportesCount == 1 ? "" : "s")})";
+                    isPositive = true;
+                }
+                return;
+            }
+
+            if (id.Equals(RojoMonstruosModifier.CardId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (oppCardOnTable != null && oppCardOnTable.Family == CardFamily.Criaturas)
+                {
+                    levelDelta = RojoMonstruosModifier.VsCriaturasBonus / PowerPerLevel;
+                    bigText = FormatSignedLevels(levelDelta);
+                    breakdown = $"{shortName} {bigText}";
+                    isPositive = true;
+                }
+                return;
+            }
+
+            if (id.Equals(GokuInstinctModifier.CardId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (GokuInstinctModifier.IsActiveFor(side, context))
+                {
+                    levelDelta = GokuInstinctModifier.BonusPower / PowerPerLevel;
+                    bigText = FormatSignedLevels(levelDelta);
+                    breakdown = $"{shortName} {bigText}";
+                    isPositive = true;
+                }
+                return;
+            }
+
+            if (id.Equals(NarutoCloneModifier.CardId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (NarutoCloneModifier.TryResolveClonePair(context?.GetInitialHand(side), out CardModel minCard, out _, out int minPower, out int maxPower))
+                {
+                    levelDelta = (maxPower - minPower) / PowerPerLevel;
+                    bigText = FormatSignedLevels(levelDelta);
+                    breakdown = $"{shortName} {bigText} ({GetShortName(minCard, "Carta")})";
+                    isPositive = true;
+                }
+                return;
             }
         }
 
@@ -1503,7 +1670,7 @@ namespace Balatruc.Presentation.Cards
             {
                 CardFamily.Deportes => "Deportes",
                 CardFamily.JuegosMesa => "Juegos Mesa",
-                CardFamily.TGCAnime => "TGC / Anime",
+                CardFamily.Anime => "Anime",
                 CardFamily.Criaturas => "Criaturas",
                 CardFamily.Videojuegos => "Videojuegos",
                 CardFamily.JuegosAzar => "Azar",

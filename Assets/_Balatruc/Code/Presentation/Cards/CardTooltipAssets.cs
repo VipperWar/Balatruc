@@ -21,10 +21,14 @@ namespace Balatruc.Presentation.Cards
         [Header("Palos especiales (placeholder: espada hasta tener los logos finales)")]
         [SerializeField] private Sprite logoDeportes;
         [SerializeField] private Sprite logoJuegosMesa;
-        [SerializeField] private Sprite logoTgcAnime;
+        [UnityEngine.Serialization.FormerlySerializedAs("logoTgcAnime")]
+        [SerializeField] private Sprite logoAnime;
         [SerializeField] private Sprite logoCriaturas;
         [SerializeField] private Sprite logoVideojuegos;
         [SerializeField] private Sprite logoJuegosAzar;
+
+        [Header("Fases visuales de Exodia El Prohibido (Pierna Izq -> Pierna Der -> Brazo Izq -> Brazo Der -> Cabeza)")]
+        [SerializeField] private Sprite[] exodiaStageSprites = new Sprite[5];
 
         private static CardTooltipAssets _loaded;
 
@@ -63,7 +67,7 @@ namespace Balatruc.Presentation.Cards
             {
                 CardFamily.Deportes => logoDeportes,
                 CardFamily.JuegosMesa => logoJuegosMesa,
-                CardFamily.TGCAnime => logoTgcAnime,
+                CardFamily.Anime => logoAnime,
                 CardFamily.Criaturas => logoCriaturas,
                 CardFamily.Videojuegos => logoVideojuegos,
                 CardFamily.JuegosAzar => logoJuegosAzar,
@@ -80,7 +84,7 @@ namespace Balatruc.Presentation.Cards
             Sprite bastos,
             Sprite deportes = null,
             Sprite juegosMesa = null,
-            Sprite tgcAnime = null,
+            Sprite anime = null,
             Sprite criaturas = null,
             Sprite videojuegos = null,
             Sprite juegosAzar = null)
@@ -92,10 +96,22 @@ namespace Balatruc.Presentation.Cards
 
             logoDeportes = deportes != null ? deportes : espadas;
             logoJuegosMesa = juegosMesa != null ? juegosMesa : espadas;
-            logoTgcAnime = tgcAnime != null ? tgcAnime : espadas;
+            logoAnime = anime != null ? anime : espadas;
             logoCriaturas = criaturas != null ? criaturas : espadas;
             logoVideojuegos = videojuegos != null ? videojuegos : espadas;
             logoJuegosAzar = juegosAzar != null ? juegosAzar : espadas;
+        }
+
+        public Sprite GetExodiaStageSprite(int stageIndex)
+        {
+            if (exodiaStageSprites == null || exodiaStageSprites.Length == 0) return null;
+            int clamped = Mathf.Clamp(stageIndex, 0, exodiaStageSprites.Length - 1);
+            return exodiaStageSprites[clamped];
+        }
+
+        public void SetExodiaStageSprites(Sprite leftLeg, Sprite rightLeg, Sprite leftArm, Sprite rightArm, Sprite head)
+        {
+            exodiaStageSprites = new[] { leftLeg, rightLeg, leftArm, rightArm, head };
         }
     }
 }
