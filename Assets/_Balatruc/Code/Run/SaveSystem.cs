@@ -14,7 +14,7 @@ namespace Balatruc.Run
     public static class SaveSystem
     {
         /// <summary>Formato del fichero. Si cambia RunState de forma incompatible, se sube y las partidas viejas se rechazan.</summary>
-        public const int FormatVersion = 1;
+        public const int FormatVersion = 2; // 2: duelos en pasillos, sin salas de combate
 
         private const string FileName = "run.json";
 
@@ -124,7 +124,11 @@ namespace Balatruc.Run
             if (run.itemIds == null) run.itemIds = new System.Collections.Generic.List<string>();
             if (run.lostLootIds == null) run.lostLootIds = new System.Collections.Generic.List<string>();
             if (run.activeItemId == null) run.activeItemId = "";
+            if (run.companionItemId == null) run.companionItemId = "";
+            if (run.duelBoons == null) run.duelBoons = new System.Collections.Generic.List<DuelBoon>();
+            if (run.cardPaints == null) run.cardPaints = new System.Collections.Generic.List<Balatruc.Core.Cards.CardPaint>();
             if (run.chickpeas < 0) run.chickpeas = 0;
+            if (run.keys < 0) run.keys = 0;
 
             if (run.currentCorridors == null) run.currentCorridors = new System.Collections.Generic.List<Balatruc.Core.Map.CorridorNode>();
             foreach (var c in run.currentCorridors)

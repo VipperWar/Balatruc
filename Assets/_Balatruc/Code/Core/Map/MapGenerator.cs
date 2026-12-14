@@ -10,12 +10,13 @@ namespace Balatruc.Core.Map
     ///
     /// Pasos:
     ///   1. Tamaño según el piso (crece al bajar, con tope).
-    ///   2. Topología: ruta principal recta (fila 0) + callejones sin salida de 1–2 salas y, a veces, sala secreta.
-    ///      Todas las conexiones son ortogonales: cada una es una puerta Norte/Sur/Este/Oeste.
-    ///   3. Tipos: entrada y salida fijas → un duelo en la ruta obligatoria → mínimos (tienda/tesoro en callejones)
-    ///      → resto por sorteo ponderado respetando máximos y pesos de repetición.
+    ///   2. Topología: ruta principal recta (fila 0) + callejones sin salida de 1–2 salas y la sala secreta
+    ///      (en todos los pisos con requireSecret). Todas las conexiones son ortogonales: cada una es una puerta N/S/E/O.
+    ///   3. Tipos: entrada y salida fijas → mínimos (tienda/tesoro en callejones) → resto por sorteo ponderado
+    ///      respetando máximos y pesos de repetición. Ya no hay salas de duelo: los huecos sobrantes son salas vacías.
     ///   4. Ciclos (opcional, loopChance): une salas pegadas de ramas distintas, con su propio rng.
-    ///   5. Validación; si falla se reintenta y, al final, se usa un mapa seguro.
+    ///   5. Validación, incluidos los duelos de los pasillos (CorridorPlanner, que los reparte a partir del piso);
+    ///      si falla se reintenta y, al final, se usa un mapa seguro.
     /// La entrada y la salida/jefe tienen siempre una sola conexión.
     /// </summary>
     public sealed class MapGenerator
@@ -48,15 +49,13 @@ namespace Balatruc.Core.Map
                 if (settings.loopChance > 0f && settings.maxLoops > 0)
                     AddLoops(map, new SeededRng(SeededRng.Derive(rng.Seed, LoopSalt, floorIndex, attempt)));
 
-                if (MapValidator.IsValid(map, settings, out _))
-                {
-                    map.floorIndex = floorIndex;
-                    map.visualSeed = rng.Next(int.MaxValue);
-                    return map;
-                }
+                // Antes de validar: los duelos de los pasillos salen del piso y de su semilla visual.
+                map.floorIndex = floorIndex;
+                map.visualSeed = rng.Next(int.MaxValue);
+                if (MapValidator.IsValid(map, settings, out _)) return map;
             }
 
-            var fallback = FallbackMap(isFinalFloor, settings.guardianRoom);
+            var fallback = FallbackMap(isFinalFloor);
             fallback.floorIndex = floorIndex;
             fallback.visualSeed = rng.Next(int.MaxValue);
             fallback.usedFallback = true;
@@ -82,19 +81,21 @@ namespace Balatruc.Core.Map
                 shapes.Add(BranchShape.DeadEnd);
 
             // Sala secreta: rama propia de 1 sala, encajada entre otras salas (se coloca la última).
-            if (n >= settings.secretMinRooms && rng.Chance(settings.secretChance))
+            if (settings.requireSecret || (n >= settings.secretMinRooms && rng.Chance(settings.secretChance)))
                 shapes.Add(BranchShape.Secret);
 
             // La ruta principal no puede quedar demasiado corta: al menos la mitad del piso y 4 salas.
-            // Se recorta en este orden: callejones largos → sala secreta → callejones.
+            // Se recorta en este orden: callejones largos → sala secreta (si no es obligatoria) → callejones.
             int minRoute = Math.Max(4, (n + 1) / 2);
             while (shapes.Count > 0 && n - shapes.Sum(Size) < minRoute)
             {
                 int longOne = shapes.IndexOf(BranchShape.LongDeadEnd);
                 int secret = shapes.IndexOf(BranchShape.Secret);
+                int deadEnd = shapes.IndexOf(BranchShape.DeadEnd);
                 if (longOne >= 0) shapes[longOne] = BranchShape.DeadEnd;
-                else if (secret >= 0) shapes.RemoveAt(secret);
-                else shapes.RemoveAt(shapes.Count - 1);
+                else if (secret >= 0 && !settings.requireSecret) shapes.RemoveAt(secret);
+                else if (deadEnd >= 0) shapes.RemoveAt(deadEnd);
+                else return null;
             }
 
             int routeLength = n - shapes.Sum(Size); // incluye entrada y salida
@@ -119,9 +120,9 @@ namespace Balatruc.Core.Map
                 bool placed;
                 if (shape == BranchShape.Secret)
                 {
-                    // Si no hay hueco rodeado de salas, la sala pasa a ser un callejón normal.
+                    // Sin hueco rodeado de salas: si es obligatoria se reintenta el piso; si no, pasa a ser un callejón.
                     placed = TryPlaceSecret(map, occupied, route, nextId, rng) ||
-                             TryPlaceDeadEnd(map, occupied, route, nextId, longBranch: false, rng);
+                             (!settings.requireSecret && TryPlaceDeadEnd(map, occupied, route, nextId, longBranch: false, rng));
                 }
                 else
                 {
@@ -241,26 +242,14 @@ namespace Balatruc.Core.Map
                 minEvents = 2;
             }
 
-            // Garantía GDD 7.1: un duelo en la ruta obligatoria (cuenta para el mínimo de duelos).
-            if (settings.guardianRoom && !isFinalFloor)
-            {
-                // Guardián: antesala de la salida, sin sorteo. La salida tiene una sola conexión, así que es obligatoria.
-                int guardian = MapValidator.GuardianSlot(map);
-                if (guardian < 0 || !pending.Contains(guardian)) return false;
-                Assign(guardian, RoomType.Combat);
-                map.Get(guardian).guardian = true;
-            }
-            else
-            {
-                var mandatory = MapValidator.MandatoryRooms(map).Where(pending.Contains).ToList();
-                if (mandatory.Count == 0) return false;
-                Assign(rng.Pick(mandatory), RoomType.Combat);
-            }
+            // Ya no hay sala de duelo asegurada (GDD 7.1): el duelo asegurado, y el guardián, van en un pasillo
+            // (CorridorPlanner).
 
             // Presencia controlada: se tira el dado UNA vez por piso.
             //   acierto → su mínimo pasa a ser al menos 1 · fallo → «mala suerte»: no habrá ninguna.
             var effectiveMin = settings.rules.ToDictionary(r => r.type, r => r.min);
-            if (minEvents > 0 && effectiveMin.ContainsKey(RoomType.Event))
+            if (minEvents > 0 && !effectiveMin.ContainsKey(RoomType.Event)) return false;
+            if (minEvents > 0)
                 effectiveMin[RoomType.Event] = Math.Max(effectiveMin[RoomType.Event], minEvents);
 
             var excluded = new HashSet<RoomType>();
@@ -317,7 +306,7 @@ namespace Balatruc.Core.Map
         /// <summary>
         /// Una sala con linkMinNeighbors o más salas pegadas abre puerta a todas ellas (cuentan todas las vecinas,
         /// también las que no reciben puerta). Nunca abren ni reciben puerta nueva las salas de una sola puerta
-        /// ni la sala secreta. Si la puerta deja la salida sin duelo obligatorio, el piso no valida y se reintenta.
+        /// ni la sala secreta. La salida sigue teniendo una sola puerta, así que el guardián sigue siendo obligatorio.
         /// </summary>
         private void LinkCrowdedRooms(FloorMap map)
         {
@@ -328,8 +317,8 @@ namespace Balatruc.Core.Map
 
         /// <summary>
         /// Une salas pegadas de ramas distintas (nunca de la ruta principal). Quedan fuera la entrada, la salida/jefe,
-        /// la sala secreta y las salas que quieren callejón (tienda, tesoro) si están en uno. Una unión que deja
-        /// la salida al alcance sin duelo obligatorio (en salas o en pasillos) se deshace.
+        /// la sala secreta y las salas que quieren callejón (tienda, tesoro) si están en uno. Nunca tocan la ruta principal,
+        /// así que los pasillos de la entrada y de la salida siguen siendo obligatorios para el duelo asegurado.
         /// </summary>
         private void AddLoops(FloorMap map, SeededRng rng)
         {
@@ -361,12 +350,7 @@ namespace Balatruc.Core.Map
                 if (!rng.Chance(settings.loopChance)) continue;
 
                 map.Connect(a, b);
-                if (KeepsMandatoryDuel(map)) added++;
-                else
-                {
-                    map.Get(a).connections.Remove(b);
-                    map.Get(b).connections.Remove(a);
-                }
+                added++;
             }
         }
 
@@ -395,50 +379,45 @@ namespace Balatruc.Core.Map
             return branchOf;
         }
 
-        /// <summary>Sigue habiendo un duelo obligatorio en los dos modos: sala de combate y pasillo con duelo.</summary>
-        private static bool KeepsMandatoryDuel(FloorMap map)
-        {
-            if (!MapValidator.MandatoryRooms(map).Any(id => map.Get(id).type == RoomType.Combat)) return false;
-            return CorridorPlanner.Plan(map).Any(c => c.encounter == CorridorEncounter.Combat && CorridorPlanner.IsMandatory(map, c));
-        }
-
         // ---------------------------------------------------------------- Mapa seguro
 
         /// <summary>
-        /// Mapa seguro: el mismo con cualquier combinación de reglas (guardián, adyacencia, ciclos, pasillos).
+        /// Mapa seguro: el mismo con cualquier combinación de reglas (guardián, adyacencia, ciclos, sala secreta).
         ///
         ///          [T]
         ///           |
-        ///   [E]----[C]----[C/G]----[S/J]
-        ///                   |
-        ///                  [TS]
+        ///   [E]----[EV]----[·]----[S/J]
+        ///           :       |
+        ///         {EV}     [TS]
         ///
-        /// · Ruta de 4 salas y 6 en total (los mínimos). Entrada y salida/jefe con una sola puerta.
+        /// · Ruta de 4 salas y 7 en total. Entrada y salida/jefe con una sola puerta.
         /// · Tienda y tesoro al fondo de un callejón, en lados opuestos para que no se toquen.
-        /// · Dos combates, los dos obligatorios. La antesala de la salida es el guardián en pisos sin jefe.
+        /// · Sala secreta (1,-1) con dos vecinas: el evento de la ruta (su acceso) y el tesoro. El 1er evento, en la ruta.
         /// · Ninguna sala con 3 vecinas tiene una puerta pendiente: la regla de adyacencia no cambia nada.
-        /// · Ids como los del generador: ruta 0..2, callejones 3..4, salida 5.
+        /// · Los duelos los pone CorridorPlanner, como en cualquier piso (hay 4 pasillos visibles que no son el de la salida).
+        /// · Ids como los del generador: ruta 0..2, callejones 3..5, salida 6.
         /// </summary>
-        private static FloorMap FallbackMap(bool isFinalFloor, bool guardianRoom)
+        private static FloorMap FallbackMap(bool isFinalFloor)
         {
-            var map = new FloorMap { entranceId = 0, exitId = 5 };
+            var map = new FloorMap { entranceId = 0, exitId = 6 };
             void Add(int id, RoomType type, int x, int y) =>
                 map.rooms.Add(new RoomNode { id = id, type = type, pos = new GridPos(x, y) });
 
             Add(0, RoomType.Start, 0, 0);
-            Add(1, RoomType.Combat, 1, 0);
-            Add(2, RoomType.Combat, 2, 0);
+            Add(1, RoomType.Event, 1, 0);
+            Add(2, RoomType.Empty, 2, 0);
             Add(3, RoomType.Shop, 1, 1);
             Add(4, RoomType.Chest, 2, -1);
-            Add(5, isFinalFloor ? RoomType.Boss : RoomType.Exit, 3, 0);
+            Add(5, RoomType.Event, 1, -1);
+            Add(6, isFinalFloor ? RoomType.Boss : RoomType.Exit, 3, 0);
+            map.Get(5).secret = true;
 
             map.Connect(0, 1);
             map.Connect(1, 2);
-            map.Connect(2, 5);
+            map.Connect(2, 6);
             map.Connect(1, 3);
             map.Connect(2, 4);
-
-            if (guardianRoom && !isFinalFloor) map.Get(2).guardian = true;
+            map.Connect(1, 5);
             return map;
         }
     }

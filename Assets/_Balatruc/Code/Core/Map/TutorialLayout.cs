@@ -1,9 +1,12 @@
+using System.Collections.Generic;
+
 namespace Balatruc.Core.Map
 {
     /// <summary>
     /// Piso fijo del tutorial, «El sueño del Truc» (GDD 7.2). No usa MapGenerator ni rng: siempre es el mismo.
-    /// Sirve para los dos modos de mapa: sala a sala usa las salas tal cual; con pasillos, CorridorPlanner
-    /// añade un pasillo por conexión y el primer duelo pasa al pasillo que entra en la sala de duelo.
+    /// No pasa por MapValidator: sus duelos no siguen las reglas de los pisos generados. Corridors pone un pasillo por
+    /// conexión y el primer duelo en el pasillo que entra en la sala de duelo (que queda como sala de paso);
+    /// el duelo de práctica sigue en su sala (la del jefe).
     ///
     ///   (1,1) Corona  ─E─  (2,1) Práctica
     ///     │N
@@ -39,6 +42,15 @@ namespace Balatruc.Core.Map
             map.Connect(FirstDuelId, CrownId);  // Norte
             map.Connect(CrownId, PracticeId);   // Este
             return map;
+        }
+
+        /// <summary>Pasillos del tutorial: uno por conexión y el primer duelo en el de Sueño → Primer duelo.</summary>
+        public static List<CorridorNode> Corridors(FloorMap map)
+        {
+            var corridors = CorridorPlanner.Corridors(map);
+            var duel = CorridorPlanner.Find(corridors, DreamId, FirstDuelId);
+            if (duel != null) duel.encounter = CorridorEncounter.Combat;
+            return corridors;
         }
 
         private static void Add(FloorMap map, int id, RoomType type, int x, int y) =>

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
   id: lentes_de_la_verdad
   displayName: Lentes de la verdad
-  description: "Al pon\xE9rtelos, ves las salas secretas del piso."
+  description: "Si est\xE1s en la sala que da a la sala secreta, la descubren."
   icon: {fileID: 2598612155890901091, guid: b700af98be438cc44bd8b27c0d8da078, type: 3}
   rarity: 1
   basePrice: 20

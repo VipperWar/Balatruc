@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Balatruc.Combat;
 using Balatruc.Core.AI;
+using Balatruc.Core.Map;
 using Balatruc.Map;
 using CraftCards;
 using UnityEngine;
@@ -79,7 +80,11 @@ namespace Balatruc.Tutorial
 
             try
             {
-                PartidaCartasLauncher.Launch(
+                // La práctica es la sala Boss del tutorial: carga y recompensa como un jefe.
+                bool practice = Room != null && Room.Node != null && Room.Node.type == RoomType.Boss;
+                RunDuel.Launch(
+                    practice ? DuelKind.Boss : DuelKind.Normal,
+                    RunDuel.RoomKey(Room != null && Room.Node != null ? Room.Node.id : -1),
                     mazoJugador,
                     mazoRival,
                     victoria =>

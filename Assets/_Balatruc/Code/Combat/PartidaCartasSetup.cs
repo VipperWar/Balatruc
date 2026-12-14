@@ -71,7 +71,8 @@ namespace Balatruc.Combat
 
     /// <summary>
     /// Parámetros de configuración para lanzar una partida en la escena <c>PartidaCartas</c>:
-    /// incluye los mazos (y reyes) del usuario y del rival y el callback con el resultado (Victoria o Derrota).
+    /// incluye los mazos (y reyes) del usuario y del rival, los tantos con los que empieza cada uno y el callback con
+    /// el resultado (Victoria o Derrota).
     /// </summary>
     public sealed class PartidaCartasSetup
     {
@@ -95,6 +96,21 @@ namespace Balatruc.Combat
         /// Recibe <c>true</c> en caso de Victoria del usuario y <c>false</c> en caso de Derrota.
         /// </summary>
         public Action<bool> OnPartidaTerminada { get; set; }
+
+        /// <summary>
+        /// Tantos con los que empieza el usuario (ventajas de objetos, ver RunDuel). Se quedan como mucho a uno de
+        /// ganar, para que la partida se juegue.
+        /// </summary>
+        public int PuntosInicialesJugador { get; set; }
+
+        /// <summary>Tantos con los que empieza el rival.</summary>
+        public int PuntosInicialesRival { get; set; }
+
+        /// <summary>
+        /// Cartas del jugador pintadas con el Rotulador permanente (RunState.cardPaints): cuentan con otro palo para el
+        /// envit. Vacío o null: ninguna.
+        /// </summary>
+        public IReadOnlyList<Balatruc.Core.Cards.CardPaint> CartasPintadasJugador { get; set; }
 
         public PartidaCartasSetup(
             ParticipantDeckConfig mazoJugador = null,

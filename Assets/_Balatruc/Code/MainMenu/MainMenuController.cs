@@ -19,7 +19,7 @@ namespace Balatruc.MainMenu
     /// Los textos salen de la tabla de localización UI y se actualizan solos si cambia el idioma.
     /// Con Boot cargado, la partida la empieza el Bootstrapper (genera el mapa y carga Map en aditivo).
     /// Si hay una expedición guardada, el portátil pregunta antes: continuar, nueva expedición o cancelar.
-    /// Una expedición nueva empieza con la cinemática de la puerta (NewRunCinematic); continuar y el tutorial, no.
+    /// Una expedición nueva y el tutorial empiezan con la cinemática de la puerta (NewRunCinematic); continuar, no.
     /// </summary>
     public sealed class MainMenuController : MonoBehaviour
     {
@@ -132,7 +132,7 @@ namespace Balatruc.MainMenu
             if (boot != null)
             {
                 if (RunManager.HasSavedRun) AskContinue(boot);
-                else if (!GameplaySettings.TutorialCompleted) boot.StartTutorial(); // obligatorio la primera vez (se puede saltar)
+                else if (!GameplaySettings.TutorialCompleted) StartTutorial(boot); // obligatorio la primera vez (se puede saltar)
                 else StartNewRun(boot);
                 return;
             }
@@ -153,6 +153,16 @@ namespace Balatruc.MainMenu
             cinematic.Play(() =>
             {
                 if (boot != null) boot.StartRun();
+            });
+        }
+
+        /// <summary>La primera vez: el niño sale de la habitación (la misma cinemática) y empieza el tutorial.</summary>
+        private void StartTutorial(Bootstrapper boot)
+        {
+            if (cinematic == null) { boot.StartTutorial(); return; }
+            cinematic.Play(() =>
+            {
+                if (boot != null) boot.StartTutorial();
             });
         }
 

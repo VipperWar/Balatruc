@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Balatruc.Combat;
 using Balatruc.Core.AI;
 using Balatruc.Core.Map;
+using Balatruc.Data;
 using Balatruc.Presentation.Hud;
 using Balatruc.Run;
 using CraftCards;
@@ -12,16 +13,22 @@ using UnityEngine.Localization;
 namespace Balatruc.Map
 {
     /// <summary>
-    /// Duelo de pasillo (contenido de CorridorCatalog). El duelo pertenece a la SALA de combate a la que lleva el pasillo:
-    /// se activa si la sala hacia la que avanza el jugador es de combate y no está resuelta (CorridorPlanner.DuelRoom),
-    /// así que en un pasillo entre dos salas de combate el duelo depende del sentido. Se juega en el primer pasillo
-    /// que se cruce hacia esa sala; al ganarlo se resuelve la sala (RoomNode.resolved) y los demás pasillos quedan libres.
+    /// Duelo de pasillo (contenido de CorridorCatalog). El duelo es del PASILLO (CorridorNode.encounter = Combat, lo reparte
+    /// CorridorPlanner): corta el paso hasta ganarlo, se cruce en el sentido que se cruce. Al ganarlo el pasillo queda
+    /// despejado (CorridorNode.resolved, se guarda con la run) y se avisa con DuelEvents.Won y el id de la sala a la que
+    /// se iba (la salida, si es el guardián). Las salas no se resuelven: ya no hay salas de duelo.
     ///
-    /// Al entrar en su trigger, bloquea al jugador y lanza la escena <c>PartidaCartas</c> pasándole los mazos (y reyes)
-    /// del jugador y del rival (o usando la baraja española si no se especifican). Al acabar la partida se vuelve a la
-    /// mazmorra y se aplica el resultado de Victoria o Derrota.
+    /// No empieza solo: su trigger es el radio de interacción y el duelo arranca cuando el jugador, delante de la barrera,
+    /// pulsa Interact (E) con el aviso «Retar al rival». Entonces bloquea al jugador y lanza la escena
+    /// <c>PartidaCartas</c> pasándole los mazos (y reyes) del jugador y del rival (o usando la baraja española si no se
+    /// especifican). Al acabar la partida se vuelve a la mazmorra y se aplica el resultado de Victoria o Derrota.
+    /// El duelo se lanza con RunDuel, que añade la recompensa, la carga del activo y las ventajas de los objetos.
+    ///
+    /// Es también el encuentro actual de los objetos (IDuelEncounter, DuelEncounters) mientras el jugador está en el
+    /// pasillo y el duelo sigue pendiente: los rivales normales se pueden pasar sin jugar (Skip) fuera del tutorial,
+    /// y a cualquiera se le puede guardar una ventaja de salida (AddStartScore).
     /// </summary>
-    public sealed class CorridorDuel : MonoBehaviour
+    public sealed class CorridorDuel : Interactable, IDuelEncounter
     {
         [Tooltip("Collider sólido que impide cruzar el pasillo mientras el duelo no está resuelto.")]
         [SerializeField] private GameObject barrier;
@@ -42,6 +49,8 @@ namespace Balatruc.Map
         [SerializeField] private NpcDifficulty dificultadForzada = NpcDifficulty.Standard;
 
         [Header("Textos (tabla UI)")]
+        [Tooltip("Aviso al acercarse al rival (sin la tecla).")]
+        [SerializeField] private LocalizedString duelPrompt = new LocalizedString("UI", "map.corridor.duel.prompt");
         [SerializeField] private LocalizedString pendingMessage = new LocalizedString("UI", "map.corridor.duel.pending");
         [SerializeField] private LocalizedString winLabel = new LocalizedString("UI", "map.corridor.duel.win");
 
@@ -53,23 +62,29 @@ namespace Balatruc.Map
         [SerializeField] private LocalizedString okLabel = new LocalizedString("UI", "ui.dialog.ok");
 
         private CorridorController corridor;
-        private FloorMap map;
         private bool busy;
         private float rivalOffset = float.NaN;
 
         public ParticipantDeckConfig MazoJugador => mazoJugador;
         public ParticipantDeckConfig MazoRival => mazoRival;
 
-        /// <summary>Sala que se disputa ahora mismo (según el sentido de entrada), o -1 si no hay duelo.</summary>
+        /// <summary>
+        /// Sala a la que se va por el pasillo (según el sentido de entrada) si su duelo sigue pendiente, o -1 si no hay duelo.
+        /// Es el id que llevan DuelEvents.Won y Lost.
+        /// </summary>
         public int DuelRoomId =>
-            corridor != null && map != null && corridor.EnteredFromRoomId >= 0
-                ? CorridorPlanner.DuelRoom(map, corridor.Node, corridor.EnteredFromRoomId)
+            corridor != null && corridor.EnteredFromRoomId >= 0 && CorridorPlanner.HasPendingDuel(corridor.Node)
+                ? corridor.Node.Other(corridor.EnteredFromRoomId)
                 : -1;
+
+        public override LocalizedString Prompt => duelPrompt;
+
+        /// <summary>Solo con un duelo pendiente en este sentido y sin otra partida en marcha.</summary>
+        public override bool CanInteract => !busy && !PartidaCartasLauncher.IsActive && DuelRoomId >= 0;
 
         internal void Bind(CorridorController owner, FloorMap floor)
         {
             corridor = owner;
-            map = floor;
             Refresh();
         }
 
@@ -82,9 +97,13 @@ namespace Balatruc.Map
             Refresh();
         }
 
+        private void OnDisable() => DuelEncounters.Leave(this);
+
         private void Refresh()
         {
             bool active = DuelRoomId >= 0;
+            if (active && isActiveAndEnabled) DuelEncounters.Enter(this);
+            else DuelEncounters.Leave(this);
             if (barrier) barrier.SetActive(active);
             if (rival)
             {
@@ -97,19 +116,19 @@ namespace Balatruc.Map
             }
         }
 
-        private void OnTriggerEnter(Collider other)
+        public override void Interact(PlayerInteractor player)
         {
-            if (busy || PartidaCartasLauncher.IsActive) return;
+            if (busy || PartidaCartasLauncher.IsActive || player == null) return;
             int roomId = DuelRoomId;
             if (roomId < 0) return;
-            var player = other.GetComponentInParent<PlayerInteractor>();
-            if (player == null) return;
 
             busy = true;
             player.LockControls(true);
             try
             {
-                PartidaCartasLauncher.Launch(
+                RunDuel.Launch(
+                    Kind,
+                    EncounterKey,
                     mazoJugador,
                     mazoRival,
                     victoria =>
@@ -162,11 +181,20 @@ namespace Balatruc.Map
 
             int floorIndex = runState != null ? runState.floorIndex : 0;
             int resolvedCombats = 0;
-            if (map != null && map.rooms != null)
+            if (runState != null && runState.currentCorridors != null && runState.currentCorridors.Count > 0)
             {
-                for (int i = 0; i < map.rooms.Count; i++)
+                for (int i = 0; i < runState.currentCorridors.Count; i++)
                 {
-                    var room = map.rooms[i];
+                    var node = runState.currentCorridors[i];
+                    if (node != null && node.encounter == CorridorEncounter.Combat && node.resolved)
+                        resolvedCombats++;
+                }
+            }
+            else if (runState != null && runState.currentFloor != null && runState.currentFloor.rooms != null)
+            {
+                for (int i = 0; i < runState.currentFloor.rooms.Count; i++)
+                {
+                    var room = runState.currentFloor.rooms[i];
                     if (room != null && room.type == RoomType.Combat && room.resolved)
                         resolvedCombats++;
                 }
@@ -177,11 +205,42 @@ namespace Balatruc.Map
 
         private void Resolve(int roomId)
         {
-            if (map != null) map.Get(roomId).resolved = true;
-            if (corridor != null && corridor.Node != null) corridor.Node.resolved = true; // informativo: aquí se jugó
+            if (corridor != null && corridor.Node != null) corridor.Node.resolved = true; // pasillo despejado
             Refresh();
             if (Balatruc.Run.RunManager.Instance != null) Balatruc.Run.RunManager.Instance.Save(); // autoguardado tras el duelo
             DuelEvents.RaiseWon(roomId);
+        }
+
+        // ------------------------------------------------------------------ IDuelEncounter
+
+        /// <summary>Guardián si es el pasillo que entra en la salida; si no, rival normal.</summary>
+        public DuelKind Kind => corridor != null && corridor.Node != null && corridor.Node.guardian ? DuelKind.Guardian : DuelKind.Normal;
+
+        /// <summary>Clave de sus ventajas guardadas (RunState.duelBoons).</summary>
+        public string EncounterKey => RunDuel.CorridorKey(corridor != null ? corridor.Node : null);
+
+        public bool IsPending => DuelRoomId >= 0;
+
+        /// <summary>Rival normal, sin partida en marcha y fuera del tutorial (allí se aprende jugando).</summary>
+        public bool CanBeSkipped =>
+            IsPending && Kind == DuelKind.Normal && !busy && !PartidaCartasLauncher.IsActive &&
+            !(RunManager.Instance != null && RunManager.Instance.IsTutorial);
+
+        /// <summary>El rival se va: el pasillo queda despejado sin recompensa ni carga (DuelEvents.Skipped).</summary>
+        public void Skip()
+        {
+            if (!CanBeSkipped) return;
+            int roomId = DuelRoomId;
+            corridor.Node.resolved = true; // pasillo despejado
+            Refresh();
+            if (RunManager.Instance != null) RunManager.Instance.ReportDuelSkipped(Kind, EncounterKey); // guarda
+            DuelEvents.RaiseSkipped(roomId);
+        }
+
+        public void AddStartScore(int player, int rival)
+        {
+            if (!IsPending || RunManager.Instance == null) return;
+            RunManager.Instance.AddDuelBoon(EncounterKey, player, rival);
         }
 
         /// <summary>Derrota repetible: el jugador vuelve a la entrada del pasillo y el duelo sigue pendiente.</summary>

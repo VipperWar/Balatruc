@@ -731,6 +731,118 @@ MonoBehaviour:
     m_Key: credits.thirdparty.body
     m_Metadata:
       m_Items: []
+  - m_Id: 10183
+    m_Key: options.sound.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10184
+    m_Key: options.sound.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10185
+    m_Key: options.sound.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10186
+    m_Key: map.corridor.duel.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10187
+    m_Key: options.debug.autowin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10188
+    m_Key: map.room.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10189
+    m_Key: map.shop.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10190
+    m_Key: shop.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10191
+    m_Key: shop.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10192
+    m_Key: shop.purse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10193
+    m_Key: shop.chickpeas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10194
+    m_Key: shop.chickpeas.word
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10195
+    m_Key: shop.floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10196
+    m_Key: shop.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10197
+    m_Key: shop.reroll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10198
+    m_Key: shop.items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10199
+    m_Key: shop.cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10200
+    m_Key: shop.upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10201
+    m_Key: shop.soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10202
+    m_Key: shop.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10203
+    m_Key: shop.sold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204
+    m_Key: shop.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10205
+    m_Key: shop.missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10206
+    m_Key: shop.not_given
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10207
+    m_Key: shop.debug.money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10208
+    m_Key: shop.rarity.common
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10209
+    m_Key: shop.rarity.rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10210
+    m_Key: shop.rarity.special
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

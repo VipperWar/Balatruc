@@ -198,3 +198,5 @@ LightingData.asset     binary
 # Configuracion de Git
 .gitattributes text eol=lf
 .gitignore text eol=lf
+# Scripts de shell: siempre LF (con CRLF, sh falla en Windows)
+*.sh                    text eol=lf

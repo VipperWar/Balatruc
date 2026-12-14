@@ -278,7 +278,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10067
-    m_Localized: "Als corredors es juguen els duels. Avan\u00e7a fins al rival."
+    m_Localized: "Als corredors es juguen els duels. Acosta't al rival i prem E per a reptar-lo."
     m_Metadata:
       m_Items: []
   - m_Id: 10068
@@ -739,6 +739,118 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10182
     m_Localized: "Vista de les cartes: CraftCards, d'Ace Horizon Studios\nAnimacions del xiquet: Mixamo\nFet amb Unity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10183
+    m_Localized: "Volum general"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10184
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10185
+    m_Localized: "Efectes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10186
+    m_Localized: "Reptar el rival"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10187
+    m_Localized: "Guanyar els duels sense jugar (depuraci\u00f3)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10188
+    m_Localized: "Sala buida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10189
+    m_Localized: "Veure la botiga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10190
+    m_Localized: "Botiga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10191
+    m_Localized: "Millora la teua expedici\u00f3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10192
+    m_Localized: "Bossa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10193
+    m_Localized: "{0} cigrons"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10194
+    m_Localized: "cigrons"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10195
+    m_Localized: "Pis {0} de {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10196
+    m_Localized: "Eixir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10197
+    m_Localized: "Renovar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10198
+    m_Localized: "Objectes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10199
+    m_Localized: "Cartes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10200
+    m_Localized: "Millores"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10201
+    m_Localized: "Pr\u00f2ximament"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10202
+    m_Localized: "Comprar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10203
+    m_Localized: "Venut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204
+    m_Localized: "No queda res m\u00e9s a la venda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10205
+    m_Localized: "Et falten {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10206
+    m_Localized: "Aix\u00f2 encara no es pot comprar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10207
+    m_Localized: "+25 cigrons (depuraci\u00f3)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10208
+    m_Localized: "Comuna"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10209
+    m_Localized: "Rara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10210
+    m_Localized: "Especial"
     m_Metadata:
       m_Items: []
   references:

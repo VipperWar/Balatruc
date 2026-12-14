@@ -29,6 +29,12 @@ namespace Balatruc.Deck
         /// <summary>Mazo opcional del usuario pasado al abrir la gestión (null = usar mazo español por defecto).</summary>
         public static ParticipantDeckConfig PendingDeck { get; private set; }
 
+        /// <summary>
+        /// Elección de una carta del mazo pedida al abrir (Rotulador permanente), o null para la gestión normal. Se
+        /// borra al cerrar.
+        /// </summary>
+        public static DeckCardPick PendingPick { get; private set; }
+
         /// <summary>Fotograma en el que se cerró la gestión de mazo (evita rebotes en el mismo frame).</summary>
         public static int ClosedFrame { get; private set; } = -1;
 
@@ -41,6 +47,7 @@ namespace Balatruc.Deck
             _instance = null;
             IsActive = false;
             PendingDeck = null;
+            PendingPick = null;
             ClosedFrame = -1;
         }
 
@@ -100,6 +107,22 @@ namespace Balatruc.Deck
 
             var launcher = EnsureInstance();
             launcher.StartCoroutine(launcher.LaunchRoutine(mazoUsuario, onClosed));
+        }
+
+        /// <summary>
+        /// Abre <c>GestionMazo</c> para elegir una carta del mazo activo (<paramref name="pick"/>): solo se pueden pulsar
+        /// las cartas que admite, sin intercambios, y se cierra sola al terminar la elección.
+        /// </summary>
+        public static void LaunchToPick(DeckCardPick pick, Action onClosed = null)
+        {
+            if (IsActive)
+            {
+                Debug.LogWarning("[DeckManagementLauncher] La gestión de mazo ya está abierta.");
+                return;
+            }
+
+            PendingPick = pick;
+            Launch(null, onClosed);
         }
 
         /// <summary>
@@ -187,6 +210,7 @@ namespace Balatruc.Deck
             RestoreBackgroundScenes();
 
             PendingDeck = null;
+            PendingPick = null;
             ClosedFrame = Time.frameCount;
             IsActive = false;
             _isTransitioning = false;

@@ -104,6 +104,8 @@ MonoBehaviour:
   amplitude: 0.17088747
   speed: 0.69972825
   spin: -3.0639825
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &168017856425883051
 GameObject:
   m_ObjectHideFlags: 0
@@ -716,6 +718,8 @@ MonoBehaviour:
   amplitude: 0.3
   speed: 0.9
   spin: 20
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &509891692418547411
 GameObject:
   m_ObjectHideFlags: 0
@@ -822,6 +826,8 @@ MonoBehaviour:
   amplitude: 0.3
   speed: 0.9
   spin: 20
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &514833919304005544
 GameObject:
   m_ObjectHideFlags: 0
@@ -1526,6 +1532,8 @@ MonoBehaviour:
   amplitude: 0.2
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &1234430829995231972
 GameObject:
   m_ObjectHideFlags: 0
@@ -2222,6 +2230,8 @@ MonoBehaviour:
   amplitude: 0.3
   speed: 0.9
   spin: 20
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &1613464590568609271
 GameObject:
   m_ObjectHideFlags: 0
@@ -2271,6 +2281,8 @@ MonoBehaviour:
   amplitude: 0.42200813
   speed: 0.55663764
   spin: -3.6686115
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &1617606978566704223
 GameObject:
   m_ObjectHideFlags: 0
@@ -2377,6 +2389,8 @@ MonoBehaviour:
   amplitude: 0.3
   speed: 0.9
   spin: 20
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &1880759121958202330
 GameObject:
   m_ObjectHideFlags: 0
@@ -3180,6 +3194,8 @@ MonoBehaviour:
   amplitude: 0.2
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &2291750623743592342
 GameObject:
   m_ObjectHideFlags: 0
@@ -3409,6 +3425,8 @@ MonoBehaviour:
   amplitude: 0.28031763
   speed: 0.68248624
   spin: -1.2387815
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &2581062705927079743
 GameObject:
   m_ObjectHideFlags: 0
@@ -3515,6 +3533,8 @@ MonoBehaviour:
   amplitude: 0.2
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &2625048836748747726
 GameObject:
   m_ObjectHideFlags: 0
@@ -3696,6 +3716,8 @@ MonoBehaviour:
   amplitude: 0.3
   speed: 0.9
   spin: 20
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &2709404101328068857
 GameObject:
   m_ObjectHideFlags: 0
@@ -4032,6 +4054,8 @@ MonoBehaviour:
   amplitude: 0.23936607
   speed: 0.44990003
   spin: -4.475135
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &3110284600629084978
 GameObject:
   m_ObjectHideFlags: 0
@@ -4481,6 +4505,8 @@ MonoBehaviour:
   amplitude: 0.4933217
   speed: 0.711517
   spin: 4.0796757
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &3972461362403944557
 GameObject:
   m_ObjectHideFlags: 0
@@ -4883,6 +4909,8 @@ MonoBehaviour:
   amplitude: 0.2
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &4439971495136862680
 GameObject:
   m_ObjectHideFlags: 0
@@ -5382,6 +5410,8 @@ MonoBehaviour:
   amplitude: 0.47851118
   speed: 0.7498572
   spin: 1.6700888
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &4944686461470261598
 GameObject:
   m_ObjectHideFlags: 0
@@ -5431,6 +5461,8 @@ MonoBehaviour:
   amplitude: 0.15097788
   speed: 0.3170275
   spin: 6.4734287
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &4979921843234320580
 GameObject:
   m_ObjectHideFlags: 0
@@ -5748,6 +5780,8 @@ MonoBehaviour:
   amplitude: 0.3
   speed: 0.9
   spin: 20
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &5263284339201927616
 GameObject:
   m_ObjectHideFlags: 0
@@ -5798,6 +5832,8 @@ MonoBehaviour:
   amplitude: 0.16941707
   speed: 0.4409679
   spin: -7.7291846
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &5398259809319203999
 GameObject:
   m_ObjectHideFlags: 0
@@ -5828,6 +5864,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1489541424927377443}
+  - {fileID: 7507372592811386533}
   - {fileID: 4122092045809038113}
   m_Father: {fileID: 3030282706636428543}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6154,6 +6191,55 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5570654074725081126
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7507372592811386533}
+  - component: {fileID: 6156542736653149848}
+  m_Layer: 0
+  m_Name: Clouds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7507372592811386533
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5570654074725081126}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 828946634187009744}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6156542736653149848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5570654074725081126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be658dcf774f7ff4a93c8bf0ff75668f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Tutorial.DreamCloudField
+  settings: {fileID: 11400000, guid: 3bdab715de674f34c8b7c539b2018461, type: 2}
+  kind: 0
+  size: {x: 22.5, y: 15}
+  pitch: 35
+  seed: 368852397
 --- !u!1 &5599159761237887698
 GameObject:
   m_ObjectHideFlags: 0
@@ -6839,6 +6925,8 @@ MonoBehaviour:
   amplitude: 0.45760286
   speed: 0.68078864
   spin: -2.8517408
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &6376556706132102005
 GameObject:
   m_ObjectHideFlags: 0
@@ -12342,6 +12430,8 @@ MonoBehaviour:
   amplitude: 0.43613353
   speed: 0.4968902
   spin: -3.8206358
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &7192417790728144716
 GameObject:
   m_ObjectHideFlags: 0
@@ -12557,6 +12647,8 @@ MonoBehaviour:
   amplitude: 0.2
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &7283531825161115328
 GameObject:
   m_ObjectHideFlags: 0
@@ -13054,6 +13146,8 @@ MonoBehaviour:
   amplitude: 0.2
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &7646050881779177733
 GameObject:
   m_ObjectHideFlags: 0
@@ -13250,6 +13344,8 @@ MonoBehaviour:
   amplitude: 0.2
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &7679270278677286904
 GameObject:
   m_ObjectHideFlags: 0
@@ -14274,6 +14370,8 @@ MonoBehaviour:
   amplitude: 0.2
   speed: 0.2
   spin: 0
+  drift: 0
+  wrapWidth: 0
 --- !u!1 &8998346668048593724
 GameObject:
   m_ObjectHideFlags: 0

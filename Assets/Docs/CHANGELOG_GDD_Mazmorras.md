@@ -12,6 +12,1292 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Retoques de Pau, la hucha y la bolsa de garbanzos (GDD 9 y 10.2)**
+
+| Pieza | Cambio |
+|---|---|
+| Pau, el de las señas | 🔄 Flequillo de mechones curvos, manga flexionada y mano con los dedos separados de la cara para leer la V a 64 px. |
+| Hucha de cerdito | 🔄 Ranura con cavidad y bisel de cerámica, garbanzo con pico y surco, orejas redondeadas y cola en espiral. |
+| Bolsa de garbanzos | 🔄 Base ancha, pliegues de yute en el cuello y el pie, lazo de dos vueltas y garbanzos modelados de una pieza. |
+| Blender | 🔄 La escena abre con Pau visible. La función de aislamiento del texto `icon_lib.py` sincroniza el visor y el render. |
+| Unity | 🔄 Se conservan las referencias originales. AssetDatabase confirmó los tres sprites. En Play se probó a Pau en la carta de PartidaCartas cargada sobre Sandbox_Map y se mostraron la hucha y la bolsa en celdas temporales del HUD para comparar su legibilidad. La bolsa sigue siendo instantánea. |
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Revisión de los seis iconos escolares (GDD 9 y 10.2)**
+
+| Pieza | Cambio |
+|---|---|
+| Pau y Trufa | 🔄 Dedos separados en V, flequillo asimétrico y carta de oros más baja para dejar visibles ambos ojos de Trufa. |
+| Ristra, hucha y rotulador | 🔄 Bandas doradas, ranura más visible y gota de tinta en la punta. |
+| Bolsa de garbanzos | ➕ Yute Hessian 230 de Poly Haven empaquetado en Blender, pliegues y lazo rojo más grande. |
+| Escena y sprites | 🔄 Cycles con cámara y luces compartidas. Se conservan los GUID y las seis referencias de ItemDefinition. |
+| Pruebas | 🔄 PNG revisados a 64 px. AssetDatabase confirmó los seis sprites. En Play en Sandbox_Map se comprobó la imagen activa del HUD (60 × 60) y la de Pau y Trufa en una instancia temporal de DuelCompanionSession (152 × 122). |
+| Mesa | 🔄 Prueba visual en Play desde Sandbox_Map con PartidaCartas cargada de forma aditiva. Se mostraron los petardos en el HUD y, por separado, Pau y Trufa en la carta real de DuelCompanionSession sin iniciales. La prueba inyectó los objetos en las vistas y no recorrió un duelo completo. |
+
+---
+
+---
+
+## Steven Silva · domingo 13 de diciembre de 2026
+
+**Mensajes de consola de los objetos, para depurar**
+
+| Pieza | Cambio |
+|---|---|
+| `ItemLog` (`Data/Items/`) | ➕ Mensajes de los objetos, todos con «[Objetos]»: uso (▶), efecto aplicado (·), resultado de un efecto y motivo de que no se use (✗). Solo en el editor y en builds de desarrollo (`Debug.isDebugBuild`) |
+| `ItemDefinition.Apply` | 🔄 Escribe cada efecto que aplica. ➕ `BlockingEffect`: el efecto que no deja usarlo ahora |
+| `RunInventory.UseActive` | 🔄 Dice por qué no se usa: sin activo, barra sin llenar con cuánto lleva (`1/3`) o los segundos que le faltan, o qué efecto lo impide y por qué (`WhyNot`: sin duelo al lado, fuera de la sala de la secreta, en un duelo...) |
+| `RunInventory.UseCompanion` | 🔄 Dice el uso que gasta (`uso 1/3`) y por qué no interviene: fuera de un duelo, sin usos, aún no te toca o su efecto no puede |
+| Hucha de cerdito, Ristra de petardos | ➕ Dicen lo que hacen: el interés y por qué (o que no hay), y si el rival huye o empieza con ventaja |
+
+**Validación:** compila en Unity sin errores. Los tests de los objetos (`ItemEffectsTests`, `CardPaintTests`, `SecretRoomTests`: 32) pasan **llamados dentro del editor**. Fuera de Unity fallan 6 de ellos (hucha y petardos) porque ahora escriben en la consola y `Debug.Log` es una llamada nativa de Unity: es una limitación de ese ejecutor, no del juego. **Probado en Play** (Sandbox_Map), leyendo la consola: Q sin activo; Lentes fuera de la sala de la secreta (motivo y sin gastar carga) y desde el tesoro (▶, el efecto, «Sala secreta 4 descubierta» y luego «barra sin llenar»); petardos sin duelo al lado; barra a 1/3; hucha y bolsa al conseguirlas y el interés al salir del piso (+2 con 10 garbanzos); Pau fuera de un duelo.
+
+---
+
+---
+
+## Steven Silva · domingo 13 de diciembre de 2026
+
+**Llave: nuevo objeto de la tienda y contador de llaves (GDD 9)**
+
+Decisiones de diseño: la Llave es un **consumible acumulable**, como las llaves de *The Binding of Isaac*: cada compra suma una y cada cerradura gastará una. Es **instantánea** y **común**, así que puede volver a salir en la tienda.
+
+| Pieza | Cambio |
+|---|---|
+| `Item_Llave.asset` | ➕ Llave: instantáneo, común, 8 garbanzos, efecto *Dar llaves* ×1. Texto: «Suma una llave a la expedición. Cada llave abre una puerta cerrada o un cofre con cerradura, y se gasta al usarla.» |
+| `Pool_Tienda` | 🔄 Añadida la Llave (peso 1). Al guardarla, Unity cambia `item:` por `loot:` en las demás entradas (el campo ya se llamaba así, con `FormerlySerializedAs`): mismo contenido |
+| `GrantKeysEffect` (*Dar llaves*) | ➕ Suma (o resta) llaves; nunca bajan de 0 |
+| `RunState.keys`, `SaveSystem` | ➕ Llaves de la expedición, guardadas con la partida. Las partidas de antes cargan con 0 (no cambia `FormatVersion`); un valor negativo se corrige a 0 |
+| `IItemContext.Keys`, `AddKeys` · `RunInventory` | ➕ Leer y sumar llaves; `TrySpendKey()` gasta una y guarda, para las cerraduras. `Clear()` también las vacía |
+| HUD (`ItemsHudView`) | ➕ Contador a la izquierda de la barra del activo: icono de la Llave (del catálogo) y «×N». Solo con alguna llave; sin icono, «Llaves ×N» |
+| `ItemCatalog` | 🔄 Incluye la Llave |
+| Icono `Art/Items/key.png` | ➕ Llave dorada de anillo redondo, de «Golden Key» de **pigeonmage** en Sketchfab (CC BY 4.0, hay que citarlo; crédito en la ficha del catálogo). Importada con el MCP de Blender de la comunidad a la colección `Key` de `item_icons.blend`, engordada y con el dorado de la familia de iconos, y renderizada con la luz y la cámara compartidas. `.meta` como el de las Lentes; asignado a `Item_Llave.icon` |
+| Tests | ➕ 2 en `ItemEffectsTests` (se acumulan; nunca bajan de 0) |
+| `Objetos_Catalogo.md`, `Objetos_Guia.md` | 🔄 Ficha de la Llave, pool de la tienda y efecto *Dar llaves* |
+
+**Validación:** compila en Unity sin errores. Tests de EditMode en Unity: 142 bien, incluidos los 2 nuevos; fallan 6 de `SpecialCardsTests` (cartas especiales, que no se han tocado). **Probado en Play** (escena `Tutorial_PruebaModelos`, que no guarda en disco): 3 llaves dadas y 1 gastada dejan `keys` = 2 y el HUD muestra «Llaves ×2»; con el icono ya puesto, 2 llaves muestran el icono `key_0` y «×2». La Llave puede volver a salir (`CanAppear`). El icono se revisó a 64 px sobre el fondo tinta junto a los demás. `run.json` no cambió.
+
+**Pendiente:** ⏳ citar el modelo en los créditos del juego cuando existan; ⏳ **no hay cerraduras todavía**: ni puertas cerradas (las puertas solo son pared, abiertas u ocultas) ni cofres (la sala de cofre aún no tiene comportamiento). Las llaves solo se cuentan hasta que existan.
+
+---
+
+---
+
+## Steven Silva · domingo 13 de diciembre de 2026
+
+**Catálogo de objetos (GDD 9)**
+
+| Pieza | Cambio |
+|---|---|
+| `Objetos_Catalogo.md` | ➕ Documento nuevo con la ficha de cada uno de los siete objetos: asset, id, tipo, rareza, precio base, carga o usos, pools (con su peso), efecto con sus parámetros, icono, texto del juego, cómo funciona, cuándo no se puede usar y lo pendiente. Incluye un resumen, los tipos de objeto, las pools (con qué tiene cada una y dónde se usa) y la tabla de efectos |
+| `Objetos_Guia.md` | 🔄 Enlaza al catálogo y pide mantener la ficha al cambiar un objeto |
+
+**Revisado contra el código y los assets:** solo `Pool_Tienda` se usa en el juego (la tienda); `Pool_Recompensas`, `Pool_Eventos` y `Pool_SalaSecreta` aún no las usa nada, así que hoy Pau, Trufa y la Bolsa de garbanzos solo se consiguen con las herramientas de depuración.
+
+**Pendiente:** ⏳ la descripción de Pau dice «una vez por mano (3 por duelo)», pero el código solo limita los 3 usos por duelo: hay que decidir si se añade el límite por mano o se cambia el texto; ⏳ conectar las otras tres pools a las recompensas, los eventos y la sala secreta.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Iconos de los objetos (GDD 9 y 10.2)**
+
+Hasta ahora solo las Lentes de la verdad tenían icono; el resto salía con sus iniciales. Los nuevos imitan a las Lentes: objeto 3D de juguete, sin contorno, en 3/4 desde arriba y ocupando ~80 % del lienzo, con la paleta del sistema de diseño (§3).
+
+| Pieza | Cambio |
+|---|---|
+| `Art/Items/firecracker-string.png` | ➕ Ristra de petardos: manojo de petardos rojos con bandas oro y tapas crema, unidos por la mecha, con la chispa encendida |
+| `Art/Items/piggy-bank.png` | ➕ Hucha de cerdito: cerdito rosa de cerámica con un **garbanzo** (con su pico y su surco) entrando por la ranura |
+| `Art/Items/permanent-marker.png` | ➕ Rotulador permanente: cuerpo marfil con la franja de los cuatro palos (oros, copas, espadas, bastos), punta mojada y capuchón al lado. Capuchón y tinta en **rojo envit**: en azul marino desaparecían sobre el HUD oscuro |
+| `Art/Items/companion-pau.png` | ➕ Pau, el de las señas: busto chibi guiñando un ojo y haciendo la V junto a la cara. **Pelirrojo** con jersey verde, para que no se confunda con el protagonista (castaño, sudadera mostaza) y se lea sobre fondo oscuro |
+| `Art/Items/companion-trufa.png` | ➕ Trufa: perrita chibi color chocolate con un naipe de oros en la boca, collar rojo y las patas manchadas de tierra |
+| `Art/Items/chickpea-bag.png` | ➕ Bolsa de garbanzos: saco de tela atado con cuerda roja, con garbanzos asomando y otros caídos delante |
+| Importación de los PNG | ➕ Los mismos ajustes que `lenses-of-truth.png.meta`: Sprite (2D and UI), *Sprite Mode* Multiple con un único sprite `<nombre>_0` de 256×256, *Alpha Is Transparency*, sin mipmaps |
+| `Item_*.asset` (los seis) | 🔄 Campo `icon` asignado al sprite `_0` de su PNG. Unity, al guardarlos, parte en varias líneas las descripciones largas (el texto no cambia) y añade `usesPerDuel: 1` (su valor por defecto) a la Bolsa de garbanzos |
+| `ArtSource/Blender/item_icons.blend` | ➕ Fuente de los iconos, fuera de `Assets`. Una colección por objeto; cámara (`IconCam`, 70 mm), tres luces de área y el render (EEVEE, AgX Punchy, 256×256 transparente) compartidos en la colección `Rig`. El texto `icon_lib.py` trae `fit` (escala y centra cada objeto al 80 % del encuadre) y `render` (renderiza solo una colección) |
+| `Objetos_Guia.md` | 🔄 Dónde van los iconos, su estilo, cómo se importan y cómo hacer uno nuevo con el `.blend` |
+
+**Validación:** cada PNG revisado a 256 px y reducido a **64 px sobre fondo tinta** (el del HUD), junto a las Lentes. Con `AssetDatabase`, los siete `ItemDefinition` tienen `icon` (ninguno vacío). **Probado en Play** (Sandbox_Map, sin guardado): la ristra de petardos sale en el recuadro del activo y la hucha en la lista de pasivos; en la mesa de Truc, la carta del acompañante (`DuelCompanionSession`) muestra el icono de Pau y luego el de Trufa en lugar de las iniciales. Para abrir la mesa se desactivó un momento `DebugAutoWinDuels` y se volvió a dejar activado; `run.json` no cambió.
+
+**Pendiente:** ⏳ el recuadro del activo y la carta del acompañante muestran el icono bastante pequeño (el objeto ya deja un 10 % de margen por lado, más el margen de la propia UI); ⏳ el saco de garbanzos y la perrita son de tonos marrones oscuros y pierden algo de contraste sobre el fondo tinta.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Rotulador permanente: pintar una carta para el envit (GDD 9.2 «mejora temporal»)**
+
+Decisiones de diseño: la carta pintada cambia de palo **solo para el envit** (en las bazas conserva su fuerza, así no se pueden fabricar manillas) y se elige en la **gestión de mazo**.
+
+| Pieza | Cambio |
+|---|---|
+| Rotulador permanente (`RecolorDeckCardEffect`, instantáneo) | ✅ Funciona. Al conseguirlo se abre la gestión de mazo con el aviso arriba; tiemblan las cartas que se pueden pintar (con palo y que cuentan para el envit). Al pulsar una, se elige el palo entre los otros tres (el suyo sale como *(el suyo)* si ya estaba pintada) u *Otra carta*. Al pintarla, la franja aparece, el aviso dice «¡Carta pintada!» y la gestión se cierra sola al segundo. Salir (botón o Tab) sin elegir pide confirmación: se pierde el rotulador |
+| `CardModel` (Core) | ➕ `EnvitSuit`, `IsPainted` y `WithEnvitSuit(palo)`: la misma carta con otro palo para el envit; `Suit`, la fuerza y el nombre no cambian. 🔄 `EnvitCalculator` cuenta `EnvitSuit` |
+| `CardPaint`, `CardPaints` (Core) y `RunState.cardPaints` | ➕ Cartas pintadas de la expedición (clave de la carta y palo), guardadas con la partida. Volver a pintar cambia el palo; pintarla de su palo real la deja sin pintar. Con varias copias en el mazo, se pinta la primera |
+| Duelo (`RunDuel`, `PartidaCartasSetup`, `PartidaCartasLauncher`, `PartidaCartasManager`) | ➕ `CartasPintadasJugador`. El manager cambia en el mazo del jugador la carta pintada por una copia del `CardData` (así no se pinta la misma carta del rival) y la convierte con su palo del envit, también al reponer mano (Trufa). 🐛 El lanzador copiaba la configuración sin este campo y no llegaba al duelo: corregido |
+| `PaintedSuitBadge` (`Deck/`) | ➕ Franja del color del palo (oros amarillo, copas rojo, espadas azul, bastos verde) con su nombre en la parte baja de la carta, en la gestión de mazo (también en la carta seleccionada) y en la mano del duelo |
+| Gestión de mazo (`DeckManagementLauncher.LaunchToPick`, `DeckCardPick`, `DeckManagementController`) | ➕ Modo elección reutilizable: aviso, solo se pueden pulsar las cartas que admite, sin intercambios, confirmación al salir y cierre automático. 🔄 Tab no la cierra con un diálogo abierto |
+| `DeckPaintFlow` (`Run/`), `IItemContext.ChooseDeckCardToPaint()` | ➕ Monta la elección del rotulador y pinta la carta (`RunManager.PaintCard`, se guarda) |
+| Tienda | 🐛 Con la gestión de mazo abierta encima (rotulador comprado en la tienda), Esc ya no cierra la tienda de detrás |
+| Tests | ➕ `CardPaintTests` (5: el envit cuenta el palo pintado, la fuerza y el nombre no cambian, sin pintar usa el real, repintar y despintar, solo la primera copia) y 1 en `ItemEffectsTests` |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 122 bien; fallan los mismos 10 de antes. **Probado en Play** (Sandbox_Map): al dar el rotulador se abre la gestión de mazo con el aviso y las 22 cartas temblando; salir pide confirmación y *Seguir eligiendo* la deja abierta; al pulsar el 7 de copas salen Oros, Espadas, Bastos y Otra carta; con Espadas, `cardPaints` = `026 → Espadas`, aparece la franja y se cierra sola. Al volver a abrirla con Tab, la franja sigue. **Duelo** con un mazo de 7 de copas, 5 de espadas y 4 de bastos: el 7 de copas lleva la franja «ESPADAS», el envit es **32** (antes 7) y su fuerza sigue siendo 80 (el 7 de espadas es 98). Sandbox_Map no guarda en disco: **no se ha probado cargar una partida** con una carta pintada.
+
+**Pendiente:** ⏳ la franja no sale en las cartas de la colección (desplegable) si la pintada se saca del mazo; ⏳ textos sin localizar (como el resto de diálogos del objeto); ⏳ sin sonido ni animación al pintar.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Lentes de la verdad: descubrir la sala secreta (GDD 7.1 y 9)**
+
+| Pieza | Cambio |
+|---|---|
+| Lentes de la verdad (`RevealSecretRoomsEffect`) | ✅ Funcionan. Al usarlas en una sala con **entrada directa** a la sala secreta, la descubren: la pared falsa se abre, el pasillo se puede cruzar y la sala sale en el mapa. En cualquier otro sitio (otra sala, un pasillo, la propia secreta) no pasa nada: el recuadro tiembla y **no se gasta la carga** (`IItemUseCondition`). Descripción del objeto actualizada |
+| Sala secreta descubierta (`RoomNode.discovered`, `RoomNode.Concealed`) | ➕ Se guarda con el piso, así que sigue descubierta al cargar. Hasta ahora la secreta no se podía descubrir de ninguna forma: las Lentes son la manera |
+| `FloorMap` | ➕ `IsDoorConcealed` (la puerta aún parece pared), `ConcealedSecretsNextTo` y `DiscoverSecretsNextTo`. ✅ `IsHiddenDoor` sigue siendo solo la forma del piso: `CorridorPlanner` no cambia y los duelos tampoco |
+| `MapBuilder` (`IExplorationMap`, `MapExploration`) | ➕ Sabe en qué sala está el jugador (en un pasillo o cambiando de sala, ninguna) y descubre la secreta: abre la puerta (`RoomTransitionTrigger.Reveal`), quita `hidden` al pasillo y guarda. 🔄 Monta las puertas con `IsDoorConcealed` |
+| Mapa, brújula, salida y `MapDebugTool` | 🔄 Una secreta descubierta se trata como una visitada: sale en el mapa (apagada hasta entrar), guía la brújula y cuenta como sala sin visitar al salir del piso |
+| `IItemContext` | 🔄 `RevealSecretRooms()` pasa a `ConcealedSecretRoomsNextToPlayer` y `RevealSecretRoomsNextToPlayer()` (0 durante un duelo) |
+| Sonido (`AudioLibrary`) | ➕ **Secret Room Discovered** y su volumen, en *Efectos* de `Resources/AudioLibrary.asset`: suena al descubrir la secreta, sin posición en el espacio y con el volumen general y el de efectos de Opciones. Va en la biblioteca y no en la puerta porque la puerta está en cada prefab de sala (4 huecos por forma): habría que ponerlo en todos. ⏳ Falta el clip: vacío, no suena nada |
+| Tests | ➕ `SecretRoomTests` (4: solo desde la sala de la entrada, la forma no cambia, desde otra sala nada, la visitada no está oculta) y 2 en `ItemEffectsTests` |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 116 bien; fallan los mismos 10 de antes. **Probado en Play** (Sandbox_Map, semilla 1234, secreta = sala 4, con entrada desde el tesoro): desde la entrada, las Lentes no se usan y no gastan carga; desde el tesoro, se gasta la carga, la puerta sur pasa de oculta a abierta y el pasillo deja de estar oculto; se cruza el pasillo y se entra en la secreta. El estado pasa por JSON y vuelve igual (`discovered` y el pasillo). Sandbox_Map no guarda en disco, así que **no se ha probado cargar una partida** con la secreta descubierta. El sonido se probó poniendo un clip un momento en la biblioteca: suena al descubrirla (después se dejó vacío).
+
+**Pendiente:** el clip del sonido. Ningún efecto visual al descubrirla, solo se abre la pared.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Trufa, la perra: enterrar una carta para la mano siguiente (GDD 9.4)**
+
+| Pieza | Cambio |
+|---|---|
+| Trufa (`BuryCardForNextHandEffect`) | ✅ Funciona. Una vez por duelo, en tu turno de jugar carta, eliges una carta de tu mano (diálogo de opciones) y Trufa la entierra. En su lugar robas otra del mazo, para seguir con tres y poder jugar las tres bazas. La enterrada vuelve en la mano siguiente, en lugar de una de las que te repartan. Si cancelas, no gasta el uso. Si el duelo acaba antes de la mano siguiente, la carta se pierde |
+| Envit | 🔄 Si aún no se ha cantado ni jugado ninguna baza, tu envit se recalcula con la mano nueva (`TrucHand.TryReplaceCard`) y el panel lo muestra |
+| `TrucHand.TryReplaceCard` | ➕ Cambia una carta de la mano de un lado, solo cuando le toca jugar carta. Tests en `TrucHandTests` (3) |
+| `PartidaCartasManager` | ➕ `PuedeApartarCartaJugador` y `ApartarCartaJugadorParaSiguienteMano`: cambia la carta (lógica, datos y vista; la nueva entra como en el reparto) y guarda la apartada. `RobarCartas` la devuelve como primera carta del siguiente reparto. Se olvida al empezar otra partida |
+| `IDuelSession` / `IItemContext` | ➕ `CanSetAsideCard`, `SetAsideCardForNextHand` y `RefundCompanionUse` (devolver el uso si el jugador cancela) |
+| `CardNames` | ➕ Nombres de carta para los textos de los objetos («el 6 de espadas», «As de Bastos»); lo usan Trufa y el diálogo de elección |
+| Tests | ➕ 5 en `ItemEffectsTests` (condición de uso, entierro, cancelar y la mesa que se niega devuelven el uso, nombres de carta) |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 110 bien; fallan los mismos 10 de antes. **Probado en Play** (Sandbox_Map, duelo con `RunDuel`): cancelar devuelve el uso; enterrar el 6 de espadas lo cambia por el 6 de copas en la mano (lógica, datos y vista) y el envit pasa de 27 a 6; en el reparto siguiente vuelve el 6 de espadas como primera carta. 🐛 En la prueba, la carta enterrada seguía en el abanico: `HandManager.ForceUpdateLayout` vuelve a registrar a los hijos activos, así que ahora se desactiva y se saca de la mano antes de destruirla.
+
+**Pendiente:** la carta nueva se coloca al final del abanico, no en el hueco de la enterrada (el juego empareja las cartas por sus datos, así que no afecta a las jugadas). La carta enterrada no se ve en ningún sitio mientras espera.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Acompañantes en el duelo y la seña de Pau (GDD 9.4 y 10.2)**
+
+| Pieza | Cambio |
+|---|---|
+| Acompañante en la mesa de Truc (`Combat/DuelCompanionSession.cs`) | ➕ Si la expedición lleva acompañante, sale como una carta en `Seccion_Companeros` (encima de los reyes, el hueco que ya tenía la escena): nombre, icono o iniciales, y sus usos en este duelo (●●○). Clic o tecla **C**: interviene. Lo que dice sale en un bocadillo debajo de la carta durante unos segundos. Fuera de la ventana del GDD 9.4 (no te toca decidir) o sin usos, la carta está apagada; al pulsarla tiembla y explica por qué |
+| Partida vista desde los objetos (`IDuelSession`, `IItemContext.CurrentDuel`) | ➕ Lo que pueden leer y pedir los acompañantes: si te toca decidir, el marcador, las cartas que quedan en cada mano, `Announce` (el bocadillo) y `ChooseCard` (elegir una carta de una lista, con el diálogo de opciones). Sin referencias a la escena: los efectos se prueban con una partida falsa |
+| Usos por duelo (`RunInventory`) | ➕ `BeginDuel` (lo llama `RunDuel` antes de cada duelo) devuelve los usos; `CanUseCompanion` / `UseCompanion` comprueban la ventana, los usos y las condiciones del efecto, aplican y gastan. Los de un solo uso se marchan tras intervenir. Los usos no se guardan: los duelos no se guardan a medias |
+| `PartidaCartasManager` | 🔄 Una línea en `Awake`: añade `DuelCompanionSession`. Nada más del duelo cambia |
+| Pau, el de las señas (`SignalRivalTopCardsEffect`) | ✅ Funciona. Dice cuáles de las cartas grandes lleva el rival en esta mano (as de espadas, as de bastos, 7 de espadas, 7 de oros) o que no lleva ninguna. 3 usos por duelo |
+| Tests | ➕ 4 en `ItemEffectsTests` para Pau (solo dentro de un duelo, orden y lista de cartas, ninguna carta grande) |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 102 bien; fallan los mismos 10 de antes (6 de `SpecialCardsTests` y 4 que el ejecutor propio no sabe correr). **Probado en Play** (Sandbox_Map, duelo lanzado con `RunDuel`): la carta sale encima de los reyes; Pau dice las cartas del rival; los usos bajan 3 → 0; con 0 usos la carta se apaga y avisa. No se ha probado la tecla C a mano ni el aviso de «espera a que te toque decidir» durante el turno del rival.
+
+**Pendiente:** Trufa necesita que el duelo deje quitar una carta de la mano y devolverla en la siguiente (hay que tocar el reparto de `PartidaCartasManager` y `TrucHand`). El acompañante aún no sale en el HUD de la mazmorra. Icono para Pau y Trufa (ahora, iniciales).
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Efectos de la Hucha de cerdito y la Ristra de petardos (GDD 9.5)**
+
+| Pieza | Cambio |
+|---|---|
+| Hucha de cerdito (`ChickpeaInterestEffect`) | ✅ Funciona. Pasivo que escucha `FloorLeft`: al salir de cada piso por la salida, +1 garbanzo por cada 5 de la bolsa, como mucho 10 (`ChickpeaRules.Interest`). Al conseguirla no hace nada. En la demo (2 pisos) cobra una vez por expedición, al salir del piso 1 |
+| Ristra de petardos (`ScareCorridorRivalEffect`) | ✅ Funciona. Condición de uso (`IItemUseCondition`): hace falta un duelo pendiente al lado (`CurrentEncounter`). Rival normal: huye (`Skip`), el pasillo queda despejado sin garbanzos ni carga y la barrera y el rival desaparecen. Guardián o jefe: no huyen, pero su duelo empieza 3–0 (`AddStartScore`, guardado en `RunState.duelBoons` hasta jugarlo; se acumula si se usa otra vez). Sin duelo al lado, o en el tutorial (sus rivales no se pueden pasar), el recuadro tiembla y no se gasta la carga |
+| Tests | ➕ `ItemEffectsTests` (11) con un contexto y un encuentro falsos: interés, tope, sin interés con otros sucesos, huida del rival normal, ventaja contra guardián y jefe, petardos sin duelo o en el tutorial, y el tope de 14 tantos de salida. El asmdef de los tests añade `Balatruc.Data` |
+
+**Validación:** compila sin errores (Core, Data, Game, Editor y tests). Tests de EditMode fuera de Unity con el ejecutor propio: 98 bien, incluidos los 11 nuevos. Fallan los mismos 6 de `SpecialCardsTests` de antes y 4 que el ejecutor no sabe correr. **No se ha probado en Play**: falta ver la huida del rival en el pasillo, el 3–0 en el marcador contra el guardián y el interés al bajar de piso.
+
+**Pendiente:** al usar los petardos contra el guardián no se ve nada hasta empezar el duelo (solo un mensaje en la consola). Haría falta un aviso en pantalla, por ejemplo «El guardián se pone nervioso: empiezas 3–0».
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Bases para los objetos: los duelos dan garbanzos, sucesos de la expedición, condiciones de uso y ventajas de salida (GDD 9.4, 9.5)**
+
+Antes de hacer los efectos de los objetos nuevos, se revisó de qué dependía cada uno. Faltaban piezas del juego que no son de ningún objeto concreto: los duelos no daban garbanzos, los pasivos solo actuaban al conseguirlos, un activo no podía negarse a usarse, los objetos no sabían qué duelo tenían delante y la mesa de Truc no podía empezar con ventaja. Los cinco «envoltorios» que había en `IItemContext` (uno por objeto) se quitan: ahora el contexto da capacidades generales y cada efecto hará su lógica.
+
+| Pieza | Cambio |
+|---|---|
+| 9.5 · Recompensa de los duelos (`RunManager.ReportDuel`, `DuelRewardTable`) | ➕ **Ganar un duelo da garbanzos a la bolsa**: 15 contra un rival normal, 20 contra el guardián y 25 contra el jefe (GDD 9.5: «15 o más»). Se ajusta en el inspector de `RunManager` (`duelRewards`). 🔄 La carga del activo por victorias pasa de `ActiveItemCharger` a `ReportDuel`, que también avisa a los objetos y guarda. `ActiveItemCharger` solo recarga por tiempo |
+| `RunDuel` | ➕ **Único punto para lanzar los duelos de la expedición**. `CorridorDuel`, `FloorExit` (jefe) y `TutorialDuel` dicen qué tipo de rival es (`DuelKind`: normal, guardián o jefe; la práctica del tutorial cuenta como jefe) en vez de deducirlo del id de la sala. Prepara el duelo (`DuelPreparation`) con la ventaja guardada y el suceso `DuelStarting`, y al acabar llama a `ReportDuel` antes de avisar a quien lo lanzó |
+| Mesa de Truc (`PartidaCartasSetup`, `PartidaCartasLauncher`, `PartidaCartasManager`) | ➕ `PuntosInicialesJugador` y `PuntosInicialesRival`: la partida puede empezar con tantos a favor de cada lado. Se quedan como mucho a uno de 15, para que siempre se juegue. Es el único cambio en el código del duelo |
+| Sucesos para los objetos (`RunEvent`, `IItemTriggeredEffect`, `RunInventory.Raise`) | ➕ Los efectos de lo que se lleva (activo, acompañante y pasivos) pueden escuchar `DuelStarting`, `DuelWon`, `DuelLost`, `DuelSkipped` y `FloorLeft`. Resuelve el aviso de la guía: los pasivos ya pueden durar toda la expedición. Un efecto que falla no para a los demás |
+| Condiciones de uso (`IItemUseCondition`) | ➕ Un activo cargado puede negarse a usarse (`RunInventory.UseResult.Unavailable`): no gasta la carga y el recuadro tiembla |
+| Encuentros (`IDuelEncounter`, `DuelEncounters`, `IItemContext.CurrentEncounter`) | ➕ Los objetos saben qué duelo pendiente tienen al lado sin buscar en la escena: el del pasillo en el que está el jugador (`CorridorDuel`) o el del jefe (`FloorExit`). Pueden pasarlo sin jugar (`Skip`, solo rivales normales y fuera del tutorial: pasillo despejado, sin recompensa ni carga, `DuelEvents.Skipped`) o guardarle una ventaja (`AddStartScore`) |
+| `RunState` | ➕ `duelBoons`: ventajas guardadas por duelo, con la partida, que se gastan al jugarlo o pasarlo y se borran al cambiar de piso. `SaveSystem` rellena los campos nuevos en partidas antiguas (sin cambiar `FormatVersion`) |
+| `IItemContext` | 🔄 Se quitan los cinco métodos de un solo objeto. ➕ `Chickpeas`, `FloorIndex`, `IsTutorial` y `CurrentEncounter`. Los cinco efectos nuevos siguen sin funcionalidad: avisan ellos mismos en la consola |
+| Teclas de prueba V y B (`ExplorationHud`) | 🔄 Simulan la victoria completa con `ReportDuel` (garbanzos, carga y sucesos) |
+| `Objetos_Guia.md` | 🔄 Sucesos, condiciones, contexto, `RunDuel` y piezas de código nuevas |
+
+**Validación:** el código compila sin errores (Core, Data, Game, Editor y tests de EditMode, fuera del Editor con el Roslyn de Unity 6000.3.24f1). Tests de EditMode ejecutados fuera de Unity con un ejecutor propio: 87 bien, incluidos los 5 nuevos de `ChickpeaRulesTests`. Fallan los mismos 6 de `SpecialCardsTests` de antes y 4 que el ejecutor no sabe correr (3 de `FallbackMapTests` con `[Values]` y `SaveRoundTripTests`, que necesita el motor). **No se ha abierto Unity ni probado en Play**: falta ver que la partida empieza con la ventaja en el marcador, que la bolsa sube al ganar y que el tutorial sigue igual.
+
+**Pendiente (otras bases):**
+- **Acompañantes en el duelo** (Pau y Trufa): botón para intervenir en la mesa de Truc con sus usos por duelo, lectura de la mano del rival y guardar una carta para la mano siguiente. Es código del duelo (`PartidaCartasManager`).
+- **Mazo de la expedición** (Rotulador): hoy el mazo es la colección permanente (`PlayerCardCollection`). Para cambiar el palo de una carta solo durante la expedición hace falta un mazo de la run con mejoras por carta (GDD 9.2, «mejora temporal»), que la mesa de Truc lea al convertir las cartas.
+- Enseñar la bolsa en el HUD de exploración (GDD 10.2); hoy solo se ve en la tienda.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Cinco objetos nuevos y el tipo Acompañante, con efectos aún sin funcionalidad (GDD 9.2, 9.4 y 9.6)**
+
+| Pieza | Cambio |
+|---|---|
+| 9.4 · `ItemKind.Companion` | ➕ Cuarto tipo de objeto, el **acompañante**: interviene dentro del duelo unas veces por duelo (`usesPerDuel`, 1–5) o una sola vez (`singleUse`: se marcha tras intervenir). Solo cabe uno. `ItemDefinition` añade `IsCompanion` y `UsesPerDuel`; el inspector (`ItemDefinitionEditor`) solo enseña los campos del acompañante cuando toca |
+| `RunState`, `RunInventory` | ➕ `companionItemId`: la ranura del acompañante se guarda con la partida (sin cambiar `FormatVersion`: las partidas viejas la leen vacía). Cambiar de acompañante pide confirmación con el mismo diálogo que el activo (`WouldReplace`) y el anterior se pierde en la expedición. Mientras se lleva, no sale en las pools |
+| `IItemContext` + efectos | ➕ Cinco tipos de efecto, **todavía sin funcionalidad** (solo escriben un aviso `[Objetos]` en la consola, como *Revelar salas secretas*): *Asustar al rival del pasillo* (`guardianHeadStart`), *Seña de las cartas grandes del rival*, *Enterrar una carta para la mano siguiente*, *Interés de la hucha al cambiar de piso* (`perChickpeas`, `maxPerFloor`) y *Cambiar el palo de una carta del mazo* |
+| `Content/Items` | ➕ **Ristra de petardos** (activo, 3 partes, rara, 20), **Pau, el de las señas** (acompañante, 3 usos por duelo, rara, 25), **Trufa, la perra** (acompañante, 1 uso por duelo, rara, 25), **Hucha de cerdito** (pasivo, común, 15) y **Rotulador permanente** (instantáneo, común, 12). Sin icono: el HUD enseña las iniciales |
+| `Content/LootTables` | 🔄 Tienda: + petardos, hucha y rotulador. Recompensas: + petardos y rotulador. Eventos: + Pau y Trufa (el GDD 9.2 dice que los acompañantes salen en eventos). Sala secreta (antes vacía): hucha y rotulador |
+| `Objetos_Guia.md` | 🔄 Tipo acompañante, sus campos, los efectos nuevos y el contenido de las pools |
+
+**Validación:** el código compila sin errores (Core, Data, Game, Editor y tests de EditMode, compilados fuera del Editor con el Roslyn de Unity 6000.3.24f1, porque el Editor estaba cerrado y no hay SDK de .NET). **No se ha abierto Unity**: falta que importe los assets y los `.cs.meta` nuevos, actualice el catálogo de objetos y pasar *Balatruc › Validar contenido*. No se ha probado en Play.
+
+**Pendiente:** hacer la funcionalidad de cada efecto, uno a uno. Los acompañantes, además, necesitan el botón de intervenir en la mesa de Truc (`PartidaCartasManager`) y su recuadro en el HUD (hoy `ItemsHudView` no los enseña).
+
+---
+
+---
+
+## Steven Silva · lunes 7 de diciembre de 2026
+
+**Tienda provisional: el cubo de la sala abre la interfaz de compra (GDD 7.1, 9.1, 9.5)**
+
+| Pieza | Cambio |
+|---|---|
+| `ShopStall` (`Content_Shop`) | ➕ El cubo de la sala de la tienda es interactuable: «[E] Ver la tienda». Oferta de 3 huecos sacada de `Pool_Tienda` con el rng de botín de la run (misma run, misma oferta). Compra con la bolsa sin deuda (GDD 9.5) y entrega con `ItemPickup.Offer` (pregunta si cambia el activo). *Renovar* cuesta 5 garbanzos y vuelve a sortear. ⏳ La oferta aún no se guarda en la partida |
+| `ShopView` | ➕ Interfaz de la tienda creada por código con el Design System: título, bolsa, piso, *Renovar* (verde) y *Salir* (rojo) a la izquierda; objetos con precio, rareza y descripción a la derecha (GDD 9.1: «mostrar inventario, precio y resultado de cada compra»); sin bolsa, el botón dice cuánto falta. ⏳ Huecos de **cartas** y **mejoras** (GDD 9.2) vacíos, «Próximamente». Esc o *Salir* la cierran. En builds de desarrollo, botón *+25 garbanzos* |
+| `PauseMenu`, `ExplorationHud` | 🔄 Con la tienda abierta no se abre la pausa ni funcionan M, Tab, Q ni las teclas de prueba; el HUD de exploración se oculta y vuelve al cerrarla |
+| `MapGreyboxBuilder` | ➕ `Content_Shop` se crea con `ShopStall` y la pool de la tienda. ➕ *Balatruc > Mapa > Hacer interactuable la tienda (greybox)* lo añade al prefab que ya existe |
+| Tabla UI | ➕ `map.shop.prompt` y `shop.*` (22 textos, ids 10189–10210) en castellano, inglés y valenciano |
+
+**Validación:** compila sin errores. En Play, Sandbox_Map con la semilla 1234: tras ganar el duelo del pasillo de la tienda, en la sala se abre la tienda con *Lentes de la verdad* a 20 garbanzos (los otros dos huecos vacíos porque `Pool_Tienda` solo tiene ese objeto). Sin bolsa, «Te faltan 20»; con +25, se compra: la bolsa baja a 5, las lentes pasan a ser el activo y el hueco queda «Vendido». *Salir* cierra, devuelve el control y vuelve el HUD. Consola sin excepciones. **No se ha probado** la compra con otro activo puesto (diálogo de cambio), *Renovar* con objetos de sobra, el mando ni el tutorial.
+
+---
+
+---
+
+## Steven Silva · lunes 7 de diciembre de 2026
+
+**Sala del tesoro en todos los pisos, siempre tras un duelo, y un duelo más por piso (GDD 7.1)**
+
+| Pieza | Cambio |
+|---|---|
+| 7.1 · Tesoro (`MapGenerationSettings`, `MapGenerationConfig`) | 🔄 El tesoro pasa de estar en el 70 % de los pisos a estar **en todos** (mínimo 1, máximo 1), como la tienda. Con 6 salas, el piso 1 siempre lleva lo mismo: entrada, salida, tienda, tesoro, un evento y la secreta (ninguna vacía). En el piso 2, 1 sala vacía en el 20 % de los pisos (antes el 43 %). ✅ En el piso 1 el único callejón visible sigue siendo para la tienda, así que el tesoro va en la ruta; en el piso 2, los dos al fondo de un callejón |
+| 7.1 · Duelos (`CorridorPlanner`, `treasureDuel`) | ➕ **El tesoro siempre se gana**: duelo en el pasillo que entra en la sala del tesoro (`TreasureCorridor`; `MapValidator` lo exige). 🔄 **Un duelo más por piso**: 3 en el piso 1 y 4 en el 2 (`duelsByFloor`). En el piso 2 tienen duelo todos los pasillos visibles menos el del jefe, así que la tienda también va siempre tras un duelo (en el piso 1, en la mitad). 🔄 Para llegar a la salida hay que ganar al menos 2 duelos (antes, 1 en un tercio de los pisos); en la mitad de los pisos 1, 3 |
+
+**Validación:** consola, 20 000 expediciones de 2 pisos: tesoro en el 100 % de los pisos y siempre tras un pasillo con duelo, 3 y 4 duelos, al menos 2 en el mejor camino, 0 pisos inválidos, 0 mapas seguros, deterministas. Mapa seguro válido con cada combinación de reglas. Tests de EditMode: 100 bien (nuevo `Treasure_AlwaysBehindADuel`); los mismos 6 de `SpecialCardsTests` que ya fallaban. Los pisos de la semilla 1234 cambian (el sorteo de tipos ya no tira la presencia del tesoro). **No se ha probado** en Play.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Solo pasillos de duelo: sin salas de combate, guardián en el pasillo de la salida y una sala secreta por piso (GDD 7.1)**
+
+| Pieza | Cambio |
+|---|---|
+| 7.1 · Duelos (`CorridorPlanner`, `CorridorNode`) | 🔄 **Ya no hay salas de duelo**: todos los duelos van en los pasillos; la única sala con duelo es la del jefe. ➕ Número fijo por piso (`duelsByFloor`): 2 en el piso 1 y 3 en el 2 (antes, 2–4 salas de combate). ✅ Uno siempre obligatorio. Los demás, en pasillos al azar (pueden guardar la tienda o el tesoro). Nunca en el pasillo oculto de la secreta ni en el que entra en la salida o el jefe (salvo el guardián). Salen de un rng derivado del piso: misma semilla, mismos duelos, y no cambian las salas |
+| 7.1 · Guardián | 🔄 El guardián del piso deja de ser una sala (antesala de la salida) y pasa a ser **el duelo del pasillo que entra en la salida** (`CorridorNode.guardian`), obligatorio porque la salida tiene una sola puerta. ✅ Sin guardián en el piso del jefe: allí el duelo obligatorio es un pasillo obligatorio al azar |
+| 7.1 · Tipos de sala (`RoomType.Empty`) | ➕ **Sala vacía**: sin contenido, rellena los huecos (peso 10). 🔄 Más eventos para que haya pocas vacías: peso 40, hasta 3 contando la secreta (el 94 % de los pisos 1 y el 56 % de los 2 no tienen ninguna vacía). 🔄 Tesoro en el 70 % de los pisos (antes 99 %). ✅ Tienda siempre, al fondo de un callejón |
+| 7.1 · Tamaño y forma (`MapGenerationSettings`, `MapGenerationConfig`) | 🔄 Punto medio con el GDD (5 salas): **6 salas en el piso 1 y 7 en el 2** (antes 6–8 y 8). ➕ **Una sala secreta en cada piso** (`requireSecret`; antes 5 % desde 8 salas): si no cabe, el piso se reintenta. 🔄 Sin regla de adyacencia (`linkMinNeighbors` 0) ni ciclos: el piso es un árbol con 1 o 2 callejones visibles. 🔄 Se quita `linkOnlyFromCombat` (ya no hay salas de combate) |
+| `MapValidator` + mapa seguro | 🔄 Rechaza salas de combate y salas de guardián, exige la secreta y comprueba los duelos de los pasillos (`CorridorPlanner.Check`). 🔄 Mapa seguro nuevo de 7 salas (E–EV–vacía–S/J, tienda, tesoro y secreta) |
+| `CorridorDuel`, `TutorialDirector`, `ActiveItemCharger`, `MapBuilder` | 🔄 El duelo es del pasillo: corta el paso en los dos sentidos hasta ganarlo y al ganarlo se despeja el pasillo (antes se resolvía la sala de combate de destino). `DuelEvents.Won` sigue llevando la sala a la que se iba. El tutorial resuelve esa sala para abrir su puerta, como antes. La carga de objetos activos cuenta el guardián (avisa con la salida). El pasillo del guardián se nombra y monta con `CorridorNode.guardian` |
+| `RunManager`, `SaveSystem` | 🔄 Las runs y el tutorial son **siempre con pasillos** (el modo sala a sala queda sin uso, pendiente de borrar). 🔄 `FormatVersion` 2: se descartan las partidas guardadas con salas de duelo |
+| Minimapa, brújula, `MapDebugTool` + tabla UI | ➕ Sala vacía: color gris en el minimapa, «·» en el sandbox y texto `map.room.empty` («Sala vacía» / «Empty room» / «Sala buida») |
+| Tutorial (`TutorialLayout.Corridors`) | ✅ Sin cambios de recorrido: su duelo sigue en el pasillo Sueño → Primer duelo y la práctica en su sala. ⏳ Que la sala tras el duelo sea una tienda (la Corona hace de tesoro) |
+| `Tools/MapConsole` | 🔄 Vuelve a probar el código de Core (fuera el prototipo). ➕ `--duelos`, `--peso-eventos`, `--peso-vacias`, `--sin-guardian`, `--sin-secreta`, `--salas`. 🐛 `build.sh` ejecutaba el binario anterior si fallaba la compilación |
+
+**Validación:** consola, 20 000 expediciones de 2 pisos: 0 pisos inválidos, 0 mapas seguros, deterministas; secreta y guardián en el 100 % de los pisos que tocan; en el mejor camino hay que ganar 1 duelo en el 33 % de los pisos y 2 en el resto. Mapa seguro válido con cada combinación de reglas. Tests de EditMode: 99 bien; fallan 6 de `SpecialCardsTests` (cartas, no tocan el mapa; ya fallaban). En Play, Sandbox_Map con la semilla 1234: el piso 1 y el 2 salen igual que en la consola; el pasillo de la tienda tiene barrera y rival, al ganarlo (ganar sin jugar) se despeja y sigue despejado al volver; el guardián está en el pasillo de la salida y se despeja igual; el piso 2 tiene 3 duelos y el pasillo del jefe sin duelo. Tutorial: su pasillo de duelo funciona y al ganarlo se abre la puerta a la Corona. Consola sin excepciones. **No se ha probado** con el jugador andando (los pasos se dieron por código), ni el jefe, ni una partida guardada vieja.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Opción de depuración para ganar los duelos y sonido de la puerta**
+
+| Pieza | Cambio |
+|---|---|
+| `GameplaySettings` + `PartidaCartasLauncher` | ➕ **Ganar los duelos sin jugar** (depuración, para avanzar rápido): con `DebugAutoWinDuels`, `Launch` no carga `PartidaCartas` y devuelve victoria un fotograma después. Vale para todos los duelos (pasillo, tutorial y jefe), porque pasan por el launcher. ➕ Durante una partida, **F9** la gana (salida en 0,3 s). Las dos cosas solo existen en el editor y en builds de desarrollo (`DebugToolsAvailable` = `Debug.isDebugBuild`) |
+| `OptionsPanel` + tabla UI | ➕ Fila *Jugabilidad > Ganar los duelos sin jugar (depuración)* (Sí/No), que se crea sola y no se ve en una build normal. Texto nuevo `options.debug.autowin` («Ganar los duelos sin jugar (depuración)» / «Win duels without playing (debug)» / «Guanyar els duels sense jugar (depuració)») |
+| `AudioLibrary` + `NewRunCinematic` | ➕ Sonido de la puerta (`Audio/SFX/Casa/door_open.wav`) al abrirla en la cinemática de nueva partida, justo cuando empieza a girar la hoja. Clip en `AudioLibrary.doorOpen` con su volumen (`doorOpenVolume` 0,8), multiplicado por el general y el de efectos de Opciones. Sin posición en el espacio |
+
+**Validación:** compila sin errores. En Play: la cinemática de MainMenu suena con la puerta en el momento de abrirse (AudioSource sonando en `onDoorOpening`). En el pasillo del duelo del tutorial, con la opción activa, E delante del rival da la sala por ganada sin cargar `PartidaCartas` y el jugador sigue con el control. Con la opción apagada, una partida lanzada y F9 vuelve a la mazmorra con victoria. La fila sale en Jugabilidad con su texto y «No». **No se ha probado** en una build de desarrollo ni con el jefe (`FloorExit`).
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Marco de nubes sin vacío al alejar, Tab abre y cierra el mazo y los duelos de pasillo empiezan con E**
+
+| Pieza | Cambio |
+|---|---|
+| `DreamCloudField` (`CorridorFront`) + `DreamCloudSettings` | 🐛 Al alejar con la rueda, el marco de nubes se quedaba atrás y encogía (no va pegado a la cámara, `CorridorZoomFollow` con `follow` 0,5) y por debajo de sus nubes se veía el vacío. ➕ **Cuerpo del marco:** un degradado del color de sus nubes (`hazeMaterial`, el de los velos del mar) que empieza en el borde de abajo de la pantalla y baja 1,5 pantallas. Sin zoom no se ve; al alejar, lo que asoma bajo el marco es cuerpo de nube. Va delante de sus nubes para tapar el ribete claro de su borde de abajo, que sobre el cuerpo se veía como una raya. Ajustes nuevos: `corridorFrameFillColor` (alfa 0 = sin cuerpo), `corridorFrameFillTop` (0) y `corridorFrameFillFade` (0,08). ✅ Se mantienen el zoom y el marco sin pegar a la cámara |
+| `DeckManagementController` | 🔄 Tab abría la gestión de mazo (`ExplorationHud`) pero solo se cerraba con «Salir». Ahora Tab también la cierra. Como «Salir», no hace nada con un intercambio de cartas a medias. No se vuelve a abrir en el mismo fotograma (`DeckManagementLauncher.ClosedThisFrame`) |
+| `CorridorDuel` | 🔄 El duelo empezaba solo al entrar en el trigger del pasillo. Ahora es un `Interactable`: el trigger es el radio de interacción y el duelo empieza al pulsar E delante del rival, con el aviso «[E] Retar al rival». La barrera sigue cortando el paso hasta ganarlo. `TutorialDuel` y el jefe (`FloorExit`) ya funcionaban así |
+| Tabla UI | ➕ `map.corridor.duel.prompt` («Retar al rival» / «Challenge the rival» / «Reptar el rival»). 🔄 `tutorial.hint.duel.corridor`: «Avanza hasta el rival» → «Acércate al rival y pulsa E para retarle» (y en inglés y valenciano) |
+
+**Validación:** compila sin errores. En Play, en el pasillo del duelo del tutorial (`Tutorial_PruebaModelos`): renders sin zoom (igual que antes) y con el zoom al máximo (sin vacío ni raya bajo el marco). Con pulsaciones simuladas en el Input System: Tab abre el mazo, Tab lo cierra y no se reabre; junto al rival el duelo no empieza solo, sale el aviso «[E] Retar al rival» y con E se carga `PartidaCartas`. Consola sin errores. **No se ha probado** con mando ni el cuerpo del marco al cambiar la forma de la ventana.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Sonido normalizado y niebla de las islas que deja ver al personaje**
+
+| Pieza | Cambio |
+|---|---|
+| Música (`AudioLibrary`, `MusicPlayer`) | 🔄 Las pistas no sonaban igual de fuertes. Medidas en RMS: menú −17,7 dBFS, combate −20,4 y tutorial −21,0. El menú, lo primero que se oye, iba 3 dB por encima. ➕ Cada pista tiene ahora su volumen de normalización en `AudioLibrary` (menú 0,68, combate 0,93, tutorial y exploración 1), sin tocar los WAV. `MusicPlayer` lo aplica también durante el fundido. Si se cambia una pista, hay que volver a medirla |
+| Volumen de la música por defecto (`GameplaySettings`) | 🔄 0,6 → 0,45. Solo afecta a quien no lo haya cambiado en Opciones (se guarda en PlayerPrefs) |
+| Pasos (`Audio/SFX/Casa`, `Audio/SFX/Madera`) | 🔄 Entre un paso y otro había hasta 7 dB de diferencia (`step_casa_04` mucho más flojo que `step_casa_05`). Los 12 WAV, reescalados a −15 dBFS en su ventana de 50 ms más fuerte, sin saturar (el pico más alto queda en −1,2 dBFS). Los de casa quedan unos 3 dB más bajos que antes |
+| Prefab `VFX_Niebla` | 🔄 Las capas a 0,5 y 0,9 m tapaban al niño (mide 1,25 m), que se veía gris y lavado, igual que el pedestal. Capas a 0,15 / 0,5 / 0,9 → **0,08 / 0,25 / 0,45 m**. `FogLayers` › *Densidad ×* 1,25 → 0,8 |
+| `SG_Niebla` + `NieblaDepthFade.hlsl` | ➕ Máscara de centro (`NieblaCenterMask`): la niebla se aclara hacia el centro del plano y se queda espesa junto a los bordes. Propiedades nuevas `_CenterDensity` (1 = sin efecto, valor por defecto, así que pasillos y colegio no cambian) y `_CenterStart` |
+| `M_Niebla_Sueno` | 🔄 La niebla cubría la isla por igual y parecía un estampado de camuflaje en el suelo. `_Contrast` (0,05, 0,55) → (0,15, 0,6): jirones con huecos. `_CenterDensity` 0,35 y `_CenterStart` 0,12: centro despejado. `_EdgeSoftness` 0,25 → 0,06: con 0,25 la niebla desaparecía en el cuarto exterior de la isla y quedaba una franja en el medio, al revés de lo buscado |
+
+**Validación:** compila sin errores y el shader importa sin errores ni avisos. Renders de la primera sala del tutorial (`Tutorial_PruebaModelos`) en Play, antes y después, con la cámara del juego y con una vista de toda la isla: el niño recupera sus colores, el centro se ve despejado y la niebla enmarca los bordes. Volúmenes medidos antes y después con un script propio (RMS y ventana de 50 ms). **No se ha escuchado en el juego** el nuevo equilibrio entre música y pasos.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Nubes del sueño: sin saltos en el fondo, el marco aguanta al redimensionar y se aleja con el zoom**
+
+| Pieza | Cambio |
+|---|---|
+| `CorridorCamera` | 🐛 Las nubes del fondo (mar de nubes y `Clouds_Fondo`) parecían tener z-fighting. Unity ordenaba los transparentes por la distancia en línea recta a la cámara y, como la cámara recorre el pasillo de lado, dos nubes solapadas cambiaban de orden al pasar. En el pasillo la cámara ordena ahora por profundidad a lo largo de la vista (`transparencySortMode = Orthographic`), que no cambia al moverse de lado. Al acabar el pasillo vuelve a `Default` |
+| `DreamCloudField` (`CorridorFront`) | 🐛 Las nubes de delante se colocaban una vez, con la forma de la pantalla de ese momento. La cámara se acerca o se aleja según esa forma para ver siempre 16 m de pasillo: al ensanchar la ventana avanzaba unos metros y atravesaba las capas de 7 y 14 m, que desaparecían. Ahora se recolocan solas cuando la forma de la pantalla cambia y lleva 0,15 s quieta |
+| `CorridorZoomFollow` | 🔄 Con el zoom, las nubes y objetos de delante acompañaban del todo a la cámara y parecían pegados a ella. Ahora la acompañan a medias (`follow` = 0,5): al alejar del todo, el marco pasa de 7 a unos 12 m y encoge. Calculado con la cámara del tutorial: su borde queda justo por debajo del puente (a 0,33 del alto de pantalla, con el borde del puente a 0,36); con 0 llegaría a taparlo (0,38) |
+
+**Validación:** compila sin errores. URP respeta `transparencySortMode`: comprobado con dos planos en una escena de previsualización, el orden se invierte como debe. Barrido del pasillo largo con solo las nubes del fondo: la cámara recorre 30 m en pasos de 10 cm y se mide cuánto cambia la imagen en cada paso. Por distancia hay 11 saltos (hasta 6,25 % de píxeles, frente al 1,9 % de un paso normal); por profundidad, ninguno (máximo 2,01 %). **No se ha probado en Play** el cambio de tamaño de la ventana ni el zoom.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Correcciones: paso de más al parar, nubes delanteras que saltaban, cinemática antes del tutorial y sonido en la partida de cartas**
+
+| Pieza | Cambio |
+|---|---|
+| `ChibiFootsteps` | 🐛 Sonaba un paso de más al soltar la tecla: contaba como «andando» con una velocidad suavizada que tardaba 0,2 s en caer, y el pie que baja al volver a Idle sonaba como pisada. Ahora el suavizado es de unos 25 ms y el umbral, 1 m/s (en el prefab había quedado guardado 0,4). Simulado: el paso tardío pasa de 133 de 300 paradas a ninguna. Un salto a más de 20 m/s cuenta como teletransporte |
+| `DreamCloudField` (capas de delante) | 🐛 Las nubes de una fila están en el mismo plano y se solapan (en el marco, 62 abajo a unos 0,8 m de distancia y de 2 a 3 m de ancho). Unity ordena los transparentes por distancia y cuál iba delante cambiaba de golpe al pasar la cámara: parecía un choque en z. Ahora cada nube tiene un `sortingOrder` fijo y las capas cercanas van encima de las lejanas. Son lo más cercano a la cámara (7 y 14 m; los objetos de Dani están a más de 30 m), así que van por encima del resto de transparentes |
+| `MainMenuController` | 🔄 La cinemática de la puerta también se reproduce antes del tutorial. Antes solo en una expedición nueva y, mientras el tutorial no estaba completado, «Nueva partida» iba directo al sueño sin cinemática |
+| `NewRunCinematic` | 🔄 El niño de la cinemática conserva `ChibiFootsteps` (antes se borraban todos sus scripts y andaba en silencio): pasos de casa al ir a la puerta y al salir |
+| `Nino.prefab` | 🔄 Valores de `ChibiFootsteps` actualizados (había campos de la versión en bucle) |
+| `PartidaCartasLauncher` | 🐛 En la partida de cartas no se oía nada, tampoco la música de combate: al abrirla se apagaban los `AudioListener` del mapa y la escena `PartidaCartas` no tiene ninguno. Ahora solo se apagan, ya cargada la escena, si trae uno propio. `MusicPlayer` ya elegía `combat` para `PartidaCartas` |
+
+**Validación:** compila sin errores. El orden de las nubes se ha comprobado en el prefab largo: 69 órdenes distintos en el marco y 22 en la capa lila. **No se ha probado en Play** (el editor sin foco no avanza). Falta oír la parada, ver las nubes con la cámara en marcha, ver la cinemática antes del tutorial y oír la música de combate en la partida de cartas.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Primer sonido del juego: música por escena, pasos del niño y volúmenes en Opciones**
+
+> Hasta ahora el juego no tenía ningún sonido y la pestaña Sonido de Opciones estaba vacía. Se añaden tres pistas de música y pasos sueltos sincronizados con la animación del niño.
+
+### Recursos
+
+| Archivo | Uso |
+|---|---|
+| `Audio/Music/Cafe-bar-music-pack-by-Tomu/Menus.wav` (60 s) | Menú principal |
+| `…/tutorial.wav` (55 s) | Tutorial y, por ahora, exploración del mapa (no hay pista propia) |
+| `…/combat.wav` (60 s) | Combate |
+| `Audio/SFX/Casa/step_casa_01…05.wav` (0,22–0,41 s) | Pasos en la habitación del menú |
+| `Audio/SFX/Madera/step_madera_01…07.wav` (0,18–0,22 s) | Pasos en el mapa y en el sueño |
+
+Los pasos son pisadas sueltas, recortadas de las grabaciones y normalizadas a −3 dB. Las carpetas `_descartes/` no se usan.
+
+Importación: la música, en *Streaming* (Vorbis 70 %, carga en segundo plano), para no tener 60 s descomprimidos en memoria. Los pasos, en mono, PCM y precargados, para que suenen sin retraso en el instante de la pisada. Licencia de la música (`readme.txt` del pack): gratis para uso no comercial; el crédito a Tom1J es opcional.
+
+### Código
+
+| Pieza | Cambio |
+|---|---|
+| `AudioLibrary` (`Presentation/Audio/`, `Resources/AudioLibrary.asset`) | ➕ Qué música suena en el menú, el tutorial, la exploración y el combate, el fundido entre pistas (1,5 s) y las listas de pasos de casa y de madera |
+| `MusicPlayer` | ➕ Se crea solo al arrancar y no se destruye al cambiar de escena. Elige la pista por las escenas cargadas (combate > tutorial > menú > exploración), con fundido cruzado en tiempo real. Al cerrar el combate vuelve la del mapa |
+| `ChibiFootsteps` (en `Nino.prefab`) | ➕ Un paso cada vez que un pie toca el suelo en la animación: sigue los huesos de los pies del rig humanoide, así que va a tiempo al andar, al correr y en la cinemática del menú. Cada paso es uno al azar de la lista, sin repetir el anterior, con una pequeña variación de tono y volumen; al correr suena un poco más fuerte. Sin pasos al pararse, en el aire, en la gestión del mazo o con el juego en pausa. La animación de correr no cierra bien el bucle (un pie baja de golpe al reiniciarse) y se ignora ese salto para no dar un paso de más. Al echar a andar suena un paso en el acto (la primera pisada de la animación llega medio paso después, 0,3–0,7 s, y parecía ir con retraso) y la siguiente espera 0,25 s para no sonar doble. Sin rig humanoide, da los pasos por distancia. Suelo automático: casa en `MainMenu`, madera en el resto |
+| `ProjectSettings/AudioManager` | 🔄 Búfer DSP de 1024 a 256 muestras («Best latency»): el retardo de salida baja de unos 85 ms a unos 21 ms |
+| `GameplaySettings` | ➕ `MasterVolume` (100 %), `MusicVolume` (60 %) y `SfxVolume` (80 %), guardados en PlayerPrefs |
+| `OptionsPanel` | 🔄 Pestaña Sonido: deslizadores de volumen general, música y efectos (0–100 %), al momento. Se quita el texto «Aún no hay opciones» |
+| Tabla `UI` | ➕ `options.sound.master`, `options.sound.music` y `options.sound.sfx` en castellano, inglés y valenciano |
+
+**Validación:** compila sin errores. En Play, con `Tutorial_PruebaModelos`: suena `tutorial` al 60 %. Pasos: con un niño de prueba andando y corriendo, suena un paso cada 0,41 s al andar y cada 0,29 s al correr, justo dos por ciclo de animación (0,83 s y 0,58 s), y ninguno al pararse; una simulación con las curvas de los pies da lo mismo a 165, 60 y 30 fps. Retardo de la tecla al primer paso, simulado con la aceleración del `ChibiController`, el damping del Animator y la mezcla del Blend Tree: de 0,48 s de media (hasta 0,70) a 0,04 s con el paso de arranque. La pestaña Sonido muestra las tres filas con sus textos y valores, y bajar la música al 30 % baja la pista al momento (captura). El volumen de prueba se dejó como estaba. **No se ha probado** el paso por menú, mapa y combate seguidos, ni el sonido en una build.
+
+### Pendiente
+
+- ⏳ Una pista propia para la exploración del mapa (ahora repite la del tutorial; se cambia en `AudioLibrary`).
+- ⏳ Poner el crédito de la música (Tom1J) en Créditos y revisar la licencia si el juego llega a ser comercial.
+- ⏳ `DeckManagementLauncher` pausa todos los `AudioSource` al abrir la gestión del mazo, también la música.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Pasillos del sueño en 7 planos: nubes oscuras de marco delante, nubes claras y borrosas detrás, y cartas que cruzan la cámara**
+
+> Boceto de partida, de fondo a cámara: fondo → objetos → nubes → objetos → puente (z 0) → nubes → objetos → nubes. Las nubes más cercanas a la cámara son oscuras y hacen de marco del encuadre; las blancas y borrosas van al fondo. Decisiones: claras atrás y oscuras delante; marco fuerte abajo y suave arriba; una carta cruza volando cada 15–30 s; las zonas de objetos de Daniel se reorganizan en los planos nuevos.
+
+### 9.1 Elementos del escenario: planos de los pasillos del sueño (`*_PruebaModelos`)
+
+| Plano | Qué hay |
+|---|---|
+| 1. Fondo | Mar de nubes (`CloudSea`), ahora más claro, y con su bruma lila |
+| 2. Objetos lejanos | `SegundaCapa` (z 15,5 → 22) y `TerceraCapa` (z 23,5 → 30) |
+| 3. Nubes del horizonte | `Clouds_Fondo` (z 11 → 15), ahora borrosas |
+| 4. Objetos | `PrimeraCapa` (z 7,5) y `CapaAbajo` (sin cambios) |
+| 5. Puente | z 0 |
+| 6. Nubes lila | Semitransparentes, a 14 m de la cámara, solo abajo |
+| 7. Objetos cercanos | Zonas nuevas `Objetos_Arriba` y `Objetos_Abajo` (8 y 4 objetos en el largo; 5 y 3 en el corto) |
+| 8. Marco | Nubes morado oscuro desenfocadas, a 7 m de la cámara: muchas abajo y alguna arriba |
+
+Lo de delante del puente (planos 6 a 8) va en un objeto nuevo `Delante` de cada prefab.
+
+| Pieza | Cambio |
+|---|---|
+| `DreamCloudField` | ➕ Tipo `CorridorFront`: coloca los planos de `corridorFrontLayers` por su altura en pantalla, a partir del encuadre sin zoom de `CorridorCamera`. Las nubes de abajo se colocan por su borde de arriba y las de arriba por su borde de abajo, así nunca suben hasta el puente. A lo largo del pasillo están quietas: al andar pasan más deprisa que el puente porque están más cerca. 🔄 `CorridorBackground` puede ir desenfocado |
+| `DreamCloudSettings` | ➕ `corridorFrontLayers` (**Lila** y **Marco**: distancia a la cámara, alturas en pantalla, densidad, ancho en anchos de pantalla, color, desenfoque y deriva) y `corridorBackgroundBlurred`. 🔄 Mar y bruma más claros (bruma 0,74/0,71/0,87) |
+| `CorridorZoomFollow` | ➕ Nuevo. Mueve su objeto con la cámara cuando se aleja con el zoom, para que lo de delante guarde su sitio en pantalla |
+| `CorridorCamera` | ➕ `TryGetDefaultView` (encuadre sin zoom) y `ZoomOffset`. 🔄 En perspectiva el zoom de la rueda solo aleja: al acercarse, el puente bajaba en pantalla y el marco lo tapaba. Las salas no cambian |
+| `DreamFlyingCards` | ➕ Nuevo, en la raíz del pasillo. Cada 15–30 s una carta de la decoración cruza la pantalla en 1–2 s, girando, a 4–6 m de la cámara, por la franja de arriba o la de abajo; ocupa un 20–26 % del alto de la pantalla y no tapa el puente. Solo en juego, en perspectiva, fuera de la gestión del mazo y sin *Reducir movimiento* |
+| `DreamDecorationGenerator` | ➕ `Cards`, de solo lectura, para que `DreamFlyingCards` use las mismas cartas |
+
+### Nubes del marco hechas en Blender
+
+Las nubes de **Marco** eran las texturas blancas de siempre teñidas de morado, y por dentro quedaban grises. Ahora tienen arte propio: 4 siluetas a contraluz, de cuerpo morado oscuro y filo lila arriba, con el desenfoque ya hecho.
+
+| Pieza | Cambio |
+|---|---|
+| `Textures/CloudsFrame/T_Dream_CloudFrame_01–04.png` | ➕ 4 nubes anchas (1244–1392 × 512, unos 2,5:1). Hechas como las otras: mallas, *Mesh to Volume*, el mismo ruido y Cycles. Sol a contraluz, luz ambiente morada, desenfoque gaussiano de 9 px y recorte a lo ancho. Se importan sin escalar a potencia de dos (`npotScale = None`), para que no se deforme la proporción |
+| `M_Dream_CloudFrame_01–04.mat` | ➕ Unlit transparente blanco, uno por textura |
+| `DreamCloudSettings` | ➕ `frameMaterials`. ➕ `FrontLayer.frame`: el plano usa las nubes del marco. **Marco**: `frame` activado, color blanco, sin `blurred` (el color y el desenfoque vienen en la textura), ancho 0,45–0,7 pantallas y borde de arriba a 0,14–0,2 |
+| `DreamCloudField` | 🔄 `Spawn` acepta una lista de materiales propia. `CorridorFront` le pasa `frameMaterials` en los planos con `frame` |
+| `TutorialDreamBuilder` | 🔄 Crea también los materiales de `Textures/CloudsFrame` y los guarda en `frameMaterials`. Van en su propia carpeta para que no se mezclen con las nubes normales ni con sus copias borrosas |
+
+### Rendimiento: sin sombras en la decoración flotante de los pasillos
+
+Medido en el pasillo largo: 82 objetos de decoración, unos 25 600 triángulos (el niño solo tiene unos 33 000), 195 renderers y 221 materiales. Los triángulos no son el problema, así que no se pasan a sprites. Lo que costaba era que todos proyectaban sombra: cada uno se dibujaba otra vez en el mapa de sombras (distancia de sombras de 50 m), y esas sombras no caen sobre nada.
+
+| Pieza | Cambio |
+|---|---|
+| `DreamDecorationGenerator` | ➕ `castShadows` (activado por defecto: las islas siguen igual). Desactivado, los objetos que coloca no proyectan sombra |
+| `Corridor_Dream_{Short,Long}_PruebaModelos` | 🔄 `castShadows` desactivado: 221 → 0 dibujos de la decoración en el mapa de sombras |
+
+**Validación:** la misma vista renderizada con y sin sombras en la misma llamada, en dos puntos del pasillo. Cambia el 0,05–0,31 % de los píxeles: solo la sombra del mantel sobre las patas de la mesa y un poco en un pedestal. El puente y las nubes no cambian.
+
+Archivos de Blender (fuera del repositorio): `Documents/Projects Blender/nubes_marco.blend` es una copia de `nubes_respaldo.blend` con la escena `Nubes_Marco`. Los renders están en `Nubes_Unity/Marco/`: `nube_marco_0X_nitida.png` sin desenfocar y `nube_marco_0X.png` la versión final.
+
+**Validación:** compila sin errores. En el editor, con el puente de cartas, la decoración y la cámara real de la escena, capturas de los dos pasillos: en el centro y en los extremos, sin zoom y con el zoom alejado, más el perfil, y con dos cartas volando simuladas en su posición. El marco y las nubes lila no tapan el puente y cubren todo el ancho. Con las nubes del marco nuevas se repitió la captura del pasillo largo, sin zoom y con el zoom alejado. **No se ha probado en Play** (cartas volando de verdad, deriva, zoom con la rueda).
+
+### Pendiente
+
+- ⏳ Probar en Play las cartas que cruzan (frecuencia, giro, que se vean de cara) y el zoom.
+- ⏳ Algunas cartas flotantes siguen viéndose grises por detrás.
+- ⏳ Si se quiere más marco arriba, subir `topPerScreen` de **Marco** en `DreamCloudSettings.asset`.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Pasillos del sueño en perspectiva y mar de nubes por capas (profundidad al estilo Hollow Knight)**
+
+> Hollow Knight no simula el paralaje: coloca sus decorados planos a distintas profundidades y usa una cámara de perspectiva, así que lo lejano se mueve menos y se ve más pequeño. Nuestra cámara de pasillo era ortográfica: las capas de objetos flotantes (`PrimeraCapa` a z 7,5, `SegundaCapa` a 15,5, `TerceraCapa` a 23,5) se movían igual que el puente y se veían del mismo tamaño, como un único decorado plano.
+
+### Cámara de los pasillos
+
+| Pieza | Cambio |
+|---|---|
+| `CorridorCamera` | ➕ Modo perspectiva (`orthographic` desactivado) con `fieldOfView` (22° por defecto). La distancia se calcula para ver `visibleWidth` (16 m) en el plano del pasillo, así que encuadra lo mismo que antes. El zoom de la rueda acerca o aleja la cámara sin cambiar el ángulo. En ortográfica funciona como antes |
+| `ParallaxLayer` | 🔄 Con cámara de perspectiva no hace nada (la capa se queda en su sitio): si no, el paralaje se sumaría dos veces |
+| `Tutorial_PruebaModelos.unity` | 🔄 La cámara de los pasillos pasa a perspectiva (inclinación 15°, la que ya tenía; 22° de ángulo de visión). Las salas siguen en ortográfica con `RoomCamera` |
+
+### 9.1 Elementos del escenario: mar de nubes por capas
+
+Con la cámara en perspectiva mirando hacia abajo (de 4° a 26° bajo la horizontal), lo que hay delante y por debajo del puente queda fuera de cuadro, y la mitad de abajo de la pantalla enseña lo que hay detrás y por debajo de él. Las tres filas del mar estaban delante del puente: con la perspectiva se veía el fondo azul marino vacío.
+
+| Pieza | Cambio |
+|---|---|
+| `DreamCloudSettings` | 🔄 `corridorSeaLayers`: lista de capas (nombre, distancia detrás del puente, altura, ancho de las nubes, densidad, color, desenfoque, deriva y velo de bruma). Por defecto: **Cerca** (z 5, claras, nítidas), **Media** (z 16), **Honda** (z 32, desenfocadas) y **Abismo** (z 55, casi del color de la bruma, con un velo opaco que hace de fondo). Cuanto más lejos, más arriba en pantalla, más pequeña y más tenue. Se quitan `corridorSeaPer10m`, `corridorSeaMid`, `corridorSeaDeep`, `corridorFrontHaze*`, `corridorSeaBlurredRows` y `corridorSeaDrift`, que ahora van por capa |
+| `DreamCloudField.BuildSea` | 🔄 Coloca cada capa y su velo. Las capas lejanas son más anchas (unos 0,8 m más por metro de fondo), porque la vista se abre con la distancia. El velo de detrás de cada capa tapa las capas de detrás por debajo de su borde y deja ver sus cimas |
+| `TutorialDreamBuilder` | 🔄 Ya no escribe los dos colores del mar que se han quitado |
+
+**Validación:** compila sin errores. Probado en el editor con el pasillo largo, el puente de cartas (`MapBuilder.PlaceCorridorCards`), la decoración flotante (`DreamDecorationGenerator`) y la cámara real de la escena. Capturas a 16 m de ancho y con el zoom al máximo (Size 6,5), en el principio, el centro y los extremos del pasillo, más una vista de perfil con el campo de visión. Ya no se ve el fondo vacío y las capas cubren los lados con el zoom alejado. **No se ha probado en Play.**
+
+### Pendiente
+
+- ⏳ Ver en Play el paso de sala a pasillo y vuelta (la cámara cambia de ortográfica a perspectiva), el zoom con la rueda y la deriva de las nubes.
+- ⏳ `TerceraCapa` (z 23,5): en perspectiva sus objetos se ven muy pequeños; conviene que sean más grandes o solo siluetas. Algunas cartas flotantes se ven grises (parece la cara de atrás sin textura).
+- ⏳ El tutorial viejo (`Tutorial.unity`, cámara ortográfica) usa los mismos ajustes de nubes, y su mar ya no le encaja. No se usa desde el merge (Boot carga `Tutorial_PruebaModelos`).
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Tutorial nuevo (`Tutorial_PruebaModelos`): las nubes y la niebla del sueño, con los mismos valores**
+
+> Los prefabs `Prefabs/Rooms/Dream/Prototype/*_PruebaModelos` se copiaron de los originales antes de añadir las nubes (2/12), así que no tenían nubes y su niebla no tenía los ajustes generales.
+
+### 9.1 Elementos del escenario
+
+| Prefab | Cambio |
+|---|---|
+| `Island_{Dream,FirstDuel,Crown,Practice}_PruebaModelos` | ➕ `Decor/Clouds` con `DreamCloudField` (nubes lejanas de la isla), copiado del original: mismos ajustes (`DreamCloudSettings.asset`), tamaño 22,5 × 15, inclinación 35 y la misma semilla |
+| `Corridor_Dream_{Short,Long}_PruebaModelos` | ➕ `CloudSea` (mar de nubes bajo el puente, con la bruma `Haze` y paralaje 0), copiado tal cual del original |
+| ″ | ➕ `Decor/Clouds_Fondo`: nubes del horizonte (`DreamCloudField` de tipo fondo, `ParallaxLayer` 0,5, z = 11). En el original iban en `Background/Layer_Mid`, que en estos prefabs está dentro de `Decor/DecoAnterior`, desactivado; por eso van en un objeto propio |
+| Niebla (`VFX_Niebla_Pasillo`) | ✅ Ya tenía las mismas tres capas. Los ajustes generales (densidad 1, velocidad 1, color lavanda sin forzar) no estaban guardados, pero Unity los cargaba con esos mismos valores por defecto; ahora quedan escritos en el prefab |
+
+Al guardar, Unity también escribe `drift` y `wrapWidth` (0) de `DreamFloat` en los objetos que no los tenían, con el valor que ya usaban.
+
+**Validación:** las nubes se generan al abrir los prefabs en el editor y no se guardan en ellos (ninguna `~Cloud_` en los archivos). No se ha probado en Play.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Merge: traer a `feature/steven` la integración de todas las ramas**
+
+> `origin/main` no ha cambiado (sigue en el 8/10). La integración de todas las ramas está en `origin/feature/Ivan`, que incluye Daniel, Enrique, Enrique-cartas, partida y `feature/steven` hasta el 2/12. Se ha traído esa rama.
+
+| Archivo en conflicto | Resolución |
+|---|---|
+| `Scenes/Boot.unity` | Versión de Ivan: el tutorial que arranca el juego es `Tutorial_PruebaModelos`, que también es el valor por defecto de `Bootstrapper.tutorialScene`. Esa escena ya usa `Nino.prefab`, así que tiene el modelo nuevo |
+| `Scenes/Tutorial.unity` | Versión de Ivan. Las dos ramas habían cambiado el Chibi por el niño de la misma forma; solo cambiaban los identificadores internos |
+| Este changelog | Se conservan las entradas de Steven del 12/11 al 4/12, que se habían borrado al resolver el merge en `feature/Ivan`. Se mantiene la fecha de la cabecera puesta por Ivan |
+
+**Validación:** sin marcas de conflicto en el proyecto; nada apunta a los modelos del niño que se borraron (`nino_unity`, `nino_unity_mixamo_anims`). Unity estaba cerrado: falta abrirlo, dejar que reimporte y compilar.
+
+---
+
+---
+
+## Steven Silva · viernes 4 de diciembre de 2026
+
+**Menú principal: cama de Salir rehecha, Boot y modelo `chibi_unity_suave`**
+
+> Todo en `feature/steven`. Cambios hechos en el editor y guardados tal cual.
+
+| Elemento | Cambio |
+|---|---|
+| `Prefabs/Rooms/MainMenu_Room.prefab` | 🔄 El grupo `Bed` (la cama que sirve de botón **Salir**) se ha vuelto a crear, con identificadores internos nuevos, y sigue enlazado a Salir |
+| `Scenes/MainMenu.unity` | 🔄 Guarda la sala con la cama nueva. ⏳ Quedan seis ajustes de la escena que apuntan al `Bed` anterior; no hacen nada, pero conviene quitarlos |
+| `Scenes/Boot.unity` | 🔄 Unity guarda el campo `tutorialScene` del `Bootstrapper` con su valor por defecto (`Tutorial`). No cambia nada en el juego |
+| `Art/Characters/Chibi/chibi_unity_suave.fbx` | ➕ Nueva versión del modelo del Chibi. Aún no la usa ningún prefab ni escena |
+
+**Validación:** solo revisión del diff; no se ha probado en Play.
+
+---
+
+---
+
+## Steven Silva · jueves 3 de diciembre de 2026
+
+**Niño: un solo modelo, `nino_unity_mejorado_anims`**
+
+> Todo en `feature/steven`. Modelo nuevo hecho en Blender (texturas pintadas en vez de colores planos) con las cinco animaciones dentro.
+
+### Arte y prefabs
+
+| Elemento | Cambio |
+|---|---|
+| `nino_unity_mejorado_anims.fbx` | ➕ Único modelo del niño. Import: rig **Humanoid** (venía como Generic), avatar propio y los clips con los ajustes que pide la cinemática (Sitting_Unity, Idle y Walk en bucle con Bake Into Pose de rotación, Y y XZ; OpenDoor_Unity sin bucle, con rotación e Y; Run como estaba) |
+| `Prefabs/Characters/Nino.prefab` | 🔄 Su modelo pasa de `nino_unity.fbx` al FBX nuevo. Tienen el mismo esqueleto (56 huesos con los mismos nombres) y los mismos identificadores internos, así que se ha cambiado solo el FBX de origen: los ajustes del prefab (controller, sin root motion) y los de las escenas siguen valiendo. Afecta a todas las escenas con el niño: **Map, Tutorial, Sandbox_Map y la cinemática del menú principal** (que lo crea desde este prefab) |
+| Materiales del niño | ➕ `Art/Characters/Nino/Materials/` con `M_Nino`, `M_Pelo` y `M_Mochila` (URP Lit, suavidad 0,15 como los de antes) y las texturas de `Texturas/`. El FBX trae los materiales sin textura; se enlazan desde su import (*remap*) |
+| `Nino_MainMenu.controller` | 🔄 Usa los clips del FBX nuevo (Idle, Walk, Run, Sitting_Unity, OpenDoor_Unity) |
+| Compresión de las animaciones | 🔄 En el import del FBX, de *Keyframe Reduction* con error 0,5 a **Optimal con error 0,1** (rotación, posición y escala): quita menos fotogramas clave y evita temblores en manos y pies |
+| Duración de los clips | ✅ El FBX se ha vuelto a exportar a **30 fps**, como venían de Mixamo: los clips duran lo mismo que antes (Idle 2,40 s, Walk 0,67 s, Run 0,47 s, Sitting_Unity 2,70 s, OpenDoor_Unity 5,40 s). Una primera exportación a 24 fps los dejaba un 25 % más lentos y desajustaba la cinemática (la puerta se abre a un tiempo fijo) |
+| Borrados | 🗑 `nino_unity.fbx`, `nino_unity_mixamo_anims.fbx`, `nino_unity_mejorado.fbx` (versión sin animaciones) y `Prefabs/Characters/nino_unity_mixamo_anims.prefab` (no lo usaba nada) |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `MainMenuRoomSetup` | Editor | 🔄 Las animaciones del niño las toma de `nino_unity_mejorado_anims.fbx` |
+
+### Validación
+
+- Recompilado en Unity sin errores ni avisos.
+- Map, Tutorial y Sandbox_Map: el niño usa el avatar y los materiales nuevos, sin prefabs perdidos, scripts perdidos ni referencias rotas. MainMenu: `NewRunCinematic` apunta a `Nino.prefab` y a `Nino_MainMenu`, y el controller no tiene clips perdidos.
+- En Play, desde Boot: en el menú el niño aparece sentado en la cama con el modelo, las texturas y la animación nuevos.
+- Tras reexportar a 30 fps: el import conserva el rig Humanoid, los materiales y los ajustes de los clips; las cuatro escenas siguen sin nada perdido.
+
+### Pendiente
+
+- ⏳ No se ha visto la cinemática de nueva partida entera (levantarse, andar, abrir la puerta) para no empezar una partida nueva. El jugador de Map y del tutorial tampoco se ha probado andando con el modelo nuevo.
+- ⏳ El jugador de las salas sigue usando `Chibi.controller`, con las animaciones del FBX del Chibi (Idle, Walk y Run).
+
+---
+
+---
+
+## Steven Silva · jueves 3 de diciembre de 2026
+
+**Tutorial: el jugador es el niño en vez del Chibi**
+
+> Todo en `feature/steven`.
+
+### Escena del tutorial
+
+| Elemento | Cambio |
+|---|---|
+| Jugador | 🔄 En `Scenes/Tutorial.unity`, la instancia de `Chibi.prefab` pasa a ser `Nino.prefab` (el mismo jugador que en Map y Sandbox_Map), en la misma posición y orden. Lleva los mismos ajustes que en Map: andar 3, correr 6, radio del collider 0,2 y centro Y 0,76. Conserva `LastSafeGround` (que el Chibi tenía añadido) y `RoomNavigator.player` apunta al niño |
+| Ajuste del collider del Chibi (entrada del 2/12) | 🔄 Desaparece con el Chibi: el niño usa sus propios valores, los de Map |
+
+### Validación
+
+- Probado en Play: el niño aparece en la primera sala, apoyado en el suelo (Y = 0, igual que el suelo), con su Animator (controller Chibi, avatar del niño) y acepta el movimiento tras la intro.
+- Diff de la escena: solo cambian el prefab de origen y los ajustes de arriba.
+
+### Pendiente
+
+- ⏳ `Prefabs/Characters/Chibi.prefab` ya no lo usa ninguna escena. Se puede borrar o guardar como alternativa.
+- ⏳ No se ha jugado el tutorial entero con el niño (duelo, pedestal del rey, puertas de luz).
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Pasillos sin profundidad, y Créditos y Salir en el menú principal**
+
+> Todo en `feature/steven`. El prefab y la escena los monta la herramienta nueva *Balatruc › Menú › Montar créditos (persiana) y salir (cama)*, que se puede repetir.
+
+### 10.4 Modo de control y asignación de entradas
+
+- 🐛 **Pasillos:** el personaje podía ir en profundidad (W/S en los pasillos este/oeste, o en diagonal), algo raro en una vista casi lateral. Ahora solo anda a lo largo del pasillo, sobre la línea de los puntos de aparición. En los pasillos este/oeste W/S no hacen nada; en los norte/sur siguen recorriendo el pasillo como antes. Si algo lo empuja de lado, vuelve a la línea, y al llegar a una sala se mueve libre otra vez. La velocidad a lo largo del pasillo no cambia (W+D va a la misma velocidad en X que antes).
+
+### 10.1 Diagrama de navegación entre pantallas
+
+| Objeto de la habitación | Acción |
+|---|---|
+| Persiana (`shutter_lowpoly`) | ➕ **Créditos**: panel con el equipo, el proyecto académico (EVI, Máster Universitario en Ingeniería Informática, ETSINF · UPV, curso 2026/2027) y los recursos de terceros (CraftCards de Ace Horizon Studios, animaciones de Mixamo, Unity). Datos sacados del GDD. Se cierra con «Cerrar» o Esc |
+| Cama | ➕ **Salir**: pide confirmación («¿Quieres salir del juego?», Salir / Cancelar). Cancelar vuelve al menú; Salir cierra el juego (en el editor, para el modo Play) |
+| Portátil, temporizador | ✅ Iniciar partida y Opciones, sin cambios |
+| Armario («Crear mazo») | ⏳ Sigue sin acción |
+
+### Arquitectura del código y assets
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `ChibiController` | Game (`Map/`) | 🔄 `LockToLine(z, teclasVerticales)` / `UnlockLine()` sustituyen a `SetVerticalKeysAlongX`: con la línea fijada, la entrada se reduce a X y se corrige cualquier deriva en Z |
+| `CorridorNavigator` | Game (`Map/`) | 🔄 Fija la línea al entrar en el pasillo (Z del punto de aparición) y la suelta al salir |
+| `ObjectParts` | Game (`Presentation/Vfx/`) | ➕ Agrupa objetos que no se pueden emparentar. La cama son 7 piezas sueltas del FBX (`bed`, `mattress`, `blanket` y 4 cojines) y el prefab es una variante del modelo, así que Unity no deja moverlas bajo otro padre. El grupo `Bed` las enlaza **sin moverlas**: la cinemática (sus puntos cuelgan de `NewRunCinematic`, no de la cama) y la luz horneada no cambian |
+| `ObjectOutline` | Game (`Presentation/Vfx/`) | 🔄 También dibuja las piezas de `ObjectParts` |
+| `InteractableObject` / `RoomRaycaster` | Game (`MainMenu/`) | 🔄 Un interactuable con piezas las resalta todas y acepta el clic en cualquiera (`InteractableObject.Under`) |
+| `CreditsPanel` | Game (`MainMenu/`) | ➕ Panel de créditos hecho por código con los colores del sistema de diseño, encima de todo (`UiLayers.Dialog`) |
+| `MainMenuController` | Game (`MainMenu/`) | 🔄 `OpenCredits()` y `QuitGame()` (con `ConfirmDialog` y `Bootstrapper.Quit`); estados `Credits` y `Quitting` |
+| `MainMenuCreditsExitSetup` | Editor | ➕ Monta la persiana y el grupo `Bed` en `MainMenu_Room.prefab` (MeshCollider en cada pieza, contorno copiado del portátil) y enlaza los On Click en `MainMenu.unity`. *Montar habitación nueva y cinemática en MainMenu* lo llama también, así que rehacer la habitación no lo pierde |
+| Tabla `UI` (Localization) | — | ➕ 11 textos (ids 10172–10182) en es, en y ca-valencia: `menu.item.credits`, `menu.item.exit`, `menu.exit.prompt`, `menu.exit.confirm` y `credits.*` |
+
+### Validación
+
+- Recompilado en Unity sin errores ni avisos.
+- **Pasillos**, probado en el editor moviendo el personaje con su `CharacterController`: fuera del pasillo, W sigue yendo en profundidad; en un pasillo este/oeste, W y S no lo mueven, D avanza 2,36 en X y W+D 1,78 en X sin nada en Z; en los norte/sur, W y S recorren el pasillo en el sentido del mapa; rozando un obstáculo no se sale de la línea; al soltar la línea vuelve a moverse libre.
+- **Menú**, probado en Play: rayos desde la cámara sobre las 7 piezas de la cama dan siempre «Salir» y sobre la persiana «Créditos»; al pasar el ratón por la cama se aclaran y contornean las 7 piezas a la vez. El panel de créditos se abre y se cierra y vuelve al menú. Salir → Cancelar vuelve al menú; Salir → Salir para el modo Play.
+- Diff de la escena: solo los dos On Click y los textos nuevos del controlador. El prefab conserva los tres interactuables y contornos de antes y suma la persiana y `Bed`.
+
+### Pendiente
+
+- ⏳ No se ha probado con un clic real del ratón ni con el teclado (Esc/Intro) en los diálogos nuevos; sí llamando a sus métodos en Play. Tampoco se ha visto la cinemática de nueva partida entera tras el cambio, aunque no toca nada de lo que usa.
+- ⏳ Créditos: falta saber quién hizo los modelos de la habitación, las ilustraciones de las cartas y los fondos para nombrarlos. Los textos se editan en la tabla `UI` (`credits.*`).
+- ⏳ El FBX de la habitación se va a rehacer en Blender. La herramienta busca las piezas por nombre (`MainMenuCreditsExitSetup.BedParts` y `ShutterName`): si cambian, hay que actualizarlos y volver a pasarla. Si la cama pasa a ser un solo objeto en el FBX, el grupo `Bed` con `ObjectParts` ya no hace falta.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Tutorial: el personaje ya no se ve flotando**
+
+> Todo en `feature/steven`. Ajuste hecho a mano en el editor.
+
+### Escena del tutorial
+
+| Elemento | Cambio |
+|---|---|
+| Collider del Chibi (`CharacterController`) | 🔄 En `Scenes/Tutorial.unity`, la instancia del prefab `Chibi` cambia *Height* de 1,288 a **1,25** y *Center Y* de 0,664 a **0,72**. La base de la cápsula sube de 0,02 a 0,095 sobre los pies, así que el personaje se apoya unos 7,5 cm más abajo y los pies tocan el suelo. *Radius* (0,283) y *Skin Width* (0,08) no cambian |
+
+### Pendiente
+
+- ⏳ El cambio está solo en la escena del tutorial; el prefab `Prefabs/Characters/Chibi.prefab` sigue con los valores antiguos. Las escenas que ponga *Balatruc › Mapa › Preparar escena abierta* usan el prefab tal cual. Si el ajuste vale para todas, conviene pasarlo al prefab.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Opciones › Controles: todas las teclas del juego y para qué sirve cada una**
+
+> Todo en `feature/steven`. Primer paso para poder reasignar las teclas: de momento solo se leen.
+
+### 10.4 Modo de control y asignación de entradas
+
+| Elemento | Cambio |
+|---|---|
+| Lista de controles | ➕ Debajo de «Zoom con la rueda», en tres columnas: para qué sirve, **teclado y ratón** y **mando** («—» si no tiene). Por secciones: **Exploración** (moverse, correr, interactuar, usar el objeto activo, mapa, mazo, pausa y zoom), **Diálogos y ventanas** (aceptar; cancelar y cerrar), **Menú principal** (elegir un objeto, girar la cámara y zoom) y **Pruebas**, con las teclas de depuración del HUD, el tutorial y el sandbox del mapa. La sección de pruebas solo se ve en el editor y en *development build* |
+| Nombres de las teclas | ➕ En el idioma elegido: «WASD / Flechas», «Mayús», «E / Intro», «Rueda del ratón». En el mando se usan los nombres de Xbox (Y, RT) y «Stick izquierdo». Los textos largos se encogen para caber |
+| Mando | ⏳ Solo moverse, correr, interactuar y usar el objeto tienen botón. El mapa, la pausa y los diálogos aún no se pueden usar con mando |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `GameControls` | Game (`Run/`) | ➕ El catálogo de todas las teclas: sección, texto y de dónde sale la tecla. Las que tienen **acción** (`Player/Move`, `Sprint`, `Interact`, `UseItem`) se leen del asset de input con sus cambios (`effectivePath`): cuando se puedan reasignar, el texto se actualizará solo. Las **fijas** (M, Tab, Esc, E / Intro de los diálogos, el ratón del menú y las de pruebas) están escritas en el código; cada una lleva en un comentario el fichero que la lee. `Describe` da el texto de cada columna |
+| `OptionsPanel` | Game (`MainMenu/`) | 🔄 La pestaña Controles monta la lista desde `GameControls` (filas buscadas por nombre, así que valen también para un prefab) y la refresca con el idioma. `Row` se apoya ahora en `GetRow` |
+| Tabla `UI` (Localization) | — | ➕ 41 textos `controls.*` (ids 10131–10171) en es, en y ca-valencia: secciones, columnas, cada control y los nombres de las teclas |
+
+### Validación
+
+- Recompilado en Unity sin errores. Las 41 claves existen en los tres idiomas.
+- Comprobado en el editor que cada fila da la tecla del asset: Moverse = WASD / Flechas · Stick izquierdo; Correr = Mayús · Pulsar el stick izquierdo; Interactuar = E · Y; Usar el objeto = Q · RT.
+- Pestaña renderizada en el editor (arriba y abajo del scroll): columnas alineadas y textos dentro de sus huecos. **Sin probar en Play.**
+
+### Pendiente (para poder reasignar las teclas)
+
+- ⏳ Pasar las teclas fijas a acciones del asset (un mapa *UI* o *Player*): M, Tab, Esc, E / Intro de los diálogos y el ratón del menú. Así también tendrán botón en el mando.
+- ⏳ Borrar del asset las acciones de la plantilla que no se usan (Attack, Look, Jump, Crouch, Previous y Next): Attack tiene Intro, la misma tecla que «Aceptar», y al reasignar parecería una tecla repetida.
+- ⏳ La reasignación en sí: un botón por tecla con `PerformInteractiveRebinding`, guardar los cambios (`SaveBindingOverridesAsJson`) en PlayerPrefs y «Restablecer».
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Objetos como en *The Binding of Isaac*: pasivos, activos con barra de carga e instantáneos**
+
+> Todo en `feature/steven`. **Sustituye a los usos de los activables** de la entrada siguiente (más antigua): ahora los activos se recargan. Guía actualizada: `Docs/Objetos_Guia.md`.
+
+### 9.2 Coleccionables
+
+| Elemento | Cambio |
+|---|---|
+| Tipos de objeto | 🔄 Tres tipos (`Kind`). **Pasivo**: se queda toda la expedición y se ve bajo el activo. **Activo**: va al recuadro y solo cabe uno. **Instantáneo** (➕): se aplica al cogerlo y desaparece, no sale en el HUD y puede repetirse, como las monedas de Isaac. Los assets guardados conservan su valor: «al conseguirlo» pasa a pasivo y «activable» a activo |
+| Barra de carga | ➕ Cada activo define en el inspector las partes de su barra (`Charges`, 1–12). **Llega con la barra llena**, se usa solo llena y al usarlo se vacía. Lo que sobra al llenarla se pierde |
+| Recarga | ➕ **Ganando duelos**: un rival normal llena 1 parte y el guardián o el jefe 2. En el tutorial funciona igual. Los eventos y los cofres no cargan. **Con 1 parte**, cada objeto elige recargarse con victorias o **con el tiempo** (`Recharge Seconds`, 30 s por defecto). El tiempo solo cuenta mientras se explora: no cuenta en pausa, con un diálogo o las opciones abiertos, ni en un duelo. Ganar un duelo también llena una barra de tiempo |
+| Un solo uso | ➕ Casilla «Se gasta al usarlo» (`Single Use`): sin barra; al usarlo, el objeto deja el recuadro y se pierde en la expedición |
+| Usos | 🔄 Se quitan `Uses` y el «×N» del HUD: lo sustituye la barra |
+| Usar sin carga | ➕ Q sin carga: el recuadro tiembla y no pasa nada más (quieto con «Reducir animaciones») |
+| Lo que sale en las pools | 🔄 No sale nada que ya tengas (ni el activo ni un pasivo) ni lo perdido en la expedición. Lo que viste en la tienda y no compraste puede volver a salir. Los instantáneos salen siempre. Responde al pendiente de la entrada anterior |
+| Efectos de los pasivos | ✅ Se aplican al conseguirlos. ⏳ Los permanentes (como «+1 de vida») llegarán con el sistema que los lea |
+| Objetos de ahora | 🔄 **Lentes de la verdad**: activo, barra de 2 partes, se recarga con victorias (provisional). **Bolsa de garbanzos**: instantáneo (+10) |
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Exploración
+
+| Elemento | Cambio |
+|---|---|
+| Barra de carga | ➕ Vertical, a la izquierda del recuadro del activo, con un hueco por parte, y se llena de abajo arriba. La de tiempo se llena poco a poco. Llena, la barra y el marco se vuelven de color oro (#F9AC13) y laten; con «Reducir animaciones», quietos. Los activos de un solo uso no tienen barra |
+| Pasivos | 🔄 Se ven bajo el activo solo si está activado «Mostrar objetos pasivos», y con su opacidad |
+| Tecla de usar | 🔄 La acción `Player/UseItem` del Input System: **Q** y el **gatillo derecho** del mando (antes, solo Q). La pista del recuadro muestra la tecla asignada |
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Opciones › Accesibilidad
+
+| Elemento | Cambio |
+|---|---|
+| Objetos | ➕ Nueva cabecera «Objetos» con «Mostrar objetos pasivos» (desactivado por defecto) y «Opacidad de los pasivos» (30–100 %, 70 % por defecto). La opacidad solo se puede cambiar si se muestran los pasivos. Se aplican al momento |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `ActiveCharge`, `RechargeMode` | Core (`Core/Items/`) | ➕ Las cuentas de la barra, sin Unity: llena, sumar victorias (perdiendo lo que sobra), recargar por tiempo y cuánto se ve lleno. Tests en `ActiveChargeTests` |
+| `ItemKind` | Data | ➕ `Passive`, `Active` e `Instant`, con los mismos números que el antiguo `ItemActivation` (borrado) |
+| `ItemDefinition` | Data | 🔄 `kind` (antes `activation`, con `FormerlySerializedAs`), `singleUse`, `charges`, `recharge` y `rechargeSeconds`. Se quita `uses` |
+| `ItemDefinitionEditor` | Editor | 🔄 Solo enseña los campos del tipo elegido, con una nota explicativa |
+| `RunState` | Game (`Run/`) | 🔄 `activeItemCharge` (partes y segundos) sustituye a `activeItemUsesLeft`. `itemIds` solo guarda los pasivos. Las partidas guardadas antes cargan con la barra vacía |
+| `RunInventory` | Game (`Run/`) | 🔄 `Passives` (antes `Items`), `Owns`, el nuevo `CanAppear`, `UseActive` devuelve `NoItem` / `NotCharged` / `Used`, `AddVictoryCharge`, `Tick`, `ActiveParts`, `ActiveFill` y `ActiveReady`. Los instantáneos no se guardan |
+| `ActiveItemCharger` | Game (`Map/`) | ➕ Recarga con `DuelEvents.Won` (guardián o jefe = 2) y con el tiempo de exploración. Lo monta `ExplorationHud` |
+| `ItemPickup.Offer` | Game (`Map/`) | 🐛 Corregido: si no se le pasaba `onDone`, no daba nada (`onDone?.Invoke(Give(...))` no llega a llamar a `Give` cuando `onDone` es null). Por eso la tecla I no daba objetos |
+| `ExplorationHud` | Game (`Map/`) | 🔄 Usa la acción `Player/UseItem` (si falta, la Q). No deja usar el activo con el personaje bloqueado. Teclas de prueba sin Mayús, porque Mayús es correr (`Player/Sprint`) y, corriendo, I quitaba los objetos en vez de darlos. **I** da objetos, primero los que se ven en el HUD; **O** los quita (antes Mayús+I); **V** simula una victoria y **B** una contra el guardián o el jefe |
+| `ItemsHudView` | Game (`Map/`) | 🔄 Barra de carga, brillo cuando está llena, temblor al usarlo sin carga, y pasivos con `CanvasGroup` según los ajustes |
+| `GameplaySettings` | Game (`Run/`) | ➕ `ShowPassiveItems` y `PassiveItemsOpacity` (PlayerPrefs) |
+| `OptionsPanel` | Game (`MainMenu/`) | ➕ Cabecera y dos filas en Accesibilidad, creadas por código como las demás |
+| `InputSystem_Actions.inputactions` | Settings | ➕ Acción `UseItem` en el mapa *Player*: `<Keyboard>/q` (Keyboard&Mouse) y `<Gamepad>/rightTrigger` (Gamepad) |
+| Tabla `UI` (Localization) | — | ➕ `options.items.label`, `options.items.passives` y `options.items.opacity` en es, en y ca-valencia |
+| `Docs/Objetos_Guia.md` | — | 🔄 Reescrita: tipos, barra de carga, pools, opciones, teclas de prueba y dónde está cada cosa |
+
+### Validación
+
+- Recompilado en Unity sin errores. Los 12 tests de `ActiveChargeTests` y `WeightedPickerTests` pasan (lanzados en el editor por reflexión).
+- Los assets conservan sus valores al renombrar el campo: las Lentes siguen como activo y la Bolsa pasa a instantáneo.
+- Probado en el editor con objetos creados en memoria:
+  - Lentes llenas al cogerlas; tras usarlas, vacías y Q devuelve «sin carga».
+  - Rival normal 1/2; guardián 2/2, y lo que sobra se pierde.
+  - Barra de tiempo de 10 s: al 40 % a los 4 s y llena a los 10 s; ganar un duelo también la llena.
+  - 4 partes: no carga por tiempo aunque se elija; jefe + normal = 3/4.
+  - Un solo uso: se pierde al usarlo.
+  - Pasivo guardado; Bolsa dos veces = 20 garbanzos.
+  - Pools: lo que se tiene y lo perdido no salen; los instantáneos sí.
+  - La carga se guarda en el JSON de la partida y vuelve al cargarla.
+- HUD renderizado en el editor: recuadro vacío sin barra; Lentes llenas en oro; 4 partes con 3 llenas; barra de tiempo al 65 %; pasivos de derecha a izquierda.
+- Teclas de prueba (en el editor): I da las Lentes y después la Bolsa (+10 garbanzos cada vez); O las quita; `Offer` sin `onDone` ya da el objeto.
+- **Sin probar en Play:** el gatillo del mando, el temblor, el latido y las opciones nuevas en el panel.
+
+### Pendiente
+
+- ⏳ Los efectos permanentes de los pasivos.
+- ⏳ La funcionalidad de las Lentes (revelar salas secretas) y ajustar sus partes.
+- ⏳ La baraja de la run, para poder dar cartas.
+- ⏳ Los nombres de objetos y cartas aún no pasan por Localization.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Cambiar el objeto activo (con confirmación) y cartas en las pools**
+
+> Todo en `feature/steven`. Las Lentes de la verdad ya tienen icono (`lenses-of-truth`).
+
+### 9.2 Coleccionables
+
+| Elemento | Cambio |
+|---|---|
+| Cambiar el objeto activo | ➕ Si ya llevas un activable y consigues otro, sale un diálogo: «¿Cambiar {anterior} por {nuevo}? Perderás {anterior} durante el resto de la expedición.» (*Cambiar* / *Cancelar*). Al cambiarlo, el anterior **se pierde en la run y ya no vuelve a salir en ninguna pool**. Si cancelas, te quedas el que tenías y no coges el nuevo |
+| Lo que sale en las pools | 🔄 Tampoco sale el activo que ya llevas |
+| Usos de los activables | ➕ Cada objeto activable define en el inspector cuántas veces se puede usar (`Uses`, 1 por defecto; 0 = sin límite; el campo solo sale si es activable). Cada Q gasta uno; con el último, el objeto deja el recuadro y **se pierde en la expedición** (no vuelve a salir en las pools). El HUD muestra los que quedan («×2») arriba a la izquierda del recuadro. Las Lentes de la verdad tienen 1 (provisional) |
+| Cartas en las pools | ➕ Las pools admiten objetos y cartas. ⏳ Al conseguir una carta solo se avisa en la consola: aún no hay baraja de la run |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `LootDefinition` | Data | ➕ Base común de lo que sale en una pool: id, nombre, descripción, icono, rareza y precio. Los ids son únicos entre objetos y cartas |
+| `ItemDefinition`, `CardDefinition` | Data | 🔄 Heredan de `LootDefinition` (los campos comunes se han movido ahí con el mismo nombre: los assets no cambian). `CardDefinition` sigue con sus campos propios por hacer |
+| `LootTable` | Data | 🔄 Las entradas apuntan a `LootDefinition` (`loot`, antes `item`, con `FormerlySerializedAs`). `Roll` devuelve `LootDefinition` |
+| `RunState.lostLootIds` | Game (`Run/`) | ➕ Ids de lo perdido en la run. Las partidas guardadas antes cargan con la lista vacía |
+| `RunInventory` | Game (`Run/`) | 🔄 `CanAppear` (filtro para `LootTable.Roll`: ni lo perdido ni el activo que se lleva), `WouldReplace` (qué activo se perdería) y `Give(LootDefinition)`, que pierde el activo anterior. Mayús+I también olvida los perdidos |
+| `ItemPickup.Offer` | Game (`Map/`) | ➕ Lo que deben usar la tienda, los cofres y los eventos para dar algo: pregunta con `ConfirmDialog` si hay que cambiar el activo y bloquea los controles mientras tanto |
+| Tabla `UI` (Localization) | — | ➕ `hud.item.swap` y `hud.item.swap.yes` en es, en y ca-valencia |
+| `ContentValidator` | Editor | 🔄 Ids únicos entre objetos y cartas; las pools avisan de entradas sin objeto ni carta |
+| Tecla I (pruebas) | Game (`Map/`) | 🔄 Se salta lo que no puede salir y pasa por la confirmación |
+| `ItemDefinition.Uses`, `RunState.activeItemUsesLeft`, `RunInventory.UseActive` / `ActiveUsesLeft` | Data / Game | ➕ Usos por objeto y los que quedan en la partida |
+| `ItemDefinitionEditor` | Editor | ➕ Inspector de los objetos: esconde `Uses` si no es activable |
+| `Docs/Objetos_Guia.md` | — | ➕ Guía: crear un objeto, ponerlo en una pool, comprobarlo y crear un tipo de efecto, con dónde está cada cosa |
+
+### Validación
+
+- Recompilado en Unity sin errores. *Validar contenido*: solo el aviso esperado de `Pool_SalaSecreta` vacía (las pools siguen leyendo sus objetos tras renombrar el campo).
+- Los textos nuevos salen en los tres idiomas, y las Lentes conservan id, icono y efecto.
+- Probado en el editor con un segundo activable creado en memoria: al cambiar, las Lentes pasan a perdidas y `Pool_Tienda` ya no ofrece nada; tras Mayús+I vuelve a ofrecerlas.
+- Usos probados en el editor: con 2 usos, tras el segundo el recuadro queda libre y las Lentes pasan a perdidas; con 0 (sin límite) no se gastan.
+- **Sin probar en Play:** el diálogo (solo hay un activable en el juego, así que hace falta crear otro para verlo).
+
+### Pendiente
+
+- ⏳ La baraja de la run, para poder dar cartas.
+- ⏳ ¿Los objetos no activables que ya tienes pueden volver a salir? Ahora sí (la Bolsa de garbanzos tiene sentido repetida, otros quizá no).
+- ⏳ Los nombres de objetos y cartas aún no pasan por Localization.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Objetos en el HUD: recuadro del objeto activo y lista de objetos conseguidos**
+
+> Todo en `feature/steven`. Para probar los objetos de la entrada de abajo en una partida.
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Exploración
+
+| Elemento | Cambio |
+|---|---|
+| Objeto activo (arriba a la derecha) | ➕ Recuadro de 88 px con esquinas redondeadas (`radius.m` 12 px, borde crema `stroke.m` 3 px). **Vacío:** solo el marco, al 40 %, y el interior transparente. **Con objeto:** marco opaco, fondo tinta al 55 %, el icono del objeto (o sus iniciales mientras no tenga icono: *Lentes de la verdad* → «LV») y la tecla «Q» en la esquina. **Q** o un clic lo usan, y el recuadro da un pequeño salto |
+| Objetos conseguidos (debajo, 16 px más abajo) | ➕ Sin marco ni fondo: los iconos (o iniciales) de los objetos no activables, en filas de 4 de derecha a izquierda |
+| Escala de la interfaz | 🔄 El grupo nuevo crece desde su esquina, como los demás |
+| Teclas de prueba | ➕ Solo en el editor y en *development build*: **I** da el siguiente objeto del catálogo y **Mayús+I** los quita todos |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `RunState` | Game (`Run/`) | ➕ `chickpeas` (bolsa de garbanzos), `activeItemId` y `itemIds`. Las partidas guardadas antes cargan con el inventario vacío (`SaveSystem` lo completa; no cambia `FormatVersion`) |
+| `RunInventory` (`RunManager.Items`) | Game (`Run/`) | ➕ `Give(objeto)`: los activables ocupan el único hueco (el nuevo sustituye al anterior) y el resto se añaden a la lista y aplican sus efectos. `UseActive()` aplica los efectos del activo (no se gasta). Guarda la run tras conseguir un objeto. Es el `IItemContext`: suma a la bolsa y, para las Lentes, de momento solo deja un aviso en la consola |
+| `ItemCatalog` | Data | ➕ Todos los objetos, en `Resources/ItemCatalog.asset`, para pasar del id guardado al `ItemDefinition` |
+| `ItemCatalogUpdater` | Editor | ➕ Crea y mantiene el catálogo solo, al recompilar y al crear, mover o borrar assets. A mano: *Balatruc › Objetos › Actualizar catálogo* |
+| `ItemsHudView` | Game (`Map/`) | ➕ La vista (la monta `ExplorationHud`). Se rehace solo cuando cambia el inventario |
+| `RoundedSprite` | Game (`Presentation/Hud/`) | ➕ Sprites de rectángulo redondeado (relleno o solo contorno) generados en memoria para `Image` *Sliced*: no hace falta ningún asset |
+| `ExplorationHud` | Game (`Map/`) | 🔄 Grupo de arriba a la derecha, tecla Q y teclas de prueba |
+
+### Validación
+
+- `Balatruc.Core`, `Balatruc.Data`, `Balatruc.Game` y `Balatruc.Editor` compilan sin errores con el Roslyn de Unity. Unity estaba en Play: falta que recompile al salir de Play y verlo.
+- **Sin probar:** el aspecto del recuadro y la lista, Q, el salto al usarlo, las teclas I y Mayús+I, y que se cree `Resources/ItemCatalog.asset`.
+
+### Pendiente
+
+- ⏳ Iconos de los objetos.
+- ✅ Qué pasa al coger otro activo y los usos: resuelto en la entrada de arriba. ⏳ ¿Recarga de usos (por sala, por piso)?
+- ⏳ La bolsa de garbanzos aún no sale en el HUD.
+
+---
+
+---
+
+## Steven Silva · miércoles 2 de diciembre de 2026
+
+**Objetos y pools de objetos (tienda, sala secreta, eventos, recompensas)**
+
+> Todo en `feature/steven`. Solo datos y editor: nada del juego usa todavía los objetos (no hay tienda, inventario ni bolsa de garbanzos en `RunState`).
+
+### 9.2 Coleccionables
+
+| Elemento | Cambio |
+|---|---|
+| Objetos | ➕ Cada objeto es un asset (`Content/Items/Item_*`) con nombre, descripción, icono, rareza (común, rara o especial, GDD 9.3), precio base, **cuándo se aplica** (al conseguirlo o *activable*: va al inventario y el jugador decide cuándo usarlo) y una lista de efectos |
+| Pools | ➕ Cada sitio que da objetos tiene su pool (`Content/LootTables/Pool_*`): `Pool_Tienda`, `Pool_SalaSecreta` (vacía), `Pool_Eventos` y `Pool_Recompensas`. Una pool es una lista de objetos con peso (peso 2 = sale el doble que 1; 0 = no sale) y un multiplicador de precio. Un objeto puede estar en varias pools sin duplicarlo. Las ofertas no repiten objeto y salen de la semilla de la run, así que al recargar se ve lo mismo |
+| **Lentes de la verdad** | ➕ `Item_LentesDeLaVerdad`, en `Pool_Tienda`. Activable, rara, 20 garbanzos (provisional). Efecto *Revelar salas secretas*: ⏳ **sin funcionalidad todavía** (la sala secreta y su puerta oculta ya existen en el mapa; falta decidir qué revelan las lentes) |
+| Bolsa de garbanzos | ➕ `Item_BolsaDeGarbanzos`, ejemplo de objeto que se aplica al conseguirlo: +10 garbanzos (*Dar garbanzos*). En `Pool_Eventos` y `Pool_Recompensas` |
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `Rarity`, `WeightedPicker` | Core (`Common/`) | ➕ Rareza compartida por cartas y objetos. Sorteo por pesos sin repetir, con `SeededRng` (sin Unity, con tests) |
+| `ItemDefinition` | Data | 🔄 Era un *TODO*. Datos del objeto y `[SerializeReference] List<IItemEffect>`; `Apply(contexto)` aplica todos los efectos. Menú *Crear › Balatruc › Objetos › Objeto* |
+| `LootTable` | Data | 🔄 Era un *TODO*. La pool: `Roll(rng, cuántos, filtro)` devuelve objetos distintos (el filtro sirve para quitar los que ya tiene el jugador) y `PriceOf(objeto)` aplica el multiplicador. Menú *Crear › Balatruc › Objetos › Pool de objetos* |
+| `IItemEffect`, `ItemActivation` | Data (`Items/`) | ➕ Contrato de los efectos y cuándo se aplican. Un efecto nuevo es una clase `[Serializable]` que implementa `IItemEffect`; sale sola en el desplegable |
+| `GrantChickpeasEffect`, `RevealSecretRoomsEffect` | Data (`Items/Effects/`) | ➕ Los dos efectos de ejemplo |
+| `IItemContext` | Data (`Items/`) | ➕ Lo que un efecto puede tocar de la partida (sumar garbanzos, revelar salas secretas). ⏳ Lo implementará Game; así los efectos no dependen de escenas y se pueden probar con un contexto falso |
+| `SubclassPickerAttribute`, `TypeLabelAttribute` | Data (`Attributes/`) | ➕ Marcan un campo `[SerializeReference]` para elegir su clase en el inspector y el nombre que sale en la lista |
+| `SubclassPickerDrawer` | Editor | ➕ El desplegable de efectos del inspector, con los parámetros del efecto elegido debajo |
+| `ContentValidator` (*Balatruc › Validar contenido*) | Editor | 🔄 Era un *TODO*. Avisa de objetos sin id, con id repetido, sin nombre, sin efectos o con un efecto vacío, y de pools vacías, con entradas sin objeto, objetos repetidos o peso 0. Las cartas siguen pendientes |
+| `WeightedPickerTests` | Tests (EditMode) | ➕ Sin repetidos, pesos 0 o negativos nunca salen, determinista y respeta la proporción (9:1) |
+
+### Validación
+
+- `Balatruc.Core`, `Balatruc.Data`, `Balatruc.Editor` y `Balatruc.Tests.EditMode` compilan sin errores con el Roslyn de Unity (fuera del editor; Unity estaba cerrado).
+- La lógica de `WeightedPickerTests`, ejecutada fuera de Unity con el runtime .NET de Unity, pasa (peso 9 contra 1: 1815 de 2000).
+- Los assets de objetos y pools se han escrito a mano. **Sin probar en Unity:** que se importen bien, el desplegable de efectos en el inspector, *Validar contenido* (avisará de que `Pool_SalaSecreta` está vacía) y los tests en el Test Runner.
+
+### Pendiente
+
+- ⏳ Implementar `IItemContext` en Game cuando existan la bolsa de garbanzos y el inventario en `RunState` (guardar los `id` de los objetos, no referencias).
+- ⏳ La tienda, los cofres y los eventos que usan las pools, con la semilla de botín de cada sala (`SeedService.Create(RngSystem.Loot, ...)`).
+- ⏳ Salas secretas y la funcionalidad de las Lentes de la verdad: ¿todo el piso o solo lo cercano? ¿Cuántos usos?
+- ⏳ Precios y rarezas son provisionales. Nombre y descripción aún no pasan por Localization.
+
+---
+
+---
+
+## Steven Silva · lunes 30 de noviembre de 2026
+
+**Niebla: el fundido con el suelo ya no depende de lo cenital que sea la cámara**
+
+> Todo en `feature/steven`. Se ve al volver a Unity (shader, material y prefab; no hace falta regenerar el sueño). **Falta compilarlo en Unity y verlo en Play.**
+
+### Qué estaba mal
+
+`NieblaDepthFade` medía la distancia entre la niebla y lo que hay detrás **a lo largo de la mirada**. En una capa tumbada a *h* metros del suelo esa distancia es *h* / sen(inclinación): pensado para una cámara a ras de suelo. Con las cámaras desde arriba del juego, y `_DepthFade` = 1,5 m, las capas bajas casi desaparecían sobre el suelo y fuera de la isla (sin suelo debajo) la niebla se veía mucho más densa que encima:
+
+| Capa de `VFX_Niebla` | Antes, cámara del sueño (35°) | Antes, cámara del mapa (20°) | Ahora (cualquier cámara) |
+|---|---|---|---|
+| `Fog_Low` (0,15 m) | 17 % | 29 % | 60 % |
+| `Fog_Mid` (0,5 m) | 58 % | 97 % | 100 % |
+| `Fog_High` (0,9 m) | 100 % | 100 % | 100 % |
+
+### Cambios
+
+| Pieza | Cambio |
+|---|---|
+| `Art/VFX/Niebla/Shaders/NieblaDepthFade.hlsl` | 🔄 La distancia se mide en perpendicular al plano (la normal sale de la matriz del objeto). Vale para ortográfica y perspectiva, capas tumbadas y de pie. El Shader Graph no cambia |
+| `M_Niebla_Sueno`, `M_Niebla_Colegio` | 🔄 `_DepthFade` 1,5 → 0,25 m, por debajo de la capa más baja |
+| `M_Niebla_Pasillo` | ✅ `_DepthFade` sin cambios (1,5 m): las capas van de pie y la cámara las ve casi de frente, así que medía casi lo mismo. 🔄 Más homogénea (se veía como una lámpara de lava): `_Contrast` (0,15, 0,55) → (−1,2, 1,8), `_NoiseScale` 0,3 → 0,15, `_Density` 0,7 → 0,6 y `_Speed` (0,5, 0,05) → (0,25, 0,03) |
+| Prefab `VFX_Niebla` (`FogLayers` › *Densidad ×*) | 🔄 2 → 1,25, para que la niebla de las islas no gane densidad en conjunto (la capa baja ahora se ve) |
+| `Niebla_Guia.md` | 🔄 Fila de `_DepthFade` |
+
+### Validación
+
+- **Sin probar:** compilar el shader en Unity y verlo en Play. Revisar que la isla y el vacío de alrededor tengan ahora una densidad parecida y el corte de la niebla al cruzar al jugador.
+
+---
+
+---
+
+## Steven Silva · lunes 30 de noviembre de 2026
+
+**Nubes del sueño (tutorial) con las texturas de Blender en lugar de las esferas provisionales**
+
+> Todo en `feature/steven`. Para verlas hay que ejecutar *Balatruc > Tutorial > Crear o actualizar el sueño*. Primera versión vista en Play: gustaban, pero apenas se veían, y se han subido, agrandado y aclarado. **Falta ver esta segunda versión.**
+
+### 9.1 Elementos del escenario — Tutorial «El sueño del Truc»
+
+| Elemento | Cambio |
+|---|---|
+| Nubes alrededor de las islas | 🔄 Eran 8 esferas lavanda opacas por debajo del suelo, casi tapadas por la isla. Ahora son 70 nubes (se cambia en `DreamCloudSettings`) **lejanas y pequeñas** (2,5–6 m de ancho, la mitad volteadas), azuladas y algo transparentes (alfa 0,6–0,9), solo en el vacío que la isla deja en pantalla, entre 25 y 60 m por detrás y por debajo de ella, como un mar de nubes visto desde lo alto. Se colocan en coordenadas de la cámara de sala (35°) para que no caigan detrás de la isla. Son planos sin sombra que en juego miran siempre a la cámara y suben y bajan despacio (`DreamFloat`) |
+| Mar de nubes bajo los pasillos | ➕ Con la cámara casi lateral se veía el vacío infinito bajo el puente. Ahora hay tres filas de nubes solapadas delante del puente y por debajo del suelo (`CloudSea`), cada una más baja y más oscura, y detrás una franja de bruma (`M_Dream_CloudSea`, degradado de transparente a azul lavanda) que tapa los huecos. Las nubes suben y bajan 10–20 cm |
+| Disimular el mar de nubes (sin post-procesado) | ➕ **Bruma delantera**: degradado delante de las filas, transparente desde 1 m bajo el puente y opaco 4 m más abajo (opacidad 0,85): deja ver las cimas y hunde el resto. ➕ **Filas hondas desenfocadas**: las dos de abajo usan copias de las nubes a 128 px (`Textures/CloudsBlur`, `M_Dream_CloudBlur_01…06`), que estiradas se ven borrosas (la cámara ortográfica no desenfoca por distancia). ➕ **Deriva**: cada fila se desliza despacio (0,12 m/s la primera), en sentido contrario a la de encima, y da la vuelta al salir del mar. ➕ **Paralaje de primer plano**: al andar, el mar se desplaza un 12 % más que el puente (`ParallaxLayer` admite ahora factores negativos). Todo se ajusta en `DreamCloudSettings` › *Pasillos: disimular el mar de nubes* (menos el tamaño del desenfoque, 128 px, en la herramienta). Las nubes lejanas de las salas también pueden usar las desenfocadas (`Room Blurred`) |
+| Nubes del fondo de los pasillos (capa `Layer_Mid`) | 🔄 8 por pasillo (antes 6 esferas), de 9–15 m de ancho, con el mismo paralaje. Centro entre −3,5 y 1 m de altura, en el horizonte detrás del suelo (con la cámara casi lateral, a 1–6 m se iban a lo alto de la pantalla) |
+| Color de las nubes | ➕ Por turnos: lavanda clara, lavanda rosada y lavanda azulada (paleta del sueño, Design System §3.7), un 15–20 % por encima de 1 porque las texturas son grises y quedaban apagadas. Se cambia por nube en el inspector (`DreamCloud` › *Tint*, selector HDR; el alfa la hace más transparente) |
+
+### Arquitectura del código y assets
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `Art/Environment/Dream/Textures/Clouds/T_Dream_Cloud_01…06.png` | — | ➕ Las seis nubes renderizadas en Blender (PNG con transparencia, 1024 px de ancho). El constructor las importa con *Alpha Is Transparency*, mipmaps y *Clamp* |
+| `M_Dream_Cloud_01…06.mat` | — | ➕ Un material URP Unlit transparente y blanco por textura (los crea el constructor). Un PNG nuevo en la carpeta da otra nube más |
+| `DreamCloudSettings` (asset `Art/Environment/Dream/DreamCloudSettings.asset`) | Game (`Tutorial/`) | ➕ Ajustes compartidos de las nubes, en el inspector y también en Play (se recolocan al momento y el cambio se queda): **cuántas por isla** (`Room Count`, 70 por defecto), **cuántas por cada 10 m de pasillo** en el mar de nubes (`Corridor Sea Per 10m`, por fila) y en el fondo (`Corridor Background Per 10m`), tamaños, profundidad, colores y semilla. La herramienta del sueño solo rellena los materiales: no pisa lo ajustado |
+| `DreamCloudField` | Game (`Tutorial/`) | ➕ En cada isla (`Decor/Clouds`), en el mar de cada pasillo (`CloudSea`) y en su capa de fondo (`Layer_Mid`): crea las nubes al activarse según `DreamCloudSettings`. No se guardan en los prefabs (en el editor son `DontSave`) |
+| `DreamCloud` | Game (`Tutorial/`) | ➕ Tiñe la nube con un `MaterialPropertyBlock` (se ve también sin Play) y, en juego, copia el giro de la cámara principal para quedar de frente (las cámaras del mapa son ortográficas) |
+| `TutorialDreamBuilder` | Editor | 🔄 Ya no crea las nubes: pone `DreamCloudField` en islas y pasillos, crea `DreamCloudSettings` si falta (con los colores de la paleta) y le pasa los materiales. `CloudMaterials()` prepara texturas y materiales; la bruma del mar de nubes sigue siendo un plano fijo. Ya no usa `M_Dream_Cloud` ni `M_Dream_CloudDark` |
+
+### Validación
+
+- `Balatruc.Game` y `Balatruc.Editor` compilan sin errores con el Roslyn de Unity (fuera del editor).
+- Primera versión ejecutada en Unity y vista en Play en la isla del Sueño.
+- **Sin probar:** la segunda versión (más nubes, más altas y más claras), los pasillos y si alguna nube de los lados tapa el suelo cuando la cámara sigue al jugador hasta el borde.
+
+### Pendiente
+
+- ⏳ Ver cómo quedan y ajustar tamaños, número y colores.
+- ⏳ `M_Dream_Cloud.mat` y `M_Dream_CloudDark.mat` quedan sin usar: borrarlos si las nubes nuevas se quedan.
+- ⏳ Ideas de la nota de Blender sin hacer: deriva lenta de las nubes y bloom en el postprocesado.
+
+---
+
+---
+
+## Steven Silva · lunes 30 de noviembre de 2026
+
+**Contorno de color en los objetos con los que se interactúa en el menú, y opción para quitarlo en Accesibilidad**
+
+> Todo en `feature/steven`. Compila en Unity sin errores y el shader y el prefab se importan bien. **Falta verlo en Play**: no se ha comprobado a ojo.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el menú |
+|---|---|
+| Portátil («Iniciar partida»), «Opciones» y «Crear mazo» | ➕ Contorno de color alrededor de la silueta (dorado `#FFD459`, 2,5 px a 1080p). Con el ratón encima pasa a blanco y 4 px, además del aclarado de siempre. Se ve aunque otro objeto tape parte del objeto |
+| Contorno durante la intro, Opciones y la cinemática | ➕ Oculto: solo aparece mientras el menú se puede usar (`RoomRaycaster` activo) |
+
+### 10.2 Interfaz en pantalla (HUD/OSD) — Opciones › Accesibilidad
+
+- ➕ **Resaltar objetos interactuables** (Sí/No, activado por defecto), debajo de *Reducir animaciones*. Con «No» desaparece el contorno al momento, también el del ratón encima (el aclarado del objeto se mantiene). Se guarda en PlayerPrefs (`GameplaySettings.HighlightInteractables`). Textos en la tabla `UI`: clave `options.accessibility.highlight` en es, en y ca-ES-valencia.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `ObjectOutline` | Game (`Presentation/Vfx/`) | ➕ Componente reutilizable. En el inspector: color en reposo y al resaltar (selector de color), grosor de cada uno (0,5–10 px a 1080p, escala con la resolución), «Show When Idle» (si se apaga, solo se ve al resaltar) e «Include Children». En código: `Highlighted`, `Visible`, `Color`, `Width`… `[ExecuteAlways]`: se ve en la escena sin Play |
+| `ObjectOutlinePass` | Game (`Presentation/Vfx/`) | ➕ Pase de Render Graph antes del postprocesado: pinta las siluetas en una máscara (color + grosor) y luego un pase a pantalla completa dibuja el borde. Lo añade `ObjectOutline` a cada cámara (Game y Scene, no las Overlay) solo si hay algún contorno visible: **no se ha tocado `UniversalRenderer.asset`** |
+| `Art/Shaders/ObjectOutline.shader` | — | ➕ `Hidden/Balatruc/ObjectOutline`, pasadas `Mask` y `Composite` |
+| `InteractableObject` | Game (`MainMenu/`) | 🔄 El hover pone `ObjectOutline.Highlighted`; `SetOutlineVisible(bool)` nuevo |
+| `GameplaySettings` / `OptionsPanel` | Game (`Run/`, `MainMenu/`) | ➕ `HighlightInteractables` y su fila `highlightRow` en Accesibilidad (se crea sola en el prefab `UI_OptionsPanel`). `ObjectOutline` lo respeta si tiene marcado `Follow Accessibility Option` |
+| `RoomRaycaster` | Game (`MainMenu/`) | 🔄 Oculta los contornos al desactivarse y los enseña al activarse (casilla `Outlines Only While Active`, activada) |
+| `MainMenuRoomSetup` | Editor | 🔄 Al rehacer el prefab, añade `ObjectOutline` a cada objeto interactuable |
+| Prefab `MainMenu_Room` | — | 🔄 `ObjectOutline` en los tres objetos con `InteractableObject` |
+| `Balatruc.Game.asmdef` | — | 🔄 Referencia `Unity.RenderPipelines.Core.Runtime` y `Unity.RenderPipelines.Universal.Runtime` |
+
+### Validación
+
+- Unity recompila `Balatruc.Game` y `Balatruc.Editor` sin errores (Editor.log) e importa el shader y el prefab. También compilado aparte con el Roslyn de Unity.
+- Los `.meta` de `ObjectOutline.cs`, `ObjectOutlinePass.cs` y `ObjectOutline.shader` se escribieron a mano porque el prefab los referencia por GUID; Unity los ha aceptado.
+- **Sin probar:** verlo en Play (colores, grosor, hover, ocultarse en la cinemática, la opción de Accesibilidad) y en una build.
+
+### Pendiente
+
+- ⏳ Comprobar en Play desde Boot y elegir los colores definitivos de cada objeto.
+- ⏳ El shader recorre un círculo del grosor máximo por píxel: con grosores altos (8–10 px) en 4K puede costar; si se nota, bajar el grosor o pasar a un algoritmo separable.
+- ⏳ Usarlo también en los `Interactable` del mapa (cofre, salida…) si convence.
+
+### Otros documentos afectados
+
+- `ARCHITECTURE.md`: párrafo «Contorno de los objetos usables».
+
+---
+
+---
+
+## Steven Silva · jueves 12 de noviembre de 2026
+
+**Cinemática de «Nueva expedición»: el niño ya está sentado en la cama, la pared crece desde el suelo y el fondo funde a negro**
+
+> Todo en `feature/steven`. Montado con *Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu* y probado en Play abriendo MainMenu sin Boot. **La luz de MainMenu sigue sin hornear** y falta probar el arranque completo desde Boot.
+
+### 8. Personajes
+
+- 🔄 **El niño está en el menú desde que carga**, sentado en la cama (`BedSeatPoint`, clip `Sitting_Unity` en bucle). No tiene colliders ni cuelga de la habitación: no tapa los clics del portátil ni cambia el centro de la órbita.
+- ➕ Animaciones propias (`nino_unity_mixamo_anims.fbx`) con el controller `Nino_MainMenu`: Sentado → Idle/Andar → Abrir puerta → Andar. **No hay clip de levantarse:** es una mezcla de 0,6 s de Sentado a Idle mientras baja de la cama con un saltito.
+- ⏳ La mano del niño llega a unos 0,6 u de altura y el tirador está a 2 u: la apertura va sincronizada en tiempo, pero la mano no toca el tirador.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el menú |
+|---|---|
+| Pared de la puerta y pasillo | 🔄 Ya no aparecen de golpe: la pared, con el marco y la hoja, **crece desde el suelo** (0,75 s, con un pequeño rebote) y el pasillo la sigue 0,3 s después. Se escalan en Y con el pivote en el suelo, así que nada asoma por debajo |
+| Cielo de las ventanas | ➕ Un plano azul sin iluminación detrás de cada ventana (`WindowSky`), del color del fondo. Solo tiene una cara y va pegado a la pared por fuera: no se ve desde la órbita del menú (±60° y zoom al máximo) |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- 🔄 Secuencia (unos 10 s): la cámara va hacia la puerta (2,2 s) mientras **el fondo funde de azul a negro al ritmo del blend** y el niño se levanta → crecen la pared y el pasillo → el niño anda hasta la puerta, la abre (la hoja empieza a girar 0,8 s después del trigger) y sale por el pasillo → empieza la run.
+- ✅ Con *Reducir animaciones* se salta entera: el niño sigue sentado y se pasa a la partida. Sin Boot, al acabar se vuelve al menú con el fondo azul y el niño otra vez sentado.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `NewRunCinematic` | Game (`MainMenu/`) | 🔄 Crea al niño al cargar y lo sienta en `BedSeatPoint`; `StandUp`, fundido del fondo con `CinemachineBrain.ActiveBlend.BlendWeight`, giro hacia `DoorPoint` antes del trigger y `ResetToMenu` que lo vuelve a sentar y devuelve el fondo. Campos nuevos: `bedSeatPoint`, `standPoint` (antes `spawnPoint`), `seatedParameter`, tiempos de levantarse y `cinematicBackground` |
+| `MainMenuRoomParts` | Game (`MainMenu/`) | 🔄 Grupos `doorWall` y `corridor` (antes `doorSide`) y `RiseDoorSide()`, con duración, curva y retraso del pasillo en el Inspector |
+| `MainMenuRoomSetup` | Editor | 🔄 Además: import de los clips (bucle en `Sitting_Unity`, `Idle` y `Walk`; rotación y altura dentro de la pose), controller `Nino_MainMenu`, `BedSeatPoint`, `WindowSky`, `LightProbes_Room` y puesta al día del prefab |
+| Prefab `MainMenu_Room` | — | 🔄 `Wall_Front_R`, `Door_Frame` (y sus bisagras) y `Corridor_*` **dejan de ser Batching Static** para poder escalarse. Siguen con Contribute GI |
+
+### Validación
+
+- Compila sin errores. En Play (MainMenu sin Boot): niño sentado al cargar, secuencia completa, vuelta al menú, salto con *Reducir animaciones* y consola sin errores. Capturas desde ±60° de órbita con zoom 0 y 5 para comprobar el cielo de las ventanas.
+- **Sin probar:** el flujo desde Boot hasta `StartRun()` y la órbita con el ratón.
+
+### Pendiente
+
+- ⏳ **Hornear la luz de MainMenu.** `LightProbes_Room` (45 sondas en habitación y pasillo) no hace nada hasta entonces; hoy al niño lo ilumina la luz directa y la ambiental, y en el pasillo se queda oscuro.
+- ⏳ Clip de levantarse («stand up») si la mezcla desde Sentado no convence.
+- ⏳ `OpenDoor_Unity` dura 5,4 s y a partir de 2,7 s cruza la puerta andando (0,55 m): solo se usan los primeros 2,4 s y se sale del estado al echar a andar.
+- ⏳ Afinar a ojo `BedSeatPoint`, `StandPoint`, `DoorPoint` y la curva de aparición de la pared.
+
+### Assets añadidos sin usar todavía
+
+| Archivo | Qué es | Estado |
+|---|---|---|
+| `Art/Environment/MainMenuRoom/MainMenu_Door.fbx` | Modelo de la puerta de la habitación por separado (LFS, 21 MB) | ➕ Importado. Ningún prefab ni escena lo usa: la puerta del menú sigue saliendo de `MainMenu_Room.fbx` |
+| `Prefabs/Characters/nino_unity_mixamo_anims.prefab` | Prefab del niño con las animaciones de Mixamo y el controller `Chibi` | ➕ Creado. Ningún prefab, escena ni script lo usa: el menú sigue cargando `Nino.prefab` (`MainMenuRoomSetup`) |
+| Materiales `M_Dream_*` (9) | Unity reescribe `_Color` con otra precisión decimal (p. ej. `0.9843137` → `0.98431367`) | 🔄 Sin cambio visible |
+
+Sin validación propia: no se ha abierto ninguna escena que los use.
+
+### Otros documentos afectados
+
+- `ARCHITECTURE.md`: arranque de una run y lista de herramientas.
+
+---
+
+---
+
+## Steven Silva · miércoles 11 de noviembre de 2026
+
+**Habitación nueva del menú (paredes delanteras, puerta y pasillo) y cinemática al empezar una expedición nueva**
+
+> Todo en `feature/steven`. Compilado y montado en Unity 6000.3.24f1 con *Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu*, y probado en Play abriendo MainMenu sin Boot. **Falta volver a hornear la luz de MainMenu** (los lightmaps son de la habitación vieja) y probar el arranque completo desde Boot.
+
+### 9.1 Elementos del escenario
+
+| Elemento | Tratamiento en el menú |
+|---|---|
+| Habitación | 🔄 El menú usa el modelo nuevo `MainMenu_Room.fbx` (prefab `Prefabs/Rooms/MainMenu_Room`). Los muebles son los mismos y están en el mismo sitio; el portátil enseña el logo de Balatruc |
+| Paredes delanteras, puerta y pasillo | ➕ `Wall_Front_L`, `Wall_Front_R`, `Door_*` y `Corridor_*` vienen en el modelo, pero **el menú los oculta al cargar**: la habitación se sigue viendo como una casa de muñecas. Solo aparecen en la cinemática |
+| Puerta | ➕ En la pared de la derecha mirando al escritorio (la del armario). La hoja (`Door_Leaf`) gira sobre las bisagras, que están en el lado del armario: **+90° en Y abre hacia dentro** sin tocar ningún mueble |
+| Haz de luz | 🔄 `ray_lowpoly` pasa a llamarse `LightShaft`; se ve igual que antes. `Light_Reference_Sun` es un objeto vacío con la dirección del sol del modelo (no se ve) |
+
+### 10.1 Diagrama de navegación entre pantallas
+
+- ➕ **Cinemática de «Nueva expedición»** (unos 8 s). Solo en las rutas que acaban en `Bootstrapper.StartRun()`: sin partida guardada y con el tutorial hecho, «Nueva expedición» en el diálogo del portátil y «Nueva expedición» cuando la partida guardada no se puede cargar. Ni *Continuar* ni el tutorial la tienen. `StartRun()` se llama **al terminar**.
+- Secuencia: la cámara gira hasta quedar de frente a la pared del escritorio (2,2 s) → aparecen la pared de la puerta y el pasillo → aparece el niño junto a la cama y anda hasta la puerta → la hoja se abre (1,1 s) → el niño cruza la puerta y se aleja por el pasillo → empieza la run.
+- Mientras dura no hay clics, etiquetas ni órbita de la cámara, y cuenta como secuencia que no se puede interrumpir (`UiLayers`).
+- ➕ **Reducir animaciones** (Opciones > Accesibilidad): con la opción activada, la cinemática se salta y la run empieza al momento.
+- ✅ Abrir MainMenu sin Boot sigue funcionando: la cinemática se reproduce (sirve para probarla) y después se vuelve al menú, o se carga *Fallback Scene* si está rellena.
+
+### 10.3 Perspectiva de cámara
+
+- 🔄 El menú usa **Cinemachine 3.1.7**: `CinemachineBrain` en la Main Camera, `CM_Menu` (misma pose que antes; lleva la órbita y el zoom) y `CM_Door` (vista de la cinemática). El blend es el *Default Blend* del brain (Ease In Out, 2,2 s).
+- El encuadre de la puerta se cambia moviendo `CM_Door`. Referencia: `Assets/Docs/assets/mainmenu-camara-puerta.webp` (vista de la izquierda).
+
+### 11.3 Plug-ins y herramientas utilizados
+
+- ➕ Paquete `com.unity.cinemachine` 3.1.7. `Balatruc.Game` y `Balatruc.Editor` referencian `Unity.Cinemachine`.
+
+### Arquitectura del código
+
+| Pieza | Capa | Qué hace |
+|---|---|---|
+| `NewRunCinematic` | Game (`MainMenu/`) | ➕ La cinemática: prioridad de las cámaras, pared de la puerta, niño (prefab `Nino` como marioneta, sin `ChibiController` ni `CharacterController`), giro de la hoja y aviso al acabar. Cámaras, puntos del recorrido, tiempos, Animator Controller y parámetros (`Speed`, trigger de abrir la puerta) se cambian en el Inspector |
+| `MainMenuRoomParts` | Game (`MainMenu/`) | ➕ En la raíz del prefab: oculta al cargar las paredes delanteras, la puerta y el pasillo, y gira la hoja. Menú ⋮ > *Mostrar todo* para hornear |
+| `MainMenuController` | Game | 🔄 Las expediciones nuevas pasan por `NewRunCinematic` (`StartNewRun`). `StartGame()` y `OpenOptions()` no cambian de nombre |
+| `CameraOrbit` | Game | 🔄 Va en `CM_Menu` (mueve la CinemachineCamera, no la Main Camera). Sigue valiendo en una Camera sin Cinemachine |
+| `MainMenuRoomSetup` | Editor | ➕ *Balatruc > Menú > Montar habitación nueva y cinemática en MainMenu*: ajusta el import del FBX y sus materiales, crea el prefab copiando del viejo los objetos interactuables, sustituye la habitación en la escena, reengancha las referencias y crea las cámaras y la cinemática. Se puede repetir sin duplicar nada |
+| Materiales `M_Wall_Front`, `M_Corridor`, `M_Corridor_Light`, `M_Laptop_Screen` | — (`Art/Environment/MainMenuRoom/Materials`) | ➕ Paredes nuevas y pasillo (copia de `room_material` con el atlas `wall_front_*`), luz emisiva del fondo del pasillo (GI horneada) y pantalla del portátil |
+
+### Validación
+
+- Compila sin errores ni avisos nuevos. En Play (MainMenu sin Boot): la secuencia completa, la vuelta al menú, el salto con *Reducir animaciones* y que las piezas ocultas no se ven al cargar. La vista del menú es la de antes (comparada con una captura previa).
+- El montaje se ejecutó dos veces: la segunda no cambió ni la escena ni el prefab.
+- **Sin probar:** el flujo completo desde Boot (clic en el portátil → cinemática → `StartRun()` → Map), para no tocar la partida guardada, y la órbita con el ratón.
+
+### Pendiente
+
+- ⏳ **Volver a hornear la luz de MainMenu.** Decidir antes si se hornea con las paredes delanteras a la vista (*Mostrar todo*) o sin ellas, y poner *Global Illumination* de la Directional Light y de `M_Corridor_Light` como se quiera.
+- ⏳ La habitación quedó girada a 225° en Y (antes 222,25°): la Directional Light estaba alineada con el haz a 222,25°. Volver a usar *Alinear luz con el rayo* antes de hornear, o devolver el giro.
+- ⏳ El niño se queda a oscuras en el pasillo: hacen falta Light Probes (o una luz) para que la luz del fondo le llegue.
+- ⏳ Animaciones propias (abrir la puerta, andar): asignar el Animator Controller en `NewRunCinematic` y, si tiene animación de abrir, el nombre del trigger. Hoy usa el blend tree «Walking» de `Chibi.controller`.
+- ⏳ Afinar el encuadre de `CM_Door`, los puntos `Spawn`, `DoorPoint` y `Exit_*` y los tiempos.
+- ⏳ `Prefabs/Rooms/MainMenuRoom.prefab` y `MainMenuRoom.fbx` (los viejos) ya no se usan en ninguna escena. Siguen en el proyecto porque el montaje los necesita para rehacer el prefab nuevo.
+
+### Otros documentos afectados
+
+- `ARCHITECTURE.md`: arranque de una run y lista de herramientas.
+
+---
+
+---
+
 ## Steven Silva · domingo 8 de noviembre de 2026
 
 **Niebla estilizada en el sueño, zoom opcional con la rueda del ratón, Opciones por pestañas (con Gráficos), límites al abrir Opciones y arreglo del haz de luz de las puertas**

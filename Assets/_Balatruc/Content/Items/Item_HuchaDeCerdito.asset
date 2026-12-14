@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c8788ec2ca65864683700560fd0435b, type: 3}
+  m_Name: Item_HuchaDeCerdito
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
+  id: hucha_de_cerdito
+  displayName: Hucha de cerdito
+  description: "Al salir de cada piso, ganas 1 garbanzo por cada 5 que lleves en
+    la bolsa (como m\xE1ximo, 10)."
+  icon: {fileID: 1118004299, guid: fcdf078d3dd64e647a5fefedc95721df, type: 3}
+  rarity: 0
+  basePrice: 15
+  kind: 0
+  singleUse: 0
+  usesPerDuel: 1
+  charges: 1
+  recharge: 0
+  rechargeSeconds: 30
+  effects:
+  - rid: 8140215395471364339
+  references:
+    version: 2
+    RefIds:
+    - rid: 8140215395471364339
+      type: {class: ChickpeaInterestEffect, ns: Balatruc.Data, asm: Balatruc.Data}
+      data:
+        perChickpeas: 5
+        maxPerFloor: 10

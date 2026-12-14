@@ -7,7 +7,8 @@ namespace Balatruc.Core.Cards
 {
     /// <summary>
     /// Envit: dos cartas del mismo palo = 20 + suma; con tres del mismo palo, las dos más altas; si no, la carta más alta. El As vale 1.
-    /// Ignora cartas que no cuenten para el envit según las especificaciones de cartas especiales.
+    /// Ignora cartas que no cuenten para el envit según las especificaciones de cartas especiales. Cuenta el palo del envit
+    /// de cada carta (CardModel.EnvitSuit), que solo difiere del real si se ha pintado con el Rotulador permanente.
     /// También soporta el cálculo efectivo teniendo en cuenta cartas especiales y Reyes pasivos activos.
     /// </summary>
     public static class EnvitCalculator
@@ -195,7 +196,7 @@ namespace Balatruc.Core.Cards
                 return camaleon.CopiedSuit.Value;
             }
 
-            return card.HasSuit ? card.Suit : (Suit?)null;
+            return card.HasSuit ? card.EnvitSuit : (Suit?)null;
         }
 
         public static int Winner(int playerEnvit, int opponentEnvit, int mano)

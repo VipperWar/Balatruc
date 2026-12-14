@@ -6,6 +6,8 @@ namespace Balatruc.Core.Map
 {
     /// <summary>
     /// Parámetros de diseño del generador. Viven en el asset MapGenerationConfig (Data).
+    /// Los valores por defecto son el punto medio con el GDD 7.1 (modelo «solo pasillos de duelo»):
+    /// 6 salas en el piso 1 y 7 en el 2, 1 y 2 callejones más una sala secreta, sin ciclos, 2 y 3 duelos en pasillos.
     ///
     /// Tamaño (estilo Isaac): salas = baseRooms + piso × roomsPerFloor + random(0..randomExtraRooms),
     /// entre minRooms y maxRooms. Ramas: hasta 1 por cada roomsPerBranch salas, solo callejones sin salida.
@@ -20,11 +22,11 @@ namespace Balatruc.Core.Map
         /// <summary>Salas del primer piso antes de la variación aleatoria.</summary>
         public int baseRooms = 6;
         /// <summary>Salas extra por cada piso que se baja.</summary>
-        public int roomsPerFloor = 2;
+        public int roomsPerFloor = 1;
         /// <summary>Variación aleatoria: se suman entre 0 y este valor.</summary>
-        public int randomExtraRooms = 1;
+        public int randomExtraRooms = 0;
         /// <summary>Máximo absoluto de salas por piso.</summary>
-        public int maxRooms = 8;
+        public int maxRooms = 7;
 
         // ---------------------------------------------------------------- Ramas
 
@@ -39,13 +41,18 @@ namespace Balatruc.Core.Map
         /// <summary>Callejones garantizados a partir de largeFloorRooms (tienda y tesoro).</summary>
         public int deadEndsMinLarge = 2;
         /// <summary>Desde cuántas salas un piso cuenta como grande.</summary>
-        public int largeFloorRooms = 8;
+        public int largeFloorRooms = 7;
 
         // ---------------------------------------------------------------- Sala secreta (2º evento)
 
-        /// <summary>Probabilidad de sala secreta en pisos de secretMinRooms o más.</summary>
+        /// <summary>
+        /// Una sala secreta en cada piso. Si no hay hueco rodeado de salas, el piso se reintenta (no se convierte en
+        /// callejón). Con false, se usa secretChance y secretMinRooms.
+        /// </summary>
+        public bool requireSecret = true;
+        /// <summary>Probabilidad de sala secreta en pisos de secretMinRooms o más (sin requireSecret).</summary>
         public float secretChance = 0.05f;
-        /// <summary>Salas mínimas del piso para que pueda haber sala secreta.</summary>
+        /// <summary>Salas mínimas del piso para que pueda haber sala secreta (sin requireSecret).</summary>
         public int secretMinRooms = 8;
         /// <summary>Salas pegadas que necesita el hueco de la sala secreta, contando la que le da acceso.</summary>
         public int secretMinNeighbors = 2;
@@ -61,15 +68,30 @@ namespace Balatruc.Core.Map
         /// <summary>Máximo de uniones (ciclos) por piso.</summary>
         public int maxLoops = 1;
 
-        // ---------------------------------------------------------------- Guardián del piso
+        // ---------------------------------------------------------------- Duelos (en pasillos)
 
         /// <summary>
-        /// Guardián (subjefe): en los pisos SIN jefe, el combate asegurado (GDD 7.1) va siempre en la antesala
-        /// de la salida (la única sala conectada a ella), que es obligatoria aunque haya ciclos.
-        /// En el piso del jefe no hay guardián: el combate asegurado se elige como siempre.
-        /// false = como siempre en todos los pisos: el duelo obligatorio va en una sala obligatoria al azar.
+        /// Duelos de cada piso, todos en pasillos (CorridorPlanner). A partir del último valor se repite el último.
+        /// Uno siempre es obligatorio (GDD 7.1): el del guardián o, en el piso del jefe, un pasillo obligatorio al azar.
+        /// Con treasureDuel, otro va en el pasillo del tesoro. Con 3 y 4, en el piso 2 tienen duelo todos los pasillos
+        /// visibles menos el del jefe.
         /// </summary>
-        public bool guardianRoom = false;
+        public int[] duelsByFloor = { 3, 4 };
+
+        /// <summary>El tesoro siempre se gana: duelo en el pasillo que entra en la sala del tesoro (cuenta para duelsByFloor).</summary>
+        public bool treasureDuel = true;
+
+        /// <summary>
+        /// Guardián (subjefe): en los pisos SIN jefe, el duelo asegurado (GDD 7.1) va en el pasillo que entra en la
+        /// salida, que es obligatorio porque la salida tiene una sola puerta. En el piso del jefe no hay guardián.
+        /// false = el duelo asegurado va en un pasillo obligatorio al azar también en esos pisos.
+        /// </summary>
+        public bool guardianRoom = true;
+
+        public int DuelsFor(int floorIndex) =>
+            duelsByFloor == null || duelsByFloor.Length == 0
+                ? 2
+                : duelsByFloor[Math.Min(Math.Max(0, floorIndex), duelsByFloor.Length - 1)];
 
         // ---------------------------------------------------------------- Regla de adyacencia
 
@@ -80,9 +102,6 @@ namespace Balatruc.Core.Map
         /// MapValidator exige siempre una sola conexión en entrada y salida/jefe.
         /// </summary>
         public int linkMinNeighbors = 0;
-
-        /// <summary>Si está activo, solo las salas de combate abren puertas por la regla de adyacencia.</summary>
-        public bool linkOnlyFromCombat = false;
 
         /// <summary>
         /// Tipos con una sola puerta: entrada, salida y jefe. Tienda y tesoro siguen prefiriendo callejón al repartirse,
@@ -95,13 +114,18 @@ namespace Balatruc.Core.Map
 
         // ---------------------------------------------------------------- Tipos de sala
 
+        /// <summary>
+        /// Ya no hay salas de duelo: los huecos que no reciben tienda, tesoro ni evento son salas vacías (poco peso).
+        /// Tienda y tesoro, uno de cada en todos los pisos.
+        /// Eventos: hasta 3 contando la secreta (que siempre hay con requireSecret), así que 2 normales como mucho.
+        /// </summary>
         public List<RoomRule> rules = new List<RoomRule>
         {
             //           tipo               min  max  peso  peso repetición
-            new RoomRule(RoomType.Combat,    2,  -1,   30,   30),
+            new RoomRule(RoomType.Empty,     0,  -1,   10,   10),
             new RoomRule(RoomType.Shop,      1,   1,   70,    0) { preferDeadEnd = true },
-            new RoomRule(RoomType.Chest,     0,   1,   20,    0) { preferDeadEnd = true, controlPresence = true, presenceChance = 0.99f },
-            new RoomRule(RoomType.Event,     0,   2,   25,    0) { fullMaxFromRooms = 8, extraCopiesAreSecret = true },
+            new RoomRule(RoomType.Chest,     1,   1,   20,    0) { preferDeadEnd = true },
+            new RoomRule(RoomType.Event,     0,   3,   40,   40),
         };
 
         /// <summary>Intentos antes de recurrir al mapa seguro.</summary>

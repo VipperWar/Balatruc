@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c8788ec2ca65864683700560fd0435b, type: 3}
+  m_Name: Item_PauElDeLasSenas
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
+  id: pau_el_de_las_senas
+  displayName: "Pau, el de las se\xF1as"
+  description: "Tu compa\xF1ero te hace se\xF1as desde detr\xE1s del rival. Una vez
+    por mano (3 por duelo), te dice si el rival lleva alguna carta grande: as de
+    espadas, as de bastos, 7 de espadas o 7 de oros."
+  icon: {fileID: -1313892639, guid: 74fb71419d1f1f44c9592f2cd52ffdea, type: 3}
+  rarity: 1
+  basePrice: 25
+  kind: 3
+  singleUse: 0
+  usesPerDuel: 3
+  charges: 1
+  recharge: 0
+  rechargeSeconds: 30
+  effects:
+  - rid: 8140215395471363712
+  references:
+    version: 2
+    RefIds:
+    - rid: 8140215395471363712
+      type: {class: SignalRivalTopCardsEffect, ns: Balatruc.Data, asm: Balatruc.Data}
+      data: 

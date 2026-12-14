@@ -6,7 +6,7 @@ using NUnit.Framework;
 namespace Balatruc.Tests
 {
     /// <summary>
-    /// Mapa seguro: válido con cualquier combinación de reglas y en los dos modos.
+    /// Mapa seguro: válido con cualquier combinación de reglas, con sus duelos en los pasillos.
     /// Se fuerza con maxAttempts = 0 (el generador no lo intenta y va directo al mapa seguro).
     /// </summary>
     public sealed class FallbackMapTests
@@ -14,11 +14,11 @@ namespace Balatruc.Tests
         private static readonly MapGenerationSettings[] Variants =
         {
             new MapGenerationSettings(),
-            new MapGenerationSettings { guardianRoom = true },
+            new MapGenerationSettings { guardianRoom = false },
             new MapGenerationSettings { linkMinNeighbors = 3 },
-            new MapGenerationSettings { linkMinNeighbors = 3, linkOnlyFromCombat = true },
-            new MapGenerationSettings { guardianRoom = true, linkMinNeighbors = 3 },
-            new MapGenerationSettings { guardianRoom = true, linkMinNeighbors = 3, loopChance = 1f, maxLoops = 2 },
+            new MapGenerationSettings { requireSecret = false },
+            new MapGenerationSettings { duelsByFloor = new[] { 4, 4 }, treasureDuel = false },
+            new MapGenerationSettings { linkMinNeighbors = 3, loopChance = 1f, maxLoops = 2 },
         };
 
         private static FloorMap Fallback(MapGenerationSettings settings, bool finalFloor)
@@ -39,7 +39,7 @@ namespace Balatruc.Tests
         }
 
         [Test]
-        public void Fallback_ShopAndChestInDeadEnds_EntranceAndExitOneDoor([Values] bool finalFloor)
+        public void Fallback_ShopAndChestInDeadEnds_EntranceAndExitOneDoor_AndASecret([Values] bool finalFloor)
         {
             var map = Fallback(new MapGenerationSettings(), finalFloor);
             var deadEnds = MapValidator.DeadEnds(map);
@@ -48,25 +48,24 @@ namespace Balatruc.Tests
             Assert.Contains(map.rooms.Single(r => r.type == RoomType.Chest).id, deadEnds);
             Assert.AreEqual(1, map.Get(map.entranceId).connections.Count);
             Assert.AreEqual(1, map.Get(map.exitId).connections.Count);
+            Assert.AreEqual(1, map.rooms.Count(r => r.secret));
+            Assert.IsFalse(map.rooms.Any(r => r.type == RoomType.Combat || r.guardian));
         }
 
         [Test]
-        public void Fallback_Guardian_OnlyWithoutBoss([Values] bool finalFloor)
+        public void Fallback_Duels_GuardianOnlyWithoutBoss([Values] bool finalFloor)
         {
-            var map = Fallback(new MapGenerationSettings { guardianRoom = true }, finalFloor);
-            var guardians = map.rooms.Where(r => r.guardian).ToList();
-            if (finalFloor) Assert.IsEmpty(guardians);
-            else Assert.AreEqual(MapValidator.GuardianSlot(map), guardians.Single().id);
-        }
+            var settings = new MapGenerationSettings();
+            var map = Fallback(settings, finalFloor);
+            var corridors = CorridorPlanner.Plan(map, settings);
 
-        [Test]
-        public void Fallback_CorridorMode_EveryPathCrossesADuel([Values] bool finalFloor)
-        {
-            var map = Fallback(new MapGenerationSettings { guardianRoom = true }, finalFloor);
-            Assert.IsTrue(MapValidator.EveryPathCrossesCombat(map));
-            var corridors = CorridorPlanner.Plan(map);
-            Assert.AreEqual(5, corridors.Count);
+            Assert.AreEqual(6, corridors.Count);
+            Assert.AreEqual(settings.DuelsFor(map.floorIndex), corridors.Count(c => c.encounter == CorridorEncounter.Combat));
             Assert.IsTrue(corridors.Any(c => c.encounter == CorridorEncounter.Combat && CorridorPlanner.IsMandatory(map, c)));
+
+            var guardians = corridors.Where(c => c.guardian).ToList();
+            if (finalFloor) Assert.IsEmpty(guardians);
+            else Assert.AreEqual(map.exitId, guardians.Single().toId);
         }
     }
 }

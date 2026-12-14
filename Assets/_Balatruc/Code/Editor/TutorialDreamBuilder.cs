@@ -39,6 +39,8 @@ namespace Balatruc.EditorTools
         // Cuántas nubes, tamaños y colores: se ajustan en este asset (también en Play) y la herramienta no los pisa.
         // Copias de las nubes a poca resolución: estiradas se ven desenfocadas (falso desenfoque por distancia).
         private const string CloudBlurFolder = TexturesFolder + "/CloudsBlur";
+        // Nubes del marco de los pasillos: siluetas oscuras ya desenfocadas en Blender (no pasan por CloudsBlur).
+        private const string CloudFrameFolder = TexturesFolder + "/CloudsFrame";
         private const int CloudBlurSize = 128;
         private const string CloudSettingsPath = ArtFolder + "/DreamCloudSettings.asset";
         private const string RoomsFolder = "Assets/_Balatruc/Prefabs/Rooms/Dream";
@@ -846,13 +848,12 @@ namespace Balatruc.EditorTools
                 // algo por encima de 1 para que no queden apagadas.
                 settings.roomColorA = Bright(Color.Lerp(AzulNoche, Lavanda, 0.45f), 1.1f);
                 settings.roomColorB = Bright(Color.Lerp(AzulNoche, Lavanda, 0.8f), 1.1f);
-                settings.corridorSeaMid = Bright(Color.Lerp(AzulNoche, Lavanda, 0.7f), 1.05f);
-                settings.corridorSeaDeep = Color.Lerp(AzulNoche, Lavanda, 0.5f);
                 settings.lightColors = (Color[])CloudTints.Clone();
                 AssetDatabase.CreateAsset(settings, CloudSettingsPath);
             }
             settings.materials = materials;
             settings.blurredMaterials = blurred;
+            settings.frameMaterials = CloudMaterials(CloudFrameFolder, warnIfEmpty: false);
             settings.hazeMaterial = haze;
             EditorUtility.SetDirty(settings);
             return settings;
@@ -937,12 +938,13 @@ namespace Balatruc.EditorTools
         /// <summary>
         /// Un material Unlit transparente y blanco por cada PNG de Textures/Clouds (M_Dream_Cloud_01…). Antes deja la
         /// importación como pide la nube: transparencia limpia en los bordes, sin repetir y con mipmaps para que no
-        /// parpadee de lejos.
+        /// parpadee de lejos. Con otra carpeta (las nubes del marco, Textures/CloudsFrame) hace lo mismo con sus PNG.
         /// </summary>
-        private static Material[] CloudMaterials()
+        private static Material[] CloudMaterials(string folder = CloudTexturesFolder, bool warnIfEmpty = true)
         {
             var materials = new List<Material>();
-            var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { CloudTexturesFolder })
+            if (!AssetDatabase.IsValidFolder(folder)) return materials.ToArray();
+            var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { folder })
                                      .Select(AssetDatabase.GUIDToAssetPath)
                                      .OrderBy(path => path, StringComparer.Ordinal);
             foreach (var path in paths)
@@ -964,8 +966,8 @@ namespace Balatruc.EditorTools
                 materials.Add(Transparent(name, "Universal Render Pipeline/Unlit", Color.white, texture, additive: false));
             }
 
-            if (materials.Count == 0)
-                Debug.LogWarning($"[TutorialDreamBuilder] No hay PNG de nubes en {CloudTexturesFolder}: el sueño se crea sin nubes.");
+            if (materials.Count == 0 && warnIfEmpty)
+                Debug.LogWarning($"[TutorialDreamBuilder] No hay PNG de nubes en {folder}: el sueño se crea sin nubes.");
             return materials.ToArray();
         }
 

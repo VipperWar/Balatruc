@@ -162,6 +162,12 @@ namespace Balatruc.Combat
         private int _puntosRivalEnManoActual;
         private Coroutine _corutinaTurnoRival;
         private Coroutine _corutinaSiguienteMano;
+        private CardData _cartaApartadaParaSiguienteMano; // objetos (Trufa): vuelve en el próximo reparto
+
+        // Rotulador permanente: copias de las cartas pintadas del mazo del jugador y el palo con el que cuentan para el
+        // envit. Son copias para que no se pinte la misma carta del rival ni otra copia del mazo.
+        private readonly Dictionary<CardData, Suit> _palosEnvitJugador = new Dictionary<CardData, Suit>();
+        private readonly List<CardData> _copiasPintadas = new List<CardData>();
 
         public event Action<TrucHand> OnHandStateChanged;
         public event Action<ScoreBoard> OnScoreChanged;
@@ -281,6 +287,7 @@ namespace Balatruc.Combat
                 }
                 InicializarPartidaCore();
                 VincularBotonesPruebaRuntime();
+                DuelCompanionSession.Attach(this); // acompañante y partida para los objetos
             }
         }
 
@@ -366,6 +373,7 @@ namespace Balatruc.Combat
 
             if (Application.isPlaying && ScoreBoard.IsFinished)
             {
+                _cartaApartadaParaSiguienteMano = null;
                 ScoreBoard.Reset();
                 _exodiaProgressPorBando[0] = 0;
                 _exodiaProgressPorBando[1] = 0;
@@ -387,15 +395,28 @@ namespace Balatruc.Combat
 
             for (int c = 0; c < i; c++)
             {
-                if (_barajaJugador.RemainingCards == 0)
+                CardInteraction cartaRobada;
+                CardData datosCarta;
+
+                if (c == 0 && _cartaApartadaParaSiguienteMano != null && Application.isPlaying)
                 {
-                    _barajaJugador.InitializeDeck();
+                    // La carta apartada por un objeto (Trufa) vuelve en lugar de una de las robadas.
+                    datosCarta = _cartaApartadaParaSiguienteMano;
+                    _cartaApartadaParaSiguienteMano = null;
+                    cartaRobada = CrearCartaEnManoJugador(datosCarta);
                 }
+                else
+                {
+                    if (_barajaJugador.RemainingCards == 0)
+                    {
+                        _barajaJugador.InitializeDeck();
+                    }
 
-                _barajaJugador.DrawCard();
+                    _barajaJugador.DrawCard();
 
-                CardInteraction cartaRobada = _barajaJugador.LastDrawnCard;
-                CardData datosCarta = _barajaJugador.LastDrawnData;
+                    cartaRobada = _barajaJugador.LastDrawnCard;
+                    datosCarta = _barajaJugador.LastDrawnData;
+                }
 
                 if (cartaRobada != null)
                 {
@@ -1105,12 +1126,12 @@ namespace Balatruc.Combat
             {
                 if (_barajaJugador != null)
                 {
-                    _barajaJugador.SetStartingDeck(mazoJugador.cartas, reinitialize: true);
+                    _barajaJugador.SetStartingDeck(PintarMazoJugador(mazoJugador.cartas, setup?.CartasPintadasJugador), reinitialize: true);
                 }
             }
             else if (_barajaJugador != null && _cartasBarajaEspanyola != null && _cartasBarajaEspanyola.Count > 0)
             {
-                _barajaJugador.SetStartingDeck(_cartasBarajaEspanyola, reinitialize: true);
+                _barajaJugador.SetStartingDeck(PintarMazoJugador(_cartasBarajaEspanyola, setup?.CartasPintadasJugador), reinitialize: true);
             }
 
             if (mazoJugador != null && mazoJugador.TieneReyesPersonalizados)
@@ -1781,9 +1802,9 @@ namespace Balatruc.Combat
                 {
                     List<CardModel> previewHand = new List<CardModel>(3)
                     {
-                        ConvertirCardDataAModelo(_cartasEnManoJugador[0]),
-                        ConvertirCardDataAModelo(_cartasEnManoJugador[1]),
-                        ConvertirCardDataAModelo(_cartasEnManoJugador[2])
+                        ModeloCartaJugador(_cartasEnManoJugador[0]),
+                        ModeloCartaJugador(_cartasEnManoJugador[1]),
+                        ModeloCartaJugador(_cartasEnManoJugador[2])
                     };
                     var previewContext = new TrucContext(ScoreBoard);
                     previewContext.SetActiveKings(ScoreBoard.Player, ObtenerModelosReyesJugador());
@@ -1922,6 +1943,11 @@ namespace Balatruc.Combat
             }
 
             AplicarVisualExodiaSiCorresponde(cartaObj, data, side);
+
+            // Rotulador permanente: la carta pintada lleva el palo con el que cuenta para el envit (solo las copias
+            // del mazo del jugador están en _palosEnvitJugador). Al final, con el dibujo de la carta ya colocado.
+            Balatruc.Deck.PaintedSuitBadge.Apply(cartaObj,
+                data != null && _palosEnvitJugador.TryGetValue(data, out Suit paloPintado) ? paloPintado : (Suit?)null);
         }
 
         private int ObtenerProgresoExodia(int side)
@@ -2000,6 +2026,8 @@ namespace Balatruc.Combat
             _envitScoredForCurrentHand = false;
             _envitDescartadoEnManoActual = false;
             _ultimoTurnoNotificado = -1;
+            _cartaApartadaParaSiguienteMano = null;
+            AplicarPuntosIniciales(Application.isPlaying ? PartidaCartasLauncher.PendingSetup : null);
 
             if (_marcadorGarbanzosView != null)
                 _marcadorGarbanzosView.ActualizarDesdeScoreBoard(_scoreBoard);
@@ -2011,6 +2039,99 @@ namespace Balatruc.Combat
             }
 
             OnScoreChanged?.Invoke(_scoreBoard);
+        }
+
+        // ------------------------------------------------------------------ Apartar una carta (objetos)
+
+        /// <summary>¿Hay una carta apartada esperando al próximo reparto?</summary>
+        public bool HayCartaApartadaParaSiguienteMano => _cartaApartadaParaSiguienteMano != null;
+
+        /// <summary>
+        /// ¿Se puede apartar ahora una carta del jugador? Le toca jugar carta, no hay ya una apartada y nada se
+        /// está arrastrando.
+        /// </summary>
+        public bool PuedeApartarCartaJugador =>
+            Application.isPlaying &&
+            _currentHand != null &&
+            !ScoreBoard.IsFinished &&
+            _cartaApartadaParaSiguienteMano == null &&
+            _currentHand.Phase == HandPhase.AwaitingAction &&
+            _currentHand.Turn == ScoreBoard.Player &&
+            _barajaJugador != null &&
+            _manoJugador != null &&
+            !_manoJugador.IsAnyCardDragging;
+
+        /// <summary>
+        /// Objetos (Trufa): aparta la carta <paramref name="indice"/> de la mano del jugador (el índice de
+        /// CurrentHand.GetHand(Player)). En su lugar roba otra del mazo, para seguir con tres; la apartada vuelve en el
+        /// próximo reparto, en lugar de una de las robadas. Si la partida acaba antes, se pierde. false si no se puede.
+        /// </summary>
+        public bool ApartarCartaJugadorParaSiguienteMano(int indice)
+        {
+            if (!PuedeApartarCartaJugador) return false;
+            if (indice < 0 || indice >= _cartasEnManoJugador.Count ||
+                indice >= _currentHand.GetHand(ScoreBoard.Player).Count) return false;
+
+            CardData apartada = _cartasEnManoJugador[indice];
+            if (_barajaJugador.RemainingCards == 0) _barajaJugador.InitializeDeck();
+            CardData nueva = _barajaJugador.DrawCardData();
+            if (apartada == null || nueva == null) return false;
+            if (!_currentHand.TryReplaceCard(ScoreBoard.Player, indice, ModeloCartaJugador(nueva))) return false;
+
+            _cartasEnManoJugador[indice] = nueva;
+            _cartaApartadaParaSiguienteMano = apartada;
+
+            CardInteraction vistaApartada = BuscarCartaEnManoJugador(apartada);
+            if (vistaApartada != null)
+            {
+                // Fuera de la mano antes de destruirla: al recolocar el arco, la mano vuelve a registrar a sus hijos.
+                _manoJugador.RemoveCard(vistaApartada);
+                vistaApartada.gameObject.SetActive(false);
+                vistaApartada.transform.SetParent(null, false);
+                Destroy(vistaApartada.gameObject);
+            }
+
+            CardInteraction vistaNueva = CrearCartaEnManoJugador(nueva);
+            if (vistaNueva != null)
+            {
+                ConfigurarCartaEspanyola(vistaNueva.gameObject, nueva);
+                vistaNueva.transform.localPosition = new Vector3(-1360f, -360f, 0f); // entra como en el reparto
+                vistaNueva.transform.localRotation = Quaternion.Euler(0f, 0f, 25f);
+            }
+
+            ActualizarArcoMano(snapImmediately: false);
+            ActualizarPermisosArrastreManoJugador();
+            ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+            OnHandStateChanged?.Invoke(_currentHand);
+            return true;
+        }
+
+        /// <summary>Crea en la mano del jugador la vista de una carta concreta (no robada del mazo).</summary>
+        private CardInteraction CrearCartaEnManoJugador(CardData datos)
+        {
+            if (_barajaJugador == null || _manoJugador == null || _barajaJugador.CardPrefab == null || datos == null)
+                return null;
+
+            GameObject carta = Instantiate(_barajaJugador.CardPrefab, _manoJugador.transform);
+            CardRenderer renderer = carta.GetComponent<CardRenderer>();
+            if (renderer != null) renderer.Initialize(datos);
+            CardInteraction interaction = carta.GetComponent<CardInteraction>();
+            if (interaction != null) _manoJugador.RegisterCard(interaction);
+            return interaction;
+        }
+
+        /// <summary>
+        /// Tantos con los que empieza cada lado (PartidaCartasSetup.PuntosIniciales*, ventajas de objetos). Se quedan
+        /// como mucho a uno del objetivo: con ventaja, la partida se sigue jugando.
+        /// </summary>
+        private void AplicarPuntosIniciales(PartidaCartasSetup setup)
+        {
+            if (setup == null || _scoreBoard == null) return;
+            int maximo = _scoreBoard.Target - 1;
+            int jugador = Mathf.Clamp(setup.PuntosInicialesJugador, 0, maximo);
+            int rival = Mathf.Clamp(setup.PuntosInicialesRival, 0, maximo);
+            if (jugador > 0) _scoreBoard.Add(ScoreBoard.Player, jugador);
+            if (rival > 0) _scoreBoard.Add(ScoreBoard.Opponent, rival);
         }
 
         private void CancelarCorutinasPartida()
@@ -2086,7 +2207,7 @@ namespace Balatruc.Combat
 
             for (int i = 0; i < 3; i++)
             {
-                manoLogicaJugador.Add(ConvertirCardDataAModelo(_cartasEnManoJugador[i]));
+                manoLogicaJugador.Add(ModeloCartaJugador(_cartasEnManoJugador[i]));
                 manoLogicaRival.Add(ConvertirCardDataAModelo(_cartasEnManoRival[i]));
             }
 
@@ -2121,6 +2242,60 @@ namespace Balatruc.Combat
             {
                 EvaluarTurnoAutomaticoRival();
             }
+        }
+
+        /// <summary>
+        /// Carta lógica de una carta del jugador: como <see cref="ConvertirCardDataAModelo"/>, con el palo del envit
+        /// pintado si es una de sus cartas pintadas (Rotulador permanente).
+        /// </summary>
+        private CardModel ModeloCartaJugador(CardData data)
+        {
+            CardModel model = ConvertirCardDataAModelo(data);
+            return data != null && _palosEnvitJugador.TryGetValue(data, out Suit palo) ? model.WithEnvitSuit(palo) : model;
+        }
+
+        /// <summary>
+        /// Mazo del jugador con sus cartas pintadas (Rotulador permanente) cambiadas por copias que cuentan con su palo
+        /// pintado para el envit. Sin cartas pintadas devuelve el mismo mazo.
+        /// </summary>
+        private List<CardData> PintarMazoJugador(List<CardData> mazo, IReadOnlyList<CardPaint> pintadas)
+        {
+            LiberarCopiasPintadas();
+            if (mazo == null || pintadas == null || pintadas.Count == 0) return mazo;
+
+            var claves = new List<string>(mazo.Count);
+            for (int i = 0; i < mazo.Count; i++) claves.Add(Balatruc.Deck.CardDataCatalog.GetCardKey(mazo[i]));
+            Dictionary<int, Suit> posiciones = CardPaints.PaintedSlots(claves, pintadas);
+            if (posiciones.Count == 0) return mazo;
+
+            var resultado = new List<CardData>(mazo);
+            foreach (var pintada in posiciones)
+            {
+                CardData original = mazo[pintada.Key];
+                if (!TryConvertirCardDataAModelo(original, out CardModel modelo) || !modelo.HasSuit || !modelo.CountsForEnvit) continue;
+                CardData copia = Instantiate(original);
+                copia.name = original.name;
+                _copiasPintadas.Add(copia);
+                _palosEnvitJugador[copia] = pintada.Value;
+                resultado[pintada.Key] = copia;
+                Debug.Log($"[PartidaCartas] {original.cardName} cuenta como {pintada.Value} para el envit (Rotulador permanente).");
+            }
+            return resultado;
+        }
+
+        private void LiberarCopiasPintadas()
+        {
+            for (int i = 0; i < _copiasPintadas.Count; i++)
+            {
+                if (_copiasPintadas[i] != null) Destroy(_copiasPintadas[i]);
+            }
+            _copiasPintadas.Clear();
+            _palosEnvitJugador.Clear();
+        }
+
+        private void OnDestroy()
+        {
+            if (Application.isPlaying) LiberarCopiasPintadas();
         }
 
         /// <summary>
@@ -2850,21 +3025,26 @@ namespace Balatruc.Combat
         {
             if (_manoJugador == null || data == null) return null;
 
+            CardInteraction fallback = null;
             for (int i = 0; i < _manoJugador.transform.childCount; i++)
             {
                 Transform child = _manoJugador.transform.GetChild(i);
                 if (child == null) continue;
                 CardRenderer renderer = child.GetComponent<CardRenderer>();
-                if (renderer != null && renderer.Data != null &&
-                    (renderer.Data == data ||
-                     string.Equals(renderer.Data.id, data.id, StringComparison.OrdinalIgnoreCase) ||
+                if (renderer == null || renderer.Data == null) continue;
+
+                if (renderer.Data == data)
+                    return child.GetComponent<CardInteraction>();
+
+                if (fallback == null &&
+                    (string.Equals(renderer.Data.id, data.id, StringComparison.OrdinalIgnoreCase) ||
                      string.Equals(renderer.Data.name, data.name, StringComparison.OrdinalIgnoreCase)))
                 {
-                    return child.GetComponent<CardInteraction>();
+                    fallback = child.GetComponent<CardInteraction>();
                 }
             }
 
-            return null;
+            return fallback;
         }
 
         /// <summary>

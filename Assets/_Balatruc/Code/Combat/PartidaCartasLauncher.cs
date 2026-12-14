@@ -3,9 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using Balatruc.Core.AI;
 using Balatruc.Deck;
+using Balatruc.Run;
 using CraftCards;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace Balatruc.Combat
@@ -16,11 +18,17 @@ namespace Balatruc.Combat
     /// de ambos participantes (usuario y rival) con fallback automático a la baraja española si no se especifican,
     /// y al terminar la partida descargar <c>PartidaCartas</c>, volver a la mazmorra y devolver el resultado
     /// (<c>true</c> = Victoria, <c>false</c> = Derrota).
+    /// Depuración (solo en el editor y en builds de desarrollo, GameplaySettings.DebugToolsAvailable): con
+    /// GameplaySettings.DebugAutoWinDuels los duelos se ganan al instante sin cargar la partida, y durante una partida
+    /// F9 la gana.
     /// </summary>
     public sealed class PartidaCartasLauncher : MonoBehaviour
     {
         public const string SCENE_NAME = "PartidaCartas";
         public const string TUTORIAL_SCENE_NAME = "PartidaCartasTutorial";
+
+        /// <summary>Tecla de depuración que gana la partida en curso.</summary>
+        public const Key DebugWinKey = Key.F9;
 
         private static PartidaCartasLauncher _instance;
         private string _activeSceneName = SCENE_NAME;
@@ -112,7 +120,42 @@ namespace Balatruc.Combat
 
             var launcher = EnsureInstance();
             launcher._activeSceneName = string.IsNullOrEmpty(sceneName) ? SCENE_NAME : sceneName;
+            if (GameplaySettings.DebugAutoWinDuels)
+            {
+                launcher.StartCoroutine(launcher.DebugWinRoutine(setup));
+                return;
+            }
             launcher.StartCoroutine(launcher.LaunchRoutine(setup ?? new PartidaCartasSetup()));
+        }
+
+        /// <summary>
+        /// Depuración: victoria sin jugar. Espera un fotograma (como una partida de verdad, el resultado no llega dentro
+        /// de Launch) y mientras tanto cuenta como partida activa, para que no se lance otra.
+        /// </summary>
+        private IEnumerator DebugWinRoutine(PartidaCartasSetup setup)
+        {
+            IsActive = true;
+            yield return null;
+            IsActive = false;
+            Debug.Log("[PartidaCartasLauncher] Depuración: duelo ganado sin jugar (Opciones > Jugabilidad).");
+            try
+            {
+                setup?.OnPartidaTerminada?.Invoke(true);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+            }
+        }
+
+        // Depuración: F9 gana la partida en curso (una vez cargada; no durante la carga ni la salida).
+        private void Update()
+        {
+            if (!IsActive || _isTransitioning || PendingSetup == null || !GameplaySettings.DebugToolsAvailable) return;
+            var keyboard = Keyboard.current;
+            if (keyboard == null || !keyboard[DebugWinKey].wasPressedThisFrame) return;
+            Debug.Log($"[PartidaCartasLauncher] Depuración: partida ganada con {DebugWinKey}.");
+            CompleteMatch(true, 0.3f);
         }
 
         /// <summary>
@@ -142,12 +185,17 @@ namespace Balatruc.Combat
                 setup?.MazoRival,
                 setup?.OnPartidaTerminada,
                 setup?.PersonalidadRival,
-                setup?.SemillaIA);
+                setup?.SemillaIA)
+            {
+                PuntosInicialesJugador = setup?.PuntosInicialesJugador ?? 0,
+                PuntosInicialesRival = setup?.PuntosInicialesRival ?? 0,
+                CartasPintadasJugador = setup?.CartasPintadasJugador
+            };
 
             _previousActiveScene = SceneManager.GetActiveScene();
 
-            // Desactivar cámaras, AudioListeners, EventSystems y HUDs de exploración de la mazmorra
-            // mientras se carga y se juega PartidaCartas
+            // Desactivar cámaras, EventSystems y HUDs de exploración de la mazmorra mientras se carga y se juega
+            // PartidaCartas (los AudioListeners, después de cargarla: ver SuspendBackgroundListeners)
             SuspendBackgroundScenes();
 
             Scene partidaScene = SceneManager.GetSceneByName(_activeSceneName);
@@ -176,6 +224,7 @@ namespace Balatruc.Combat
             if (partidaScene.IsValid() && partidaScene.isLoaded)
             {
                 SceneManager.SetActiveScene(partidaScene);
+                SuspendBackgroundListeners(partidaScene);
             }
 
             _isTransitioning = false;
@@ -269,17 +318,6 @@ namespace Balatruc.Combat
                 }
             }
 
-            var listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            for (int i = 0; i < listeners.Length; i++)
-            {
-                AudioListener listener = listeners[i];
-                if (listener != null && listener.enabled && listener.gameObject.scene.name != _activeSceneName)
-                {
-                    listener.enabled = false;
-                    _disabledAudioListeners.Add(listener);
-                }
-            }
-
             var eventSystems = FindObjectsByType<EventSystem>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < eventSystems.Length; i++)
             {
@@ -299,6 +337,30 @@ namespace Balatruc.Combat
                 {
                     canvas.enabled = false;
                     _disabledOverlayCanvases.Add(canvas);
+                }
+            }
+        }
+
+        // Los AudioListener de fondo solo se apagan si PartidaCartas trae uno propio: hoy no lo tiene y, sin
+        // ninguno, no se oía nada (ni la música de combate de MusicPlayer). Con uno propio, se evita tener dos.
+        private void SuspendBackgroundListeners(Scene partidaScene)
+        {
+            var listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            bool partidaHasListener = false;
+            for (int i = 0; i < listeners.Length; i++)
+            {
+                if (listeners[i] != null && listeners[i].enabled && listeners[i].gameObject.scene == partidaScene)
+                    partidaHasListener = true;
+            }
+            if (!partidaHasListener) return;
+
+            for (int i = 0; i < listeners.Length; i++)
+            {
+                AudioListener listener = listeners[i];
+                if (listener != null && listener.enabled && listener.gameObject.scene != partidaScene)
+                {
+                    listener.enabled = false;
+                    _disabledAudioListeners.Add(listener);
                 }
             }
         }

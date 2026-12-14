@@ -7,7 +7,7 @@ namespace Balatruc.Tests
 {
     /// <summary>
     /// Ciclos opcionales (loopChance): unir salas pegadas de ramas distintas sin romper las reglas del piso
-    /// en ninguno de los dos modos. Con loopChance = 0 (por defecto) el piso sigue siendo un árbol.
+    /// ni las de los duelos. Con loopChance = 0 (por defecto) el piso sigue siendo un árbol.
     /// </summary>
     public sealed class MapLoopsTests
     {
@@ -16,21 +16,30 @@ namespace Balatruc.Tests
         private static FloorMap Generate(MapGenerationSettings settings, int seed, int floor) =>
             new MapGenerator(settings).Generate(new SeededRng(SeededRng.Derive(seed, 0, floor)), floor, isFinalFloor: floor == Floors - 1);
 
+        /// <summary>
+        /// Pisos de 8 y 10 salas: con los de 6 y 7 del juego no hay salas de ramas distintas pegadas y nunca sale un ciclo.
+        /// </summary>
+        private static MapGenerationSettings Big(bool loops) => new MapGenerationSettings
+        {
+            baseRooms = 8, roomsPerFloor = 2, maxRooms = 10,
+            loopChance = loops ? 1f : 0f, maxLoops = 2
+        };
+
         private static int Loops(FloorMap m) => m.rooms.Sum(r => r.connections.Count) / 2 - (m.rooms.Count - 1);
 
         [Test]
         public void ByDefault_FloorsAreTrees()
         {
-            var settings = new MapGenerationSettings();
+            var settings = Big(loops: false);
             for (int seed = 0; seed < 500; seed++)
                 for (int floor = 0; floor < Floors; floor++)
                     Assert.AreEqual(0, Loops(Generate(settings, seed, floor)), $"Semilla {seed}, piso {floor}");
         }
 
         [Test]
-        public void WithLoops_FloorsStayValid_InBothModes()
+        public void WithLoops_FloorsStayValid()
         {
-            var settings = new MapGenerationSettings { loopChance = 1f, maxLoops = 2 };
+            var settings = Big(loops: true);
             int withLoops = 0;
             for (int seed = 0; seed < 3000; seed++)
             {
@@ -49,10 +58,10 @@ namespace Balatruc.Tests
                     foreach (var secret in map.rooms.Where(r => r.secret))
                         Assert.AreEqual(1, secret.connections.Count, $"Semilla {seed}: la sala secreta tiene un ciclo");
 
-                    // Modo pasillos: un duelo por sala de combate y uno en un pasillo obligatorio.
-                    var corridors = CorridorPlanner.Plan(map);
+                    // Duelos: los que tocan y uno en un pasillo obligatorio.
+                    var corridors = CorridorPlanner.Plan(map, settings);
                     var duels = corridors.Where(c => c.encounter == CorridorEncounter.Combat).ToList();
-                    Assert.AreEqual(map.rooms.Count(r => r.type == RoomType.Combat), duels.Count, $"Semilla {seed}, piso {floor}");
+                    Assert.AreEqual(settings.DuelsFor(floor), duels.Count, $"Semilla {seed}, piso {floor}");
                     Assert.IsTrue(duels.Any(c => CorridorPlanner.IsMandatory(map, c)), $"Semilla {seed}, piso {floor}");
                 }
             }
@@ -62,7 +71,7 @@ namespace Balatruc.Tests
         [Test]
         public void WithLoops_SameSeed_SameMap()
         {
-            var settings = new MapGenerationSettings { loopChance = 1f, maxLoops = 2 };
+            var settings = Big(loops: true);
             string Sig(FloorMap m) => string.Join("|", m.rooms.Select(r =>
                 $"{r.id}:{r.type}:{r.pos}:{string.Join(",", r.connections.OrderBy(c => c))}"));
             for (int seed = 0; seed < 200; seed++)
@@ -72,8 +81,8 @@ namespace Balatruc.Tests
         [Test]
         public void Loops_DoNotChangeRooms()
         {
-            var tree = new MapGenerationSettings();
-            var loops = new MapGenerationSettings { loopChance = 1f, maxLoops = 2 };
+            var tree = Big(loops: false);
+            var loops = Big(loops: true);
             for (int seed = 0; seed < 500; seed++)
             {
                 var a = Generate(tree, seed, 1);

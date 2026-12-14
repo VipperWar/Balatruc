@@ -19,7 +19,7 @@ namespace Balatruc.Map
     /// (todos a lo largo de X) y navega CorridorNavigator. Las salas se colocan igual en los dos modos.
     /// Cuando RunManager genera otro piso (salida, o nueva run), lo reconstruye con un fundido.
     /// </summary>
-    public sealed class MapBuilder : MonoBehaviour
+    public sealed class MapBuilder : MonoBehaviour, IExplorationMap
     {
         [SerializeField] private RoomCatalog catalog;
 
@@ -119,6 +119,82 @@ namespace Balatruc.Map
             if (run != null) run.FloorGenerated -= OnFloorGenerated;
         }
 
+        private void OnEnable() => MapExploration.Begin(this);
+        private void OnDisable() => MapExploration.End(this);
+
+        // ------------------------------------------------------------------ Salas secretas (Lentes de la verdad)
+
+        /// <summary>Sala en la que está el jugador, o -1 en un pasillo, cambiando de sala o sin piso.</summary>
+        private int PlayerRoomId
+        {
+            get
+            {
+                if (Map == null || Navigator == null || Navigator.IsTransitioning) return -1;
+                var room = navigator != null ? navigator.Current : null;
+                if (CorridorMode && corridorNavigator != null && corridorNavigator.Current != null) return -1;
+                return room != null && room.Node != null ? room.Node.id : -1;
+            }
+        }
+
+        public int ConcealedSecretsNextToPlayer
+        {
+            get
+            {
+                int roomId = PlayerRoomId;
+                return roomId < 0 ? 0 : Map.ConcealedSecretsNextTo(roomId).Count;
+            }
+        }
+
+        public int RevealSecretsNextToPlayer()
+        {
+            int roomId = PlayerRoomId;
+            if (roomId < 0) return 0;
+
+            var revealed = Map.DiscoverSecretsNextTo(roomId);
+            var room = Room(roomId);
+            foreach (int secretId in revealed)
+            {
+                // La pared falsa de la sala actual se abre.
+                foreach (var direction in DirectionExtensions.All)
+                    if (room != null && Map.TryGetNeighbor(roomId, direction, out int neighbor) && neighbor == secretId)
+                        room.Door(direction)?.Reveal();
+
+                // Su pasillo deja de estar oculto (se ve en el mapa y se guarda con la run).
+                foreach (var corridor in corridors.Values)
+                    if (corridor != null && corridor.Node.Connects(roomId, secretId))
+                        corridor.Node.hidden = false;
+
+                Debug.Log($"[Objetos] Sala secreta {secretId} descubierta desde la sala {roomId}.");
+            }
+
+            if (revealed.Count > 0)
+            {
+                PlaySecretDiscoveredSound();
+                if (run != null) run.Save();
+            }
+            return revealed.Count;
+        }
+
+        private AudioSource sfxSource;
+
+        /// <summary>
+        /// Sonido de sala secreta descubierta (AudioLibrary.secretRoomDiscovered), sin posición en el espacio, con el
+        /// volumen general y el de efectos de Opciones. Sin clip en la biblioteca no suena nada.
+        /// </summary>
+        private void PlaySecretDiscoveredSound()
+        {
+            var library = Balatruc.Presentation.Audio.AudioLibrary.Instance;
+            if (library == null || library.secretRoomDiscovered == null) return;
+            if (sfxSource == null)
+            {
+                sfxSource = gameObject.AddComponent<AudioSource>();
+                sfxSource.playOnAwake = false;
+                sfxSource.spatialBlend = 0f;
+            }
+            float volume = library.secretRoomDiscoveredVolume * GameplaySettings.MasterVolume * GameplaySettings.SfxVolume;
+            sfxSource.PlayOneShot(library.secretRoomDiscovered, Mathf.Clamp01(volume));
+        }
+
         private void OnFloorGenerated(FloorMap floor) => StartCoroutine(SwitchFloor(floor));
 
         /// <summary>
@@ -191,7 +267,7 @@ namespace Balatruc.Map
 
                     var state = DoorState.Wall;
                     if (map.TryGetNeighbor(node.id, direction, out int neighbor))
-                        state = map.IsHiddenDoor(node.id, neighbor) ? DoorState.Hidden : DoorState.Open;
+                        state = map.IsDoorConcealed(node.id, neighbor) ? DoorState.Hidden : DoorState.Open;
                     door.Configure(state);
                 }
 
@@ -249,17 +325,16 @@ namespace Balatruc.Map
         }
 
         /// <summary>
-        /// Decide el modo del piso. Sala a sala si la run no pide pasillos o si falta algo para montarlos
-        /// (así una escena sin preparar sigue funcionando como siempre).
+        /// Decide el modo del piso: siempre con pasillos (los duelos van en ellos). Solo si falta algo para montarlos se
+        /// juega sala a sala, sin duelos, con un aviso (así una escena sin preparar no se rompe).
         /// </summary>
         private void ApplyMode()
         {
-            var layout = RunManager.Instance != null ? RunManager.Instance.MapLayout : MapLayoutMode.RoomToRoom;
-            CorridorMode = layout == MapLayoutMode.RoomCorridorRoom;
-            if (CorridorMode && (corridorCatalog == null || corridorNavigator == null || corridorCatalog.Shapes.Count == 0))
+            CorridorMode = true;
+            if (corridorCatalog == null || corridorNavigator == null || corridorCatalog.Shapes.Count == 0)
             {
-                Debug.LogWarning("[MapBuilder] La run es de salas y pasillos, pero faltan el catálogo de pasillos o el " +
-                                 "CorridorNavigator: se juega sala a sala. Usa Balatruc > Mapa > Preparar escena abierta.", this);
+                Debug.LogWarning("[MapBuilder] Faltan el catálogo de pasillos o el CorridorNavigator: se juega sala a sala " +
+                                 "y SIN DUELOS. Usa Balatruc > Mapa > Preparar escena abierta.", this);
                 CorridorMode = false;
             }
 
@@ -273,7 +348,7 @@ namespace Balatruc.Map
             var state = RunManager.Instance != null ? RunManager.Instance.State : null;
             var nodes = state != null && state.currentFloor == map && state.currentCorridors != null && state.currentCorridors.Count > 0
                 ? state.currentCorridors
-                : CorridorPlanner.Plan(map); // sin run (pruebas): se calculan aquí y no se guardan
+                : CorridorPlanner.Plan(map, new MapGenerationSettings()); // sin run (pruebas): no se guardan
 
             var parent = corridorsParent ? corridorsParent : Parent;
             foreach (var node in nodes)
@@ -290,9 +365,8 @@ namespace Balatruc.Map
 
                 var position = parent.position + corridorsOrigin + Vector3.back * corridorSpacing * node.id;
                 var corridor = Instantiate(prefab, position, Quaternion.identity, parent);
-                bool toGuardian = map.Get(node.fromId).guardian || map.Get(node.toId).guardian;
                 corridor.name = $"Corridor {node.id} · {node.fromId}→{node.toId}" +
-                                (node.encounter == CorridorEncounter.Combat ? (toGuardian ? " · guardián" : " · duelo") : "");
+                                (node.encounter == CorridorEncounter.Combat ? (node.guardian ? " · guardián" : " · duelo") : "");
                 corridor.Bind(node);
                 PlaceCorridorCards(corridor, map.visualSeed, node.id);
 
@@ -303,9 +377,10 @@ namespace Balatruc.Map
                     decoration.Generate(corridorVisualSeed, node.id);
                 }
 
-                // Duelo de sala: lo lleva todo pasillo que entra en una sala de combate. CorridorDuel decide al entrar
-                // si se juega (sala de destino de combate y sin resolver) y lo resuelve en la sala.
-                var duelPrefab = toGuardian ? corridorCatalog.GuardianContent : corridorCatalog.CombatContent;
+                // Duelo del pasillo (CorridorPlanner): corta el paso hasta ganarlo. El del guardián lleva su propio contenido.
+                var duelPrefab = node.guardian && corridorCatalog.GuardianContent != null
+                    ? corridorCatalog.GuardianContent
+                    : corridorCatalog.CombatContent;
                 if (node.encounter == CorridorEncounter.Combat && duelPrefab != null)
                 {
                     var anchor = corridor.EncounterAnchor;

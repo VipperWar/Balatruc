@@ -16,8 +16,12 @@ namespace Balatruc.Map
         /// <summary>Duelo perdido (solo si el duelo admite derrota, como en el tutorial): se puede repetir.</summary>
         public static event Action<int> Lost;
 
+        /// <summary>Duelo pasado sin jugar (el rival ha huido por un objeto): la sala ya está resuelta, sin premio.</summary>
+        public static event Action<int> Skipped;
+
         public static void RaiseWon(int roomId) => Won?.Invoke(roomId);
         public static void RaiseLost(int roomId) => Lost?.Invoke(roomId);
+        public static void RaiseSkipped(int roomId) => Skipped?.Invoke(roomId);
 
         // Enter Play Mode sin domain reload: los estáticos sobreviven entre Play y Play.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -25,6 +29,7 @@ namespace Balatruc.Map
         {
             Won = null;
             Lost = null;
+            Skipped = null;
         }
     }
 }

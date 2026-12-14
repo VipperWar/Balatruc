@@ -51,15 +51,17 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CenterDensity: 0.35
+    - _CenterStart: 0.12
     - _Density: 0.6
     - _DepthFade: 0.25
-    - _EdgeSoftness: 0.25
+    - _EdgeSoftness: 0.06
     - _NoiseScale: 0.3
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
     - _Color: {r: 0.8117647, g: 0.7176471, b: 0.8588235, a: 1}
-    - _Contrast: {r: 0.05, g: 0.55, b: 0, a: 0}
+    - _Contrast: {r: 0.15, g: 0.6, b: 0, a: 0}
     - _Speed: {r: 0.4, g: 0.15, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
