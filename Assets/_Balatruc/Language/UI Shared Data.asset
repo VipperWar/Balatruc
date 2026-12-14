@@ -843,6 +843,10 @@ MonoBehaviour:
     m_Key: shop.rarity.special
     m_Metadata:
       m_Items: []
+  - m_Id: 10211
+    m_Key: map.dialogue.prompt
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

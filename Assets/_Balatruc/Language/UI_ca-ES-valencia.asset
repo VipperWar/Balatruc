@@ -853,6 +853,10 @@ MonoBehaviour:
     m_Localized: "Especial"
     m_Metadata:
       m_Items: []
+  - m_Id: 10211
+    m_Localized: "Parlar"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

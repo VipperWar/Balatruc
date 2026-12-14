@@ -183,6 +183,9 @@ namespace Balatruc.EditorTools
             // Tienda: acercarse y pulsar E abre la interfaz (ShopStall + ShopView), con la pool de la tienda.
             if (type == RoomType.Shop) AddShopStall(root);
 
+            // Evento: acercarse y pulsar E inicia una conversación con bloques NPC provisionales (DialogueNpc + EventRoomDirector).
+            if (type == RoomType.Event) AddEventNpc(root);
+
             string path = $"{ContentFolder}/Content_{type}.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
@@ -190,6 +193,19 @@ namespace Balatruc.EditorTools
         }
 
         private const string ShopPoolPath = "Assets/_Balatruc/Content/LootTables/Pool_Tienda.asset";
+        private const string EventPoolPath = "Assets/_Balatruc/Content/LootTables/Pool_Eventos.asset";
+
+        private static void AddEventNpc(GameObject root)
+        {
+            var area = root.AddComponent<SphereCollider>();
+            area.isTrigger = true;
+            area.radius = 2.6f;
+            area.center = Vector3.up;
+            root.AddComponent<Balatruc.Dialogue.DialogueNpc>();
+            var director = root.AddComponent<Balatruc.Dialogue.EventRoomDirector>();
+            var pool = AssetDatabase.LoadAssetAtPath<LootTable>(EventPoolPath);
+            director.SetUp(pool);
+        }
 
         private static void AddShopStall(GameObject root)
         {
