@@ -16,13 +16,10 @@ namespace Balatruc.Dialogue
     /// <summary>
     /// Interfaz principal de diálogos de Balatruc, construida con los tokens del Design System (§3, §5, §8.4, §9 y §10):
     ///   · Estética «naipe primero»: tarjeta Crema (#FBEBC9) + interior Marfil (#FFF8EC), contorno Tinta (#032027),
-    ///     sombra dura desplazada 4×6 px y banda superior con el color del hablante.
-    ///   · Doble marco de retrato estilo carta (izquierda protagonista cálido, derecha NPC con su paleta). El hablante
-    ///     activo crece con rebote suave y borde oro; el oyente se atenúa.
-    ///   · Máquina de escribir con TMP maxVisibleCharacters (respeta etiquetas rich-text), pausas en signos de puntuación
-    ///     y blips vocales procedurales (DialogueVoiceSynth).
-    ///   · Tarjetas de decisión con segunda línea de consecuencia clara (GDD 10.2), navegables con ratón, flechas/W-S,
-    ///     números 1-4 y E / Espacio / Intro. Respeta GameplaySettings.ReduceMotion y HudScale.
+    ///     sombra dura desplazada 5×7 px y banda superior con el color del hablante.
+    ///   · Doble marco de retrato estilo carta a izquierda y derecha sin solapamiento con la caja central.
+    ///   · Degradado inferior suave (sin corte recto en el suelo), glifos 100 % compatibles con la fuente TMP,
+    ///     máquina de escribir con pausas de puntuación, blips vocales procedurales y tarjetas de decisión con consecuencias.
     /// </summary>
     public sealed class DialogueView : MonoBehaviour
     {
@@ -41,10 +38,13 @@ namespace Balatruc.Dialogue
         private static readonly Color Gris = Hex(0x8C8F85);
 
         private const int SortingOrder = 380; // encima de ShopView (350) y Pausa (300); debajo de ConfirmDialog (400)
-        private const float BaseCharsPerSecond = 46f;
+        private const float BaseCharsPerSecond = 48f;
+        private const float BoxWidth = 1140f;
+        private const float BoxHeight = 256f;
 
         private static DialogueView current;
         private static int closedFrame = -1;
+        private static Sprite vignetteGradientSprite;
 
         public static bool IsOpen => current != null;
         public static bool ClosedThisFrame => closedFrame == Time.frameCount;
@@ -54,6 +54,7 @@ namespace Balatruc.Dialogue
         {
             current = null;
             closedFrame = -1;
+            vignetteGradientSprite = null;
         }
 
         private DialogueSession session;
@@ -67,9 +68,11 @@ namespace Balatruc.Dialogue
         private RectTransform boxCard;
         private Image topAccentBar;
         private RectTransform nameplateBox;
+        private RectTransform nameplateShadow;
         private Image nameplateBg;
         private TextMeshProUGUI nameplateText;
         private TextMeshProUGUI roleText;
+        private RectTransform emotionBadgeRect;
         private TextMeshProUGUI emotionBadgeText;
         private Image emotionBadgeBg;
         private TextMeshProUGUI bodyText;
@@ -96,16 +99,14 @@ namespace Balatruc.Dialogue
         private int totalChars;
         private string fullPlainCache = "";
         private DialogueNodeModel activeNode;
-        private float nodeEnterTime;
         private float shakeTimer;
         private float toastTimer;
-        private Vector2 boxRestPos = new Vector2(0f, -310f);
+        private readonly Vector2 boxRestPos = new Vector2(0f, -335f);
 
         private sealed class PortraitSlot
         {
             public RectTransform Root;
             public CanvasGroup Group;
-            public Image CardBg;
             public Image FrameImage;
             public Image ArtBg;
             public Image PortraitImage;
@@ -126,7 +127,6 @@ namespace Balatruc.Dialogue
             public Button Button;
             public int Index;
             public bool Available;
-            public Color BaseColor;
         }
 
         public static DialogueView Open(
@@ -200,10 +200,7 @@ namespace Balatruc.Dialogue
             session.Finished -= OnSessionFinished;
         }
 
-        private void OnNodeEntered(DialogueNodeModel node)
-        {
-            ShowNode(node);
-        }
+        private void OnNodeEntered(DialogueNodeModel node) => ShowNode(node);
 
         private void OnEffectApplied(DialogueEffectResult result)
         {
@@ -215,10 +212,7 @@ namespace Balatruc.Dialogue
             }
         }
 
-        private void OnSessionFinished()
-        {
-            CloseInternal(invokeCallback: true);
-        }
+        private void OnSessionFinished() => CloseInternal(invokeCallback: true);
 
         private void CloseInternal(bool invokeCallback)
         {
@@ -260,7 +254,6 @@ namespace Balatruc.Dialogue
             bool advanceKey = kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame ||
                               kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame;
 
-            // Si sigue escribiendo, cualquier tecla de confirmación completa la línea al instante.
             if (isTyping)
             {
                 if (advanceKey) FinishTypingImmediately();
@@ -291,8 +284,7 @@ namespace Balatruc.Dialogue
         private void MoveChoiceSelection(int delta)
         {
             if (choiceSlots.Count == 0) return;
-            int next = (selectedChoiceIndex + delta + choiceSlots.Count) % choiceSlots.Count;
-            selectedChoiceIndex = next;
+            selectedChoiceIndex = (selectedChoiceIndex + delta + choiceSlots.Count) % choiceSlots.Count;
             DialogueVoiceSynth.PlaySelect();
             RefreshChoiceHighlight();
         }
@@ -316,11 +308,7 @@ namespace Balatruc.Dialogue
         private void OnBoxClicked()
         {
             if (ConfirmDialog.IsOpen || session == null || !session.IsActive || session.IsAwaitingEffect) return;
-            if (isTyping)
-            {
-                FinishTypingImmediately();
-                return;
-            }
+            if (isTyping) { FinishTypingImmediately(); return; }
             if (activeNode != null && !activeNode.HasChoices)
             {
                 DialogueVoiceSynth.PlayConfirm();
@@ -333,7 +321,6 @@ namespace Balatruc.Dialogue
         private void ShowNode(DialogueNodeModel node)
         {
             activeNode = node;
-            nodeEnterTime = Time.unscaledTime;
 
             Color speakerColor = Hex((int)node.Speaker.AccentHex);
             topAccentBar.color = speakerColor;
@@ -342,11 +329,21 @@ namespace Balatruc.Dialogue
             nameplateText.color = NeedsDarkText(speakerColor) ? Tinta : Marfil;
             roleText.text = string.IsNullOrWhiteSpace(node.Speaker.RoleTitle) ? "" : node.Speaker.RoleTitle.ToUpperInvariant();
 
+            // Coloca la etiqueta de nombre del lado del hablante activo y la emoción en el extremo opuesto.
+            bool isLeft = node.Side == DialogueSide.Left;
+            Vector2 platePos = isLeft ? new Vector2(-335f, 134f) : new Vector2(335f, 134f);
+            nameplateBox.anchoredPosition = platePos;
+            nameplateShadow.anchoredPosition = platePos + new Vector2(5f, -7f);
+
+            emotionBadgeRect.anchoredPosition = isLeft ? new Vector2(445f, 134f) : new Vector2(-445f, 134f);
+            roleText.rectTransform.anchoredPosition = isLeft ? new Vector2(65f, 92f) : new Vector2(-65f, 92f);
+            roleText.alignment = isLeft ? TextAlignmentOptions.Left : TextAlignmentOptions.Right;
+
             ApplyEmotionBadge(node.Emotion);
             UpdatePortraitsForNode(node);
             UpdateResourcePill();
 
-            // Texto + typewriter con rich-text limpio.
+            // Texto + typewriter respetando etiquetas rich-text.
             bodyText.text = node.Text;
             bodyText.ForceMeshUpdate();
             totalChars = bodyText.textInfo.characterCount;
@@ -369,13 +366,12 @@ namespace Balatruc.Dialogue
                 continuePrompt.gameObject.SetActive(false);
             }
 
-            // Reacción física según emoción.
             if (!GameplaySettings.ReduceMotion)
             {
                 if (node.Emotion == DialogueEmotion.Surprised || node.Emotion == DialogueEmotion.Confident)
-                    shakeTimer = 0.24f;
-                var activeSlot = node.Side == DialogueSide.Left ? leftSlot : rightSlot;
-                if (activeSlot != null) activeSlot.BounceTimer = 0.26f;
+                    shakeTimer = 0.22f;
+                var activeSlot = isLeft ? leftSlot : rightSlot;
+                if (activeSlot != null) activeSlot.BounceTimer = 0.24f;
             }
         }
 
@@ -400,7 +396,7 @@ namespace Balatruc.Dialogue
             else
             {
                 bool isEnd = string.IsNullOrEmpty(activeNode.NextNodeId);
-                continueLabel.text = isEnd ? "[E] Cerrar  ●" : "[E] Continuar  ▼";
+                continueLabel.text = isEnd ? "[E] Cerrar" : "[E] Continuar  >>";
                 continuePrompt.gameObject.SetActive(true);
             }
         }
@@ -431,14 +427,14 @@ namespace Balatruc.Dialogue
             leftSlot.Root.gameObject.SetActive(leftNpc != null || leftActive);
             rightSlot.Root.gameObject.SetActive(rightNpc != null || rightActive);
 
-            leftSlot.TargetScale = leftActive ? 1.07f : 0.93f;
+            leftSlot.TargetScale = leftActive ? 1.05f : 0.92f;
             leftSlot.TargetAlpha = leftActive ? 1f : 0.56f;
-            leftSlot.TargetYOffset = leftActive ? 14f : -6f;
+            leftSlot.TargetYOffset = leftActive ? 14f : -4f;
             leftSlot.FrameImage.color = leftActive ? Oro : Tinta;
 
-            rightSlot.TargetScale = rightActive ? 1.07f : 0.93f;
+            rightSlot.TargetScale = rightActive ? 1.05f : 0.92f;
             rightSlot.TargetAlpha = rightActive ? 1f : 0.56f;
-            rightSlot.TargetYOffset = rightActive ? 14f : -6f;
+            rightSlot.TargetYOffset = rightActive ? 14f : -4f;
             rightSlot.FrameImage.color = rightActive ? Oro : Tinta;
         }
 
@@ -446,7 +442,7 @@ namespace Balatruc.Dialogue
         {
             if (slot == null) return;
             Color accent = npc != null ? npc.AccentColor : Hex((int)info.AccentHex);
-            slot.ArtBg.color = Color.Lerp(accent, Marfil, 0.25f);
+            slot.ArtBg.color = Color.Lerp(accent, Marfil, 0.28f);
             slot.Tag.text = npc != null ? npc.DisplayName : info.DisplayName;
 
             Sprite sprite = npc != null ? npc.GetPortrait(emotion) : null;
@@ -467,15 +463,16 @@ namespace Balatruc.Dialogue
 
         private void ApplyEmotionBadge(DialogueEmotion emotion)
         {
+            // Solo caracteres presentes en LiberationSans SDF (cero cajas cuadradas □).
             var (label, bg) = emotion switch
             {
-                DialogueEmotion.Happy => ("★ ALEGRE", Verde),
+                DialogueEmotion.Happy => ("ALEGRE", Verde),
                 DialogueEmotion.Curious => ("? CURIOSO", Azul),
-                DialogueEmotion.Confident => ("✦ SEGURO", Oro),
+                DialogueEmotion.Confident => ("! SEGURO", Oro),
                 DialogueEmotion.Surprised => ("¡! SORPRESA", Naranja),
-                DialogueEmotion.Worried => ("… NERVIOSO", Gris),
-                DialogueEmotion.Mischievous => ("♦ PÍCARO", Hex(0x8A5BC4)),
-                DialogueEmotion.Defeated => ("× TOCADO", Rojo),
+                DialogueEmotion.Worried => ("... NERVIOSO", Gris),
+                DialogueEmotion.Mischievous => ("PÍCARO", Hex(0x8A5BC4)),
+                DialogueEmotion.Defeated => ("TOCADO", Rojo),
                 _ => ("", Color.clear)
             };
 
@@ -490,36 +487,32 @@ namespace Balatruc.Dialogue
         private void UpdateResourcePill()
         {
             if (resourcePill == null || context == null) return;
-            resourceLabel.text = $"● {context.Chickpeas} garbanzos   ◆ {context.Keys} llaves";
+            resourceLabel.text = $"Garbanzos: {context.Chickpeas}   |   Llaves: {context.Keys}";
         }
 
         // ------------------------------------------------------------------ Animaciones
 
         private void AnimateStage(float dt, bool reduceMotion)
         {
-            float elapsed = Time.unscaledTime - nodeEnterTime;
             Vector2 pos = boxRestPos;
 
             if (!reduceMotion && shakeTimer > 0f)
             {
                 shakeTimer = Mathf.Max(0f, shakeTimer - dt);
-                float mag = 5f * (shakeTimer / 0.24f);
+                float mag = 4.5f * (shakeTimer / 0.22f);
                 pos.x += Mathf.Sin(Time.unscaledTime * 85f) * mag;
                 pos.y += Mathf.Cos(Time.unscaledTime * 68f) * mag * 0.6f;
             }
 
-            // Entrada suave del panel al abrir (ease-out-back 220ms).
             float openT = Mathf.Clamp01((Time.frameCount - openedFrame) / 14f);
             if (!reduceMotion && openT < 1f)
             {
                 float back = 1f - Mathf.Pow(1f - openT, 3f);
-                pos.y = Mathf.Lerp(boxRestPos.y - 70f, boxRestPos.y, back);
+                pos.y = Mathf.Lerp(boxRestPos.y - 60f, boxRestPos.y, back);
             }
 
             boxCard.anchoredPosition = pos;
-
-            // Escala accesible desde el borde inferior.
-            float scale = Mathf.Clamp(GameplaySettings.HudScale, 0.85f, 1.25f);
+            float scale = Mathf.Clamp(GameplaySettings.HudScale, 0.85f, 1.2f);
             stageGroup.localScale = Vector3.one * scale;
         }
 
@@ -542,8 +535,8 @@ namespace Balatruc.Dialogue
             if (!reduceMotion && slot.BounceTimer > 0f)
             {
                 slot.BounceTimer = Mathf.Max(0f, slot.BounceTimer - dt);
-                float bt = 1f - (slot.BounceTimer / 0.26f);
-                hop = Mathf.Sin(bt * Mathf.PI) * 14f;
+                float bt = 1f - (slot.BounceTimer / 0.24f);
+                hop = Mathf.Sin(bt * Mathf.PI) * 12f;
             }
 
             Vector2 targetPos = slot.RestPos + new Vector2(0f, slot.TargetYOffset + hop);
@@ -580,13 +573,13 @@ namespace Balatruc.Dialogue
         private void AnimateContinuePrompt(bool reduceMotion)
         {
             if (continuePrompt == null || !continuePrompt.gameObject.activeSelf) return;
-            float bob = reduceMotion ? 0f : Mathf.Sin(Time.unscaledTime * 5.2f) * 4f;
-            continuePrompt.anchoredPosition = new Vector2(540f, -108f + bob);
+            float bob = reduceMotion ? 0f : Mathf.Sin(Time.unscaledTime * 5.2f) * 3.5f;
+            continuePrompt.anchoredPosition = new Vector2(445f, -96f + bob);
         }
 
         private void ShowToast(string text, bool positive)
         {
-            toastText.text = (positive ? "★  " : "•  ") + text;
+            toastText.text = (positive ? "+  " : "•  ") + text;
             toastBanner.gameObject.SetActive(true);
             toastTimer = 3.2f;
             toastGroup.alpha = 1f;
@@ -596,11 +589,7 @@ namespace Balatruc.Dialogue
         {
             if (toastBanner == null || !toastBanner.gameObject.activeSelf) return;
             toastTimer -= dt;
-            if (toastTimer <= 0f)
-            {
-                toastBanner.gameObject.SetActive(false);
-                return;
-            }
+            if (toastTimer <= 0f) { toastBanner.gameObject.SetActive(false); return; }
             if (toastTimer < 0.6f) toastGroup.alpha = toastTimer / 0.6f;
         }
 
@@ -608,25 +597,25 @@ namespace Balatruc.Dialogue
 
         private void BuildLayout()
         {
-            // Sombra degradada suave en la parte inferior para lectura impecable sin tapar al niño ni al NPC.
-            var dim = Rect("BottomVignette", root, new Vector2(0f, 0f), new Vector2(1f, 0.44f), Vector2.zero, Vector2.zero);
+            // Degradado inferior suave (cero corte recto sobre el suelo del aula).
+            var dim = Rect("BottomVignette", root, new Vector2(0f, 0f), new Vector2(1f, 0.48f), Vector2.zero, Vector2.zero);
             var dimImg = dim.gameObject.AddComponent<Image>();
-            dimImg.color = new Color(Tinta.r, Tinta.g, Tinta.b, 0.36f);
+            dimImg.sprite = GetBottomGradientSprite();
+            dimImg.color = Color.white;
             dimImg.raycastTarget = false;
 
-            // Grupo escalable centrado.
             stageGroup = Rect("Stage", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1920f, 1080f));
 
-            // 1. Retratos estilo carta a izquierda y derecha, ligeramente por detrás de la caja principal.
-            leftSlot = BuildPortraitSlot("PortraitLeft", new Vector2(-650f, -165f));
-            rightSlot = BuildPortraitSlot("PortraitRight", new Vector2(650f, -165f));
+            // 1. Retratos estilo carta situados limpiamente a los lados de la caja (cero solapamiento).
+            // Caja: [-570, +570] · Retratos: [-846, -614] y [+614, +846] (margen limpio de 44 px).
+            leftSlot = BuildPortraitSlot("PortraitLeft", new Vector2(-730f, -320f));
+            rightSlot = BuildPortraitSlot("PortraitRight", new Vector2(730f, -320f));
 
-            // 2. Caja principal estilo naipe Balatruc (1340 x 270).
-            boxCard = Box("DialogueCard", stageGroup, boxRestPos, new Vector2(1340f, 276f), Crema, 16, shadow: true);
+            // 2. Caja principal estilo naipe Balatruc (1140 x 256).
+            boxCard = Box("DialogueCard", stageGroup, boxRestPos, new Vector2(BoxWidth, BoxHeight), Crema, 16, shadow: true);
             Frame(boxCard, Tinta, 16, 4);
 
-            // Interior marfil con margen de carta.
-            var inner = Box("InnerPlate", boxCard, new Vector2(0f, -6f), new Vector2(1308f, 240f), Marfil, 12, shadow: false);
+            var inner = Box("InnerPlate", boxCard, new Vector2(0f, -8f), new Vector2(BoxWidth - 32f, BoxHeight - 38f), Marfil, 12, shadow: false);
             var clickBtn = boxCard.gameObject.AddComponent<Button>();
             clickBtn.transition = Selectable.Transition.None;
             clickBtn.onClick.AddListener(OnBoxClicked);
@@ -637,59 +626,63 @@ namespace Balatruc.Dialogue
             topAccentBar.color = Oro;
             topAccentBar.raycastTarget = false;
 
-            // Destellos decorativos en esquinas (Design System §5: estrella de 4 puntas).
-            Label(boxCard, "✦", 22f, Oro, new Vector2(-636f, 110f), new Vector2(36f, 36f), bold: true);
-            Label(boxCard, "✦", 22f, Oro, new Vector2(636f, 110f), new Vector2(36f, 36f), bold: true);
+            // Dos pequeños puntos dorados decorativos (sprites redondos: cero glifos faltantes).
+            Dot(boxCard, new Vector2(-542f, 96f), 11f, Oro);
+            Dot(boxCard, new Vector2( 542f, 96f), 11f, Oro);
 
-            // 3. Nameplate flotando sobre el borde superior izquierdo de la carta.
-            nameplateBox = Box("Nameplate", boxCard, new Vector2(-415f, 146f), new Vector2(450f, 58f), Oro, 10, shadow: true);
+            // 3. Nameplate flotante (sombra + tarjeta que cambian de lado según el hablante).
+            nameplateShadow = Rect("Nameplate_Shadow", boxCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-330f, 127f), new Vector2(420f, 54f));
+            Rounded(nameplateShadow, Tinta, 10, raycast: false);
+            nameplateBox = Rect("Nameplate", boxCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-335f, 134f), new Vector2(420f, 54f));
+            Rounded(nameplateBox, Oro, 10, raycast: false);
             nameplateBg = nameplateBox.GetComponent<Image>();
             Frame(nameplateBox, Tinta, 10, 3);
-            nameplateText = Label(nameplateBox, "Personaje", 30f, Tinta, Vector2.zero, new Vector2(420f, 48f), bold: true);
+            nameplateText = Label(nameplateBox, "Personaje", 28f, Tinta, Vector2.zero, new Vector2(390f, 44f), bold: true);
             nameplateText.enableAutoSizing = true;
-            nameplateText.fontSizeMin = 20f;
-            nameplateText.fontSizeMax = 30f;
+            nameplateText.fontSizeMin = 19f;
+            nameplateText.fontSizeMax = 28f;
 
-            // Subtítulo de rol al lado de la etiqueta.
-            roleText = Label(boxCard, "", 17f, Madera, new Vector2(45f, 112f), new Vector2(460f, 28f), bold: true);
+            // Subtítulo de rol dentro de la franja superior de la caja, siempre sin pisar la etiqueta.
+            roleText = Label(boxCard, "", 16f, Madera, new Vector2(65f, 92f), new Vector2(500f, 24f), bold: true);
             roleText.alignment = TextAlignmentOptions.Left;
 
-            // Chip de emoción arriba a la derecha.
-            var emoRect = Box("EmotionBadge", boxCard, new Vector2(530f, 144f), new Vector2(180f, 36f), Azul, 8, shadow: false);
-            emotionBadgeBg = emoRect.GetComponent<Image>();
-            Frame(emoRect, Tinta, 8, 2);
-            emotionBadgeText = Label(emoRect, "", 16f, Marfil, Vector2.zero, new Vector2(170f, 30f), bold: true);
+            // Chip de emoción en la esquina opuesta al nameplate.
+            emotionBadgeRect = Box("EmotionBadge", boxCard, new Vector2(445f, 134f), new Vector2(180f, 36f), Azul, 8, shadow: false);
+            emotionBadgeBg = emotionBadgeRect.GetComponent<Image>();
+            Frame(emotionBadgeRect, Tinta, 8, 2);
+            emotionBadgeText = Label(emotionBadgeRect, "", 16f, Marfil, Vector2.zero, new Vector2(170f, 30f), bold: true);
 
-            // 4. Cuerpo del texto (Design System §4.2: type.body.l 26-28 px, alto contraste Tinta).
-            bodyText = Label(inner, "", 28f, Tinta, new Vector2(0f, 4f), new Vector2(1210f, 184f), bold: false);
+            // 4. Cuerpo del texto (Design System §4.2: 27 px, Tinta sobre Marfil).
+            bodyText = Label(inner, "", 27f, Tinta, new Vector2(0f, -6f), new Vector2(BoxWidth - 104f, 154f), bold: false);
             bodyText.alignment = TextAlignmentOptions.TopLeft;
             bodyText.enableWordWrapping = true;
             bodyText.lineSpacing = 12f;
 
             // 5. Indicador de continuar abajo a la derecha.
-            continuePrompt = Box("ContinuePrompt", boxCard, new Vector2(540f, -108f), new Vector2(215f, 42f), Oro, 8, shadow: false);
+            continuePrompt = Box("ContinuePrompt", boxCard, new Vector2(445f, -96f), new Vector2(210f, 40f), Oro, 8, shadow: false);
             Frame(continuePrompt, Tinta, 8, 2);
-            continueLabel = Label(continuePrompt, "[E] Continuar  ▼", 19f, Tinta, Vector2.zero, new Vector2(205f, 34f), bold: true);
+            continueLabel = Label(continuePrompt, "[E] Continuar  >>", 19f, Tinta, Vector2.zero, new Vector2(200f, 32f), bold: true);
 
-            // 6. Contenedor de opciones (encima de la caja principal).
-            choicesContainer = Rect("Choices", stageGroup, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 36f), new Vector2(900f, 360f));
+            // 6. Contenedor de opciones bien separado encima del Nameplate (cero solapamiento).
+            choicesContainer = Rect("Choices", stageGroup, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 92f), new Vector2(880f, 360f));
 
             // 7. Pastilla de garbanzos y llaves arriba a la derecha.
-            resourcePill = Box("ResourcePill", stageGroup, new Vector2(730f, 470f), new Vector2(360f, 52f), new Color(Tinta.r, Tinta.g, Tinta.b, 0.92f), 10, shadow: true);
+            resourcePill = Box("ResourcePill", stageGroup, new Vector2(720f, 474f), new Vector2(390f, 50f), new Color(Tinta.r, Tinta.g, Tinta.b, 0.92f), 10, shadow: true);
             Frame(resourcePill, Oro, 10, 2);
-            resourceLabel = Label(resourcePill, "● 0 garbanzos   ◆ 0 llaves", 21f, Garbanzo, Vector2.zero, new Vector2(340f, 42f), bold: true);
+            Dot(resourcePill, new Vector2(-170f, 0f), 16f, Garbanzo);
+            resourceLabel = Label(resourcePill, "Garbanzos: 0   |   Llaves: 0", 20f, Garbanzo, new Vector2(12f, 0f), new Vector2(340f, 40f), bold: true);
 
             // 8. Toast de recompensa flotante arriba al centro.
-            toastBanner = Box("RewardToast", stageGroup, new Vector2(0f, 420f), new Vector2(680f, 64f), Tinta, 12, shadow: true);
+            toastBanner = Box("RewardToast", stageGroup, new Vector2(0f, 424f), new Vector2(680f, 60f), Tinta, 12, shadow: true);
             Frame(toastBanner, Oro, 12, 3);
             toastGroup = toastBanner.gameObject.AddComponent<CanvasGroup>();
-            toastText = Label(toastBanner, "", 26f, Oro, Vector2.zero, new Vector2(640f, 54f), bold: true);
+            toastText = Label(toastBanner, "", 24f, Oro, Vector2.zero, new Vector2(640f, 50f), bold: true);
             toastBanner.gameObject.SetActive(false);
         }
 
         private PortraitSlot BuildPortraitSlot(string slotName, Vector2 restPos)
         {
-            var card = Box(slotName, stageGroup, restPos, new Vector2(236f, 296f), Crema, 14, shadow: true);
+            var card = Box(slotName, stageGroup, restPos, new Vector2(232f, 286f), Crema, 14, shadow: true);
             var group = card.gameObject.AddComponent<CanvasGroup>();
 
             var frameRect = Rect("Frame", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -699,25 +692,24 @@ namespace Balatruc.Dialogue
             frameImg.color = Tinta;
             frameImg.raycastTarget = false;
 
-            var artBox = Box("ArtBg", card, new Vector2(0f, 16f), new Vector2(204f, 224f), Oro, 10, shadow: false);
+            var artBox = Box("ArtBg", card, new Vector2(0f, 18f), new Vector2(200f, 212f), Oro, 10, shadow: false);
             Frame(artBox, Tinta, 10, 2);
 
-            var imgRect = Rect("Sprite", artBox, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(194f, 214f));
+            var imgRect = Rect("Sprite", artBox, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(190f, 202f));
             var portraitImg = imgRect.gameObject.AddComponent<Image>();
             portraitImg.preserveAspect = true;
             portraitImg.raycastTarget = false;
 
-            var initials = Label(artBox, "?", 74f, Tinta, Vector2.zero, new Vector2(180f, 120f), bold: true);
-            var tag = Label(card, "", 19f, Tinta, new Vector2(0f, -118f), new Vector2(216f, 34f), bold: true);
+            var initials = Label(artBox, "?", 70f, Tinta, Vector2.zero, new Vector2(170f, 110f), bold: true);
+            var tag = Label(card, "", 19f, Tinta, new Vector2(0f, -114f), new Vector2(212f, 34f), bold: true);
             tag.enableAutoSizing = true;
-            tag.fontSizeMin = 14f;
+            tag.fontSizeMin = 13f;
             tag.fontSizeMax = 19f;
 
             return new PortraitSlot
             {
                 Root = card,
                 Group = group,
-                CardBg = card.GetComponent<Image>(),
                 FrameImage = frameImg,
                 ArtBg = artBox.GetComponent<Image>(),
                 PortraitImage = portraitImg,
@@ -733,10 +725,10 @@ namespace Balatruc.Dialogue
             if (choices == null || choices.Count == 0) return;
 
             const float width = 820f;
-            const float height = 78f;
+            const float height = 76f;
             const float gap = 14f;
             float totalH = choices.Count * height + (choices.Count - 1) * gap;
-            float topY = -60f + totalH * 0.5f;
+            float topY = -18f + totalH * 0.5f;
 
             selectedChoiceIndex = -1;
             for (int i = 0; i < choices.Count; i++)
@@ -746,7 +738,7 @@ namespace Balatruc.Dialogue
                 bool available = eval.Available;
                 if (available && selectedChoiceIndex < 0) selectedChoiceIndex = i;
 
-                Color bg = !available ? new Color(Gris.r, Gris.g, Gris.b, 0.85f)
+                Color bg = !available ? new Color(Gris.r, Gris.g, Gris.b, 0.88f)
                          : choice.IsDanger ? Rojo
                          : choice.IsPrimary ? Oro
                          : Marfil;
@@ -769,15 +761,13 @@ namespace Balatruc.Dialogue
                 focusImg.raycastTarget = false;
                 focusImg.enabled = false;
 
-                // Tecla numérica a la izquierda.
                 var keyChip = Box("Key", btnRect, new Vector2(-366f, 0f), new Vector2(46f, 46f), Tinta, 8, shadow: false);
                 Label(keyChip, (i + 1).ToString(), 22f, Oro, Vector2.zero, new Vector2(46f, 46f), bold: true);
 
-                // Etiqueta principal + segunda línea de consecuencia clara (GDD 10.2).
                 string hint = available ? choice.ConsequenceHint : FormatLockReason(eval);
                 bool hasHint = !string.IsNullOrWhiteSpace(hint);
 
-                var mainLbl = Label(btnRect, choice.Label, 24f, fg, new Vector2(24f, hasHint ? 13f : 0f), new Vector2(700f, 36f), bold: true);
+                var mainLbl = Label(btnRect, choice.Label, 24f, fg, new Vector2(24f, hasHint ? 13f : 0f), new Vector2(700f, 34f), bold: true);
                 mainLbl.alignment = TextAlignmentOptions.Left;
                 mainLbl.enableAutoSizing = true;
                 mainLbl.fontSizeMin = 18f;
@@ -785,7 +775,8 @@ namespace Balatruc.Dialogue
 
                 if (hasHint)
                 {
-                    var hintLbl = Label(btnRect, available ? $"▸ {hint}" : $"✕ {hint}", 18f, hintColor, new Vector2(24f, -17f), new Vector2(700f, 28f), bold: !available);
+                    // Prefijos ASCII limpios (> / X): cero cuadros □ en TMP.
+                    var hintLbl = Label(btnRect, available ? $">  {hint}" : $"[X]  {hint}", 18f, hintColor, new Vector2(24f, -17f), new Vector2(700f, 26f), bold: !available);
                     hintLbl.alignment = TextAlignmentOptions.Left;
                 }
 
@@ -801,8 +792,7 @@ namespace Balatruc.Dialogue
                     FocusFrame = focusImg,
                     Button = button,
                     Index = i,
-                    Available = available,
-                    BaseColor = bg
+                    Available = available
                 });
             }
 
@@ -859,6 +849,40 @@ namespace Balatruc.Dialogue
         }
 
         // ------------------------------------------------------------------ Helpers UI
+
+        private static Sprite GetBottomGradientSprite()
+        {
+            if (vignetteGradientSprite != null) return vignetteGradientSprite;
+            const int h = 64;
+            var tex = new Texture2D(1, h, TextureFormat.RGBA32, false)
+            {
+                name = "DialogueBottomGradient",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.DontSave
+            };
+            var px = new Color32[h];
+            var t32 = (Color32)Tinta;
+            for (int y = 0; y < h; y++)
+            {
+                float u = y / (float)(h - 1); // 0 abajo -> 1 arriba
+                float a = Mathf.Pow(1f - u, 1.85f) * 0.58f;
+                px[y] = new Color32(t32.r, t32.g, t32.b, (byte)Mathf.RoundToInt(a * 255f));
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            vignetteGradientSprite = Sprite.Create(tex, new Rect(0, 0, 1, h), new Vector2(0.5f, 0.5f));
+            vignetteGradientSprite.hideFlags = HideFlags.DontSave;
+            return vignetteGradientSprite;
+        }
+
+        private static void Dot(Transform parent, Vector2 pos, float diameter, Color color)
+        {
+            var r = Rect("Dot", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, new Vector2(diameter, diameter));
+            int rad = Mathf.Max(2, Mathf.RoundToInt(diameter * 0.5f));
+            Rounded(r, color, rad, raycast: false);
+            Frame(r, Tinta, rad, 2);
+        }
 
         private static RectTransform Box(string name, Transform parent, Vector2 pos, Vector2 size, Color color, int radius, bool shadow)
         {

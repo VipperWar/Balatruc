@@ -129,7 +129,7 @@ namespace Balatruc.Dialogue
             }
 
             // Barra inferior de acciones rápidas.
-            Button(panel, "★ Colocar los 6 bloques NPC aquí", new Vector2(-335f, -310f), new Vector2(390f, 64f), Oro, Tinta, SpawnAllNpcBlocksInRoom, 22f);
+            Button(panel, "+ Colocar los 6 bloques NPC aquí", new Vector2(-335f, -310f), new Vector2(390f, 64f), Oro, Tinta, SpawnAllNpcBlocksInRoom, 22f);
             Button(panel, "+20 garbanzos (prueba)", new Vector2(95f, -310f), new Vector2(290f, 64f), Verde, Marfil, AddDebugChickpeas, 21f);
             Button(panel, "Reiniciar eventos", new Vector2(395f, -310f), new Vector2(240f, 64f), Azul, Marfil, ResetEvents, 21f);
         }
@@ -152,7 +152,7 @@ namespace Balatruc.Dialogue
             var subLbl = Label(card, sub, 17f, Madera, new Vector2(-10f, -6f), new Vector2(390f, 26f), bold: false);
             subLbl.alignment = TextAlignmentOptions.Left;
 
-            string status = DialogueRunner.IsCompleted(seq.Id) ? "✓ Ya completado en esta sesión" : $"{seq.Nodes.Count} nodos · Con decisiones";
+            string status = DialogueRunner.IsCompleted(seq.Id) ? "[OK] Ya completado en esta sesión" : $"{seq.Nodes.Count} nodos · Con decisiones";
             var statLbl = Label(card, status, 16f, DialogueRunner.IsCompleted(seq.Id) ? Verde : Azul, new Vector2(-10f, -36f), new Vector2(390f, 24f), bold: true);
             statLbl.alignment = TextAlignmentOptions.Left;
 

@@ -154,8 +154,8 @@ namespace Balatruc.Dialogue
                 if (cam != null)
                     beaconRoot.rotation = Quaternion.LookRotation(beaconRoot.position - cam.transform.position, Vector3.up);
 
-                float baseHeight = (npc != null ? npc.PlaceholderHeight : 1.3f) + 0.55f;
-                float bob = reduceMotion ? 0f : Mathf.Sin(Time.time * 3.1f + transform.position.x) * 0.08f;
+                float baseHeight = (npc != null ? npc.PlaceholderHeight : 1.3f) + 0.62f;
+                float bob = reduceMotion ? 0f : Mathf.Sin(Time.time * 3.1f + transform.position.x) * 0.06f;
                 beaconRoot.localPosition = new Vector3(0f, baseHeight + bob, 0f);
             }
         }
@@ -315,7 +315,7 @@ namespace Balatruc.Dialogue
             var go = new GameObject("SpeechBeacon", typeof(RectTransform), typeof(Canvas));
             go.transform.SetParent(transform, false);
             beaconRoot = go.transform;
-            beaconRoot.localScale = Vector3.one * 0.0085f;
+            beaconRoot.localScale = Vector3.one * 0.0058f;
 
             var canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
@@ -362,7 +362,7 @@ namespace Balatruc.Dialogue
             tRect.anchorMax = Vector2.one;
             tRect.offsetMin = tRect.offsetMax = Vector2.zero;
             beaconText = txtGo.GetComponent<TextMeshProUGUI>();
-            beaconText.text = "● ● ●";
+            beaconText.text = "• • •";
             beaconText.fontSize = 24f;
             beaconText.fontStyle = FontStyles.Bold;
             beaconText.alignment = TextAlignmentOptions.Center;
@@ -374,7 +374,7 @@ namespace Balatruc.Dialogue
             if (beaconRoot == null) return;
             bool done = IsResolved;
             beaconBg.color = done ? new Color32(0xE5, 0xDE, 0xCE, 0xD0) : new Color32(0xFB, 0xEB, 0xC9, 0xFF);
-            beaconText.text = done ? "✓" : "● ● ●";
+            beaconText.text = done ? "OK" : "• • •";
             beaconText.color = done
                 ? new Color32(0x4E, 0x8A, 0x3A, 0xFF)
                 : (npc != null ? npc.AccentColor : new Color32(0x8A, 0x5B, 0xC4, 0xFF));
