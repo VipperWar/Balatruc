@@ -479,3 +479,7 @@ Las fuentes van incrustadas en el .docx, así que el documento se ve igual aunqu
 - [ ] Maqueta del HUD de duelo aplicando el sistema (a partir del boceto del GDD 10.2).
 - [ ] Identidad sonora alineada con el movimiento (cantos, subida de apuesta, garbanzos).
 - [ ] Decidir si el fondo en espiral del duelo cambia de color por sector.
+
+### Encuadre de prueba del aula 03
+
+La cámara de exploración tiene 39° de inclinación y 36° de campo visual vertical. Para revisar una variante, recorrer las cuatro esquinas y comprobar que el niño conserva pies y cabeza dentro del encuadre. La pizarra queda al norte y la pared sur se oculta desde la cámara. Las placas identifican el aula desde el pasillo.

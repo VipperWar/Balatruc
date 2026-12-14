@@ -218,6 +218,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.MapBuilder
   catalog: {fileID: 11400000, guid: a257a909b80a5ff41b3a6a670f249962, type: 2}
+  doorFrames: []
+  corridorCards: []
   roomsParent: {fileID: 125752680}
   navigator: {fileID: 739223876}
   buildOnStart: 1
@@ -444,6 +446,15 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  skipTutorialLabel:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: tutorial.skip
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   references:
     version: 2
     RefIds: []
@@ -478,6 +489,15 @@ MonoBehaviour:
     m_TableEntryReference:
       m_KeyId: 0
       m_Key: ui.dialog.ok
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  tutorialLabel:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: tutorial.title
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
@@ -648,7 +668,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
-  m_Intensity: 1
+  m_Intensity: 0.5
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -687,7 +707,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 4
+  m_Lightmapping: 2
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
@@ -710,13 +730,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 921215389}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0.42261827, y: 0, z: 0, w: 0.9063079}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+  m_LocalEulerAnglesHint: {x: 50, y: 0, z: 0}
 --- !u!114 &921215392
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -860,6 +880,10 @@ MonoBehaviour:
   margin: 1.1
   offset: {x: 0, y: 1.5, z: 0}
   hideCameraSideWall: 1
+  followPlayer: 0
+  followSmoothing: 6
+  depthOverscan: 0
+  sideOverscan: 0
 --- !u!114 &1531727883
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -919,6 +943,7 @@ MonoBehaviour:
   pitch: 5
   distance: 30
   orthographic: 1
+  fieldOfView: 22
   visibleWidth: 16
   offset: {x: 0, y: 1.5, z: 0}
   smoothing: 8

@@ -12,6 +12,18 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Codex · domingo 13 de diciembre de 2026
+
+**Aula 03 y seguimiento de cámara en Sandbox_Map**
+
+- **10.3.** El prefab del aula activa el seguimiento en perspectiva mediante la altura del muro norte. El encuadre usa los límites del suelo y tiene en cuenta la relación de aspecto.
+- **Exploración.** Cuatro filas de seis puestos con colisiones, librería y perchero. Las salidas activas muestran la hoja abierta y la placa exterior. El catálogo de prueba selecciona el aula 03. Se separaron el calendario y el reloj de la pizarra, se añadió colisión a las hojas y se elevaron las cajas de bloqueo del mobiliario bajo para evitar que el personaje se suba al rozarlo.
+- **Comprobación.** En Play Mode se confirmó el encuadre inicial y la salida este activa. Falta recorrer la sala y cruzar el pasillo con el personaje.
+
+---
+
+---
+
 ## Steven Silva · sábado 5 de diciembre de 2026
 
 **Nubes del sueño: sin saltos en el fondo, el marco aguanta al redimensionar y se aleja con el zoom**

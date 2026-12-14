@@ -38,6 +38,10 @@ namespace Balatruc.Map
 
         public Collider CameraFloor => cameraFloor;
 
+        [Tooltip("Altura del muro norte en metros para el seguimiento en perspectiva. Cero usa la cámara habitual.")]
+        [SerializeField, Min(0f)] private float perspectiveWallHeight;
+        public float PerspectiveWallHeight => perspectiveWallHeight;
+
         /// <summary>Profundidad (m) desde el borde South en la que una pieza cuenta como pared del lado de la cámara.</summary>
         private const float CameraSideDepth = 1f;
         /// <summary>Altura mínima (m) para considerarla pared y no una marca en el suelo.</summary>

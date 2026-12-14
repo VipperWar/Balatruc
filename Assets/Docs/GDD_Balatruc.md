@@ -555,6 +555,8 @@ Se propone tamaño de texto configurable, símbolos además de color para rareza
 
 Cámara de tercera persona oblicua con seguimiento lateral y encuadre suficientemente elevado para leer la profundidad del suelo. El personaje puede moverse en dos ejes del escenario tridimensional. El encuadre tiene límites por sala y evita que un obstáculo oculte al protagonista. El jugador no necesita manejar una cámara libre.
 
+En la prueba de aula 03, la cámara sigue al niño en perspectiva. Al llegar al perímetro, el encuadre se detiene tomando como referencias la coronación del muro norte, el borde sur del suelo y los lados próximos de la sala. El pasillo utiliza su propia cámara.
+
 Durante el duelo, la cámara se aproxima a una mesa y adopta un encuadre estable. Las cartas y el HUD priorizan legibilidad sobre realismo. Al finalizar, la cámara regresa al punto de exploración. No se cambia el modo de control hasta que termina la transición.
 
 ### 10.4 Modo de control y asignación de entradas
