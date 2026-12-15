@@ -16,11 +16,13 @@ MonoBehaviour:
   tutorialMusic: {fileID: 8300000, guid: dd04c43df60128d46bbc6153e25255c7, type: 3}
   explorationMusic: {fileID: 8300000, guid: dd04c43df60128d46bbc6153e25255c7, type: 3}
   combatMusic: {fileID: 8300000, guid: 5a654a1b823c20d469ec9dde8b573468, type: 3}
+  rewardMusic: {fileID: 8300000, guid: f1c335273cbe0ba47bdfb3fadc0a1c29, type: 3}
   crossfade: 1.5
   menuMusicVolume: 0.68
   tutorialMusicVolume: 1
   explorationMusicVolume: 1
   combatMusicVolume: 0.93
+  rewardMusicVolume: 0.72
   indoorSteps:
   - {fileID: 8300000, guid: cf918dc2e74ab0542bea5cf71da0a4a3, type: 3}
   - {fileID: 8300000, guid: 0d0e18e31d952424abce1c240055727d, type: 3}
@@ -37,3 +39,21 @@ MonoBehaviour:
   - {fileID: 8300000, guid: e3437ea7f9a5b2c43933fdf9c2bc5444, type: 3}
   doorOpen: {fileID: 8300000, guid: e184b46865572e34cb73f1b163e13aa5, type: 3}
   doorOpenVolume: 0.8
+  secretRoomDiscovered: {fileID: 0}
+  secretRoomDiscoveredVolume: 0.8
+  buttonClick: {fileID: 8300000, guid: 952fb3782cde11f458c8c1ca9988e3d9, type: 3}
+  buttonClickVolume: 0.75
+  cardShuffle: {fileID: 8300000, guid: d8d5815031497d74f88a4fd555b70836, type: 3}
+  cardShuffleVolume: 0.8
+  dealCard: {fileID: 8300000, guid: a7ad115c58ee09e48b1aafcbc4b305f6, type: 3}
+  dealCardVolume: 0.8
+  tossCard: {fileID: 8300000, guid: 568a78390662d61428df1e4a7cda1e69, type: 3}
+  tossCardVolume: 0.8
+  handVictory: {fileID: 8300000, guid: 94ad683c2aa880543b1d48bcfd15fe11, type: 3}
+  handVictoryVolume: 0.8
+  handDefeat: {fileID: 8300000, guid: 44d92d4580fb45f49be6480a2ee4b15c, type: 3}
+  handDefeatVolume: 0.8
+  matchVictory: {fileID: 8300000, guid: 2a1ec9a3bccb79149b7193a9bfd32aaa, type: 3}
+  matchVictoryVolume: 0.8
+  matchDefeat: {fileID: 8300000, guid: 33442ea3fc5549d4e9bbd4a35ca6fce9, type: 3}
+  matchDefeatVolume: 0.8

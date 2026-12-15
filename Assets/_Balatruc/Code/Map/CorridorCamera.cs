@@ -91,7 +91,7 @@ namespace Balatruc.Map
 
         private void LateUpdate()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             if (corridor == null) return;
             if (target != null)
             {

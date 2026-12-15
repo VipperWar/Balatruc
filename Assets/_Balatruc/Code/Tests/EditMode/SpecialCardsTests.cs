@@ -686,6 +686,18 @@ namespace Balatruc.Tests
             // Faker abre y acierta Espadas: 80 + 20 = 100 > 90
             var res = TrucResolver.Resolve(faker, ScoreBoard.Player, tresEspadas, ScoreBoard.Opponent, context);
             Assert.AreEqual(ScoreBoard.Player, res.Winner);
+
+            // Predicción combinada (Oros/Anime): acierta tanto una carta clásica de Oros como una especial de Anime
+            var modFaker = (FakerReadModifier)faker.Modifier;
+            modFaker.SetPrediction(Suit.Oros, CardFamily.Anime);
+
+            var tresOros = new CardModel(Suit.Oros, 3); // Base 90 -> Faker 80 + 20 = 100 gana
+            var resClasica = TrucResolver.Resolve(faker, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, new TrucContext());
+            Assert.AreEqual(ScoreBoard.Player, resClasica.Winner);
+
+            var nicolBolas = SpecialCardCatalog.CreateNicolBolas(); // Anime, base 90 -> Faker 80 + 20 = 100 gana
+            var resEspecial = TrucResolver.Resolve(faker, ScoreBoard.Player, nicolBolas, ScoreBoard.Opponent, new TrucContext());
+            Assert.AreEqual(ScoreBoard.Player, resEspecial.Winner);
         }
 
         [Test]
@@ -1211,6 +1223,75 @@ namespace Balatruc.Tests
             Assert.IsTrue(handNoAnime.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0)));
             Assert.IsTrue(handNoAnime.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
             Assert.AreEqual(ScoreBoard.Opponent, handNoAnime.LastTruc.Winner, "Sin 2 cartas de Anime, Naruto no debe hacer nada.");
+        }
+
+        [Test]
+        public void DadoD20_OpcionSeguraOtorgaMas10SinLanzarDado()
+        {
+            var d20 = SpecialCardCatalog.CreateDadoD20();
+            var mod = (DadoD20Modifier)d20.Modifier;
+            mod.UseSafeBonus = true;
+
+            var ctxFail = new TrucContext(null, new DeterministicMockRng(0)); // Sería pifia si tirase dado
+            var res = TrucResolver.Resolve(d20, ScoreBoard.Player, new CardModel(Suit.Copas, 6), ScoreBoard.Opponent, ctxFail);
+
+            // Base 60 + 10 = 70 empata con 6 de Copas (70)
+            Assert.IsTrue(res.IsTie, "Con opción segura, Dado D20 debe sumar +10 (+1 nivel) sin lanzar d20.");
+            Assert.AreEqual(0, mod.LastRoll);
+        }
+
+        [Test]
+        public void DadoD20_RollNow_AplicaExactamenteLaTiradaMostrada()
+        {
+            var d20 = SpecialCardCatalog.CreateDadoD20();
+            var mod = (DadoD20Modifier)d20.Modifier;
+            mod.UseSafeBonus = false;
+
+            int roll = mod.RollNow(new DeterministicMockRng(19)); // roll = 20 (Crítico +30)
+            Assert.AreEqual(20, roll);
+            Assert.AreEqual(20, mod.LastRoll);
+
+            // Aunque el contexto tenga otra semilla (0 -> pifia), ModifyPower debe consumir el 20 pre-tirado
+            var ctxOtro = new TrucContext(null, new DeterministicMockRng(0));
+            Assert.AreEqual(90, mod.ModifyPower(d20, null, ScoreBoard.Player, ctxOtro, 60));
+            Assert.AreEqual(20, mod.LastRoll);
+        }
+
+        [Test]
+        public void PeonAjedrez_SetTrickWinsInDuel_PersisteCoronacionYPermiteElegirEscudoOBono()
+        {
+            var context = new TrucContext();
+            context.SetPendingPowerPenalty(ScoreBoard.Player, 20);
+
+            var peon = SpecialCardCatalog.CreatePeonAjedrez(); // Base 50
+            var mod = (PeonAjedrezModifier)peon.Modifier;
+            mod.SetTrickWinsInDuel(2);
+            Assert.IsTrue(mod.IsPromoted);
+
+            // Elegir escudo frente a bajadas: absorbe el -20 pendiente y empata con 4 de Oros (50)
+            mod.PromotionChoice = PawnPromotionChoice.PenaltyShield;
+            var resEscudo = TrucResolver.Resolve(peon, ScoreBoard.Player, new CardModel(Suit.Oros, 4), ScoreBoard.Opponent, context);
+            Assert.IsTrue(resEscudo.IsTie, "Peón coronado con escudo debe absorber la bajada de nivel rival.");
+
+            // Elegir +1 nivel: 50 + 10 = 60 vence a 4 de Oros (50)
+            mod.PromotionChoice = PawnPromotionChoice.BonusPower;
+            var resBono = TrucResolver.Resolve(peon, ScoreBoard.Player, new CardModel(Suit.Oros, 4), ScoreBoard.Opponent, new TrucContext());
+            Assert.AreEqual(ScoreBoard.Player, resBono.Winner, "Peón coronado con bono debe subir 1 nivel (+10).");
+        }
+
+        [Test]
+        public void Doraemon_SinAutoDisparoNoConsumeCargaEnPrimeraBaza()
+        {
+            var context = new TrucContext { CurrentTrucIndex = 0 };
+            var doraemon = SpecialCardCatalog.CreateDoraemon();
+            var mod = (DoraemonPocketModifier)doraemon.Modifier;
+            mod.AutoTriggerProtectOnFirstTrick = false;
+
+            context.SetActiveKings(ScoreBoard.Player, new[] { doraemon });
+            TrucResolver.Resolve(new CardModel(Suit.Oros, 5), ScoreBoard.Player, new CardModel(Suit.Copas, 4), ScoreBoard.Opponent, context);
+
+            Assert.IsTrue(mod.IsAvailableThisDuel, "Sin auto-disparo, Doraemon debe conservar su carga hasta que el jugador elija.");
+            Assert.IsFalse(context.HasPenaltyShield(ScoreBoard.Player));
         }
 
         private sealed class DeterministicMockRng : Random

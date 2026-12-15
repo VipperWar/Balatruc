@@ -106,7 +106,7 @@ namespace Balatruc.Map
 
         private void LateUpdate()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             if (framed == null) return;
             if (orthographic) cam.orthographicSize = ZoomedSize;
             if (target == null) return;

@@ -3,6 +3,7 @@ using Balatruc.Combat;
 using Balatruc.Core.AI;
 using Balatruc.Core.Map;
 using Balatruc.Data;
+using Balatruc.Rewards;
 using Balatruc.Run;
 using UnityEngine;
 
@@ -27,7 +28,8 @@ namespace Balatruc.Map
             ParticipantDeckConfig mazoRival,
             Action<bool> onFinished,
             NpcPersonality personalidadRival = null,
-            int? semillaIA = null)
+            int? semillaIA = null,
+            RewardSetup recompensaVictoria = null)
         {
             var run = RunManager.Instance;
             bool inRun = run != null && run.State != null;
@@ -61,7 +63,8 @@ namespace Balatruc.Map
                 PuntosInicialesJugador = preparation.PlayerStartScore,
                 PuntosInicialesRival = preparation.RivalStartScore,
                 // Copia: lo que se pinte durante el duelo no cambia el mazo de este.
-                CartasPintadasJugador = inRun ? new System.Collections.Generic.List<Balatruc.Core.Cards.CardPaint>(run.State.cardPaints) : null
+                CartasPintadasJugador = inRun ? new System.Collections.Generic.List<Balatruc.Core.Cards.CardPaint>(run.State.cardPaints) : null,
+                RecompensaVictoria = recompensaVictoria
             };
 
             if (preparation.PlayerStartScore > 0 || preparation.RivalStartScore > 0)

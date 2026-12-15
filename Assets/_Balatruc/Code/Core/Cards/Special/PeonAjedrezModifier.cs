@@ -33,6 +33,8 @@ namespace Balatruc.Core.Cards.Special
 
         public void ResetForNewDuel() => TrickWinsInDuel = 0;
 
+        public void SetTrickWinsInDuel(int wins) => TrickWinsInDuel = System.Math.Max(0, wins);
+
         public override void BeforeTrucComparison(CardModel self, CardModel opponentCard, int selfSide, TrucContext context)
         {
             if (IsPromoted && PromotionChoice == PawnPromotionChoice.PenaltyShield && context != null)

@@ -28,6 +28,7 @@ namespace Balatruc.Core.Cards.Special
 
         public bool IsAvailableThisDuel { get; private set; }
         public DoraemonGadget SelectedGadget { get; set; }
+        public bool AutoTriggerProtectOnFirstTrick { get; set; } = true;
 
         public void ResetForNewDuel() => IsAvailableThisDuel = true;
 
@@ -56,7 +57,11 @@ namespace Balatruc.Core.Cards.Special
 
         public override void BeforeTrucComparison(CardModel self, CardModel opponentCard, int selfSide, TrucContext context)
         {
-            if (context != null && IsAvailableThisDuel && context.CurrentTrucIndex == 0 && SelectedGadget == DoraemonGadget.ProtectFirstCard)
+            if (context != null &&
+                AutoTriggerProtectOnFirstTrick &&
+                IsAvailableThisDuel &&
+                context.CurrentTrucIndex == 0 &&
+                SelectedGadget == DoraemonGadget.ProtectFirstCard)
             {
                 UseGadget(selfSide, context, DoraemonGadget.ProtectFirstCard);
             }

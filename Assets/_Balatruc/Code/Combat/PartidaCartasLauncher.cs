@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Balatruc.Core.AI;
 using Balatruc.Deck;
+using Balatruc.Rewards;
 using Balatruc.Run;
 using CraftCards;
 using UnityEngine;
@@ -138,6 +139,23 @@ namespace Balatruc.Combat
             yield return null;
             IsActive = false;
             Debug.Log("[PartidaCartasLauncher] Depuración: duelo ganado sin jugar (Opciones > Jugabilidad).");
+
+            if (setup?.RecompensaVictoria != null)
+            {
+                RewardSetup reward = setup.RecompensaVictoria;
+                Action<IReadOnlyList<CardData>> originalOnCompleted = reward.OnCompleted;
+                reward.OnCompleted = cards =>
+                {
+                    try { originalOnCompleted?.Invoke(cards); }
+                    catch (Exception e) { Debug.LogException(e, this); }
+
+                    try { setup.OnPartidaTerminada?.Invoke(true); }
+                    catch (Exception e) { Debug.LogException(e, this); }
+                };
+                RewardSceneLauncher.Launch(reward);
+                yield break;
+            }
+
             try
             {
                 setup?.OnPartidaTerminada?.Invoke(true);
@@ -162,13 +180,30 @@ namespace Balatruc.Combat
         /// Notifica desde <see cref="PartidaCartasManager"/> que la partida ha finalizado,
         /// espera unos instantes para que el jugador lea el anuncio de Victoria/Derrota,
         /// descarga <c>PartidaCartas</c>, restaura la mazmorra y devuelve el resultado.
+        /// Si la partida fue victoria y tiene <see cref="PartidaCartasSetup.RecompensaVictoria"/>,
+        /// pasa directamente a <c>Recompensa</c> y vuelve a la escena origen al terminar.
         /// </summary>
         public static void CompleteMatch(bool victoriaJugador, float delayBeforeUnload = 2.0f)
         {
             if (!IsActive || _instance == null)
                 return;
 
-            _instance.StartCoroutine(_instance.CompleteRoutine(victoriaJugador, delayBeforeUnload));
+            _instance.StartCoroutine(_instance.CompleteRoutine(victoriaJugador, delayBeforeUnload, rewardOverride: null));
+        }
+
+        /// <summary>
+        /// Permite relevar directamente una partida activa hacia <c>Recompensa</c> (descargando <c>PartidaCartas</c>
+        /// y devolviendo el control a la escena que inició la partida al terminar la recompensa).
+        /// </summary>
+        internal static void HandoffToReward(RewardSetup rewardSetup)
+        {
+            if (!IsActive || _instance == null)
+            {
+                RewardSceneLauncher.Launch(rewardSetup);
+                return;
+            }
+
+            _instance.StartCoroutine(_instance.CompleteRoutine(victoriaJugador: true, delayBeforeUnload: 0f, rewardOverride: rewardSetup));
         }
 
         private IEnumerator LaunchRoutine(PartidaCartasSetup setup)
@@ -189,7 +224,8 @@ namespace Balatruc.Combat
             {
                 PuntosInicialesJugador = setup?.PuntosInicialesJugador ?? 0,
                 PuntosInicialesRival = setup?.PuntosInicialesRival ?? 0,
-                CartasPintadasJugador = setup?.CartasPintadasJugador
+                CartasPintadasJugador = setup?.CartasPintadasJugador,
+                RecompensaVictoria = setup?.RecompensaVictoria
             };
 
             _previousActiveScene = SceneManager.GetActiveScene();
@@ -230,7 +266,7 @@ namespace Balatruc.Combat
             _isTransitioning = false;
         }
 
-        private IEnumerator CompleteRoutine(bool victoriaJugador, float delayBeforeUnload)
+        private IEnumerator CompleteRoutine(bool victoriaJugador, float delayBeforeUnload, RewardSetup rewardOverride)
         {
             if (_isTransitioning) yield break;
             _isTransitioning = true;
@@ -242,6 +278,8 @@ namespace Balatruc.Combat
 
             PartidaCartasSetup completedSetup = PendingSetup;
             PendingSetup = null;
+
+            RewardSetup victoryReward = rewardOverride ?? (victoriaJugador ? completedSetup?.RecompensaVictoria : null);
 
             Scene partidaScene = SceneManager.GetSceneByName(_activeSceneName);
             if (partidaScene.IsValid() && partidaScene.isLoaded)
@@ -258,6 +296,33 @@ namespace Balatruc.Combat
                         }
                     }
                 }
+            }
+
+            // Relevo directo a Recompensa: la escena origen sigue oculta hasta que el jugador termine la recompensa.
+            if (victoryReward != null)
+            {
+                Scene originScene = _previousActiveScene;
+                RewardSceneLauncher.LaunchFromMatchHandoff(victoryReward, originScene, () =>
+                {
+                    RestoreBackgroundScenes();
+                    if (originScene.IsValid() && originScene.isLoaded)
+                    {
+                        SceneManager.SetActiveScene(originScene);
+                    }
+
+                    IsActive = false;
+                    _isTransitioning = false;
+
+                    try
+                    {
+                        completedSetup?.OnPartidaTerminada?.Invoke(victoriaJugador);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogException(e, this);
+                    }
+                });
+                yield break;
             }
 
             RestoreBackgroundScenes();

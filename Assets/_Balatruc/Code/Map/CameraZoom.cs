@@ -40,7 +40,7 @@ namespace Balatruc.Map
 
         private void Update()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             if (!GameplaySettings.WheelZoom) targetOffset = 0f;
             else if (Time.timeScale > 0f && Mouse.current != null)
             {

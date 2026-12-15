@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Balatruc.Presentation.Audio;
 using CraftCards;
 using TMPro;
 using UnityEngine;
@@ -356,6 +357,7 @@ namespace Balatruc.Tutorial
         {
             if (_isTyping)
             {
+                SfxPlayer.PlayButtonClick();
                 StopTypewriter();
                 if (_dialogueText != null)
                 {
@@ -367,6 +369,7 @@ namespace Balatruc.Tutorial
 
             if (_allowBubbleAdvance)
             {
+                SfxPlayer.PlayButtonClick();
                 _continueClicked = true;
             }
         }
@@ -381,12 +384,14 @@ namespace Balatruc.Tutorial
 
             if (_isChoiceMode)
             {
+                SfxPlayer.PlayButtonClick();
                 _selectedChoice = 0;
                 return;
             }
 
             if (_allowBubbleAdvance)
             {
+                SfxPlayer.PlayButtonClick();
                 _continueClicked = true;
             }
         }
@@ -401,6 +406,7 @@ namespace Balatruc.Tutorial
 
             if (_isChoiceMode)
             {
+                SfxPlayer.PlayButtonClick();
                 _selectedChoice = 1;
             }
         }

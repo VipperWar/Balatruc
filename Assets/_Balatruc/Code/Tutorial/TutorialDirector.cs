@@ -118,7 +118,7 @@ namespace Balatruc.Tutorial
         {
             if (!debugKeys || !(Application.isEditor || Debug.isDebugBuild)) return;
             var keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.pKey.wasPressedThisFrame || ConfirmDialog.IsOpen || UiLayers.OptionsOpen || IsFinishing || Balatruc.Deck.DeckManagementLauncher.IsActive) return;
+            if (keyboard == null || !keyboard.pKey.wasPressedThisFrame || ConfirmDialog.IsOpen || UiLayers.OptionsOpen || IsFinishing || Balatruc.Deck.DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
 
             GameplaySettings.MapLayout = GameplaySettings.MapLayout == MapLayoutMode.RoomToRoom
                 ? MapLayoutMode.RoomCorridorRoom

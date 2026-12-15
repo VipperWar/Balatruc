@@ -50,7 +50,7 @@ namespace Balatruc.Tutorial
 
         private void Update()
         {
-            if (!Application.isPlaying || DeckManagementLauncher.IsActive) return;
+            if (!Application.isPlaying || DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             if (card != null) return;
             if (timer < 0f) timer = Random.Range(interval.x, interval.y) * 0.5f;
             timer -= Time.deltaTime;
@@ -61,7 +61,7 @@ namespace Balatruc.Tutorial
 
         private void LateUpdate()
         {
-            if (card == null || DeckManagementLauncher.IsActive) return;
+            if (card == null || DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             if (cam == null || cam.orthographic)
             {
                 Clear();

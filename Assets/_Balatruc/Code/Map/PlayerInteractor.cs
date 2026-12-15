@@ -74,7 +74,7 @@ namespace Balatruc.Map
 
         private void Update()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
 
             // Al cambiar de sala, la anterior se desactiva sin avisar (OnTriggerExit no llega).
             inRange.RemoveAll(i => i == null || !i.isActiveAndEnabled);

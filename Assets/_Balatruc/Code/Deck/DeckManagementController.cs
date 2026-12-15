@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Balatruc.Combat;
 using Balatruc.Core.Cards;
+using Balatruc.Presentation.Audio;
 using Balatruc.Presentation.Cards;
 using Balatruc.Presentation.Hud;
 using CraftCards;
@@ -170,6 +171,7 @@ namespace Balatruc.Deck
         public void Exit()
         {
             if (IsSwapInProgress || _pickBusy || _pickDone || ConfirmDialog.IsOpen) return;
+            SfxPlayer.PlayButtonClick();
             if (_pick != null && HasPickableCard())
             {
                 // Salir sin elegir: se pierde lo que pedía la elección (el rotulador).
@@ -239,6 +241,7 @@ namespace Balatruc.Deck
         private void OnPickClicked(DeckCardSlotView clicked)
         {
             if (_pickBusy || _pickDone || ConfirmDialog.IsOpen || !IsPickable(clicked) || _pick.Choose == null) return;
+            SfxPlayer.PlayTossCard();
             _pickBusy = true;
             _pick.Choose(clicked.Data, clicked.SlotIndex, finished =>
             {
@@ -353,6 +356,7 @@ namespace Balatruc.Deck
         private void BeginSelection(DeckCardSlotView source)
         {
             _selectedSourceSlot = source;
+            SfxPlayer.PlayTossCard(pitch: 1.03f, pitchJitter: 0.04f);
 
             DeckDrawerPanel relevantDrawer = source.IsKing ? kingsDrawer : deckCardsDrawer;
             _drawerWasOpenBeforeSelection = relevantDrawer != null && relevantDrawer.IsOpen;
@@ -424,6 +428,7 @@ namespace Balatruc.Deck
         {
             if (_selectedSourceSlot == null || _isCancelling) return;
             _isCancelling = true;
+            SfxPlayer.PlayTossCard(pitch: 0.92f, pitchJitter: 0.03f, volumeScale: 0.85f);
 
             SetAllTrembling(false);
 
@@ -472,10 +477,14 @@ namespace Balatruc.Deck
             ClearSelectionImmediate(restoreDrawer: false);
 
             bool swapped = PlayerCardCollection.SwapActiveAndOwnedCard(isKing, activeSlotIndex, ownedIndex);
-            if (swapped && relevantDrawer != null)
+            if (swapped)
             {
-                // Cerrar el desplegable tras el intercambio para ver inmediatamente la baraja actualizada
-                relevantDrawer.SetOpen(false);
+                SfxPlayer.PlayTossCard(pitch: 0.98f, pitchJitter: 0.04f);
+                if (relevantDrawer != null)
+                {
+                    // Cerrar el desplegable tras el intercambio para ver inmediatamente la baraja actualizada
+                    relevantDrawer.SetOpen(false);
+                }
             }
         }
 

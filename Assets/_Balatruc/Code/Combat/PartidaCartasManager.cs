@@ -10,6 +10,8 @@ using Balatruc.Core.Cards;
 using Balatruc.Core.Cards.Special;
 using Balatruc.Core.Common;
 using Balatruc.Core.Truc;
+using Balatruc.Data;
+using Balatruc.Presentation.Audio;
 using Balatruc.Presentation.Cards;
 using Balatruc.Presentation.Hud;
 #if UNITY_EDITOR
@@ -149,8 +151,13 @@ namespace Balatruc.Combat
         private ScoreBoard _scoreBoard;
         private TrucHand _currentHand;
         private readonly int[] _exodiaProgressPorBando = new int[2];
+        private readonly int[] _peonTrickWinsPorBando = new int[2];
         private List<CardModel> _modelosReyesJugador;
         private List<CardModel> _modelosReyesRival;
+        private bool _esperandoEleccionCarta;
+        private int _eleccionCartaGeneration;
+        private bool _doraemonOfrecidoEnDuelo;
+        private readonly HashSet<ICardModifier> _resultadosAleatoriosAnunciados = new HashSet<ICardModifier>();
         private INpcBrain _npcBrain;
         private NpcPersonality _personalidadRivalActiva;
         private int? _semillaIaActiva;
@@ -162,6 +169,8 @@ namespace Balatruc.Combat
         private int _puntosRivalEnManoActual;
         private Coroutine _corutinaTurnoRival;
         private Coroutine _corutinaSiguienteMano;
+        private Coroutine _corutinaAudioReparto;
+        private bool _esPrimeraManoPartida = true;
         private CardData _cartaApartadaParaSiguienteMano; // objetos (Trufa): vuelve en el próximo reparto
 
         // Rotulador permanente: copias de las cartas pintadas del mazo del jugador y el palo con el que cuentan para el
@@ -227,6 +236,7 @@ namespace Balatruc.Combat
         public int NextOpeningSide => _nextOpeningSide;
         public int PlayerScore => ScoreBoard.PlayerScore;
         public int OpponentScore => ScoreBoard.OpponentScore;
+        public bool EsperandoEleccionCarta => _esperandoEleccionCarta;
         public ScoreBoardView MarcadorGarbanzosView => _marcadorGarbanzosView;
         public BetButtonsView BotonesApuestasView => _botonesApuestasView;
         public TurnBannerView AnunciosPartidaView => _anunciosPartidaView;
@@ -371,12 +381,18 @@ namespace Balatruc.Combat
                 return;
             }
 
+            bool rebarajo = _esPrimeraManoPartida;
+
             if (Application.isPlaying && ScoreBoard.IsFinished)
             {
+                rebarajo = true;
                 _cartaApartadaParaSiguienteMano = null;
                 ScoreBoard.Reset();
                 _exodiaProgressPorBando[0] = 0;
                 _exodiaProgressPorBando[1] = 0;
+                _peonTrickWinsPorBando[0] = 0;
+                _peonTrickWinsPorBando[1] = 0;
+                _doraemonOfrecidoEnDuelo = false;
                 _nextOpeningSide = ScoreBoard.Player;
                 _modelosReyesJugador = null;
                 _modelosReyesRival = null;
@@ -388,6 +404,7 @@ namespace Balatruc.Combat
 
             if (_barajaJugador.RemainingCards < i)
             {
+                rebarajo = true;
                 _barajaJugador.InitializeDeck();
             }
 
@@ -455,6 +472,9 @@ namespace Balatruc.Combat
                         visuals.localRotation = Quaternion.identity;
                     }
                 }
+
+                _esPrimeraManoPartida = false;
+                IniciarAudioReparto(cartasRobadas.Count, rebarajo);
             }
             else
             {
@@ -891,6 +911,12 @@ namespace Balatruc.Combat
             if (_currentHand != null)
             {
                 int bazasAntes = _currentHand.TrucWinners.Count;
+                IReadOnlyList<CardModel> manoRivalActual = _currentHand.GetHand(ScoreBoard.Opponent);
+                if (indiceCarta < manoRivalActual.Count)
+                {
+                    ConfigurarEleccionIaParaCarta(manoRivalActual[indiceCarta]);
+                }
+
                 bool aplicada = _currentHand.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, indiceCarta));
                 if (!aplicada)
                 {
@@ -938,6 +964,10 @@ namespace Balatruc.Combat
                 Vector3 escalaInicialArriba = new Vector3(1.375f, 1.375f, 1f);
 
                 _zonaJuegoCentral.PlaceRivalCard(interaction, posicionInicialArriba, escalaInicialArriba);
+                if (Application.isPlaying)
+                {
+                    SfxPlayer.PlayTossCard(pitch: 0.94f, pitchJitter: 0.04f);
+                }
             }
         }
 
@@ -993,8 +1023,8 @@ namespace Balatruc.Combat
         /// </summary>
         public void InicializarReyes()
         {
-            ConfigurarReyPasivo(_reyEspadasRenderer, _reyEspadasData);
-            ConfigurarReyPasivo(_reyOrosRenderer, _reyOrosData);
+            ConfigurarReyPasivo(_reyEspadasRenderer, _reyEspadasData, 0);
+            ConfigurarReyPasivo(_reyOrosRenderer, _reyOrosData, 1);
 
             if (_reyOrosRenderer != null && _reyOrosRenderer.transform.parent is RectTransform contenedorReyes)
             {
@@ -1002,7 +1032,7 @@ namespace Balatruc.Combat
             }
         }
 
-        private void ConfigurarReyPasivo(CardRenderer reyRenderer, CardData reyData)
+        private void ConfigurarReyPasivo(CardRenderer reyRenderer, CardData reyData, int slotIndex = -1)
         {
             if (reyRenderer == null) return;
 
@@ -1015,6 +1045,16 @@ namespace Balatruc.Combat
             if (reyRenderer.GetComponent<CardTooltipTrigger>() == null)
             {
                 reyRenderer.gameObject.AddComponent<CardTooltipTrigger>();
+            }
+
+            if (slotIndex >= 0)
+            {
+                KingCardClickTrigger clickTrigger = reyRenderer.GetComponent<KingCardClickTrigger>();
+                if (clickTrigger == null)
+                {
+                    clickTrigger = reyRenderer.gameObject.AddComponent<KingCardClickTrigger>();
+                }
+                clickTrigger.Configure(slotIndex, AlPulsarReyJugador);
             }
 
             CardInteraction interaction = reyRenderer.GetComponent<CardInteraction>();
@@ -1240,12 +1280,12 @@ namespace Balatruc.Combat
             if (slotIndex == 0)
             {
                 _reyEspadasData = nuevoRey;
-                ConfigurarReyPasivo(_reyEspadasRenderer, nuevoRey);
+                ConfigurarReyPasivo(_reyEspadasRenderer, nuevoRey, 0);
             }
             else if (slotIndex == 1)
             {
                 _reyOrosData = nuevoRey;
-                ConfigurarReyPasivo(_reyOrosRenderer, nuevoRey);
+                ConfigurarReyPasivo(_reyOrosRenderer, nuevoRey, 1);
             }
 
             _modelosReyesJugador = null;
@@ -1263,6 +1303,13 @@ namespace Balatruc.Combat
                 _modelosReyesJugador = new List<CardModel>(2);
                 AgregarModeloReySiExiste(_modelosReyesJugador, _reyEspadasData);
                 AgregarModeloReySiExiste(_modelosReyesJugador, _reyOrosData);
+                for (int i = 0; i < _modelosReyesJugador.Count; i++)
+                {
+                    if (_modelosReyesJugador[i]?.Modifier is DoraemonPocketModifier doraemon)
+                    {
+                        doraemon.AutoTriggerProtectOnFirstTrick = false;
+                    }
+                }
             }
 
             return _modelosReyesJugador;
@@ -1578,21 +1625,38 @@ namespace Balatruc.Combat
             _panelInfoPartidaView.ActualizarDesdeMano(_currentHand);
 
             // 3. Rectángulos morado (turno), verde (ganador baza/mano/partida) y amarillo (puntuación final mano)
-            Transform anunciosTrans = zonaJuego.Find("Contenedor_Anuncios_Partida");
-            GameObject anunciosObj;
-            if (anunciosTrans == null)
+            // Cuelgan del Canvas raíz a pantalla completa (no de Zona_Juego) para centrar los mensajes en toda la pantalla.
+            Canvas rootCanvas = zonaJuego.GetComponentInParent<Canvas>()?.rootCanvas;
+            Transform padreAnuncios = rootCanvas != null
+                ? rootCanvas.transform
+                : (zonaJuego.parent != null ? zonaJuego.parent : zonaJuego);
+
+            GameObject anunciosObj = _anunciosPartidaView != null ? _anunciosPartidaView.gameObject : null;
+            if (anunciosObj == null)
             {
-                anunciosObj = new GameObject("Contenedor_Anuncios_Partida", typeof(RectTransform), typeof(TurnBannerView));
-                anunciosObj.transform.SetParent(zonaJuego, false);
+                Transform anunciosTrans = padreAnuncios.Find("Contenedor_Anuncios_Partida")
+                    ?? zonaJuego.Find("Contenedor_Anuncios_Partida");
+                if (anunciosTrans == null)
+                {
+                    anunciosObj = new GameObject("Contenedor_Anuncios_Partida", typeof(RectTransform), typeof(TurnBannerView));
+                    anunciosObj.transform.SetParent(padreAnuncios, false);
+                }
+                else
+                {
+                    anunciosObj = anunciosTrans.gameObject;
+                }
             }
-            else
+
+            if (anunciosObj.transform.parent != padreAnuncios)
             {
-                anunciosObj = anunciosTrans.gameObject;
+                anunciosObj.transform.SetParent(padreAnuncios, false);
             }
 
             RectTransform rtAnuncios = anunciosObj.GetComponent<RectTransform>();
             rtAnuncios.anchorMin = Vector2.zero;
             rtAnuncios.anchorMax = Vector2.one;
+            rtAnuncios.pivot = new Vector2(0.5f, 0.5f);
+            rtAnuncios.anchoredPosition = Vector2.zero;
             rtAnuncios.offsetMin = Vector2.zero;
             rtAnuncios.offsetMax = Vector2.zero;
             rtAnuncios.localScale = Vector3.one;
@@ -1601,6 +1665,7 @@ namespace Balatruc.Combat
             _anunciosPartidaView = anunciosObj.GetComponent<TurnBannerView>();
             if (_anunciosPartidaView == null)
                 _anunciosPartidaView = anunciosObj.AddComponent<TurnBannerView>();
+            _anunciosPartidaView.AsegurarAnclajePantallaCompleta();
             _anunciosPartidaView.AsegurarEstructuraVisual();
         }
 
@@ -1646,6 +1711,9 @@ namespace Balatruc.Combat
         private bool ValidarSoltarCartaJugador(CardInteraction carta)
         {
             if (carta == null || carta.IsUpsideDownInZone)
+                return false;
+
+            if (_esperandoEleccionCarta || ConfirmDialog.IsOpen)
                 return false;
 
             if (_currentHand == null)
@@ -1713,16 +1781,40 @@ namespace Balatruc.Combat
                 int bazasAntes = _currentHand.TrucWinners.Count;
                 IReadOnlyList<CardModel> manoLogicaActual = _currentHand.GetHand(ScoreBoard.Player);
                 CardModel cartaModeloJugada = indiceJugado < manoLogicaActual.Count ? manoLogicaActual[indiceJugado] : null;
-                PlayerAction accionCarta = PlayerAction.PlayCard(ScoreBoard.Player, indiceJugado);
-                if (_currentHand.TryApply(accionCarta))
+
+                if (Application.isPlaying &&
+                    !_modoGuionizadoExterno &&
+                    IntentarAbrirEleccionAlJugar(cartaModeloJugada, indiceJugado, bazasAntes))
                 {
-                    if (cartaModeloJugada != null)
-                    {
-                        NpcBrain.ObserveCardPlayed(ScoreBoard.Player, cartaModeloJugada);
-                    }
-                    ProcesarCambioEstadoMano(bazasAntes);
-                    OnPlayerActionApplied?.Invoke(accionCarta);
+                    SfxPlayer.PlayTossCard(pitch: 1.02f, pitchJitter: 0.04f);
+                    return;
                 }
+
+                AplicarJugadaCartaJugadorEnTrucHand(indiceJugado, cartaModeloJugada, bazasAntes, reproducirSfx: true);
+            }
+            else if (Application.isPlaying && esCartaJugador && _currentHand == null)
+            {
+                SfxPlayer.PlayTossCard(pitch: 1.02f, pitchJitter: 0.04f);
+            }
+        }
+
+        private void AplicarJugadaCartaJugadorEnTrucHand(int indiceJugado, CardModel cartaModeloJugada, int bazasAntes, bool reproducirSfx)
+        {
+            if (_currentHand == null) return;
+
+            PlayerAction accionCarta = PlayerAction.PlayCard(ScoreBoard.Player, indiceJugado);
+            if (_currentHand.TryApply(accionCarta))
+            {
+                if (reproducirSfx && Application.isPlaying)
+                {
+                    SfxPlayer.PlayTossCard(pitch: 1.02f, pitchJitter: 0.04f);
+                }
+                if (cartaModeloJugada != null)
+                {
+                    NpcBrain.ObserveCardPlayed(ScoreBoard.Player, cartaModeloJugada);
+                }
+                ProcesarCambioEstadoMano(bazasAntes);
+                OnPlayerActionApplied?.Invoke(accionCarta);
             }
         }
 
@@ -2021,11 +2113,15 @@ namespace Balatruc.Combat
             _scoreBoard = new ScoreBoard(objetivo);
             _exodiaProgressPorBando[0] = 0;
             _exodiaProgressPorBando[1] = 0;
+            _peonTrickWinsPorBando[0] = 0;
+            _peonTrickWinsPorBando[1] = 0;
+            _doraemonOfrecidoEnDuelo = false;
             _npcBrain = CrearCerebroNpc();
             _nextOpeningSide = ScoreBoard.Player;
             _envitScoredForCurrentHand = false;
             _envitDescartadoEnManoActual = false;
             _ultimoTurnoNotificado = -1;
+            _esPrimeraManoPartida = true;
             _cartaApartadaParaSiguienteMano = null;
             AplicarPuntosIniciales(Application.isPlaying ? PartidaCartasLauncher.PendingSetup : null);
 
@@ -2054,6 +2150,7 @@ namespace Balatruc.Combat
             Application.isPlaying &&
             _currentHand != null &&
             !ScoreBoard.IsFinished &&
+            !_esperandoEleccionCarta &&
             _cartaApartadaParaSiguienteMano == null &&
             _currentHand.Phase == HandPhase.AwaitingAction &&
             _currentHand.Turn == ScoreBoard.Player &&
@@ -2076,10 +2173,13 @@ namespace Balatruc.Combat
             if (_barajaJugador.RemainingCards == 0) _barajaJugador.InitializeDeck();
             CardData nueva = _barajaJugador.DrawCardData();
             if (apartada == null || nueva == null) return false;
-            if (!_currentHand.TryReplaceCard(ScoreBoard.Player, indice, ModeloCartaJugador(nueva))) return false;
+            CardModel modeloNueva = ModeloCartaJugador(nueva);
+            SincronizarEstadoPeonEnCarta(modeloNueva, ScoreBoard.Player);
+            if (!_currentHand.TryReplaceCard(ScoreBoard.Player, indice, modeloNueva)) return false;
 
             _cartasEnManoJugador[indice] = nueva;
             _cartaApartadaParaSiguienteMano = apartada;
+            PrepararCartasAlInicioDeMano(_currentHand.GetHand(ScoreBoard.Player));
 
             CardInteraction vistaApartada = BuscarCartaEnManoJugador(apartada);
             if (vistaApartada != null)
@@ -2102,7 +2202,16 @@ namespace Balatruc.Combat
             ActualizarArcoMano(snapImmediately: false);
             ActualizarPermisosArrastreManoJugador();
             ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+            SfxPlayer.PlayDealCard();
             OnHandStateChanged?.Invoke(_currentHand);
+
+            if (Application.isPlaying &&
+                !_modoGuionizadoExterno &&
+                _currentHand.CanCallEnvit &&
+                modeloNueva.Modifier is EdwardElricModifier edwardNuevo)
+            {
+                AbrirEleccionEdwardElricIndividual(edwardNuevo, onComplete: null);
+            }
             return true;
         }
 
@@ -2136,6 +2245,16 @@ namespace Balatruc.Combat
 
         private void CancelarCorutinasPartida()
         {
+            _eleccionCartaGeneration++;
+            if (_esperandoEleccionCarta)
+            {
+                _esperandoEleccionCarta = false;
+                if (Application.isPlaying)
+                {
+                    ConfirmDialog.CloseCurrent();
+                }
+            }
+
             if (_corutinaTurnoRival != null)
             {
                 StopCoroutine(_corutinaTurnoRival);
@@ -2147,6 +2266,57 @@ namespace Balatruc.Combat
                 StopCoroutine(_corutinaSiguienteMano);
                 _corutinaSiguienteMano = null;
             }
+
+            if (_corutinaAudioReparto != null)
+            {
+                StopCoroutine(_corutinaAudioReparto);
+                _corutinaAudioReparto = null;
+            }
+        }
+
+        private void IniciarAudioReparto(int cantidadCartas, bool rebarajo)
+        {
+            if (!Application.isPlaying || !isActiveAndEnabled) return;
+            if (_corutinaAudioReparto != null)
+            {
+                StopCoroutine(_corutinaAudioReparto);
+                _corutinaAudioReparto = null;
+            }
+            _corutinaAudioReparto = StartCoroutine(AudioRepartoCoroutine(cantidadCartas, rebarajo));
+        }
+
+        private IEnumerator AudioRepartoCoroutine(int cantidadCartas, bool rebarajo)
+        {
+            if (rebarajo)
+            {
+                SfxPlayer.PlayCardShuffle();
+                yield return new WaitForSeconds(0.18f);
+            }
+
+            for (int c = 0; c < cantidadCartas; c++)
+            {
+                SfxPlayer.PlayDealCard(pitch: 0.97f + c * 0.03f, pitchJitter: 0.02f);
+                if (c + 1 < cantidadCartas)
+                {
+                    yield return new WaitForSeconds(0.10f);
+                }
+            }
+
+            _corutinaAudioReparto = null;
+        }
+
+        private static void ReproducirAudioFinMano(int ganador)
+        {
+            if (!Application.isPlaying) return;
+            if (ganador == ScoreBoard.Player) SfxPlayer.PlayHandVictory();
+            else SfxPlayer.PlayHandDefeat();
+        }
+
+        private static void ReproducirAudioFinPartida(int ganador)
+        {
+            if (!Application.isPlaying) return;
+            if (ganador == ScoreBoard.Player) SfxPlayer.PlayMatchVictory();
+            else SfxPlayer.PlayMatchDefeat();
         }
 
         /// <summary>
@@ -2183,6 +2353,7 @@ namespace Balatruc.Combat
             _ultimoTurnoNotificado = -1;
             _puntosJugadorEnManoActual = 0;
             _puntosRivalEnManoActual = 0;
+            _resultadosAleatoriosAnunciados.Clear();
 
             if (_anunciosPartidaView != null)
             {
@@ -2226,6 +2397,8 @@ namespace Balatruc.Combat
             EvaluarReyesAlInicioDeMano(reyesRival, manoLogicaRival, ScoreBoard.Opponent, context);
             PrepararCartasAlInicioDeMano(manoLogicaJugador);
             PrepararCartasAlInicioDeMano(manoLogicaRival);
+            SincronizarEstadoPeonEnMano(manoLogicaJugador, ScoreBoard.Player);
+            SincronizarEstadoPeonEnMano(manoLogicaRival, ScoreBoard.Opponent);
 
             _currentHand = new TrucHand(
                 manoLogicaJugador,
@@ -2233,6 +2406,13 @@ namespace Balatruc.Combat
                 manoActual,
                 Rules,
                 context);
+
+            ConfigurarEdwardElricRivalAlInicioDeMano(manoLogicaRival);
+
+            if (Application.isPlaying && !_modoGuionizadoExterno && IniciarEleccionesInicioDeMano())
+            {
+                return;
+            }
 
             ActualizarPermisosArrastreManoJugador();
             ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: true);
@@ -2407,6 +2587,9 @@ namespace Balatruc.Combat
             if (_currentHand == null || accion == null || ScoreBoard.IsFinished)
                 return false;
 
+            if (_esperandoEleccionCarta && accion.Side == ScoreBoard.Player)
+                return false;
+
             int bazasAntes = _currentHand.TrucWinners.Count;
             bool eraRespuestaEnvit = _currentHand.WaitingForEnvitResponse;
             EnvitLevel envitPendienteAntes = _currentHand.PendingEnvitLevel;
@@ -2509,6 +2692,9 @@ namespace Balatruc.Combat
                     {
                         RefrescarVisualesExodiaEnMano();
                     }
+
+                    ActualizarProgresoPeonDesdeContexto(ScoreBoard.Player);
+                    ActualizarProgresoPeonDesdeContexto(ScoreBoard.Opponent);
                 }
 
                 int indiceBaza = _currentHand.TrucWinners.Count - 1;
@@ -2566,6 +2752,7 @@ namespace Balatruc.Combat
 
                 if (ScoreBoard.IsFinished)
                 {
+                    ReproducirAudioFinPartida(ScoreBoard.Winner);
                     if (_anunciosPartidaView != null)
                     {
                         _anunciosPartidaView.AnunciarFinDePartida(
@@ -2573,16 +2760,27 @@ namespace Balatruc.Combat
                             _puntosJugadorEnManoActual,
                             _puntosRivalEnManoActual,
                             _currentHand.EnvitResolved,
-                            _currentHand.EnvitWinner);
+                            _currentHand.EnvitWinner,
+                            _currentHand.LastTruc.SpecialMessage);
                     }
                     OnMatchFinished?.Invoke(ScoreBoard.Winner);
-                    if (Application.isPlaying && !_modoGuionizadoExterno && PartidaCartasLauncher.IsActive)
+
+                    Action finalizarDuelo = () =>
                     {
-                        PartidaCartasLauncher.CompleteMatch(ScoreBoard.Winner == ScoreBoard.Player);
+                        if (Application.isPlaying && !_modoGuionizadoExterno && PartidaCartasLauncher.IsActive)
+                        {
+                            PartidaCartasLauncher.CompleteMatch(ScoreBoard.Winner == ScoreBoard.Player);
+                        }
+                    };
+
+                    if (!IntentarMostrarResultadoAleatorioBazaYContinuar(finalizarDuelo))
+                    {
+                        finalizarDuelo();
                     }
                 }
                 else
                 {
+                    ReproducirAudioFinMano(_currentHand.Winner);
                     if (_anunciosPartidaView != null)
                     {
                         _anunciosPartidaView.AnunciarFinDeMano(
@@ -2590,14 +2788,23 @@ namespace Balatruc.Combat
                             _puntosJugadorEnManoActual,
                             _puntosRivalEnManoActual,
                             _currentHand.EnvitResolved,
-                            _currentHand.EnvitWinner);
+                            _currentHand.EnvitWinner,
+                            _currentHand.LastTruc.SpecialMessage);
                     }
 
-                    if (Application.isPlaying && _autoSiguienteMano && !_modoGuionizadoExterno && isActiveAndEnabled)
+                    Action programarSiguienteMano = () =>
                     {
-                        if (_corutinaSiguienteMano != null)
-                            StopCoroutine(_corutinaSiguienteMano);
-                        _corutinaSiguienteMano = StartCoroutine(RepartirSiguienteManoTrasPausaCoroutine());
+                        if (Application.isPlaying && _autoSiguienteMano && !_modoGuionizadoExterno && isActiveAndEnabled)
+                        {
+                            if (_corutinaSiguienteMano != null)
+                                StopCoroutine(_corutinaSiguienteMano);
+                            _corutinaSiguienteMano = StartCoroutine(RepartirSiguienteManoTrasPausaCoroutine());
+                        }
+                    };
+
+                    if (!IntentarMostrarResultadoAleatorioBazaYContinuar(programarSiguienteMano))
+                    {
+                        programarSiguienteMano();
                     }
                 }
                 return;
@@ -2609,6 +2816,7 @@ namespace Balatruc.Combat
 
             if (ScoreBoard.IsFinished)
             {
+                ReproducirAudioFinPartida(ScoreBoard.Winner);
                 if (_anunciosPartidaView != null)
                 {
                     _anunciosPartidaView.AnunciarFinDePartida(
@@ -2616,19 +2824,32 @@ namespace Balatruc.Combat
                         _puntosJugadorEnManoActual,
                         _puntosRivalEnManoActual,
                         _currentHand.EnvitResolved,
-                        _currentHand.EnvitWinner);
+                        _currentHand.EnvitWinner,
+                        _currentHand.LastTruc.SpecialMessage);
                 }
                 OnMatchFinished?.Invoke(ScoreBoard.Winner);
-                if (Application.isPlaying && !_modoGuionizadoExterno && PartidaCartasLauncher.IsActive)
+
+                Action finalizarDuelo = () =>
                 {
-                    PartidaCartasLauncher.CompleteMatch(ScoreBoard.Winner == ScoreBoard.Player);
+                    if (Application.isPlaying && !_modoGuionizadoExterno && PartidaCartasLauncher.IsActive)
+                    {
+                        PartidaCartasLauncher.CompleteMatch(ScoreBoard.Winner == ScoreBoard.Player);
+                    }
+                };
+
+                if (!IntentarMostrarResultadoAleatorioBazaYContinuar(finalizarDuelo))
+                {
+                    finalizarDuelo();
                 }
                 return;
             }
 
             if (Application.isPlaying)
             {
-                EvaluarTurnoAutomaticoRival();
+                if (!IntentarMostrarResultadoAleatorioBazaYContinuar(EvaluarTurnoAutomaticoRival))
+                {
+                    EvaluarTurnoAutomaticoRival();
+                }
             }
         }
 
@@ -2641,7 +2862,7 @@ namespace Balatruc.Combat
 
             if (_botonesApuestasView != null)
             {
-                _botonesApuestasView.ActualizarEstado(_currentHand, ScoreBoard.IsFinished, _envitDescartadoEnManoActual);
+                _botonesApuestasView.ActualizarEstado(_currentHand, ScoreBoard.IsFinished, _envitDescartadoEnManoActual, _esperandoEleccionCarta);
             }
 
             if (_panelInfoPartidaView != null)
@@ -2674,10 +2895,11 @@ namespace Balatruc.Combat
         {
             if (_manoJugador == null) return;
 
-            bool puedeJugarCarta = _currentHand == null ||
-                (!ScoreBoard.IsFinished &&
-                 _currentHand.Phase == HandPhase.AwaitingAction &&
-                 _currentHand.Turn == ScoreBoard.Player);
+            bool puedeJugarCarta = !_esperandoEleccionCarta &&
+                (_currentHand == null ||
+                 (!ScoreBoard.IsFinished &&
+                  _currentHand.Phase == HandPhase.AwaitingAction &&
+                  _currentHand.Turn == ScoreBoard.Player));
 
             int cartasLogicas = _currentHand != null
                 ? _currentHand.GetHand(ScoreBoard.Player).Count
@@ -2704,7 +2926,7 @@ namespace Balatruc.Combat
 
         private void EvaluarTurnoAutomaticoRival()
         {
-            if (!_autoTurnoRival || _modoGuionizadoExterno || !isActiveAndEnabled || _currentHand == null || ScoreBoard.IsFinished)
+            if (!_autoTurnoRival || _modoGuionizadoExterno || _esperandoEleccionCarta || !isActiveAndEnabled || _currentHand == null || ScoreBoard.IsFinished)
                 return;
 
             bool tocaResponderApuestaRival = _currentHand.Phase == HandPhase.AwaitingBetResponse &&
@@ -2807,6 +3029,722 @@ namespace Balatruc.Combat
             if (_currentHand != null && _currentHand.Phase == HandPhase.Finished && !ScoreBoard.IsFinished)
             {
                 RobarCartas();
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // ELECCIÓN DE EFECTOS DE CARTAS Y REYES (D20, EDWARD, REINA, PEÓN, FAKER, DORAEMON)
+        // ---------------------------------------------------------------------
+
+        private const float CardChoiceDialogYOffset = 185f;
+
+        private void SincronizarEstadoPeonEnMano(IReadOnlyList<CardModel> mano, int side)
+        {
+            if (mano == null || side < 0 || side > 1) return;
+            for (int i = 0; i < mano.Count; i++)
+            {
+                SincronizarEstadoPeonEnCarta(mano[i], side);
+            }
+        }
+
+        private void SincronizarEstadoPeonEnCarta(CardModel carta, int side)
+        {
+            if (side < 0 || side > 1) return;
+            if (carta?.Modifier is PeonAjedrezModifier peon)
+            {
+                peon.SetTrickWinsInDuel(_peonTrickWinsPorBando[side]);
+            }
+        }
+
+        private void ActualizarProgresoPeonDesdeContexto(int side)
+        {
+            if (_currentHand?.Context == null || side < 0 || side > 1) return;
+
+            int maxWins = _peonTrickWinsPorBando[side];
+            IReadOnlyList<CardModel> jugadas = _currentHand.Context.GetPlayedCards(side);
+            for (int i = 0; i < jugadas.Count; i++)
+            {
+                if (jugadas[i]?.Modifier is PeonAjedrezModifier peon && peon.TrickWinsInDuel > maxWins)
+                {
+                    maxWins = peon.TrickWinsInDuel;
+                }
+            }
+
+            if (maxWins != _peonTrickWinsPorBando[side])
+            {
+                _peonTrickWinsPorBando[side] = maxWins;
+                SincronizarEstadoPeonEnMano(_currentHand.GetHand(side), side);
+            }
+        }
+
+        private bool IniciarEleccionesInicioDeMano()
+        {
+            if (_currentHand == null) return false;
+
+            var pendientes = new Queue<Action<Action>>();
+
+            IReadOnlyList<CardModel> manoJugador = _currentHand.GetHand(ScoreBoard.Player);
+            for (int i = 0; i < manoJugador.Count; i++)
+            {
+                if (manoJugador[i]?.Modifier is EdwardElricModifier edward)
+                {
+                    EdwardElricModifier edRef = edward;
+                    pendientes.Enqueue(next => AbrirEleccionEdwardElricIndividual(edRef, next));
+                }
+            }
+
+            if (!_doraemonOfrecidoEnDuelo &&
+                _currentHand.Turn == ScoreBoard.Player &&
+                (_currentHand.Context == null || !_currentHand.Context.IsKingDisabled(ScoreBoard.Player)))
+            {
+                DoraemonPocketModifier doraemon = BuscarDoraemonDisponibleJugador();
+                if (doraemon != null)
+                {
+                    _doraemonOfrecidoEnDuelo = true;
+                    DoraemonPocketModifier doraemonRef = doraemon;
+                    pendientes.Enqueue(next => AbrirEleccionDoraemon(doraemonRef, "Guardar para\nmás tarde", next));
+                }
+            }
+
+            if (pendientes.Count == 0)
+            {
+                return false;
+            }
+
+            int gen = ++_eleccionCartaGeneration;
+            _esperandoEleccionCarta = true;
+            _anunciosPartidaView?.OcultarAvisoTurnoJugador();
+            _anunciosPartidaView?.OcultarAnuncioGanador();
+            ActualizarPermisosArrastreManoJugador();
+            ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+            OnHandStateChanged?.Invoke(_currentHand);
+
+            void EjecutarSiguiente()
+            {
+                if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+
+                if (pendientes.Count > 0)
+                {
+                    Action<Action> paso = pendientes.Dequeue();
+                    paso(EjecutarSiguiente);
+                    return;
+                }
+
+                _esperandoEleccionCarta = false;
+                ActualizarPermisosArrastreManoJugador();
+                ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: true);
+                OnHandStateChanged?.Invoke(_currentHand);
+                EvaluarTurnoAutomaticoRival();
+            }
+
+            EjecutarSiguiente();
+            return true;
+        }
+
+        private void AbrirEleccionEdwardElricIndividual(EdwardElricModifier edward, Action onComplete)
+        {
+            if (edward == null || _currentHand == null)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            bool gestionPropia = onComplete == null;
+            int gen = gestionPropia ? ++_eleccionCartaGeneration : _eleccionCartaGeneration;
+            if (gestionPropia)
+            {
+                _esperandoEleccionCarta = true;
+                _anunciosPartidaView?.OcultarAvisoTurnoJugador();
+                _anunciosPartidaView?.OcultarAnuncioGanador();
+                ActualizarPermisosArrastreManoJugador();
+                ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+            }
+
+            EquivalentExchangeMode modoOriginal = edward.Mode;
+            edward.Mode = EquivalentExchangeMode.BoostEnvitReducePower;
+            int envitConBono = _currentHand.PlayerEnvit;
+            edward.Mode = EquivalentExchangeMode.BoostPowerReduceEnvit;
+            int envitConPenalizacion = _currentHand.PlayerEnvit;
+            edward.Mode = modoOriginal;
+
+            string mensaje = "Edward Elric · Intercambio equivalente\nAntes del Envit, elige el efecto para esta mano:";
+
+            string[] opciones =
+            {
+                $"+2 Envit ({envitConBono})\n-1 nivel",
+                $"+1 nivel\n-2 Envit ({envitConPenalizacion})"
+            };
+
+            ConfirmDialog.Choose(mensaje, opciones, idx =>
+            {
+                if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+
+                edward.Mode = idx == 0
+                    ? EquivalentExchangeMode.BoostEnvitReducePower
+                    : EquivalentExchangeMode.BoostPowerReduceEnvit;
+
+                if (gestionPropia)
+                {
+                    _esperandoEleccionCarta = false;
+                    ActualizarPermisosArrastreManoJugador();
+                    ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+                    OnHandStateChanged?.Invoke(_currentHand);
+                    EvaluarTurnoAutomaticoRival();
+                }
+                else
+                {
+                    ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+                    onComplete?.Invoke();
+                }
+            }, cancelIndex: -1, dimBackground: false, panelYOffset: CardChoiceDialogYOffset);
+        }
+
+        private bool CartaJugadorSilenciadaPorPikachu()
+        {
+            if (_currentHand == null) return false;
+            if (_currentHand.Context != null && _currentHand.Context.IsNextCardSilenced(ScoreBoard.Player))
+                return true;
+
+            if (_currentHand.CurrentTrucFirstSide == ScoreBoard.Opponent &&
+                _currentHand.CurrentTrucFirstCard?.Modifier is PikachuShockModifier &&
+                (_currentHand.Context == null || !_currentHand.Context.IsNextCardSilenced(ScoreBoard.Opponent)))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool IntentarAbrirEleccionAlJugar(CardModel cartaModeloJugada, int indiceJugado, int bazasAntes)
+        {
+            if (cartaModeloJugada?.Modifier == null || _currentHand == null)
+                return false;
+
+            if (CartaJugadorSilenciadaPorPikachu())
+                return false;
+
+            string mensaje = null;
+            string[] opciones = null;
+            Action<int> aplicarEleccion = null;
+
+            if (cartaModeloJugada.Modifier is DadoD20Modifier dado)
+            {
+                mensaje = "Dado de veinte caras · Tirada decisiva\nElige cómo jugar esta carta:";
+                opciones = new[]
+                {
+                    "Subir 1 nivel\nseguro (+1)",
+                    "Lanzar d20\n(-1 / +1 / +3)"
+                };
+                aplicarEleccion = idx => dado.UseSafeBonus = (idx == 0);
+            }
+            else if (cartaModeloJugada.Modifier is ReinaAjedrezModifier reina)
+            {
+                mensaje = "Reina de ajedrez · Libertad de movimiento\nElige el efecto para esta jugada:";
+                opciones = new[]
+                {
+                    "Subir 1 nivel\n(esta baza)",
+                    "Escudo frente\na bajadas",
+                    "Siguiente carta\n+1 nivel"
+                };
+                aplicarEleccion = idx =>
+                {
+                    reina.Mode = idx switch
+                    {
+                        1 => ChessQueenMode.ShieldPenalty,
+                        2 => ChessQueenMode.AssistNextCard,
+                        _ => ChessQueenMode.BoostSelf
+                    };
+                };
+            }
+            else if (cartaModeloJugada.Modifier is PeonAjedrezModifier peon && peon.IsPromoted)
+            {
+                mensaje = "Peón de ajedrez · Coronación\nTu Peón está coronado. Elige su efecto:";
+                opciones = new[]
+                {
+                    "Subir 1 nivel\n(esta baza)",
+                    "Escudo frente\na bajadas"
+                };
+                aplicarEleccion = idx =>
+                {
+                    peon.PromotionChoice = idx == 1
+                        ? PawnPromotionChoice.PenaltyShield
+                        : PawnPromotionChoice.BonusPower;
+                };
+            }
+            else if (cartaModeloJugada.Modifier is FakerReadModifier faker && _currentHand.CurrentTrucFirstCard == null)
+            {
+                mensaje = "Faker · Lectura perfecta\nAbres la baza. Predice el palo de la carta rival (+2 niveles si aciertas):";
+                opciones = new[]
+                {
+                    "Oros/Anime",
+                    "Copas/Juegos Mesa",
+                    "Espadas/Criaturas",
+                    "Bastos/Deportes"
+                };
+                aplicarEleccion = idx =>
+                {
+                    Suit palo = idx switch
+                    {
+                        1 => Suit.Copas,
+                        2 => Suit.Espadas,
+                        3 => Suit.Bastos,
+                        _ => Suit.Oros
+                    };
+                    faker.SetPrediction(palo, FakerReadModifier.GetDefaultFamilyForSuit(palo));
+                };
+            }
+
+            if (aplicarEleccion == null)
+                return false;
+
+            int gen = ++_eleccionCartaGeneration;
+            _esperandoEleccionCarta = true;
+            _anunciosPartidaView?.OcultarAvisoTurnoJugador();
+            _anunciosPartidaView?.OcultarAnuncioGanador();
+            ActualizarPermisosArrastreManoJugador();
+            ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+
+            ConfirmDialog.Choose(mensaje, opciones, idx =>
+            {
+                if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+
+                aplicarEleccion(idx);
+
+                if (cartaModeloJugada.Modifier is DadoD20Modifier dadoElegido && !dadoElegido.UseSafeBonus)
+                {
+                    int tirada = dadoElegido.RollNow(_currentHand.Context?.Rng);
+                    _resultadosAleatoriosAnunciados.Add(dadoElegido);
+                    ConfirmDialog.Show(
+                        $"Dado de veinte caras · Tirada d20\n{DadoD20Modifier.FormatRollSummary(tirada)}",
+                        "Vale",
+                        onClosed: () =>
+                        {
+                            if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+                            _esperandoEleccionCarta = false;
+                            AplicarJugadaCartaJugadorEnTrucHand(indiceJugado, cartaModeloJugada, bazasAntes, reproducirSfx: false);
+                        },
+                        dimBackground: false,
+                        panelYOffset: CardChoiceDialogYOffset);
+                    return;
+                }
+
+                _esperandoEleccionCarta = false;
+                AplicarJugadaCartaJugadorEnTrucHand(indiceJugado, cartaModeloJugada, bazasAntes, reproducirSfx: false);
+            }, cancelIndex: -1, dimBackground: false, panelYOffset: CardChoiceDialogYOffset);
+
+            return true;
+        }
+
+        private bool IntentarMostrarResultadoAleatorioBazaYContinuar(Action onContinue)
+        {
+            if (!Application.isPlaying || _modoGuionizadoExterno || _currentHand?.Context == null)
+                return false;
+
+            string aviso = ConstruirAvisoResultadoAleatorioBaza();
+            if (string.IsNullOrEmpty(aviso))
+                return false;
+
+            int gen = ++_eleccionCartaGeneration;
+            _esperandoEleccionCarta = true;
+            _anunciosPartidaView?.OcultarAvisoTurnoJugador();
+            ActualizarPermisosArrastreManoJugador();
+            ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+
+            ConfirmDialog.Show(
+                aviso,
+                "Vale",
+                onClosed: () =>
+                {
+                    if (gen != _eleccionCartaGeneration) return;
+                    _esperandoEleccionCarta = false;
+                    ActualizarPermisosArrastreManoJugador();
+                    ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+                    onContinue?.Invoke();
+                },
+                dimBackground: false,
+                panelYOffset: CardChoiceDialogYOffset);
+
+            return true;
+        }
+
+        private string ConstruirAvisoResultadoAleatorioBaza()
+        {
+            if (_currentHand?.Context == null) return null;
+
+            var lineas = new List<string>(2);
+            RecogerResultadosAleatoriosDeBando(ScoreBoard.Player, lineas);
+            RecogerResultadosAleatoriosDeBando(ScoreBoard.Opponent, lineas);
+
+            return lineas.Count > 0 ? string.Join("\n\n", lineas) : null;
+        }
+
+        private void RecogerResultadosAleatoriosDeBando(int side, List<string> destino)
+        {
+            IReadOnlyList<CardModel> jugadas = _currentHand.Context.GetPlayedCards(side);
+            if (jugadas == null) return;
+
+            bool esJugador = side == ScoreBoard.Player;
+            for (int i = 0; i < jugadas.Count; i++)
+            {
+                ICardModifier mod = jugadas[i]?.Modifier;
+                if (mod == null || _resultadosAleatoriosAnunciados.Contains(mod)) continue;
+
+                if (mod is DadoD20Modifier dado && !dado.UseSafeBonus && dado.LastRoll > 0)
+                {
+                    _resultadosAleatoriosAnunciados.Add(mod);
+                    string quien = esJugador ? "Dado de veinte caras · Tirada d20" : "Dado de veinte caras (Rival) · Tirada d20";
+                    destino.Add($"{quien}\n{DadoD20Modifier.FormatRollSummary(dado.LastRoll)}");
+                }
+                else if (mod is CoinFlipModifier moneda && moneda.LastFlipWasCara.HasValue)
+                {
+                    _resultadosAleatoriosAnunciados.Add(mod);
+                    bool cara = moneda.LastFlipWasCara.Value;
+                    string resultadoTexto = esJugador
+                        ? (cara ? "¡Ha salido CARA! Ganas el duelo al instante." : "Ha salido CRUZ. Pierdes el duelo.")
+                        : (cara ? "El rival sacó CARA. Gana el duelo al instante." : "El rival sacó CRUZ. ¡Ganas el duelo!");
+                    destino.Add($"El 50/50 · Lanzamiento de moneda\n{resultadoTexto}");
+                }
+            }
+        }
+
+        private DoraemonPocketModifier BuscarDoraemonDisponibleJugador()
+        {
+            List<CardModel> reyes = ObtenerModelosReyesJugador();
+            for (int i = 0; i < reyes.Count; i++)
+            {
+                if (reyes[i]?.Modifier is DoraemonPocketModifier doraemon && doraemon.IsAvailableThisDuel)
+                {
+                    return doraemon;
+                }
+            }
+            return null;
+        }
+
+        private CardModel ObtenerModeloReyJugadorEnSlot(int slotIndex)
+        {
+            CardData targetData = slotIndex == 0 ? _reyEspadasData : (slotIndex == 1 ? _reyOrosData : null);
+            if (targetData == null) return null;
+
+            List<CardModel> reyes = ObtenerModelosReyesJugador();
+            for (int i = 0; i < reyes.Count; i++)
+            {
+                CardModel rey = reyes[i];
+                if (rey == null) continue;
+                if (!string.IsNullOrWhiteSpace(targetData.id) &&
+                    string.Equals(rey.Id, targetData.id, StringComparison.OrdinalIgnoreCase))
+                {
+                    return rey;
+                }
+                if (!string.IsNullOrWhiteSpace(targetData.name) &&
+                    string.Equals(rey.Id, targetData.name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return rey;
+                }
+            }
+
+            return slotIndex >= 0 && slotIndex < reyes.Count ? reyes[slotIndex] : null;
+        }
+
+        private void AlPulsarReyJugador(int slotIndex)
+        {
+            if (!Application.isPlaying || _modoGuionizadoExterno || _currentHand == null || ScoreBoard.IsFinished)
+                return;
+            if (_esperandoEleccionCarta || ConfirmDialog.IsOpen || ConfirmDialog.ClosedThisFrame)
+                return;
+            if (_currentHand.Phase != HandPhase.AwaitingAction || _currentHand.Turn != ScoreBoard.Player)
+                return;
+            if (_currentHand.Context != null && _currentHand.Context.IsKingDisabled(ScoreBoard.Player))
+                return;
+
+            CardModel rey = ObtenerModeloReyJugadorEnSlot(slotIndex);
+            if (rey?.Modifier == null) return;
+
+            if (rey.Modifier is DoraemonPocketModifier doraemon && doraemon.IsAvailableThisDuel)
+            {
+                SfxPlayer.PlayButtonClick();
+                int gen = ++_eleccionCartaGeneration;
+                _esperandoEleccionCarta = true;
+                _anunciosPartidaView?.OcultarAvisoTurnoJugador();
+                _anunciosPartidaView?.OcultarAnuncioGanador();
+                ActualizarPermisosArrastreManoJugador();
+                ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+
+                AbrirEleccionDoraemon(doraemon, "Cancelar", () =>
+                {
+                    if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+                    _esperandoEleccionCarta = false;
+                    ActualizarPermisosArrastreManoJugador();
+                    ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+                    OnHandStateChanged?.Invoke(_currentHand);
+                });
+                return;
+            }
+
+            if (rey.Modifier is JengaTowerModifier jenga && jenga.CurrentBlocks >= JengaTowerModifier.BlocksToCashOut)
+            {
+                SfxPlayer.PlayButtonClick();
+                int gen = ++_eleccionCartaGeneration;
+                _esperandoEleccionCarta = true;
+                _anunciosPartidaView?.OcultarAvisoTurnoJugador();
+                ActualizarPermisosArrastreManoJugador();
+                ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+
+                ConfirmDialog.Ask(
+                    $"Jenga · Una planta más\nTienes {jenga.CurrentBlocks} bloques apilados. ¿Cobrar la torre para subir 2 niveles a tu próxima carta?",
+                    "Cobrar (+2)",
+                    "Guardar",
+                    onYes: () =>
+                    {
+                        if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+                        if (jenga.TryCashOut(ScoreBoard.Player, _currentHand.Context))
+                        {
+                            _anunciosPartidaView?.MostrarAvisoTurnoJugador("Jenga: próxima carta +2 niveles");
+                        }
+                    },
+                    onClosed: () =>
+                    {
+                        if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+                        _esperandoEleccionCarta = false;
+                        ActualizarPermisosArrastreManoJugador();
+                        ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+                        OnHandStateChanged?.Invoke(_currentHand);
+                    },
+                    dimBackground: false,
+                    panelYOffset: CardChoiceDialogYOffset);
+            }
+        }
+
+        private void AbrirEleccionDoraemon(DoraemonPocketModifier doraemon, string cancelarLabel, Action onComplete)
+        {
+            if (doraemon == null || !doraemon.IsAvailableThisDuel || _currentHand == null)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            int gen = _eleccionCartaGeneration;
+            string mensaje = "Doraemon · Bolsillo de herramientas\nElige una herramienta (1 vez por duelo):";
+            string[] opciones =
+            {
+                "Robar 1 carta\nextra",
+                "Revelar carta\nrival",
+                "Escudo 1ª carta\n(sin bajadas)",
+                cancelarLabel
+            };
+
+            ConfirmDialog.Choose(mensaje, opciones, idx =>
+            {
+                if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+
+                if (idx == 0)
+                {
+                    EjecutarDoraemonRobarCartaExtra(doraemon, gen, onComplete);
+                    return;
+                }
+
+                if (idx == 1)
+                {
+                    doraemon.UseGadget(ScoreBoard.Player, _currentHand.Context, DoraemonGadget.RevealOpponentCard);
+                    string cartaRivalTexto = ObtenerTextoSiguienteCartaRival();
+                    ConfirmDialog.Show(
+                        $"Bolsillo de Doraemon · Visión rival\nLa siguiente carta que jugará el rival es:\n{cartaRivalTexto}",
+                        "Vale",
+                        onClosed: () =>
+                        {
+                            if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+                            onComplete?.Invoke();
+                        },
+                        dimBackground: false,
+                        panelYOffset: CardChoiceDialogYOffset);
+                    return;
+                }
+
+                if (idx == 2)
+                {
+                    doraemon.UseGadget(ScoreBoard.Player, _currentHand.Context, DoraemonGadget.ProtectFirstCard);
+                    _anunciosPartidaView?.MostrarAvisoTurnoJugador("Doraemon: escudo frente a bajadas activo");
+                    onComplete?.Invoke();
+                    return;
+                }
+
+                // Guardar para más tarde / Cancelar
+                onComplete?.Invoke();
+            }, cancelIndex: 3, dimBackground: false, panelYOffset: CardChoiceDialogYOffset);
+        }
+
+        private void EjecutarDoraemonRobarCartaExtra(DoraemonPocketModifier doraemon, int gen, Action onComplete)
+        {
+            if (_barajaJugador == null || _currentHand == null)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            doraemon.UseGadget(ScoreBoard.Player, _currentHand.Context, DoraemonGadget.SwapCard);
+
+            if (_barajaJugador.RemainingCards == 0)
+            {
+                _barajaJugador.InitializeDeck();
+            }
+
+            CardData cartaExtra = _barajaJugador.DrawCardData();
+            if (cartaExtra == null)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            CardModel modeloExtra = ModeloCartaJugador(cartaExtra);
+            IReadOnlyList<CardModel> manoActual = _currentHand.GetHand(ScoreBoard.Player);
+            int count = Mathf.Min(_cartasEnManoJugador.Count, manoActual.Count);
+            if (count <= 0)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            string[] opciones = new string[count + 1];
+            for (int i = 0; i < count; i++)
+            {
+                opciones[i] = $"Cambiar\n{CardNames.Short(manoActual[i])}";
+            }
+            opciones[count] = "Descartar\nrobada";
+
+            string mensaje = $"Bolsillo de Doraemon · Carta extra\nHas robado: {CardNames.Short(modeloExtra)}\nElige qué carta de tu mano sustituir:";
+            ConfirmDialog.Choose(mensaje, opciones, idx =>
+            {
+                if (gen != _eleccionCartaGeneration || _currentHand == null) return;
+
+                if (idx >= 0 && idx < count && ReemplazarCartaEnManoJugador(idx, cartaExtra, out CardModel modeloInsertado))
+                {
+                    if (_currentHand.CanCallEnvit && modeloInsertado?.Modifier is EdwardElricModifier edwardNuevo)
+                    {
+                        AbrirEleccionEdwardElricIndividual(edwardNuevo, onComplete);
+                        return;
+                    }
+                }
+
+                onComplete?.Invoke();
+            }, cancelIndex: count, dimBackground: false, panelYOffset: CardChoiceDialogYOffset);
+        }
+
+        private bool ReemplazarCartaEnManoJugador(int indice, CardData nueva, out CardModel modeloNueva)
+        {
+            modeloNueva = null;
+            if (_currentHand == null || _manoJugador == null || nueva == null) return false;
+            if (indice < 0 || indice >= _cartasEnManoJugador.Count || indice >= _currentHand.GetHand(ScoreBoard.Player).Count)
+                return false;
+
+            CardData anterior = _cartasEnManoJugador[indice];
+            modeloNueva = ModeloCartaJugador(nueva);
+            SincronizarEstadoPeonEnCarta(modeloNueva, ScoreBoard.Player);
+
+            if (!_currentHand.TryReplaceCard(ScoreBoard.Player, indice, modeloNueva))
+                return false;
+
+            _cartasEnManoJugador[indice] = nueva;
+            PrepararCartasAlInicioDeMano(_currentHand.GetHand(ScoreBoard.Player));
+
+            CardInteraction vistaAnterior = BuscarCartaEnManoJugador(anterior);
+            if (vistaAnterior != null)
+            {
+                _manoJugador.RemoveCard(vistaAnterior);
+                vistaAnterior.gameObject.SetActive(false);
+                vistaAnterior.transform.SetParent(null, false);
+                Destroy(vistaAnterior.gameObject);
+            }
+
+            CardInteraction vistaNueva = CrearCartaEnManoJugador(nueva);
+            if (vistaNueva != null)
+            {
+                ConfigurarCartaEspanyola(vistaNueva.gameObject, nueva);
+                vistaNueva.transform.localPosition = new Vector3(-1360f, -360f, 0f);
+                vistaNueva.transform.localRotation = Quaternion.Euler(0f, 0f, 25f);
+            }
+
+            ActualizarArcoMano(snapImmediately: false);
+            ActualizarHudPartida(mostrarAvisoTurnoSiCorresponde: false);
+            SfxPlayer.PlayDealCard();
+            OnHandStateChanged?.Invoke(_currentHand);
+            return true;
+        }
+
+        private string ObtenerTextoSiguienteCartaRival()
+        {
+            if (_currentHand == null) return "desconocida";
+            IReadOnlyList<CardModel> manoRival = _currentHand.GetHand(ScoreBoard.Opponent);
+            if (manoRival == null || manoRival.Count == 0) return "sin cartas en mano";
+
+            int indice = ElegirIndiceCartaRivalSegunTrucHand();
+            if (indice < 0 || indice >= manoRival.Count) indice = 0;
+            return CardNames.Short(manoRival[indice]);
+        }
+
+        private void ConfigurarEdwardElricRivalAlInicioDeMano(IReadOnlyList<CardModel> manoRival)
+        {
+            if (manoRival == null || _currentHand == null) return;
+            for (int i = 0; i < manoRival.Count; i++)
+            {
+                if (manoRival[i]?.Modifier is EdwardElricModifier edward)
+                {
+                    edward.Mode = EquivalentExchangeMode.BoostEnvitReducePower;
+                    int envitConBono = _currentHand.OpponentEnvit;
+                    edward.Mode = envitConBono >= 24
+                        ? EquivalentExchangeMode.BoostEnvitReducePower
+                        : EquivalentExchangeMode.BoostPowerReduceEnvit;
+                }
+            }
+        }
+
+        private void ConfigurarEleccionIaParaCarta(CardModel cartaRival)
+        {
+            if (cartaRival?.Modifier == null || _currentHand == null) return;
+
+            TrucContext ctx = _currentHand.Context;
+            CardModel cartaJugadorEnMesa = _currentHand.CurrentTrucFirstSide == ScoreBoard.Player
+                ? _currentHand.CurrentTrucFirstCard
+                : null;
+
+            if (cartaRival.Modifier is DadoD20Modifier dado)
+            {
+                if (cartaJugadorEnMesa != null)
+                {
+                    int poderSeguro = TrucPowerTable.GetPower(cartaRival) + 10;
+                    int poderJugador = TrucPowerTable.GetPower(cartaJugadorEnMesa);
+                    dado.UseSafeBonus = poderSeguro >= poderJugador;
+                }
+                else
+                {
+                    dado.UseSafeBonus = ScoreBoard.OpponentScore >= ScoreBoard.PlayerScore;
+                }
+            }
+            else if (cartaRival.Modifier is ReinaAjedrezModifier reina)
+            {
+                if (ctx != null && ctx.GetPendingPowerPenalty(ScoreBoard.Opponent) > 0)
+                {
+                    reina.Mode = ChessQueenMode.ShieldPenalty;
+                }
+                else if (cartaJugadorEnMesa != null &&
+                         TrucPowerTable.GetPower(cartaRival) + ReinaAjedrezModifier.BonusPower < TrucPowerTable.GetPower(cartaJugadorEnMesa))
+                {
+                    reina.Mode = ChessQueenMode.AssistNextCard;
+                }
+                else
+                {
+                    reina.Mode = ChessQueenMode.BoostSelf;
+                }
+            }
+            else if (cartaRival.Modifier is PeonAjedrezModifier peon && peon.IsPromoted)
+            {
+                peon.PromotionChoice = (ctx != null && ctx.GetPendingPowerPenalty(ScoreBoard.Opponent) > 0)
+                    ? PawnPromotionChoice.PenaltyShield
+                    : PawnPromotionChoice.BonusPower;
+            }
+            else if (cartaRival.Modifier is FakerReadModifier faker && _currentHand.CurrentTrucFirstCard == null)
+            {
+                int roll = ctx?.Rng != null ? ctx.Rng.Next(4) : UnityEngine.Random.Range(0, 4);
+                Suit palo = (Suit)roll;
+                faker.SetPrediction(palo, FakerReadModifier.GetDefaultFamilyForSuit(palo));
             }
         }
 
@@ -2957,6 +3895,10 @@ namespace Balatruc.Combat
                         visuals.localRotation = Quaternion.identity;
                     }
                 }
+
+                bool rebarajo = _esPrimeraManoPartida;
+                _esPrimeraManoPartida = false;
+                IniciarAudioReparto(cartasInstanciadas.Count, rebarajo);
             }
             else
             {

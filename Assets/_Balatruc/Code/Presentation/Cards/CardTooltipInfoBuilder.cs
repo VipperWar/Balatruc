@@ -778,9 +778,17 @@ namespace Balatruc.Presentation.Cards
 
             if (id.Equals(DadoD20Modifier.CardId, StringComparison.OrdinalIgnoreCase))
             {
-                if (model.Modifier is DadoD20Modifier dado && dado.UseSafeBonus)
+                if (model.Modifier is DadoD20Modifier dado)
                 {
-                    AddLevelEntry(entries, shortName, 1f, ref totalLevels);
+                    if (dado.UseSafeBonus)
+                    {
+                        AddLevelEntry(entries, shortName, 1f, ref totalLevels);
+                    }
+                    else if (dado.LastRoll > 0)
+                    {
+                        float delta = dado.LastRoll <= 5 ? -1f : (dado.LastRoll <= 15 ? 1f : 3f);
+                        AddLevelEntry(entries, $"{shortName} (d20: {dado.LastRoll})", delta, ref totalLevels);
+                    }
                 }
                 return;
             }
@@ -1003,6 +1011,7 @@ namespace Balatruc.Presentation.Cards
             {
                 if (currentTrickIndex == 0 &&
                     king.Modifier is DoraemonPocketModifier doraemon &&
+                    doraemon.AutoTriggerProtectOnFirstTrick &&
                     doraemon.IsAvailableThisDuel &&
                     doraemon.SelectedGadget == DoraemonGadget.ProtectFirstCard)
                 {
@@ -1279,12 +1288,22 @@ namespace Balatruc.Presentation.Cards
 
             if (id.Equals(DoraemonPocketModifier.CardId, StringComparison.OrdinalIgnoreCase))
             {
-                bool available = model.Modifier is not DoraemonPocketModifier doraemon || doraemon.IsAvailableThisDuel;
-                if (available && currentTrickIndex == 0)
+                DoraemonPocketModifier doraemon = model.Modifier as DoraemonPocketModifier;
+                bool available = doraemon == null || doraemon.IsAvailableThisDuel;
+                if (available)
                 {
-                    bigText = "ESCUDO";
-                    breakdown = $"{shortName} (1ª carta)";
-                    isPositive = true;
+                    if (doraemon != null && !doraemon.AutoTriggerProtectOnFirstTrick)
+                    {
+                        bigText = "LISTO";
+                        breakdown = $"{shortName} (clic para elegir)";
+                        isPositive = true;
+                    }
+                    else if (currentTrickIndex == 0)
+                    {
+                        bigText = "ESCUDO";
+                        breakdown = $"{shortName} (1ª carta)";
+                        isPositive = true;
+                    }
                 }
                 return;
             }

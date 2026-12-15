@@ -130,7 +130,7 @@ namespace Balatruc.Map
         // Ni en pausa, ni con un diálogo abierto, ni durante una partida de cartas o la gestión de mazo.
         private bool CanUseKeys() =>
             Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame && !ShopView.IsOpen &&
-            !Balatruc.Combat.PartidaCartasLauncher.IsActive && !DeckManagementLauncher.IsActive && !DeckManagementLauncher.ClosedThisFrame;
+            !Balatruc.Combat.PartidaCartasLauncher.IsActive && !DeckManagementLauncher.IsActive && !DeckManagementLauncher.ClosedThisFrame && !Balatruc.Rewards.RewardSceneLauncher.IsActive && !Balatruc.Rewards.RewardSceneLauncher.ClosedThisFrame;
 
         // Explorando: se puede jugar y el personaje no está bloqueado (duelo, diálogo, pausa) ni hay opciones abiertas.
         private bool IsExploring()

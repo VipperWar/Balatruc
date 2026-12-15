@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Balatruc.Core.Truc;
+using Balatruc.Presentation.Audio;
 
 namespace Balatruc.Presentation.Hud
 {
@@ -380,31 +381,31 @@ namespace Balatruc.Presentation.Hud
             if (_botonTrucar != null)
             {
                 _botonTrucar.onClick.RemoveAllListeners();
-                _botonTrucar.onClick.AddListener(() => OnTrucarClicked?.Invoke());
+                _botonTrucar.onClick.AddListener(() => { SfxPlayer.PlayButtonClick(); OnTrucarClicked?.Invoke(); });
             }
 
             if (_botonEnvit != null)
             {
                 _botonEnvit.onClick.RemoveAllListeners();
-                _botonEnvit.onClick.AddListener(() => OnEnvitClicked?.Invoke());
+                _botonEnvit.onClick.AddListener(() => { SfxPlayer.PlayButtonClick(); OnEnvitClicked?.Invoke(); });
             }
 
             if (_botonMenVaig != null)
             {
                 _botonMenVaig.onClick.RemoveAllListeners();
-                _botonMenVaig.onClick.AddListener(() => OnMenVaigClicked?.Invoke());
+                _botonMenVaig.onClick.AddListener(() => { SfxPlayer.PlayButtonClick(); OnMenVaigClicked?.Invoke(); });
             }
 
             if (_botonAceptar != null)
             {
                 _botonAceptar.onClick.RemoveAllListeners();
-                _botonAceptar.onClick.AddListener(() => OnAceptarClicked?.Invoke());
+                _botonAceptar.onClick.AddListener(() => { SfxPlayer.PlayButtonClick(); OnAceptarClicked?.Invoke(); });
             }
 
             if (_botonRechazar != null)
             {
                 _botonRechazar.onClick.RemoveAllListeners();
-                _botonRechazar.onClick.AddListener(() => OnRechazarClicked?.Invoke());
+                _botonRechazar.onClick.AddListener(() => { SfxPlayer.PlayButtonClick(); OnRechazarClicked?.Invoke(); });
             }
         }
 
@@ -412,7 +413,7 @@ namespace Balatruc.Presentation.Hud
         /// Actualiza el estado visual, etiquetas, colores/tinte gris y el valor de envit actual del jugador
         /// a partir de la mano activa (<see cref="TrucHand"/>).
         /// </summary>
-        public void ActualizarEstado(TrucHand hand, bool partidaTerminada, bool envitDescartadoPorJugador)
+        public void ActualizarEstado(TrucHand hand, bool partidaTerminada, bool envitDescartadoPorJugador, bool bloquearInteraccion = false)
         {
             AsegurarEstructuraVisual();
 
@@ -434,7 +435,7 @@ namespace Balatruc.Presentation.Hud
                 _textoValorEnvitJugador.text = $"Envit: {hand.PlayerEnvit}";
             }
 
-            bool manoActiva = !partidaTerminada && hand.Phase != HandPhase.Finished;
+            bool manoActiva = !partidaTerminada && !bloquearInteraccion && hand.Phase != HandPhase.Finished;
             bool turnoAccionJugador = manoActiva &&
                                       hand.Phase == HandPhase.AwaitingAction &&
                                       hand.Turn == ScoreBoard.Player;

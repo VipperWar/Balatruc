@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Balatruc.Combat;
+using Balatruc.Presentation.Audio;
 using Balatruc.Presentation.Vfx;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -257,7 +258,7 @@ namespace Balatruc.Deck
             for (int i = 0; i < audioSources.Length; i++)
             {
                 AudioSource source = audioSources[i];
-                if (source != null && source.isPlaying && source.gameObject.scene.name != SCENE_NAME)
+                if (source != null && source.isPlaying && source.gameObject.scene.name != SCENE_NAME && !SfxPlayer.Owns(source))
                 {
                     source.Pause();
                     _pausedAudioSources.Add(source);

@@ -4,6 +4,7 @@ using System.Text;
 using Balatruc.Core.Cards;
 using Balatruc.Core.Truc;
 using Balatruc.Data;
+using Balatruc.Presentation.Audio;
 using Balatruc.Presentation.Hud;
 using Balatruc.Run;
 using TMPro;
@@ -170,7 +171,11 @@ namespace Balatruc.Combat
             if (items == null) return;
             var companion = items.CompanionItem;
             var result = items.UseCompanion();
-            if (result == RunInventory.UseResult.Used) return;
+            if (result == RunInventory.UseResult.Used)
+            {
+                SfxPlayer.PlayButtonClick();
+                return;
+            }
 
             shake = 1f;
             if (companion == null) return;

@@ -1,4 +1,5 @@
 using System;
+using Balatruc.Presentation.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -27,31 +28,47 @@ namespace Balatruc.Presentation.Hud
         /// <summary>true durante el fotograma en que se cerró: la tecla que lo cerró no debe volver a abrir nada.</summary>
         public static bool ClosedThisFrame => closedFrame == Time.frameCount;
 
-        public static void Ask(string message, string yes, string no, Action onYes, Action onClosed = null) =>
-            Open(message, yes, no, onYes, onClosed);
+        public static void Ask(string message, string yes, string no, Action onYes, Action onClosed = null, bool dimBackground = true, float panelYOffset = 0f) =>
+            Open(message, yes, no, onYes, onClosed, dimBackground, panelYOffset);
 
-        public static void Show(string message, string ok, Action onClosed = null) =>
-            Open(message, ok, null, null, onClosed);
+        public static void Show(string message, string ok, Action onClosed = null, bool dimBackground = true, float panelYOffset = 0f) =>
+            Open(message, ok, null, null, onClosed, dimBackground, panelYOffset);
 
         /// <summary>
         /// Varias opciones en fila. onChosen recibe el índice pulsado. E / Intro = la primera; Esc = cancelIndex
-        /// (o nada, si es -1). Pensado para 2–3 opciones.
+        /// (o nada, si es -1). Pensado para 2–4 opciones.
         /// </summary>
-        public static void Choose(string message, string[] options, Action<int> onChosen, int cancelIndex = -1)
+        public static void Choose(string message, string[] options, Action<int> onChosen, int cancelIndex = -1, bool dimBackground = true, float panelYOffset = 0f)
         {
-            Open(message, null, null, null, null);
+            Open(message, null, null, null, null, dimBackground, panelYOffset);
             var dialog = current;
             dialog.onChosen = onChosen;
             dialog.cancelIndex = cancelIndex;
 
             var panel = dialog.transform.Find("Panel");
             var panelRect = (RectTransform)panel;
-            panelRect.sizeDelta = new Vector2(Mathf.Max(820f, options.Length * 280f + 60f), panelRect.sizeDelta.y);
-            float start = -(options.Length - 1) * 280f * 0.5f;
+            float buttonWidth = options.Length <= 2 ? 320f : (options.Length == 3 ? 280f : 240f);
+            float buttonHeight = 84f;
+            float spacing = 24f;
+            float step = buttonWidth + spacing;
+            float panelWidth = Mathf.Max(820f, options.Length * step + 60f);
+
+            float panelHeight = Mathf.Max(MinPanelHeight, 340f);
+            var messageTmp = panel.Find("Message")?.GetComponent<TextMeshProUGUI>();
+            if (messageTmp != null)
+            {
+                var msgRect = messageTmp.rectTransform;
+                msgRect.anchorMin = new Vector2(0f, 0.38f);
+                float textHeight = messageTmp.GetPreferredValues(message ?? "", panelWidth - 80f, 0f).y;
+                panelHeight = Mathf.Max(panelHeight, textHeight / 0.60f + 70f);
+            }
+
+            panelRect.sizeDelta = new Vector2(panelWidth, panelHeight);
+            float start = -(options.Length - 1) * step * 0.5f;
             for (int i = 0; i < options.Length; i++)
             {
                 int index = i;
-                dialog.Button(panel, options[i], start + i * 280f, () => dialog.Choose(index));
+                dialog.Button(panel, options[i], start + i * step, () => dialog.Choose(index), buttonWidth, buttonHeight, 32f);
             }
         }
 
@@ -72,7 +89,7 @@ namespace Balatruc.Presentation.Hud
         /// <summary>Alto mínimo del panel; con mensajes largos crece (el texto ocupa el 65 % superior).</summary>
         private const float MinPanelHeight = 320f;
 
-        private static void Open(string message, string yes, string no, Action onYes, Action onClosed)
+        private static void Open(string message, string yes, string no, Action onYes, Action onClosed, bool dimBackground = true, float panelYOffset = 0f)
         {
             if (current != null) current.Close(false);
 
@@ -86,12 +103,22 @@ namespace Balatruc.Presentation.Hud
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            // Fondo oscuro que bloquea los clics al juego.
-            var shade = Rect("Shade", canvasGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            shade.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
+            if (dimBackground)
+            {
+                // Fondo oscuro que bloquea los clics al juego.
+                var shade = Rect("Shade", canvasGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                shade.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
+            }
 
-            var panel = Rect("Panel", canvasGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 320f));
-            panel.gameObject.AddComponent<Image>().color = new Color(0.12f, 0.12f, 0.14f, 0.97f);
+            var panel = Rect("Panel", canvasGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, panelYOffset), new Vector2(820f, 320f));
+            var panelImage = panel.gameObject.AddComponent<Image>();
+            panelImage.color = new Color(0.12f, 0.12f, 0.14f, 0.97f);
+            if (!dimBackground)
+            {
+                var border = panel.gameObject.AddComponent<Outline>();
+                border.effectColor = new Color(0.95f, 0.72f, 0.25f, 0.92f);
+                border.effectDistance = new Vector2(3f, -3f);
+            }
 
             var text = Rect("Message", panel, new Vector2(0f, 0.35f), Vector2.one, new Vector2(40f, 0f), new Vector2(-40f, -30f));
             var tmp = text.gameObject.AddComponent<TextMeshProUGUI>();
@@ -123,13 +150,13 @@ namespace Balatruc.Presentation.Hud
 
             if (onChosen != null)
             {
-                if (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame) Choose(0);
-                else if (keyboard.escapeKey.wasPressedThisFrame && cancelIndex >= 0) Choose(cancelIndex);
+                if (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame) { SfxPlayer.PlayButtonClick(); Choose(0); }
+                else if (keyboard.escapeKey.wasPressedThisFrame && cancelIndex >= 0) { SfxPlayer.PlayButtonClick(); Choose(cancelIndex); }
                 return;
             }
 
-            if (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame) Close(true);
-            else if (keyboard.escapeKey.wasPressedThisFrame) Close(false);
+            if (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame) { SfxPlayer.PlayButtonClick(); Close(true); }
+            else if (keyboard.escapeKey.wasPressedThisFrame) { SfxPlayer.PlayButtonClick(); Close(false); }
         }
 
         private void Choose(int index)
@@ -149,20 +176,23 @@ namespace Balatruc.Presentation.Hud
             onClosed?.Invoke();
         }
 
-        private void Button(Transform parent, string label, float x, Action onClick)
+        private void Button(Transform parent, string label, float x, Action onClick, float width = 240f, float height = 70f, float bottomY = 40f)
         {
-            var rect = Rect(label, parent, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(x, 40f), new Vector2(240f, 70f));
+            var rect = Rect(label, parent, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(x, bottomY), new Vector2(width, height));
             rect.pivot = new Vector2(0.5f, 0f);
             var image = rect.gameObject.AddComponent<Image>();
             image.color = new Color(0.25f, 0.25f, 0.3f, 1f);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            button.onClick.AddListener(() => onClick());
+            button.onClick.AddListener(() => { SfxPlayer.PlayButtonClick(); onClick(); });
 
-            var text = Rect("Text", rect, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var text = Rect("Text", rect, Vector2.zero, Vector2.one, new Vector2(12f, 6f), new Vector2(-12f, -6f));
             var tmp = text.gameObject.AddComponent<TextMeshProUGUI>();
             tmp.text = label;
-            tmp.fontSize = 30f;
+            tmp.fontSize = 28f;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 17f;
+            tmp.fontSizeMax = 28f;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = Color.white;
             tmp.raycastTarget = false;

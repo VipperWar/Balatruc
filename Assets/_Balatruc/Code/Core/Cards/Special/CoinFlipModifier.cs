@@ -16,11 +16,14 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
+        public bool? LastFlipWasCara { get; private set; }
+
         public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (context == null) return;
 
             bool isCara = context.Rng.Next(2) == 0;
+            LastFlipWasCara = isCara;
             if (isCara)
             {
                 if (context.ScoreBoard != null)

@@ -18,6 +18,10 @@ namespace Balatruc.EditorTools
         private const string LogoCopasPath = SuitLogosFolder + "/logo_copas.png";
         private const string LogoEspadasPath = SuitLogosFolder + "/logo_espadas.png";
         private const string LogoBastosPath = SuitLogosFolder + "/logo_bastos.png";
+        private const string LogoDeportesPath = SuitLogosFolder + "/logo_deportes.png";
+        private const string LogoJuegosMesaPath = SuitLogosFolder + "/logo_juegos_mesa.png";
+        private const string LogoAnimePath = SuitLogosFolder + "/logo_anime.png";
+        private const string LogoCriaturasPath = SuitLogosFolder + "/logo_criaturas.png";
         private const string SpecialCardsArtFolder = "Assets/_Balatruc/Art/Cards/Special";
         private const string ExodiaLeftLegPath = SpecialCardsArtFolder + "/exodia-pierna-izquierda.png";
         private const string ExodiaRightLegPath = SpecialCardsArtFolder + "/exodia-pierna-derecha.png";
@@ -38,6 +42,10 @@ namespace Balatruc.EditorTools
             Sprite copas = LoadOrConfigureSprite(LogoCopasPath);
             Sprite espadas = LoadOrConfigureSprite(LogoEspadasPath);
             Sprite bastos = LoadOrConfigureSprite(LogoBastosPath);
+            Sprite deportes = LoadOrConfigureSprite(LogoDeportesPath);
+            Sprite juegosMesa = LoadOrConfigureSprite(LogoJuegosMesaPath);
+            Sprite anime = LoadOrConfigureSprite(LogoAnimePath);
+            Sprite criaturas = LoadOrConfigureSprite(LogoCriaturasPath);
 
             string dir = Path.GetDirectoryName(AssetsPath);
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
@@ -52,8 +60,16 @@ namespace Balatruc.EditorTools
                 AssetDatabase.CreateAsset(assets, AssetsPath);
             }
 
-            // Los 4 palos españoles usan sus logos y los palos especiales usan la espada como placeholder.
-            assets.SetLogos(oros, copas, espadas, bastos);
+            // Palos españoles + logos dedicados de palos especiales (Deportes, JuegosMesa, Anime, Criaturas).
+            assets.SetLogos(
+                oros,
+                copas,
+                espadas,
+                bastos,
+                deportes: deportes,
+                juegosMesa: juegosMesa,
+                anime: anime,
+                criaturas: criaturas);
 
             Sprite exodiaLeftLeg = LoadOrConfigureSprite(ExodiaLeftLegPath);
             Sprite exodiaRightLeg = LoadOrConfigureSprite(ExodiaRightLegPath);
@@ -70,7 +86,9 @@ namespace Balatruc.EditorTools
             AssetDatabase.Refresh();
 
             return $"CardTooltipAssets listo en {AssetsPath} (Oros={oros != null}, Copas={copas != null}, " +
-                   $"Espadas={espadas != null}, Bastos={bastos != null}); Card_Template actualizado={prefabUpdated}.";
+                   $"Espadas={espadas != null}, Bastos={bastos != null}, Deportes={deportes != null}, " +
+                   $"JuegosMesa={juegosMesa != null}, Anime={anime != null}, Criaturas={criaturas != null}); " +
+                   $"Card_Template actualizado={prefabUpdated}.";
         }
 
         private static bool AttachTriggerToCardTemplate()

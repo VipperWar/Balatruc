@@ -18,7 +18,7 @@ namespace Balatruc.Presentation.Cards
         [SerializeField] private Sprite logoEspadas;
         [SerializeField] private Sprite logoBastos;
 
-        [Header("Palos especiales (placeholder: espada hasta tener los logos finales)")]
+        [Header("Palos especiales")]
         [SerializeField] private Sprite logoDeportes;
         [SerializeField] private Sprite logoJuegosMesa;
         [UnityEngine.Serialization.FormerlySerializedAs("logoTgcAnime")]

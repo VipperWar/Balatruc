@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Balatruc.Core.AI;
+using Balatruc.Rewards;
 using CraftCards;
 using UnityEngine;
 
@@ -111,6 +112,13 @@ namespace Balatruc.Combat
         /// envit. Vacío o null: ninguna.
         /// </summary>
         public IReadOnlyList<Balatruc.Core.Cards.CardPaint> CartasPintadasJugador { get; set; }
+
+        /// <summary>
+        /// Recompensa opcional de cartas aleatorias / sobres que se abrirá automáticamente al ganar esta partida,
+        /// transicionando directamente de <c>PartidaCartas</c> a <c>Recompensa</c> y regresando al terminar a la
+        /// escena desde la que empezó la partida sin mostrar un fotograma intermedio.
+        /// </summary>
+        public RewardSetup RecompensaVictoria { get; set; }
 
         public PartidaCartasSetup(
             ParticipantDeckConfig mazoJugador = null,

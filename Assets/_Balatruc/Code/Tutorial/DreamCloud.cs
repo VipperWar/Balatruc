@@ -53,7 +53,7 @@ namespace Balatruc.Tutorial
         private void LateUpdate()
         {
             // Solo en juego: en el editor no se toca la rotación, para no ensuciar la escena ni los prefabs.
-            if (!faceCamera || !Application.isPlaying || DeckManagementLauncher.IsActive) return;
+            if (!faceCamera || !Application.isPlaying || DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             if (cam == null || !cam.isActiveAndEnabled) cam = Camera.main;
             // Las cámaras del mapa son ortográficas: basta con copiar su giro para que el plano quede de frente.
             if (cam != null) transform.rotation = cam.transform.rotation;

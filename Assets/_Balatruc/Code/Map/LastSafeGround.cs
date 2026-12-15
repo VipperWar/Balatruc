@@ -29,7 +29,7 @@ namespace Balatruc.Map
 
         private void Update()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             if (Time.time < next || controller == null || !controller.enabled || !controller.isGrounded) return;
             next = Time.time + interval;
 

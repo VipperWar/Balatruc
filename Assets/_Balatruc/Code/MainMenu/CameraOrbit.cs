@@ -70,7 +70,7 @@ namespace Balatruc.MainMenu
 
         void Update()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             if (Mouse.current == null) return;
             // Con Opciones abierto, el ratón es solo para el panel.
             bool blocked = UiLayers.OptionsOpen;

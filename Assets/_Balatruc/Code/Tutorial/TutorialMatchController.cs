@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Balatruc.Combat;
 using Balatruc.Core.Truc;
 using Balatruc.Deck;
+using Balatruc.Presentation.Audio;
 using Balatruc.Presentation.Cards;
 using Balatruc.Presentation.Hud;
 using Balatruc.Run;
@@ -1133,6 +1134,8 @@ namespace Balatruc.Tutorial
         private IEnumerator AnimarAparicionRey(Transform reyTransform)
         {
             if (reyTransform == null) yield break;
+
+            SfxPlayer.PlayDealCard();
 
             Vector3 destino = new Vector3(1.1f, 1.1f, 1f);
             Vector3 pico = new Vector3(1.32f, 1.32f, 1f);
