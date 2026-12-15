@@ -124,13 +124,17 @@ namespace Balatruc.Map
                 if (keyboard.oKey.wasPressedThisFrame) ClearTestItems();
                 if (keyboard.vKey.wasPressedThisFrame) SimulateVictory(guardianOrBoss: false);
                 if (keyboard.bKey.wasPressedThisFrame) SimulateVictory(guardianOrBoss: true);
+                if (keyboard.f8Key.wasPressedThisFrame) Balatruc.Dialogue.DialogueShowcaseOverlay.Toggle(Player());
             }
         }
 
         // Ni en pausa, ni con un diálogo abierto, ni durante una partida de cartas o la gestión de mazo.
         private bool CanUseKeys() =>
             Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame && !ShopView.IsOpen &&
-            !Balatruc.Combat.PartidaCartasLauncher.IsActive && !DeckManagementLauncher.IsActive && !DeckManagementLauncher.ClosedThisFrame && !Balatruc.Rewards.RewardSceneLauncher.IsActive && !Balatruc.Rewards.RewardSceneLauncher.ClosedThisFrame;
+            !Balatruc.Dialogue.DialogueView.IsOpen && !Balatruc.Dialogue.DialogueView.ClosedThisFrame &&
+            !Balatruc.Dialogue.DialogueShowcaseOverlay.IsOpen && !Balatruc.Dialogue.DialogueShowcaseOverlay.ClosedThisFrame &&
+            !Balatruc.Combat.PartidaCartasLauncher.IsActive && !DeckManagementLauncher.IsActive && !DeckManagementLauncher.ClosedThisFrame &&
+            !Balatruc.Rewards.RewardSceneLauncher.IsActive && !Balatruc.Rewards.RewardSceneLauncher.ClosedThisFrame;
 
         // Explorando: se puede jugar y el personaje no está bloqueado (duelo, diálogo, pausa) ni hay opciones abiertas.
         private bool IsExploring()

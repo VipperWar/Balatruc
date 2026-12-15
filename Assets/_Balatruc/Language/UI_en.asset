@@ -852,6 +852,10 @@ MonoBehaviour:
     m_Localized: "Special"
     m_Metadata:
       m_Items: []
+  - m_Id: 10211
+    m_Localized: "Talk"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

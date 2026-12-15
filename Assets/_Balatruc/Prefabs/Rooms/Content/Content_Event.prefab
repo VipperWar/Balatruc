@@ -9,6 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8772908955606231440}
+  - component: {fileID: 751592425252687298}
+  - component: {fileID: 8971974967340837835}
+  - component: {fileID: 8971974967340837836}
   m_Layer: 0
   m_Name: Content_Event
   m_TagString: Untagged
@@ -32,6 +35,82 @@ Transform:
   - {fileID: 8359907289743024218}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &751592425252687298
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4320879227596588720}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 2.6
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &8971974967340837835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4320879227596588720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7a4c2d19e5f4a83b1c6d2e4f8a90123, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Dialogue.DialogueNpc
+  prompt:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: interact.default
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  npc: {fileID: 0}
+  dialogue: {fileID: 0}
+  eventLootPool: {fileID: 11400000, guid: a1e8b140c8e84b4585f71bddbdf164b9, type: 2}
+  customModelOverride: {fileID: 0}
+  visualRoot: {fileID: 0}
+  hideGreyboxMarker: 1
+  talkPrompt:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: map.dialogue.prompt
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  showSpeechBeacon: 1
+  facePlayerWhenTalking: 1
+  references:
+    version: 2
+    RefIds: []
+--- !u!114 &8971974967340837836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4320879227596588720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8b5d3e20f6a4b94c2d7e3f5a9b01234, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Dialogue.EventRoomDirector
+  eventPool: {fileID: 11400000, guid: a1e8b140c8e84b4585f71bddbdf164b9, type: 2}
+  fixedDialogue: {fileID: 0}
 --- !u!1 &6088095577519618386
 GameObject:
   m_ObjectHideFlags: 0
