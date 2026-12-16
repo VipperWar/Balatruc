@@ -14,6 +14,23 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.2 · Acabado visual, fase 5: medición y guía**
+
+| Pieza | Cambio |
+|---|---|
+| `RenderingBenchmark` | ➕ Mide la GPU en salas y pasillos del colegio y del sueño, en los tres niveles y sin cada efecto. Solo en builds de desarrollo, con `-rendering-benchmark`. No guarda partida ni ajustes |
+| `Rendering_Guia.md` | ➕ Dónde se ajusta cada cosa, reglas, cómo añadir un sector, cómo medir y los resultados |
+| `com.unity.springbone` | 🐛 Su carpeta `Editor` se compilaba dentro del juego y no se podía hacer ninguna build. Ahora es solo de editor |
+
+- **Medido** en una build de desarrollo a 1920 × 1080 con una RTX 5070 Ti: en Alta, sombras, SSAO, antialiasing y postprocesado cuestan entre 0,38 y 0,50 ms de GPU. El máximo orientativo es de 4 ms.
+- ⏳ Falta medir en un equipo modesto.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.2 · Panel de bazas de la partida minimizable**
 
 | Pieza | Cambio |
