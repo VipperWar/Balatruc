@@ -28,6 +28,7 @@ namespace Balatruc.Run
         private const string MinimapScaleKey = "Balatruc.Minimap.Scale";
         private const string MinimapShowSeedKey = "Balatruc.Minimap.ShowSeed";
         private const string CompassVisibleKey = "Balatruc.Hud.Compass";
+        private const string MatchInfoMinimizedKey = "Balatruc.Match.InfoMinimized";
         private const string HudScaleKey = "Balatruc.Interface.Scale";
         private const string OldHudScaleKey = "Balatruc.Hud.Scale"; // hasta el 16/12/2026: 1× era el tamaño original
         private const string WheelZoomKey = "Balatruc.Camera.WheelZoom";
@@ -161,6 +162,19 @@ namespace Balatruc.Run
             {
                 if (value == CompassVisible) return;
                 PlayerPrefs.SetInt(CompassVisibleKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Panel de bazas de la partida minimizado. Se recuerda de una partida a otra.</summary>
+        public static bool MatchInfoMinimized
+        {
+            get => PlayerPrefs.GetInt(MatchInfoMinimizedKey, 0) == 1;
+            set
+            {
+                if (value == MatchInfoMinimized) return;
+                PlayerPrefs.SetInt(MatchInfoMinimizedKey, value ? 1 : 0);
                 PlayerPrefs.Save();
                 Changed?.Invoke();
             }

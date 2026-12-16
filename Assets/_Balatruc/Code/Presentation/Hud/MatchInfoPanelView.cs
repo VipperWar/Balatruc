@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Balatruc.Core.Truc;
+using Balatruc.Presentation.Audio;
+using Balatruc.Run;
 
 namespace Balatruc.Presentation.Hud
 {
@@ -22,6 +24,7 @@ namespace Balatruc.Presentation.Hud
     /// 1. Ganador de las 3 bazas de la mano actual (3 círculos con estado y leyenda).
     /// 2. Puntos en juego en este momento para Truc y Envit.
     /// 3. Últimas acciones del rival respecto a Truc y Envit en la mano actual.
+    /// Se minimiza con el botón de su esquina: queda una barra con los círculos de las bazas.
     /// Todos los colores, textos y referencias son personalizables desde el Inspector.
     /// </summary>
     [ExecuteAlways]
@@ -114,10 +117,108 @@ namespace Balatruc.Presentation.Hud
         private readonly List<RivalActionEntry> _historialAccionesRival = new List<RivalActionEntry>(MaxSlotsAcciones);
         private static Sprite _circuloProceduralCache;
 
+        // Tamaño del panel abierto y minimizado, y posición y escala de los círculos de las bazas en la barra.
+        private static readonly Vector2 TamanoAbierto = new Vector2(360f, 600f), TamanoMinimizado = new Vector2(280f, 58f);
+        private static readonly Vector2 BazasAbierto = new Vector2(0f, -88f), BazasEnBarra = new Vector2(-22f, -29f);
+        private const float EscalaBazasEnBarra = 0.62f;
+        private const string NombreBotonMinimizar = "Boton_Minimizar";
+
+        private bool _permiteMinimizar = true;
+        private GameObject _palitoVerticalBoton; // con él, el botón es un «+»; sin él, un «−»
+
+        /// <summary>El tutorial lo quita: explica el panel y necesita que se vea entero.</summary>
+        public bool PermiteMinimizar
+        {
+            get => _permiteMinimizar;
+            set
+            {
+                _permiteMinimizar = value;
+                AplicarMinimizado();
+            }
+        }
+
+        public bool Minimizado => _permiteMinimizar && GameplaySettings.MatchInfoMinimized;
+
         private void OnEnable()
         {
+            GameplaySettings.Changed += AplicarMinimizado;
             AsegurarEstructuraVisual();
             RefrescarHistorialVisual();
+        }
+
+        private void OnDisable() => GameplaySettings.Changed -= AplicarMinimizado;
+
+        private static void AlternarMinimizado()
+        {
+            SfxPlayer.PlayButtonClick();
+            GameplaySettings.MatchInfoMinimized = !GameplaySettings.MatchInfoMinimized;
+        }
+
+        // AsegurarEstructuraVisual recoloca el panel entero, así que esto va al final. En el editor se ve abierto.
+        private void AplicarMinimizado()
+        {
+            if (!Application.isPlaying) return;
+            bool minimizado = Minimizado;
+            Transform boton = transform.Find(NombreBotonMinimizar);
+            if (boton == null) boton = CrearBotonMinimizar();
+            boton.gameObject.SetActive(_permiteMinimizar);
+            _palitoVerticalBoton.SetActive(minimizado);
+
+            ((RectTransform)transform).sizeDelta = minimizado ? TamanoMinimizado : TamanoAbierto;
+            foreach (Transform hijo in transform)
+            {
+                if (hijo == boton) continue;
+                if (hijo.name == "Contenedor_Bazas")
+                {
+                    float escala = minimizado ? EscalaBazasEnBarra : 1f;
+                    ((RectTransform)hijo).anchoredPosition = minimizado ? BazasEnBarra : BazasAbierto;
+                    hijo.localScale = new Vector3(escala, escala, 1f);
+                }
+                else hijo.gameObject.SetActive(!minimizado);
+            }
+        }
+
+        // Se puede pulsar toda la cabecera; el cuadrado con el signo va a la derecha.
+        private Transform CrearBotonMinimizar()
+        {
+            var zona = new GameObject(NombreBotonMinimizar, typeof(RectTransform), typeof(Image), typeof(Button), typeof(CanvasGroup));
+            zona.transform.SetParent(transform, false);
+            var rt = (RectTransform)zona.transform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(0f, TamanoMinimizado.y);
+            zona.GetComponent<Image>().color = Color.clear;
+            zona.GetComponent<CanvasGroup>().ignoreParentGroups = true; // el resto del panel deja pasar los clics
+
+            Image cuadro = CrearPieza("Cuadro", zona.transform, new Vector2(34f, 34f), Color.white);
+            var cuadroRt = cuadro.rectTransform;
+            cuadroRt.anchorMin = cuadroRt.anchorMax = new Vector2(1f, 0.5f);
+            cuadroRt.anchoredPosition = new Vector2(-32f, 0f);
+            CrearPieza("Horizontal", cuadro.transform, new Vector2(16f, 3f), _colorTituloSeccion);
+            _palitoVerticalBoton = CrearPieza("Vertical", cuadro.transform, new Vector2(3f, 16f), _colorTituloSeccion).gameObject;
+
+            var boton = zona.GetComponent<Button>();
+            boton.targetGraphic = cuadro;
+            boton.navigation = new Navigation { mode = Navigation.Mode.None }; // sin foco: Espacio e Intro no lo pulsan
+            ColorBlock colores = boton.colors;
+            colores.normalColor = colores.selectedColor = _colorBazaPendienteRelleno;
+            colores.highlightedColor = _colorBazaPendienteBorde;
+            colores.pressedColor = _colorBordePanel;
+            boton.colors = colores;
+            boton.onClick.AddListener(AlternarMinimizado);
+            return zona.transform;
+        }
+
+        private static Image CrearPieza(string nombre, Transform padre, Vector2 tamano, Color color)
+        {
+            var imagen = new GameObject(nombre, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            imagen.transform.SetParent(padre, false);
+            imagen.rectTransform.sizeDelta = tamano;
+            imagen.color = color;
+            imagen.raycastTarget = false;
+            return imagen;
         }
 
         [ContextMenu("Reconstruir Panel de Información")]
@@ -225,6 +326,7 @@ namespace Balatruc.Presentation.Hud
                 _colorTituloSeccion);
 
             AsegurarSeccionHistorialRival();
+            AplicarMinimizado();
         }
 
         /// <summary>
@@ -567,7 +669,7 @@ namespace Balatruc.Presentation.Hud
             contRt.anchorMin = new Vector2(0.5f, 1f);
             contRt.anchorMax = new Vector2(0.5f, 1f);
             contRt.pivot = new Vector2(0.5f, 0.5f);
-            contRt.anchoredPosition = new Vector2(0f, -88f);
+            contRt.anchoredPosition = BazasAbierto;
             contRt.sizeDelta = new Vector2(320f, 74f);
             contRt.localScale = Vector3.one;
 

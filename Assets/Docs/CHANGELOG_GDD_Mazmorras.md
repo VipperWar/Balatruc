@@ -14,6 +14,22 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.2 · Panel de bazas de la partida minimizable**
+
+| Pieza | Cambio |
+|---|---|
+| `MatchInfoPanelView` (`Panel_Info_Partida`) | ➕ Se minimiza y se abre pulsando su cabecera o el botón − / + de la esquina. Minimizado queda una barra con los tres círculos de las bazas. Se recuerda de una partida a otra (`GameplaySettings.MatchInfoMinimized`) |
+| `BetButtonsView` | 🔄 Con el panel minimizado, los botones tienen más sitio para crecer con la *Escala de la interfaz* |
+| `TutorialMatchController` | ✅ En la partida del tutorial el panel se ve siempre entero y sin el botón, porque la abuela lo explica |
+
+- **Validado** en Play con clics simulados, a 1× y 2×. Las acciones del rival que llegan con el panel minimizado se ven al abrirlo.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.2 · Acabado visual, fase 4: niveles de calidad**
 
 | Nivel | Cambio |

@@ -150,6 +150,7 @@ namespace Balatruc.Tutorial
             }
 
             _matchManager.ModoGuionizadoExterno = true;
+            if (_matchManager.PanelInfoPartidaView != null) _matchManager.PanelInfoPartidaView.PermiteMinimizar = false;
             _overlay.SetSpeakerName(_nombreRival);
 
             if (!CargarCartasDelGuion())

@@ -113,7 +113,7 @@ namespace Balatruc.Presentation.Hud
         // Media anchura de la mano de tres cartas, y separación mínima con ella y con el panel de bazas.
         private const float MitadMano = 345f, Separacion = 12f;
 
-        private float _escalaPedida, _escalaAplicada;
+        private float _escalaPedida, _escalaAplicada, _bajoPanelAplicado;
         private Vector2 _zonaAplicada;
         private MatchInfoPanelView _panelInfo;
 
@@ -128,14 +128,16 @@ namespace Balatruc.Presentation.Hud
             if (!(transform.parent is RectTransform zona)) return;
             var rt = (RectTransform)transform;
             float deseada = GameplaySettings.HudSize;
-            // La escala del objeto también se mira: PartidaCartasManager la devuelve a 1 al recolocar el HUD.
-            if (deseada == _escalaPedida && zona.rect.size == _zonaAplicada && rt.localScale.x == _escalaAplicada) return;
-            _escalaPedida = deseada;
-            _zonaAplicada = zona.rect.size;
-
             if (_panelInfo == null) _panelInfo = zona.GetComponentInChildren<MatchInfoPanelView>(true);
             var info = _panelInfo != null ? (RectTransform)_panelInfo.transform : null;
-            float bajoPanel = info != null ? info.rect.height - info.anchoredPosition.y : 0f;
+            float bajoPanel = info != null ? info.rect.height - info.anchoredPosition.y : 0f; // minimizado, deja más sitio
+            // La escala del objeto también se mira: PartidaCartasManager la devuelve a 1 al recolocar el HUD.
+            if (deseada == _escalaPedida && zona.rect.size == _zonaAplicada && bajoPanel == _bajoPanelAplicado &&
+                rt.localScale.x == _escalaAplicada) return;
+            _escalaPedida = deseada;
+            _zonaAplicada = zona.rect.size;
+            _bajoPanelAplicado = bajoPanel;
+
             float escala = _escalaAplicada = EscalaQueCabe(deseada, zona.rect.size, bajoPanel);
 
             rt.localScale = new Vector3(escala, escala, 1f);
