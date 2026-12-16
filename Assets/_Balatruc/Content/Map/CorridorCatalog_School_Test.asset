@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.CorridorCatalog
   shapes:
   - {fileID: 1696221032508403896, guid: 554798a2734605e4e874b81bda180e89, type: 3}
+  playgroundPath: {fileID: 5459095843833321927, guid: 346ae8d532b654346959c4f67bc2c263, type: 3}
   combatContent: {fileID: 5626366553810886380, guid: 7c8054fed53e164499e25ca9d0854929, type: 3}
   guardianContent: {fileID: 3742757195138165884, guid: cc08241b6268b554395148159bed6253, type: 3}
   fixedShapes: []

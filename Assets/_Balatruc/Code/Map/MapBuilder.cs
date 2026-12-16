@@ -356,24 +356,20 @@ namespace Balatruc.Map
                 ? state.currentCorridors
                 : CorridorPlanner.Plan(map, new MapGenerationSettings()); // sin run (pruebas): no se guardan
 
-            var parent = corridorsParent ? corridorsParent : Parent;
             foreach (var node in nodes)
             {
                 // Rng propio por pasillo: no consume el de las salas, así que sus formas no cambian.
                 var rng = new SeededRng(SeededRng.Derive(map.visualSeed, 1, node.id));
                 var fixedShape = corridorCatalog.FixedShapeFor(node.id);
-                var prefab = fixedShape != null ? fixedShape.GetComponent<CorridorController>() : PickCorridorShape(rng);
+                var prefab = fixedShape != null ? fixedShape.GetComponent<CorridorController>()
+                    : ExteriorFor(node) ?? PickCorridorShape(rng);
                 if (prefab == null)
                 {
                     Debug.LogError("[MapBuilder] El catálogo de pasillos no tiene formas válidas (con CorridorController).", this);
                     return;
                 }
 
-                var position = parent.position + corridorsOrigin + Vector3.back * corridorSpacing * node.id;
-                var corridor = Instantiate(prefab, position, Quaternion.identity, parent);
-                corridor.name = $"Corridor {node.id} · {node.fromId}→{node.toId}" +
-                                (node.encounter == CorridorEncounter.Combat ? (node.guardian ? " · guardián" : " · duelo") : "");
-                corridor.Bind(node);
+                var corridor = CreateCorridor(node, prefab);
                 if (corridor.TryGetComponent<CorridorSignage>(out var signs))
                     signs.Place(Room(corridor.RoomAt(CorridorEnd.Start)), Room(corridor.RoomAt(CorridorEnd.End)));
                 PlaceCorridorCards(corridor, map.visualSeed, node.id);
@@ -395,10 +391,75 @@ namespace Balatruc.Map
                     corridor.Content = Instantiate(duelPrefab, anchor.position, anchor.rotation, anchor);
                     foreach (var duel in corridor.Content.GetComponentsInChildren<CorridorDuel>(true)) duel.Bind(corridor, map);
                 }
+                corridor.gameObject.SetActive(false);
+            }
+        }
 
-                corridor.ExitReached += ForwardCorridorExit;
-                corridor.gameObject.SetActive(false); // CorridorNavigator activa el pasillo actual
-                corridors[node.id] = corridor;
+        private bool IsGate(int roomId, int neighbor)
+        {
+            var room = Room(roomId);
+            return room && room.TryGetComponent<PlaygroundLayout>(out _)
+                && room.Node.playgroundEntryNeighbor >= 0 && room.Node.playgroundEntryNeighbor != neighbor;
+        }
+
+        private CorridorController ExteriorFor(CorridorNode node)
+        {
+            var path = corridorCatalog.PlaygroundPath;
+            if (!path || !(IsGate(node.fromId, node.toId) || IsGate(node.toId, node.fromId))) return null;
+            return path.GetComponent<CorridorController>();
+        }
+
+        private void OrientPath(CorridorController corridor, ExteriorCorridorLayout layout)
+        {
+            int left = corridor.RoomAt(CorridorEnd.Start);
+            int right = corridor.RoomAt(CorridorEnd.End);
+            layout.Arrange(IsGate(left, right), IsGate(right, left));
+        }
+
+        private CorridorController CreateCorridor(CorridorNode node, CorridorController prefab)
+        {
+            var parent = corridorsParent ? corridorsParent : Parent;
+            var position = parent.position + corridorsOrigin + Vector3.back * corridorSpacing * node.id;
+            var corridor = Instantiate(prefab, position, Quaternion.identity, parent);
+            corridor.name = $"Corridor {node.id} · {node.fromId}→{node.toId}" +
+                            (node.encounter == CorridorEncounter.Combat ? (node.guardian ? " · guardián" : " · duelo") : "");
+            corridor.Bind(node);
+            corridor.ExitReached += ForwardCorridorExit;
+            corridors[node.id] = corridor;
+            if (corridor.TryGetComponent<ExteriorCorridorLayout>(out var layout))
+                OrientPath(corridor, layout);
+            return corridor;
+        }
+
+        // Al generar el piso aún no se sabe por dónde se entrará al patio. Al fijar
+        // su fachada solo cambian los caminos de sus portillos, durante el fundido.
+        internal void RefreshPlaygroundPaths(RoomController patio)
+        {
+            if (!CorridorMode || !corridorCatalog.PlaygroundPath) return;
+            foreach (int neighbor in patio.Node.connections)
+            {
+                var old = Corridor(patio.Node.id, neighbor);
+                if (!old || corridorCatalog.FixedShapeFor(old.Node.id)) continue;
+                var prefab = ExteriorFor(old.Node);
+                if (!prefab) continue;
+                if (old.TryGetComponent<ExteriorCorridorLayout>(out var existing))
+                {
+                    OrientPath(old, existing);
+                    continue;
+                }
+
+                var path = CreateCorridor(old.Node, prefab);
+                path.gameObject.SetActive(false);
+                if (old.Content)
+                {
+                    path.Content = old.Content;
+                    path.Content.transform.SetParent(path.EncounterAnchor, false);
+                    foreach (var duel in path.Content.GetComponentsInChildren<CorridorDuel>(true))
+                        duel.Bind(path, Map);
+                }
+                old.ExitReached -= ForwardCorridorExit;
+                if (Application.isPlaying) Destroy(old.gameObject);
+                else DestroyImmediate(old.gameObject);
             }
         }
 

@@ -16,6 +16,11 @@ namespace Balatruc.Data
         [Tooltip("Formas de pasillo. Para cada pasillo se elige una al azar con la semilla visual del piso.")]
         [SerializeField] private List<GameObject> shapes = new List<GameObject>();
 
+        [Tooltip("Opcional. Camino exterior desde un portillo del patio. Las formas fijas tienen prioridad.")]
+        [SerializeField] private GameObject playgroundPath;
+
+        public GameObject PlaygroundPath => playgroundPath;
+
         [Tooltip("Contenido de un pasillo con duelo (rival y barrera). Se coloca en su EncounterAnchor.")]
         [SerializeField] private GameObject combatContent;
 

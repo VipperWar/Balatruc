@@ -516,6 +516,16 @@ El murete de ladrillo teja lleva cuatro hiladas, zócalo tostado y albardilla cr
 
 En el primer patio, concentrar la media pista teja en el lado izquierdo y reservar la derecha para sombra y encuentro. Desde el portillo norte, alinear el camino con una entrada escolar a distancia media. Repetir su silueta, el zócalo salvia y la carpintería azul en la fachada de llegada del pasillo exterior. Los árboles enmarcan la entrada sin taparla.
 
+### Pasillo exterior y fachadas del colegio
+
+`Corridor_Pasillo_Exterior_02` usa el eje X, con el portillo a la izquierda y la puerta simple a la derecha. Los umbrales visuales quedan en ±11,36 m y el recorrido nominal mide 24 m. Mantener el camino despejado y agrupar la vegetación a distintas profundidades. El pavimento del patio y el alcorque continúan al otro lado de la valla.
+
+En `Art/Environment/Colegio/Pasillo_Exterior` se guardan las piezas, los materiales URP y las texturas. Para los cinco fondos usar Unlit, recorte alfa de 0,45 salvo en el cielo opaco y sombras desactivadas. Las capas de pabellón, arboleda, lomas, sierra y cielo quedan a 16, 21, 28, 39 y 53 m. La perspectiva produce el paralaje. Conservar los materiales del patio cuando se reutilicen sus texturas.
+
+`Patio/Fachada_Patio_02` incluye las versiones de 16 m para este y oeste y 24 m para norte y sur. En la sala jugable cada cubierta pertenece a su edificio, con dos faroles hexagonales en el portal. Incluir la cubierta sur en `cameraSideRenderers`. Los portillos y vallas conservan su visibilidad.
+
+En `CorridorCatalog_School_Test`, asignar el exterior a `Playground Path` y reservar `Shapes` para los interiores. Las formas fijas tienen prioridad. Los catálogos sin camino exterior conservan su selección habitual. `ExteriorCorridorLayout` refleja solo el grupo `Paisaje` en X cuando el portillo corresponde a `End`. Mantener fuera del grupo el suelo de colisión, los puntos de aparición, los disparadores y el anclaje del duelo. Si ambos extremos son portillos, se sustituye el colegio por una segunda entrada de patio.
+
 ### Pasillo interior del colegio
 
 En las dos paredes laterales, colocar las placas junto al marco hacia el fondo del pasillo (Z local +0,80 m). Así quedan dentro del encuadre cuando la cámara alcanza el límite de cada extremo.

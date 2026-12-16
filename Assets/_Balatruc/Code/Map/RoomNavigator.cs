@@ -131,7 +131,12 @@ namespace Balatruc.Map
 
             if (Current != null) Current.gameObject.SetActive(false);
             if (next.TryGetComponent<PlaygroundLayout>(out var patio))
+            {
+                int previousEntry = next.Node.playgroundEntryNeighbor;
                 patio.Arrange(next, builder.Map, throughDoor);
+                if (previousEntry != next.Node.playgroundEntryNeighbor)
+                    builder.RefreshPlaygroundPaths(next);
+            }
             next.gameObject.SetActive(true);
             Current = next;
 

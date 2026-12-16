@@ -14,6 +14,14 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Codex · miércoles 16 de diciembre de 2026
 
+**2.2 · Pasillo exterior y fachadas del patio**
+
+- Importados 36 FBX con prefabs individuales, 11 texturas nuevas y 10 materiales externos nuevos. Se reutilizan dos materiales del patio. El prefab de recorrido `Corridor_Pasillo_Exterior_02` incluye los dos extremos y cinco capas de paisaje.
+- Las cuatro fachadas de `Room_Patio_Basico_24x16_01` incorporan tejas, remates y faroles. Se conserva la ocultación de la fachada sur.
+- Verificados en el editor el montaje respecto a Blender y los materiales.
+- La primera llegada al patio fija la fachada. MapBuilder asigna el camino exterior a las conexiones con portillo y conserva el encuentro previsto. Solo se invierte el paisaje según el extremo que corresponde al patio.
+- Pasaron siete pruebas de pasillos y seis de tutorial en edición. En Sandbox_Map con semilla 1234 se comprobaron las transiciones 0 → 1 → 2 → 1 → 0 en Play Mode. La prueba automática trasladó al personaje entre extremos para omitir el combate.
+
 **2.2 · Patio del colegio en pantallas panorámicas**
 
 - Se sustituye el terreno recortado por baldosas de 4 × 4 m con las texturas originales de pradera y tierra adaptadas a los módulos. Cada portillo activa su propio sendero. La fachada y los cierres dejan el césped libre. El área jugable sigue siendo de 24 × 16 m. Se conservan la cámara, los accesos y sus colisiones.

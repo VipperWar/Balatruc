@@ -320,6 +320,7 @@ MonoBehaviour:
   shopColor: {r: 1, g: 1, b: 1, a: 1}
   exitColor: {r: 1, g: 1, b: 1, a: 1}
   bossColor: {r: 0.8784314, g: 0.14117648, b: 0.105882354, a: 1}
+  emptyColor: {r: 0.54901963, g: 0.54901963, b: 0.54901963, a: 1}
   connectionColor: {r: 1, g: 1, b: 1, a: 0.8}
   currentFrameColor: {r: 0.9764706, g: 0.6745098, b: 0.07450981, a: 1}
   frameColor: {r: 0, g: 0, b: 0, a: 0}
@@ -593,6 +594,15 @@ MonoBehaviour:
     m_TableEntryReference:
       m_KeyId: 0
       m_Key: map.room.boss
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  emptyName:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: map.room.empty
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
