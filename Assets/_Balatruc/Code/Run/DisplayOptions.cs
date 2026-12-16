@@ -13,7 +13,7 @@ namespace Balatruc.Run
     ///   · Pantalla: modo (completa, ventana sin bordes, ventana) y resolución. Opciones pide confirmarlos y los
     ///     revierte a los 10 s si no se confirman. En el editor no cambian nada (la ventana de Game manda).
     ///   · VSync y límite de FPS (el límite solo cuenta sin VSync).
-    ///   · Calidad: los niveles de Project Settings > Quality. Por ahora todos usan el mismo URP Asset.
+    ///   · Calidad: los niveles de Project Settings > Quality. Baja, Media y Alta, cada uno con su URP Asset.
     ///   · Niebla: activada y densidad (FogLayers las aplica en juego).
     /// </summary>
     public static class DisplayOptions
@@ -23,7 +23,8 @@ namespace Balatruc.Run
         private const string HeightKey = "Balatruc.Display.Height";
         private const string VSyncKey = "Balatruc.Display.VSync";
         private const string FpsCapKey = "Balatruc.Display.FpsCap";
-        private const string QualityKey = "Balatruc.Display.Quality";
+        private const string QualityKey = "Balatruc.Display.QualityLevel";
+        private const string OldQualityKey = "Balatruc.Display.Quality"; // hasta el 16/12/2026: los seis niveles de Unity
         private const string FogEnabledKey = "Balatruc.Display.Fog";
         private const string FogDensityKey = "Balatruc.Display.FogDensity";
 
@@ -103,13 +104,23 @@ namespace Balatruc.Run
             }
         }
 
+        /// <summary>Niveles de calidad: 0 = baja, 1 = media, 2 = alta.</summary>
+        public const int QualityLevels = 3;
+
+        public const int OldQualityLevels = 6;
+
+        /// <summary>Pasa un nivel de los seis de antes (Very Low … Ultra) a los tres de ahora, de dos en dos.</summary>
+        public static int FromOldQuality(int level) => Mathf.Clamp(level / 2, 0, QualityLevels - 1);
+
         /// <summary>Nivel de calidad (índice de Project Settings > Quality). Sin elegir, el del proyecto.</summary>
         public static int QualityLevel
         {
             get
             {
                 int count = QualitySettings.names.Length;
-                int value = PlayerPrefs.GetInt(QualityKey, -1);
+                int value = PlayerPrefs.HasKey(QualityKey) ? PlayerPrefs.GetInt(QualityKey)
+                    : PlayerPrefs.HasKey(OldQualityKey) ? FromOldQuality(PlayerPrefs.GetInt(OldQualityKey))
+                    : -1;
                 return value >= 0 && value < count ? value : QualitySettings.GetQualityLevel();
             }
             set

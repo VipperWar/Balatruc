@@ -174,7 +174,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10038
-    m_Localized: "Mapa (M)"
+    m_Localized: Mapa (M)
     m_Metadata:
       m_Items: []
   - m_Id: 10039
@@ -198,339 +198,345 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10047
-    m_Localized: "Br\u00faixola"
+    m_Localized: "Br\xFAixola"
     m_Metadata:
       m_Items: []
   - m_Id: 10048
-    m_Localized: "Entrada"
+    m_Localized: Entrada
     m_Metadata:
       m_Items: []
   - m_Id: 10049
-    m_Localized: "Combat"
+    m_Localized: Combat
     m_Metadata:
       m_Items: []
   - m_Id: 10050
-    m_Localized: "Guardi\u00e0"
+    m_Localized: "Guardi\xE0"
     m_Metadata:
       m_Items: []
   - m_Id: 10051
-    m_Localized: "Esdeveniment"
+    m_Localized: Esdeveniment
     m_Metadata:
       m_Items: []
   - m_Id: 10052
-    m_Localized: "Tresor"
+    m_Localized: Tresor
     m_Metadata:
       m_Items: []
   - m_Id: 10053
-    m_Localized: "Botiga"
+    m_Localized: Botiga
     m_Metadata:
       m_Items: []
   - m_Id: 10054
-    m_Localized: "Eixida"
+    m_Localized: Eixida
     m_Metadata:
       m_Items: []
   - m_Id: 10055
-    m_Localized: "Cap"
+    m_Localized: Cap
     m_Metadata:
       m_Items: []
   - m_Id: 10056
-    m_Localized: "Corredor"
+    m_Localized: Corredor
     m_Metadata:
       m_Items: []
   - m_Id: 10057
-    m_Localized: "La baralla de l'expedici\u00f3 encara no est\u00e0 disponible."
+    m_Localized: "La baralla de l'expedici\xF3 encara no est\xE0 disponible."
     m_Metadata:
       m_Items: []
   - m_Id: 10058
-    m_Localized: "Escala de la interf\u00edcie"
+    m_Localized: "Escala de la interf\xEDcie"
     m_Metadata:
       m_Items: []
   - m_Id: 10059
-    m_Localized: "El somni del Truc"
+    m_Localized: El somni del Truc
     m_Metadata:
       m_Items: []
   - m_Id: 10060
-    m_Localized: "T'has quedat adormit... En este somni les taules s\u00f3n arenes de torneig i les cartes, tresors. Segueix les portes de llum i apr\u00e9n a jugar al Truc."
+    m_Localized: "T'has quedat adormit... En este somni les taules s\xF3n arenes
+      de torneig i les cartes, tresors. Segueix les portes de llum i apr\xE9n a jugar
+      al Truc."
     m_Metadata:
       m_Items: []
   - m_Id: 10061
-    m_Localized: "Comen\u00e7ar"
+    m_Localized: "Comen\xE7ar"
     m_Metadata:
       m_Items: []
   - m_Id: 10062
-    m_Localized: "Botar el tutorial"
+    m_Localized: Botar el tutorial
     m_Metadata:
       m_Items: []
   - m_Id: 10063
-    m_Localized: "Vols botar el tutorial i comen\u00e7ar l'expedici\u00f3? El pots tornar a veure des d'Opcions."
+    m_Localized: "Vols botar el tutorial i comen\xE7ar l'expedici\xF3? El pots tornar
+      a veure des d'Opcions."
     m_Metadata:
       m_Items: []
   - m_Id: 10064
-    m_Localized: "Mou-te amb WASD (Shift per a c\u00f3rrer). Acosta't a la carta que brilla i prem E."
+    m_Localized: "Mou-te amb WASD (Shift per a c\xF3rrer). Acosta't a la carta que
+      brilla i prem E."
     m_Metadata:
       m_Items: []
   - m_Id: 10065
-    m_Localized: "S'ha obert una porta de llum: porta a la seg\u00fcent part del somni."
+    m_Localized: "S'ha obert una porta de llum: porta a la seg\xFCent part del somni."
     m_Metadata:
       m_Items: []
   - m_Id: 10066
-    m_Localized: "Un rival t'espera. Acosta't i prem E per a jugar el teu primer duel."
+    m_Localized: Un rival t'espera. Acosta't i prem E per a jugar el teu primer duel.
     m_Metadata:
       m_Items: []
   - m_Id: 10067
-    m_Localized: "Als corredors es juguen els duels. Acosta't al rival i prem E per a reptar-lo."
+    m_Localized: Als corredors es juguen els duels. Acosta't al rival i prem E per
+      a reptar-lo.
     m_Metadata:
       m_Items: []
   - m_Id: 10068
-    m_Localized: "Explora el corredor i continua fins a l'altre extrem."
+    m_Localized: Explora el corredor i continua fins a l'altre extrem.
     m_Metadata:
       m_Items: []
   - m_Id: 10069
-    m_Localized: "Llegir la carta"
+    m_Localized: Llegir la carta
     m_Metadata:
       m_Items: []
   - m_Id: 10070
-    m_Localized: "\u00abCada duelista vol arribar a 15 cigrons. S'aconseguixen guanyant mans i apostant.\u00bb"
+    m_Localized: "\xABCada duelista vol arribar a 15 cigrons. S'aconseguixen guanyant
+      mans i apostant.\xBB"
     m_Metadata:
       m_Items: []
   - m_Id: 10071
-    m_Localized: "Jugar al Truc"
+    m_Localized: Jugar al Truc
     m_Metadata:
       m_Items: []
   - m_Id: 10072
-    m_Localized: "Primer duel (provisional). Cadasc\u00fa rep 3 cartes. Guanya la m\u00e0 qui guanya 2 de les 3 bases. Una m\u00e0 val 1 cigr\u00f3, o m\u00e9s si es canta Truc. Qui arriba abans a 15 guanya el duel."
+    m_Localized: "Primer duel (provisional). Cadasc\xFA rep 3 cartes. Guanya la m\xE0
+      qui guanya 2 de les 3 bases. Una m\xE0 val 1 cigr\xF3, o m\xE9s si es canta
+      Truc. Qui arriba abans a 15 guanya el duel."
     m_Metadata:
       m_Items: []
   - m_Id: 10073
-    m_Localized: "Guanyar el duel"
+    m_Localized: Guanyar el duel
     m_Metadata:
       m_Items: []
   - m_Id: 10074
-    m_Localized: "Perdre"
+    m_Localized: Perdre
     m_Metadata:
       m_Items: []
   - m_Id: 10075
-    m_Localized: "Has perdut, per\u00f2 en el somni no passa res. Torna-ho a intentar."
+    m_Localized: "Has perdut, per\xF2 en el somni no passa res. Torna-ho a intentar."
     m_Metadata:
       m_Items: []
   - m_Id: 10076
-    m_Localized: "Duel guanyat! Segueix la llum fins a la sala seg\u00fcent."
+    m_Localized: "Duel guanyat! Segueix la llum fins a la sala seg\xFCent."
     m_Metadata:
       m_Items: []
   - m_Id: 10077
-    m_Localized: "Ac\u00ed es tria un Rei: un efecte passiu per a tota l'expedici\u00f3. Acosta't a la corona."
+    m_Localized: "Ac\xED es tria un Rei: un efecte passiu per a tota l'expedici\xF3.
+      Acosta't a la corona."
     m_Metadata:
       m_Items: []
   - m_Id: 10078
-    m_Localized: "Triar un Rei"
+    m_Localized: Triar un Rei
     m_Metadata:
       m_Items: []
   - m_Id: 10079
-    m_Localized: "Tria el teu Rei (provisional). Funciona com un comod\u00ed: un efecte passiu que dura tota l'expedici\u00f3. En pots portar fins a dos de distints."
+    m_Localized: "Tria el teu Rei (provisional). Funciona com un comod\xED: un efecte
+      passiu que dura tota l'expedici\xF3. En pots portar fins a dos de distints."
     m_Metadata:
       m_Items: []
   - m_Id: 10080
-    m_Localized: "Rei d'Ors"
+    m_Localized: Rei d'Ors
     m_Metadata:
       m_Items: []
   - m_Id: 10081
-    m_Localized: "Rei de Copes"
+    m_Localized: Rei de Copes
     m_Metadata:
       m_Items: []
   - m_Id: 10082
-    m_Localized: "Rei equipat: {0}."
+    m_Localized: 'Rei equipat: {0}.'
     m_Metadata:
       m_Items: []
   - m_Id: 10083
-    m_Localized: "Abans del duel de pr\u00e0ctica, alg\u00fa et vol ajudar: busca l'avi\u00f3 de paper."
+    m_Localized: "Abans del duel de pr\xE0ctica, alg\xFA et vol ajudar: busca l'avi\xF3
+      de paper."
     m_Metadata:
       m_Items: []
   - m_Id: 10084
-    m_Localized: "Amb el teu acompanyant al costat, repta el rival de pr\u00e0ctica."
+    m_Localized: "Amb el teu acompanyant al costat, repta el rival de pr\xE0ctica."
     m_Metadata:
       m_Items: []
   - m_Id: 10085
-    m_Localized: "Agafar l'avi\u00f3 de paper"
+    m_Localized: "Agafar l'avi\xF3 de paper"
     m_Metadata:
       m_Items: []
   - m_Id: 10086
-    m_Localized: "\u00c9s l'amiga estratega! T'acompanyar\u00e0 en els duels: una vegada per duel podr\u00e0 canviar una de les teues cartes."
+    m_Localized: "\xC9s l'amiga estratega! T'acompanyar\xE0 en els duels: una vegada
+      per duel podr\xE0 canviar una de les teues cartes."
     m_Metadata:
       m_Items: []
   - m_Id: 10087
-    m_Localized: "Duel de pr\u00e0ctica"
+    m_Localized: "Duel de pr\xE0ctica"
     m_Metadata:
       m_Items: []
   - m_Id: 10088
-    m_Localized: "Duel de pr\u00e0ctica (provisional). Ara pots demanar ajuda al teu acompanyant i cantar Truc o Envit. Si rebutges una aposta, el rival s'emporta els cigrons de l'escal\u00f3 anterior."
+    m_Localized: "Duel de pr\xE0ctica (provisional). Ara pots demanar ajuda al teu
+      acompanyant i cantar Truc o Envit. Si rebutges una aposta, el rival s'emporta
+      els cigrons de l'escal\xF3 anterior."
     m_Metadata:
       m_Items: []
   - m_Id: 10089
-    m_Localized: "Encara et falta alguna cosa... Busca l'avi\u00f3 de paper abans del duel."
+    m_Localized: "Encara et falta alguna cosa... Busca l'avi\xF3 de paper abans del
+      duel."
     m_Metadata:
       m_Items: []
   - m_Id: 10090
-    m_Localized: "T'has despertat"
+    m_Localized: T'has despertat
     m_Metadata:
       m_Items: []
   - m_Id: 10091
-    m_Localized: "\u00abEstes cartes han passat per moltes mans. Ara els toca con\u00e9ixer les teues. Cuida-les, apr\u00e9n de qui s'asseu amb tu i recorda que sempre queda una altra partida.\u00bb\n\u2014 L'\u00e0via"
+    m_Localized: "\xABEstes cartes han passat per moltes mans. Ara els toca con\xE9ixer
+      les teues. Cuida-les, apr\xE9n de qui s'asseu amb tu i recorda que sempre queda
+      una altra partida.\xBB\n\u2014 L'\xE0via"
     m_Metadata:
       m_Items: []
   - m_Id: 10092
-    m_Localized: "Comen\u00e7ar l'expedici\u00f3"
+    m_Localized: "Comen\xE7ar l'expedici\xF3"
     m_Metadata:
       m_Items: []
   - m_Id: 10093
-    m_Localized: "Veure el tutorial"
+    m_Localized: Veure el tutorial
     m_Metadata:
       m_Items: []
   - m_Id: 10094
-    m_Localized: "Zoom amb la roda"
+    m_Localized: Zoom amb la roda
     m_Metadata:
       m_Items: []
   - m_Id: 10095
-    m_Localized: "General"
+    m_Localized: General
     m_Metadata:
       m_Items: []
   - m_Id: 10096
-    m_Localized: "Jugabilitat"
+    m_Localized: Jugabilitat
     m_Metadata:
       m_Items: []
   - m_Id: 10097
-    m_Localized: "So"
+    m_Localized: So
     m_Metadata:
       m_Items: []
   - m_Id: 10098
-    m_Localized: "Controls"
+    m_Localized: Controls
     m_Metadata:
       m_Items: []
   - m_Id: 10099
-    m_Localized: "Accessibilitat"
+    m_Localized: Accessibilitat
     m_Metadata:
       m_Items: []
   - m_Id: 10100
-    m_Localized: "Encara no hi ha opcions en este apartat."
+    m_Localized: Encara no hi ha opcions en este apartat.
     m_Metadata:
       m_Items: []
   - m_Id: 10101
-    m_Localized: "Gr\u00e0fics"
+    m_Localized: "Gr\xE0fics"
     m_Metadata:
       m_Items: []
   - m_Id: 10102
-    m_Localized: "Mode de pantalla"
+    m_Localized: Mode de pantalla
     m_Metadata:
       m_Items: []
   - m_Id: 10103
-    m_Localized: "Pantalla completa"
+    m_Localized: Pantalla completa
     m_Metadata:
       m_Items: []
   - m_Id: 10104
-    m_Localized: "Finestra sense vores"
+    m_Localized: Finestra sense vores
     m_Metadata:
       m_Items: []
   - m_Id: 10105
-    m_Localized: "Finestra"
+    m_Localized: Finestra
     m_Metadata:
       m_Items: []
   - m_Id: 10106
-    m_Localized: "Resoluci\u00f3"
+    m_Localized: "Resoluci\xF3"
     m_Metadata:
       m_Items: []
   - m_Id: 10107
-    m_Localized: "VSync"
+    m_Localized: VSync
     m_Metadata:
       m_Items: []
   - m_Id: 10108
-    m_Localized: "L\u00edmit d'FPS"
+    m_Localized: "L\xEDmit d'FPS"
     m_Metadata:
       m_Items: []
   - m_Id: 10109
-    m_Localized: "Sense l\u00edmit"
+    m_Localized: "Sense l\xEDmit"
     m_Metadata:
       m_Items: []
   - m_Id: 10110
-    m_Localized: "El marca el VSync"
+    m_Localized: El marca el VSync
     m_Metadata:
       m_Items: []
   - m_Id: 10111
-    m_Localized: "Qualitat"
+    m_Localized: Qualitat
     m_Metadata:
       m_Items: []
   - m_Id: 10112
-    m_Localized: "Molt baixa"
+    m_Localized: Baixa
     m_Metadata:
       m_Items: []
   - m_Id: 10113
-    m_Localized: "Baixa"
+    m_Localized: Mitjana
     m_Metadata:
       m_Items: []
   - m_Id: 10114
-    m_Localized: "Mitjana"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10115
-    m_Localized: "Alta"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10116
-    m_Localized: "Molt alta"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10117
-    m_Localized: "Ultra"
+    m_Localized: Alta
     m_Metadata:
       m_Items: []
   - m_Id: 10118
-    m_Localized: "Els nivells de qualitat encara no canvien la imatge: s'ajustaran m\u00e9s avant."
+    m_Localized: "Canvia les ombres i el suavitzat de les vores. M\xE9s baixa, m\xE9s
+      fluid."
     m_Metadata:
       m_Items: []
   - m_Id: 10119
-    m_Localized: "Boira"
+    m_Localized: Boira
     m_Metadata:
       m_Items: []
   - m_Id: 10120
-    m_Localized: "Densitat de la boira"
+    m_Localized: Densitat de la boira
     m_Metadata:
       m_Items: []
   - m_Id: 10121
-    m_Localized: "Mantindre esta pantalla? Si no, torna a l'anterior en 10 s."
+    m_Localized: Mantindre esta pantalla? Si no, torna a l'anterior en 10 s.
     m_Metadata:
       m_Items: []
   - m_Id: 10122
-    m_Localized: "Mantindre"
+    m_Localized: Mantindre
     m_Metadata:
       m_Items: []
   - m_Id: 10123
-    m_Localized: "Revertir"
+    m_Localized: Revertir
     m_Metadata:
       m_Items: []
   - m_Id: 10124
-    m_Localized: "Reduir animacions"
+    m_Localized: Reduir animacions
     m_Metadata:
       m_Items: []
   - m_Id: 10125
-    m_Localized: "Ressaltar objectes interactius"
+    m_Localized: Ressaltar objectes interactius
     m_Metadata:
       m_Items: []
   - m_Id: 10126
-    m_Localized: "Canviar {0} per {1}? Perdràs {0} durant la resta de l'expedició."
+    m_Localized: "Canviar {0} per {1}? Perdr\xE0s {0} durant la resta de l'expedici\xF3."
     m_Metadata:
       m_Items: []
   - m_Id: 10127
-    m_Localized: "Canviar"
+    m_Localized: Canviar
     m_Metadata:
       m_Items: []
   - m_Id: 10128
-    m_Localized: "Objectes"
+    m_Localized: Objectes
     m_Metadata:
       m_Items: []
   - m_Id: 10129
-    m_Localized: "Mostrar objectes passius"
+    m_Localized: Mostrar objectes passius
     m_Metadata:
       m_Items: []
   - m_Id: 10130
-    m_Localized: "Opacitat dels passius"
+    m_Localized: Opacitat dels passius
     m_Metadata:
       m_Items: []
   - m_Id: 10131
@@ -546,11 +552,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10134
-    m_Localized: "Comandament"
+    m_Localized: Comandament
     m_Metadata:
       m_Items: []
   - m_Id: 10135
-    m_Localized: "Fletxes"
+    m_Localized: Fletxes
     m_Metadata:
       m_Items: []
   - m_Id: 10136
@@ -570,7 +576,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10140
-    m_Localized: "Moure's"
+    m_Localized: Moure's
     m_Metadata:
       m_Items: []
   - m_Id: 10141
@@ -578,15 +584,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10142
-    m_Localized: "Interactuar amb portes i objectes"
+    m_Localized: Interactuar amb portes i objectes
     m_Metadata:
       m_Items: []
   - m_Id: 10143
-    m_Localized: "Usar l'objecte actiu"
+    m_Localized: Usar l'objecte actiu
     m_Metadata:
       m_Items: []
   - m_Id: 10144
-    m_Localized: "Obrir i tancar el mapa"
+    m_Localized: Obrir i tancar el mapa
     m_Metadata:
       m_Items: []
   - m_Id: 10145
@@ -594,7 +600,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10146
-    m_Localized: "Pausa"
+    m_Localized: Pausa
     m_Metadata:
       m_Items: []
   - m_Id: 10147
@@ -602,7 +608,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10148
-    m_Localized: "Acceptar i continuar"
+    m_Localized: Acceptar i continuar
     m_Metadata:
       m_Items: []
   - m_Id: 10149
@@ -626,7 +632,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10154
-    m_Localized: "Llevar tots els objectes"
+    m_Localized: Llevar tots els objectes
     m_Metadata:
       m_Items: []
   - m_Id: 10155
@@ -638,11 +644,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10157
-    m_Localized: "Tutorial: canviar de mode i reiniciar"
+    m_Localized: 'Tutorial: canviar de mode i reiniciar'
     m_Metadata:
       m_Items: []
   - m_Id: 10158
-    m_Localized: "Sandbox: creuar portes"
+    m_Localized: 'Sandbox: creuar portes'
     m_Metadata:
       m_Items: []
   - m_Id: 10159
@@ -650,11 +656,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10160
-    m_Localized: "Sandbox: partida nova"
+    m_Localized: 'Sandbox: partida nova'
     m_Metadata:
       m_Items: []
   - m_Id: 10161
-    m_Localized: "Sandbox: canviar de mode de mapa"
+    m_Localized: 'Sandbox: canviar de mode de mapa'
     m_Metadata:
       m_Items: []
   - m_Id: 10162
@@ -662,19 +668,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10163
-    m_Localized: "Retorn"
+    m_Localized: Retorn
     m_Metadata:
       m_Items: []
   - m_Id: 10164
-    m_Localized: "Espai"
+    m_Localized: Espai
     m_Metadata:
       m_Items: []
   - m_Id: 10165
-    m_Localized: "Clic esquerre"
+    m_Localized: Clic esquerre
     m_Metadata:
       m_Items: []
   - m_Id: 10166
-    m_Localized: "Clic dret"
+    m_Localized: Clic dret
     m_Metadata:
       m_Items: []
   - m_Id: 10167
@@ -682,11 +688,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10168
-    m_Localized: "Palanca esquerra"
+    m_Localized: Palanca esquerra
     m_Metadata:
       m_Items: []
   - m_Id: 10169
-    m_Localized: "Palanca dreta"
+    m_Localized: Palanca dreta
     m_Metadata:
       m_Items: []
   - m_Id: 10170
@@ -694,7 +700,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10171
-    m_Localized: "Creueta"
+    m_Localized: Creueta
     m_Metadata:
       m_Items: []
   - m_Id: 10172
@@ -702,15 +708,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10173
-    m_Localized: "Eixir"
+    m_Localized: Eixir
     m_Metadata:
       m_Items: []
   - m_Id: 10174
-    m_Localized: "Vols eixir del joc?"
+    m_Localized: Vols eixir del joc?
     m_Metadata:
       m_Items: []
   - m_Id: 10175
-    m_Localized: "Eixir"
+    m_Localized: Eixir
     m_Metadata:
       m_Items: []
   - m_Id: 10176
@@ -718,11 +724,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10177
-    m_Localized: "Equip"
+    m_Localized: Equip
     m_Metadata:
       m_Items: []
   - m_Id: 10178
-    m_Localized: "Daniel Carracedo Rodr\xEDguez\nEnrique Castrillo Casado\nIvan Crespo Gadea\nSteven Jose Silva Gomez"
+    m_Localized: "Daniel Carracedo Rodr\xEDguez\nEnrique Castrillo Casado\nIvan Crespo
+      Gadea\nSteven Jose Silva Gomez"
     m_Metadata:
       m_Items: []
   - m_Id: 10179
@@ -730,19 +737,26 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10180
-    m_Localized: "Entretenimiento y Videojuegos (EVI)\nM\xE1ster Universitario en Ingenier\xEDa Inform\xE1tica\nETSINF \xB7 Universitat Polit\xE8cnica de Val\xE8ncia\nCurs 2026/2027"
+    m_Localized: "Entretenimiento y Videojuegos (EVI)\nM\xE1ster Universitario en
+      Ingenier\xEDa Inform\xE1tica\nETSINF \xB7 Universitat Polit\xE8cnica de Val\xE8ncia\nCurs
+      2026/2027"
     m_Metadata:
       m_Items: []
   - m_Id: 10181
-    m_Localized: "Recursos de tercers"
+    m_Localized: Recursos de tercers
     m_Metadata:
       m_Items: []
   - m_Id: 10182
-    m_Localized: "Vista de les cartes: CraftCards, d'Ace Horizon Studios\nAnimacions del xiquet: Mixamo\nFet amb Unity"
+    m_Localized: 'Vista de les cartes: CraftCards, d''Ace Horizon Studios
+
+      Animacions
+      del xiquet: Mixamo
+
+      Fet amb Unity'
     m_Metadata:
       m_Items: []
   - m_Id: 10183
-    m_Localized: "Volum general"
+    m_Localized: Volum general
     m_Metadata:
       m_Items: []
   - m_Id: 10184
@@ -750,111 +764,111 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10185
-    m_Localized: "Efectes"
+    m_Localized: Efectes
     m_Metadata:
       m_Items: []
   - m_Id: 10186
-    m_Localized: "Reptar el rival"
+    m_Localized: Reptar el rival
     m_Metadata:
       m_Items: []
   - m_Id: 10187
-    m_Localized: "Guanyar els duels sense jugar (depuraci\u00f3)"
+    m_Localized: "Guanyar els duels sense jugar (depuraci\xF3)"
     m_Metadata:
       m_Items: []
   - m_Id: 10188
-    m_Localized: "Sala buida"
+    m_Localized: Sala buida
     m_Metadata:
       m_Items: []
   - m_Id: 10189
-    m_Localized: "Veure la botiga"
+    m_Localized: Veure la botiga
     m_Metadata:
       m_Items: []
   - m_Id: 10190
-    m_Localized: "Botiga"
+    m_Localized: Botiga
     m_Metadata:
       m_Items: []
   - m_Id: 10191
-    m_Localized: "Millora la teua expedici\u00f3"
+    m_Localized: "Millora la teua expedici\xF3"
     m_Metadata:
       m_Items: []
   - m_Id: 10192
-    m_Localized: "Bossa"
+    m_Localized: Bossa
     m_Metadata:
       m_Items: []
   - m_Id: 10193
-    m_Localized: "{0} cigrons"
+    m_Localized: '{0} cigrons'
     m_Metadata:
       m_Items: []
   - m_Id: 10194
-    m_Localized: "cigrons"
+    m_Localized: cigrons
     m_Metadata:
       m_Items: []
   - m_Id: 10195
-    m_Localized: "Pis {0} de {1}"
+    m_Localized: Pis {0} de {1}
     m_Metadata:
       m_Items: []
   - m_Id: 10196
-    m_Localized: "Eixir"
+    m_Localized: Eixir
     m_Metadata:
       m_Items: []
   - m_Id: 10197
-    m_Localized: "Renovar"
+    m_Localized: Renovar
     m_Metadata:
       m_Items: []
   - m_Id: 10198
-    m_Localized: "Objectes"
+    m_Localized: Objectes
     m_Metadata:
       m_Items: []
   - m_Id: 10199
-    m_Localized: "Cartes"
+    m_Localized: Cartes
     m_Metadata:
       m_Items: []
   - m_Id: 10200
-    m_Localized: "Millores"
+    m_Localized: Millores
     m_Metadata:
       m_Items: []
   - m_Id: 10201
-    m_Localized: "Pr\u00f2ximament"
+    m_Localized: "Pr\xF2ximament"
     m_Metadata:
       m_Items: []
   - m_Id: 10202
-    m_Localized: "Comprar"
+    m_Localized: Comprar
     m_Metadata:
       m_Items: []
   - m_Id: 10203
-    m_Localized: "Venut"
+    m_Localized: Venut
     m_Metadata:
       m_Items: []
   - m_Id: 10204
-    m_Localized: "No queda res m\u00e9s a la venda"
+    m_Localized: "No queda res m\xE9s a la venda"
     m_Metadata:
       m_Items: []
   - m_Id: 10205
-    m_Localized: "Et falten {0}"
+    m_Localized: Et falten {0}
     m_Metadata:
       m_Items: []
   - m_Id: 10206
-    m_Localized: "Aix\u00f2 encara no es pot comprar"
+    m_Localized: "Aix\xF2 encara no es pot comprar"
     m_Metadata:
       m_Items: []
   - m_Id: 10207
-    m_Localized: "+25 cigrons (depuraci\u00f3)"
+    m_Localized: "+25 cigrons (depuraci\xF3)"
     m_Metadata:
       m_Items: []
   - m_Id: 10208
-    m_Localized: "Comuna"
+    m_Localized: Comuna
     m_Metadata:
       m_Items: []
   - m_Id: 10209
-    m_Localized: "Rara"
+    m_Localized: Rara
     m_Metadata:
       m_Items: []
   - m_Id: 10210
-    m_Localized: "Especial"
+    m_Localized: Especial
     m_Metadata:
       m_Items: []
   - m_Id: 10211
-    m_Localized: "Parlar"
+    m_Localized: Parlar
     m_Metadata:
       m_Items: []
   references:

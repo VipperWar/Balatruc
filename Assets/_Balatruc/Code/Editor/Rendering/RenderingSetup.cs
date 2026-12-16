@@ -13,7 +13,7 @@ namespace Balatruc.EditorTools
     /// <summary>
     /// Acabado visual: luz, sombras y color de fondo. Configura el URP Asset y las escenas de mapa. Se puede repetir: si
     /// todo está como debe, no guarda nada. Los colores salen del Design System (sectores «El colegio» y «El sueño del Truc»).
-    /// El antialiasing y el SSAO están en RenderingSetup.Quality.cs; el postprocesado, en RenderingSetup.PostProcess.cs; los paisajes de las ventanas, en RenderingSetup.Windows.cs.
+    /// El antialiasing y el SSAO están en RenderingSetup.Quality.cs; los niveles de calidad, en RenderingSetup.Levels.cs; el postprocesado, en RenderingSetup.PostProcess.cs; los paisajes de las ventanas, en RenderingSetup.Windows.cs.
     /// </summary>
     public static partial class RenderingSetup
     {
@@ -78,8 +78,7 @@ namespace Balatruc.EditorTools
         public static void ConfigureMapScenes()
         {
             if (!CanRun()) return;
-            ConfigureAsset();
-            ConfigureDungeonRenderer();
+            ConfigureLevels();
             ConfigureProfiles();
             ForEachMapScene(ConfigureOpenScene);
         }
@@ -110,22 +109,22 @@ namespace Balatruc.EditorTools
             }
         }
 
-        private static void ConfigureAsset()
+        private static void ConfigureAsset(Level level)
         {
-            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(UrpAssetPath);
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(level.AssetPath);
             var so = new SerializedObject(asset);
-            so.FindProperty("m_MSAA").intValue = MsaaSamples;
-            so.FindProperty("m_MainLightShadowmapResolution").intValue = 2048;
+            so.FindProperty("m_MSAA").intValue = level.Msaa;
+            so.FindProperty("m_MainLightShadowmapResolution").intValue = level.ShadowResolution;
             so.FindProperty("m_ShadowCascadeCount").intValue = 1;
             so.FindProperty("m_ShadowDistance").floatValue = AssetShadowDistance;
             so.FindProperty("m_ShadowDepthBias").floatValue = 1f;
             so.FindProperty("m_ShadowNormalBias").floatValue = 1f;
-            so.FindProperty("m_SoftShadowsSupported").boolValue = true;
+            so.FindProperty("m_SoftShadowsSupported").boolValue = level.SoftShadows;
             so.FindProperty("m_SoftShadowQuality").intValue = (int)SoftShadowQuality.Medium;
             so.FindProperty("m_AdditionalLightShadowsSupported").boolValue = false;
             bool changed = so.ApplyModifiedPropertiesWithoutUndo();
             if (changed) AssetDatabase.SaveAssetIfDirty(asset);
-            Debug.Log($"[RenderingSetup] {UrpAssetPath}: {(changed ? "actualizado" : "sin cambios")}.");
+            Debug.Log($"[RenderingSetup] {level.AssetPath}: {(changed ? "actualizado" : "sin cambios")}.");
         }
 
         private static void ConfigureScene(string file, Look look, System.Action<Look> configure)

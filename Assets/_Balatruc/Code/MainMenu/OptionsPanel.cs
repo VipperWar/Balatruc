@@ -177,9 +177,6 @@ namespace Balatruc.MainMenu
             "options.tab.sound", "options.tab.controls", "options.tab.accessibility",
         };
 
-        // Nombres de los niveles de calidad estándar (Very Low … Ultra), en el orden de Project Settings > Quality.
-        private const int StandardQualityLevels = 6;
-
         // Segundos para confirmar un cambio de pantalla antes de volver al anterior.
         private const float KeepScreenSeconds = 10f;
 
@@ -326,7 +323,7 @@ namespace Balatruc.MainMenu
                                         "options.gfx.fps.none", "options.gfx.fps.vsync",
                                         "options.gfx.keep", "options.gfx.keep.yes", "options.gfx.keep.no" })
                 BindKey(key, null);
-            for (int i = 0; i < StandardQualityLevels; i++) BindKey($"options.gfx.quality.{i}", null);
+            for (int i = 0; i < DisplayOptions.QualityLevels; i++) BindKey($"options.gfx.quality.{i}", null);
             foreach (string key in GameControls.TextKeys) BindKey(key, null);
             Bind(yesLabel, v => { yesValue = v; Refresh(); });
             Bind(noLabel, v => { noValue = v; Refresh(); });
@@ -847,10 +844,7 @@ namespace Balatruc.MainMenu
             Set(fpsRow.value, vsync ? Localized("options.gfx.fps.vsync") : cap <= 0 ? Localized("options.gfx.fps.none") : cap.ToString());
             fpsRow.prev.interactable = fpsRow.next.interactable = !vsync;
 
-            int level = DisplayOptions.QualityLevel;
-            var names = QualitySettings.names;
-            string quality = names.Length == StandardQualityLevels ? Localized($"options.gfx.quality.{level}") : "";
-            Set(qualityRow.value, string.IsNullOrEmpty(quality) && level < names.Length ? names[level] : quality);
+            Set(qualityRow.value, Localized($"options.gfx.quality.{DisplayOptions.QualityLevel}"));
 
             bool fog = DisplayOptions.FogEnabled;
             Paint(fogRow.button, fogRow.value, selected: fog);
@@ -918,9 +912,7 @@ namespace Balatruc.MainMenu
 
         private void ChangeQuality(int step)
         {
-            int count = QualitySettings.names.Length;
-            if (count == 0) return;
-            DisplayOptions.QualityLevel = Mathf.Clamp(DisplayOptions.QualityLevel + step, 0, count - 1);
+            DisplayOptions.QualityLevel = Mathf.Clamp(DisplayOptions.QualityLevel + step, 0, DisplayOptions.QualityLevels - 1);
         }
 
         /// <summary>Texto de la tabla UI pedido por clave (vacío hasta que carga).</summary>

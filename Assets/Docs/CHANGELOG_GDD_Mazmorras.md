@@ -14,6 +14,32 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.2 · Acabado visual, fase 4: niveles de calidad**
+
+| Nivel | Cambio |
+|---|---|
+| Baja | ➕ Sin MSAA, FXAA, sombras duras de 1024 y sin SSAO |
+| Media | ➕ MSAA 2x, SMAA medio, sombras suaves de 2048 y SSAO a media resolución |
+| Alta | 🔄 MSAA 4x, SMAA alto, sombras suaves de 4096 (antes, 2048) y SSAO completo. Es el nivel por defecto en ordenador |
+
+| Pieza | Cambio |
+|---|---|
+| `QualitySettings.asset` | 🔄 Tres niveles en vez de los seis de Unity, que se veían todos igual. Cada uno tiene su URP Asset: `UniversalRP_Low`, `UniversalRP_Medium` y `UniversalRP` (alta) |
+| `GraphicsQualityApplier` | ➕ Pone el antialiasing del nivel en las cámaras con postprocesado, también en las escenas que se cargan encima |
+| `DisplayOptions` | 🔄 Quien hubiera elegido un nivel pasa al equivalente: muy baja y baja → baja; media y alta → media; muy alta y ultra → alta |
+| Opciones, pestaña Gráficos | 🔄 Baja, Media y Alta en los tres idiomas. La nota ya no dice que la calidad no cambia nada |
+| `RenderingSetup` | 🔄 *Configurar escenas de mapa* crea también los niveles |
+| `QualityLevelsTests` | ➕ Comprueba los niveles, sus URP Assets y el paso de los valores guardados |
+
+- **Validado** en Play: el nivel cambia al momento y se recuerda al volver a entrar. La cámara del mazo, sin postprocesado, no se toca.
+- ⏳ Sin medir el coste de cada nivel en una build.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.2 · Opciones durante la partida y nueva escala de la interfaz**
 
 | Pieza | Cambio |

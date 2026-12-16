@@ -459,18 +459,6 @@ MonoBehaviour:
     m_Key: options.gfx.quality.2
     m_Metadata:
       m_Items: []
-  - m_Id: 10115
-    m_Key: options.gfx.quality.3
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10116
-    m_Key: options.gfx.quality.4
-    m_Metadata:
-      m_Items: []
-  - m_Id: 10117
-    m_Key: options.gfx.quality.5
-    m_Metadata:
-      m_Items: []
   - m_Id: 10118
     m_Key: options.gfx.quality.note
     m_Metadata:

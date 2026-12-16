@@ -14,19 +14,17 @@ namespace Balatruc.EditorTools
         private const string DungeonRendererPath = "Assets/Settings/UniversalRenderer_Mazmorra.asset";
         private const string SsaoName = "SSAO";
 
-        private const int MsaaSamples = 4;
-
         // Índices de los enums internos de ScreenSpaceAmbientOcclusionSettings.
         private const int AoInterleavedGradient = 1, AoDepthNormals = 1, AoSamplesMedium = 1, AoBlurHigh = 0;
 
-        // Crea el renderer de la mazmorra como copia del normal, con el SSAO, y lo añade a la lista del URP Asset.
-        private static void ConfigureDungeonRenderer()
+        // Crea un renderer con SSAO como copia de otro. Con downsample, el SSAO se calcula a media resolución.
+        private static void ConfigureSsaoRenderer(string path, string copyFrom, bool downsample)
         {
-            var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(DungeonRendererPath);
+            var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
             if (renderer == null)
             {
-                AssetDatabase.CopyAsset(DefaultRendererPath, DungeonRendererPath);
-                renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(DungeonRendererPath);
+                AssetDatabase.CopyAsset(copyFrom, path);
+                renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
             }
 
             var so = new SerializedObject(renderer);
@@ -60,7 +58,7 @@ namespace Balatruc.EditorTools
             ao.FindProperty("m_Settings.DirectLightingStrength").floatValue = 0.25f;
             ao.FindProperty("m_Settings.Samples").intValue = AoSamplesMedium;
             ao.FindProperty("m_Settings.BlurQuality").intValue = AoBlurHigh;
-            ao.FindProperty("m_Settings.Downsample").boolValue = false;
+            ao.FindProperty("m_Settings.Downsample").boolValue = downsample;
             ao.FindProperty("m_Settings.AfterOpaque").boolValue = false;
             changed |= ao.ApplyModifiedPropertiesWithoutUndo();
 
@@ -70,19 +68,21 @@ namespace Balatruc.EditorTools
                 EditorUtility.SetDirty(ssao);
                 AssetDatabase.SaveAssetIfDirty(renderer);
             }
+            Debug.Log($"[RenderingSetup] {path}: {(changed ? "actualizado" : "sin cambios")}.");
+        }
 
+        // Añade el renderer de la mazmorra al final de la lista de High, si no está.
+        private static void AddDungeonRenderer()
+        {
             var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(UrpAssetPath);
-            if (DungeonRendererIndex(asset) < 0)
-            {
-                var pipeline = new SerializedObject(asset);
-                var list = pipeline.FindProperty("m_RendererDataList");
-                list.arraySize++;
-                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = renderer;
-                pipeline.ApplyModifiedPropertiesWithoutUndo();
-                AssetDatabase.SaveAssetIfDirty(asset);
-                changed = true;
-            }
-            Debug.Log($"[RenderingSetup] {DungeonRendererPath}: {(changed ? "actualizado" : "sin cambios")}.");
+            if (DungeonRendererIndex(asset) >= 0) return;
+            var pipeline = new SerializedObject(asset);
+            var list = pipeline.FindProperty("m_RendererDataList");
+            list.arraySize++;
+            list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<UniversalRendererData>(DungeonRendererPath);
+            pipeline.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssetIfDirty(asset);
         }
 
         // Posición del renderer de la mazmorra en la lista del URP Asset, o -1 si no está.
