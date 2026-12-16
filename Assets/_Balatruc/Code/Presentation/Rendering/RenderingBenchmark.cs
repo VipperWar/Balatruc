@@ -10,6 +10,7 @@ using Balatruc.Core.Map;
 using Balatruc.Map;
 using Balatruc.Run;
 using UnityEngine;
+using UnityEngine.Profiling;
 using UnityEngine.Rendering.Universal;
 using Object = UnityEngine.Object;
 
@@ -17,9 +18,9 @@ namespace Balatruc.Presentation.Rendering
 {
     /// <summary>
     /// Mide lo que cuesta el acabado visual. Solo en builds de desarrollo y solo si se arranca con
-    /// «Balatruc.exe -rendering-benchmark». Entra en la primera sala y en el primer pasillo, del colegio y del sueño, a
-    /// 1920 × 1080 y sin VSync. En cada sitio mide los tres niveles de calidad y, en Alta, la imagen sin cada efecto. Deja el
-    /// resultado en rendering-benchmark.txt, en la carpeta de datos del juego, y se cierra. No guarda partida ni ajustes.
+    /// «Balatruc.exe -rendering-benchmark». Entra en la primera sala, en una de evento y en un pasillo de cada una, en
+    /// Map y en el tutorial, a 1920 × 1080 y sin VSync. En cada sitio mide los tres niveles de calidad y, en Alta, la imagen sin cada efecto. Deja el
+    /// resultado en rendering-benchmark.txt y una captura de cada sitio, en la carpeta de datos del juego, y se cierra. No guarda partida ni ajustes.
     /// </summary>
     public sealed class RenderingBenchmark : MonoBehaviour
     {
@@ -28,6 +29,7 @@ namespace Balatruc.Presentation.Rendering
         private const int High = DisplayOptions.QualityLevels - 1;
 
         private readonly StringBuilder report = new StringBuilder();
+        private int captures;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void StartIfAsked()
@@ -52,11 +54,7 @@ namespace Balatruc.Presentation.Rendering
             report.AppendLine($"{SystemInfo.graphicsDeviceName} · {SystemInfo.graphicsDeviceType} · {SystemInfo.processorType}");
             report.AppendLine($"{Screen.width} × {Screen.height} · mediana de {MeasuredFrames} fotogramas · milisegundos");
 
-            // La run lee el modo de recorrido al empezar; después se deja como estaba.
-            var layout = GameplaySettings.MapLayout;
-            GameplaySettings.MapLayout = MapLayoutMode.RoomCorridorRoom;
             Bootstrapper.Instance.StartRun(Seed);
-            GameplaySettings.MapLayout = layout;
             yield return MeasureMap("Colegio");
             Bootstrapper.Instance.ReturnToMenu();
             yield return null;
@@ -75,26 +73,34 @@ namespace Balatruc.Presentation.Rendering
             yield return null;
             while (Bootstrapper.Instance.IsBusy) yield return null;
             yield return new WaitForSecondsRealtime(4f); // entrada, fundidos y cargas
-            yield return MeasureLevels(sector + ", sala");
+            yield return MeasureRoomAndCorridor(sector);
 
-            var corridors = Object.FindFirstObjectByType<CorridorNavigator>();
-            if (corridors == null)
-            {
-                report.AppendLine($"\n{sector}: sin pasillos.");
-                yield break;
-            }
-            var room = Object.FindFirstObjectByType<RoomNavigator>().Current;
-            var map = Object.FindFirstObjectByType<MapBuilder>().Map;
-            foreach (Direction direction in Enum.GetValues(typeof(Direction)))
+            // Los eventos pueden tener su propia forma de sala y de pasillo (el patio y el camino exterior).
+            var builder = Object.FindFirstObjectByType<MapBuilder>();
+            var patio = builder.Map.rooms.FirstOrDefault(r => r.type == RoomType.Event);
+            if (patio == null) yield break;
+            builder.Navigator.Begin(patio.id);
+            yield return new WaitForSecondsRealtime(3f);
+            yield return MeasureRoomAndCorridor(sector + ", evento");
+        }
+
+        private IEnumerator MeasureRoomAndCorridor(string place)
+        {
+            var builder = Object.FindFirstObjectByType<MapBuilder>();
+            var room = builder.RoomNavigator.Current;
+            yield return MeasureLevels($"{place}: {room.name}");
+
+            var corridors = builder.CorridorNavigator;
+            foreach (var direction in DirectionExtensions.All)
             {
                 var door = room.Door(direction);
-                if (door == null) continue;
-                if (map.TryGetNeighbor(room.Node.id, direction, out _)) door.Configure(DoorState.Open); // en el sueño están cerradas
+                if (door == null || !builder.Map.TryGetNeighbor(room.Node.id, direction, out _)) continue;
+                door.Configure(DoorState.Open); // en el sueño están cerradas
                 if (corridors.Move(direction)) break;
             }
             yield return new WaitForSecondsRealtime(3f);
-            if (corridors.Current != null) yield return MeasureLevels(sector + ", pasillo");
-            else report.AppendLine($"\n{sector}: no se ha podido entrar en un pasillo.");
+            if (corridors.Current != null) yield return MeasureLevels($"{place}: {corridors.Current.name}");
+            else report.AppendLine($"\n{place}: no se ha podido entrar en un pasillo.");
         }
 
         private IEnumerator MeasureLevels(string place)
@@ -147,6 +153,9 @@ namespace Balatruc.Presentation.Rendering
             PostProcess(true);
             Antialiasing(true);
             yield return Measure("High, otra vez");
+            report.AppendLine($"Memoria de la gráfica: {Profiler.GetAllocatedMemoryForGraphicsDriver() >> 20} MB · captura {++captures}");
+            ScreenCapture.CaptureScreenshot(Path.Combine(Application.persistentDataPath, $"rendering-benchmark-{captures}.png"));
+            yield return null;
         }
 
         private static void SetLevel(int level)

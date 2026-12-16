@@ -79,8 +79,6 @@ namespace Balatruc.EditorTools
             var ctrlSo = new SerializedObject(controller);
             SerializedProperty matchRef = ctrlSo.FindProperty("_matchManager");
             if (matchRef != null) matchRef.objectReferenceValue = manager;
-            SerializedProperty nombreRivalProp = ctrlSo.FindProperty("_nombreRival");
-            if (nombreRivalProp != null) nombreRivalProp.stringValue = "Abuela";
             ctrlSo.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(controller);
 

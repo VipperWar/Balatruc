@@ -78,6 +78,7 @@ MonoBehaviour:
     m_LocalVariables: []
   useHighlight: 1
   highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
+  hoverScale: 1.04
   onClick:
     m_PersistentCalls:
       m_Calls: []
@@ -102,7 +103,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
-  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  color: {r: 0.93, g: 0.86, b: 0.7, a: 1}
   width: 2.5
   showWhenIdle: 1
   highlightColor: {r: 1, g: 1, b: 1, a: 1}
@@ -168,7 +169,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8556997707385569382, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 2147483643
       objectReference: {fileID: 0}
     - target: {fileID: -8194972440422498382, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -204,7 +205,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -6346946132178068722, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 2147483643
       objectReference: {fileID: 0}
     - target: {fileID: -5958408347251692367, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -276,7 +277,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 852143971954727440, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 2147483643
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_Name
@@ -292,7 +293,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3067586309132112687, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 2147483643
       objectReference: {fileID: 0}
     - target: {fileID: 3404741668002073311, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_CastShadows
@@ -304,7 +305,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4431874855825043463, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 2147483643
       objectReference: {fileID: 0}
     - target: {fileID: 4447160659714624516, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -316,7 +317,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5935285310555187392, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 2147483643
       objectReference: {fileID: 0}
     - target: {fileID: 6602759518651890362, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -364,7 +365,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8313464413611045328, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 2147483643
       objectReference: {fileID: 0}
     - target: {fileID: 8474290278540321188, guid: 7ba61ba6d61860643957c1b1cc803f5e, type: 3}
       propertyPath: m_CastShadows
@@ -520,6 +521,7 @@ MonoBehaviour:
     m_LocalVariables: []
   useHighlight: 1
   highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
+  hoverScale: 1.04
   onClick:
     m_PersistentCalls:
       m_Calls: []
@@ -544,7 +546,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
-  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  color: {r: 0.93, g: 0.86, b: 0.7, a: 1}
   width: 2.5
   showWhenIdle: 1
   highlightColor: {r: 1, g: 1, b: 1, a: 1}
@@ -618,6 +620,7 @@ MonoBehaviour:
     m_LocalVariables: []
   useHighlight: 1
   highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
+  hoverScale: 1.04
   onClick:
     m_PersistentCalls:
       m_Calls: []
@@ -642,7 +645,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
-  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  color: {r: 0.93, g: 0.86, b: 0.7, a: 1}
   width: 2.5
   showWhenIdle: 1
   highlightColor: {r: 1, g: 1, b: 1, a: 1}
@@ -733,6 +736,7 @@ MonoBehaviour:
     m_LocalVariables: []
   useHighlight: 1
   highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
+  hoverScale: 1.04
   onClick:
     m_PersistentCalls:
       m_Calls: []
@@ -757,7 +761,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
-  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  color: {r: 0.93, g: 0.86, b: 0.7, a: 1}
   width: 2.5
   showWhenIdle: 1
   highlightColor: {r: 1, g: 1, b: 1, a: 1}
@@ -826,6 +830,7 @@ MonoBehaviour:
     m_LocalVariables: []
   useHighlight: 1
   highlightColor: {r: 1.5, g: 1.5, b: 1.3, a: 1}
+  hoverScale: 1.04
   onClick:
     m_PersistentCalls:
       m_Calls:
@@ -862,7 +867,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e75eadd7e84c4c58921c2cc62e363a84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Vfx.ObjectOutline
-  color: {r: 1, g: 0.83, b: 0.35, a: 1}
+  color: {r: 0.93, g: 0.86, b: 0.7, a: 1}
   width: 2.5
   showWhenIdle: 1
   highlightColor: {r: 1, g: 1, b: 1, a: 1}

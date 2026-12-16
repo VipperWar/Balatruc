@@ -871,6 +871,696 @@ MonoBehaviour:
     m_Localized: Parlar
     m_Metadata:
       m_Items: []
+  - m_Id: 22248223710887936
+    m_Localized: "Ai, carinyo! Quina alegria vore't per fi assegut a la taula amb
+      l'\xE0via. Farem una partideta tranquil\xB7la perqu\xE8 aprengues a jugar al
+      Truc com tota la vida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053760
+    m_Localized: "Som-hi! \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053761
+    m_Localized: "Comen\xE7arem nom\xE9s amb la nostra baralla espanyola cl\xE0ssica,
+      a poc a poc i sense embolics. Primer deixa'm que t'ensenye on est\xE0 cada
+      cosa en la taula."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053762
+    m_Localized: "Continuar \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053763
+    m_Localized: "A l'esquerra tens el marcador de 15 cigrons. Els blaus de baix
+      s\xF3n els teus i els rojos de dalt s\xF3n els meus. El primer que arreplega
+      15 cigrons guanya la partida!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053764
+    m_Localized: "Ac\xED dalt a la dreta vor\xE0s com va la m\xE0: els 3 cercles
+      de les bases, quants cigrons hi ha en joc en el Truc i l'Envit, i l'\xFAltim
+      que he cantat jo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053765
+    m_Localized: "En cada m\xE0 repartim 3 cartes i juguem al millor de 3 bases:
+      qui guanya 2 bases s'emporta la m\xE0. Com que ixes primer esta vegada, diem
+      que tu eres \xABm\xE0\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053766
+    m_Localized: "Recorda l'orde de for\xE7a del Truc, de major a menor: As d'Espases,
+      As de Bastos, 7 d'Espases, 7 d'Ors, els Tresos, 7 de Copes i Bastos, Sisos,
+      Cincs i Quatres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053767
+    m_Localized: "Mira quina sort tens, tresor! T'ha tocat l'As d'Espases, la carta
+      m\xE9s forta del Truc. Arrossega'l al centre del tapet per a obrir la primera
+      base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053768
+    m_Localized: Arrossega l'As d'Espases al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053769
+    m_Localized: "Jo pose el meu 7 d'Ors... per\xF2 contra l'As d'Espases no hi ha
+      res a fer! Molt b\xE9, rei."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053770
+    m_Localized: "Ho veus? El primer cercle s'ha posat verd perqu\xE8 has guanyat
+      la 1a base. I en el Truc, qui guanya una base torna a eixir primer en la seg\xFCent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053771
+    m_Localized: "Ara prova a llan\xE7ar el teu 6 de Copes al centre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053772
+    m_Localized: Arrossega el 6 de Copes al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053773
+    m_Localized: "Mira tu per on! Jo tamb\xE9 tinc un 6. Com que valen el mateix,
+      fem una \xABParda\xBB, que \xE9s un empat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053774
+    m_Localized: "Queda't amb esta regla d'or, xiquet: quan hi ha una Parda i la
+      m\xE0 queda empatada en bases, guanya qui es va emportar la primera base sense
+      empatar! Per aix\xF2 guanyar la 1a val tant."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053775
+    m_Localized: "Llan\xE7a la teua \xFAltima carta, el 4 d'Ors, i vor\xE0s com funciona
+      eixa regla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053776
+    m_Localized: Arrossega el 4 d'Ors al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053777
+    m_Localized: "El meu 5 guanya esta \xFAltima base... per\xF2 com que tu has guanyat
+      la primera i hem empatat la segona, la m\xE0 \xE9s teua! T'emportes el teu
+      primer cigr\xF3."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053778
+    m_Localized: "Aix\xED m'agrada! Ja tens 1 cigr\xF3. Per\xF2 si nom\xE9s sum\xE0rem
+      d'un en un no acabar\xEDem mai... Ara t'ensenyar\xE9 les apostes: l'Envit i
+      el Truc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053779
+    m_Localized: "En cada m\xE0 ens tornem per a ser \xABm\xE0\xBB. Ara isc jo amb
+      el meu 7 de Bastos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053780
+    m_Localized: "Abans de tancar la 1a base es pot cantar \xABEnvit\xBB. Si tens
+      dos cartes del mateix pal, sumes 20 m\xE9s els seus n\xFAmeros (l'As val 1).
+      Si no repetixes pal, compta nom\xE9s el teu n\xFAmero m\xE9s alt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053781
+    m_Localized: "Amb el teu 7 i el teu 6 de Copes sumes 20 + 7 + 6 = 33, el m\xE0xim
+      del Truc cl\xE0ssic! I no cal fer comptes de cap: eixe requadre blau sempre
+      t'ho calcula."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053782
+    m_Localized: "Amb 33 cal aprofitar! Prem el bot\xF3 blau \xABEnvit\xBB per a
+      apostar 2 cigrons extra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053783
+    m_Localized: "Prem el bot\xF3 Envit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053784
+    m_Localized: "Ui, l'\xE0via tamb\xE9 porta molt bones cartes de Bastos! Et puge
+      l'aposta a \xABTorne\xBB per 3 cigrons."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053785
+    m_Localized: "Quan et pugen una aposta apareixen \xABVull\xBB (acceptar) i \xABNo
+      vull\xBB (rebutjar). Amb 33 no pots perdre (i si empat\xE0rem, guanyaria qui
+      \xE9s m\xE0). Prem \xABVull\xBB!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053786
+    m_Localized: Prem Vull per a acceptar el Torne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053787
+    m_Localized: "Genial! L'Envit ja ha quedat tancat i es puntuar\xE0 en acabar
+      la m\xE0, sempre abans que el Truc per si alg\xFA arriba a 15 amb ell. Ara
+      continuem jugant les bases."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053788
+    m_Localized: Solta el teu 3 d'Ors per a emportar-te esta primera base.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053789
+    m_Localized: Arrossega el 3 d'Ors al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053790
+    m_Localized: "Ara ve l'aposta del Truc, que decidix quant val guanyar la m\xE0:
+      sense cantar val 1 cigr\xF3; \xABTruc\xBB en val 2; \xABRetruc\xBB en val 3;
+      \xABQuatre val\xBB i \xABJoc fora\xBB en valen 4. I mai pots pujar la teua
+      pr\xF2pia aposta, sempre respon l'altre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053791
+    m_Localized: "Ja has guanyat la primera base i portes bones cartes. Prova a pr\xE9mer
+      \xABTrucar\xBB per a pujar la m\xE0 a 2 cigrons!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053792
+    m_Localized: "Prem el bot\xF3 Trucar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053793
+    m_Localized: "Vull! Accepte el teu Truc, rei. A vore qui s'emporta la m\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053794
+    m_Localized: "Llan\xE7a el teu 7 de Copes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053795
+    m_Localized: Arrossega el 7 de Copes al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053796
+    m_Localized: "Ah\xE0! Ac\xED trau l'\xE0via l'As de Bastos. M'emporte la segona
+      base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053797
+    m_Localized: "Nom\xE9s em queda este 5 de Bastos... ai, que em pareix que m'enxampar\xE0s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053798
+    m_Localized: "El teu 6 de Copes supera el meu 5! Llan\xE7a'l per a emportar-te
+      la m\xE0 i els 3 cigrons del Torne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053799
+    m_Localized: "Ol\xE9, 6 cigrons ja! Ara que coneixes les regles, deixa'm donar-te
+      uns consellets d'\xE0via per a apostar amb cap i no caure en trampes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053800
+    m_Localized: "Apunta't esta guia per a l'Envit: amb menys de 25 rares vegades
+      compensa apostar; entre 26 i 28 \xE9s zona dubtosa (millor si eres m\xE0);
+      i de 29 a 33 ja tens una m\xE0 molt s\xF2lida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053801
+    m_Localized: "Hui t'ha tocat un Envit de 6 i cartes molt baixetes (4, 5 i 6).
+      En dies aix\xED el m\xE9s intel\xB7ligent \xE9s no arriscar. Solta el 4 de
+      Bastos sense cantar res."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053802
+    m_Localized: Arrossega el teu 4 de Bastos al centre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053803
+    m_Localized: Arrossega el 4 de Bastos al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053804
+    m_Localized: "Envit! Jo s\xED que tinc dos Espases molt boniques."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053805
+    m_Localized: "Amb 6 d'Envit perdries segur 2 cigrons. Si prems \xABNo vull\xBB,
+      nom\xE9s em cedixes 1 cigr\xF3 i t'estalvies l'altre. Fes la prova!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053806
+    m_Localized: Prem No vull per a rebutjar l'Envit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053807
+    m_Localized: Ben pensat, carinyo. Ara guanye esta base amb el meu 7 d'Espases...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053808
+    m_Localized: "...i \xF2bric la segona amb l'As d'Espases. Quina m\xE0 m'ha donat
+      la sort!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053809
+    m_Localized: "Ac\xED ja no pots remuntar. Si veus una m\xE0 perduda, prem el
+      bot\xF3 roig \xABM'en vaig\xBB per a retirar-te a temps sense regalar m\xE9s
+      cigrons."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053810
+    m_Localized: Prem M'en vaig per a retirar-te
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053811
+    m_Localized: "Molt llest! L'\xE0via nom\xE9s ha rascat 2 cigrons. Per\xF2 en
+      el Truc no nom\xE9s guanyen les cartes bones... tamb\xE9 guanya la picardia!
+      Practicarem un \xABfarol\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053812
+    m_Localized: Isc jo amb un 6 d'Ors per a temptejar el terreny.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053813
+    m_Localized: 'Guanya esta primera base amb el teu 7 d''Espases. Recorda: portar
+      la 1a base imposa molt de respecte al rival.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053814
+    m_Localized: Arrossega el 7 d'Espases al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053815
+    m_Localized: "Fixa't en la teua m\xE0: nom\xE9s et queden un 4 i un 5. Si jugues
+      normal, probablement perdr\xE0s... per\xF2 jo NO veig les teues cartes! Com
+      que has guanyat la primera, pensar\xE9 que amagues un As o un 3."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053816
+    m_Localized: "Posa cara seriosa i tira't un farol, entremaliat! Prem \xABTrucar\xBB
+      com si fores invencible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053817
+    m_Localized: Prem Trucar per a tirar-te un farol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053818
+    m_Localized: "Ui, ui, que segur cantes Truc despr\xE9s de guanyar la primera...
+      Segur que guardes un As. No vull, em retire!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053819
+    m_Localized: "Hahaha, m'has enganyat b\xE9! T'emportes 1 cigr\xF3 sense tindre
+      cartes altes. Aix\xF2 s\xED, no abuses del farol o els teus rivals acabaran
+      calant-te."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053820
+    m_Localized: "Ai, cor meu, ja domines el Truc de tota la vida com un campi\xF3.
+      Per\xF2 ara ve eixa novetat que vos heu inventat els xiquets fa poc per al
+      joc..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053821
+    m_Localized: "Estes cartes tan rares que fiqueu en la baralla! No s\xE9 ni d'on
+      les traieu, d'esports o d'altres jocs de colors, per\xF2 quina imaginaci\xF3
+      teniu els xiquets. Trenquen els l\xEDmits del Truc normal i donen una alegria
+      tremenda!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053822
+    m_Localized: "A vore-les! \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053823
+    m_Localized: "Estos xiquets i les seues coses noves! Com que cada carta rara
+      fa una cosa diferent, pots consultar la seua fitxa quan vulgues: fes clic dret
+      sobre \xABUsain Bolt\xBB (o deixa el ratol\xED 2 segons damunt)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053824
+    m_Localized: "Fes clic dret (o mant\xEDn el ratol\xED 2 s) sobre Usain Bolt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053825
+    m_Localized: "Quin invent m\xE9s apanyat! Dalt veus l'escala de for\xE7a, a l'esquerra
+      qu\xE8 fa la carta, i en \xABEFECTO AHORA\xBB ja marca +1 perqu\xE8 ixes primer
+      en la 1a base. Un 4 que corre com un 5!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053826
+    m_Localized: "Prova a llan\xE7ar Usain Bolt al centre. En el Truc normal dos
+      4 empatarien... mira qu\xE8 passa ara!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053827
+    m_Localized: Arrossega Usain Bolt al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053828
+    m_Localized: "Ai, el meu pobre 4 de Copes! El teu corredor l'ha avan\xE7at per
+      la dreta. Quina ocurr\xE8ncia m\xE9s simp\xE0tica!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053829
+    m_Localized: "Ara juga el teu 6 d'Ors normal. Que l'\xE0via tamb\xE9 s'ha animat
+      a ficar una de les vostres cartes modernes!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053830
+    m_Localized: Arrossega el 6 d'Ors al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053831
+    m_Localized: "Pren! Este xicot tan simp\xE0tic del tenis que em vas deixar...
+      i el meu 6 acaba de v\xE9ncer el teu 6!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053832
+    m_Localized: "Et preguntes com ha ven\xE7ut el meu 6 al teu? Les cartes que llance
+      cauen del rev\xE9s, per\xF2 si passes el ratol\xED sobre la meua carta del
+      centre es gira i amb clic dret (o 2 s) veus qu\xE8 fa. Prova-ho!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053833
+    m_Localized: "Passa el ratol\xED per la carta del centre i fes clic dret (o 2
+      s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053834
+    m_Localized: "Ac\xED ho tens! Carlos Alcaraz puja +1 nivell quan es juga en segon
+      lloc. Recorda sempre revisar les cartes rares que llancen els teus rivals."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053835
+    m_Localized: "Empatats a una base... Ac\xED va el meu As d'Espases! En els meus
+      temps a\xE7\xF2 ja estaria sentenciat, rei."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053836
+    m_Localized: "Per\xF2 espera... qu\xE8 \xE9s eixa carta groga amb fletxes que
+      et queda? Obri-li la fitxa per a vore quin invent heu portat esta vegada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053837
+    m_Localized: "Fes clic dret (o mant\xEDn el ratol\xED 2 s) sobre UNO Reverse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053838
+    m_Localized: "Mare meua, quina creativitat teniu! \xABUNO Reverse\xBB invertix
+      la base perqu\xE8 guanye la carta m\xE9s d\xE8bil. Com que el seu nivell base
+      \xE9s 0, ven\xE7 fins i tot el meu As d'Espases!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053839
+    m_Localized: "Amb eixa sorpresa en la m\xE0nega, aprofita i canta'm Truc abans
+      de llan\xE7ar-la!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053840
+    m_Localized: "Vull! Amb un As d'Espases en la taula l'\xE0via mai es fa arrere..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053841
+    m_Localized: "Ara s\xED, carinyo! Llan\xE7a \xABUNO Reverse\xBB i pega-li la
+      volta a les regles del Truc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053842
+    m_Localized: Arrossega UNO Reverse al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053843
+    m_Localized: "Quina risa m'ha donat eixa carta de les fletxes, xiquet meu! Escolta,
+      que b\xE9 li van estes idees noves al Truc. I encara falta una altra genialitat
+      vostra: els Reis."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053844
+    m_Localized: "Abans els Reis ni s'usaven en el Truc, per\xF2 als xiquets vos
+      ha vingut la idea de posar fins a dos Reis ac\xED a l'esquerra com a amulets
+      passius que ajuden durant tota la partida. Pren el teu primer Rei!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053845
+    m_Localized: "Rebre Rei \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053846
+    m_Localized: "No s\xE9 molt b\xE9 de quin campionat han tret este senyor tan
+      fort, per\xF2 mira que ben pintat est\xE0. Fes clic dret (o espera 2 s) sobre
+      el teu nou Rei per a llegir qu\xE8 fa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053847
+    m_Localized: Inspecciona el teu Rei Muhammad Ali (clic dret o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053848
+    m_Localized: "Veus la franja daurada de \xABREY\xBB? Els Reis no es llancen al
+      centre: t'acompanyen sempre. Cada vegada que perdes una base, Muhammad Ali
+      pujar\xE0 +1 nivell exacte a la teua carta seg\xFCent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053849
+    m_Localized: 'Provem-ho junts: isc jo amb el meu 5 d''Espases.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053850
+    m_Localized: "Llan\xE7a el teu 4 de Copes per a perdre esta primera base a prop\xF2sit
+      i despertar l'efecte de Muhammad Ali."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053851
+    m_Localized: Arrossega el 4 de Copes al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053852
+    m_Localized: M'emporte la primera i ara pose un 3 d'Ors, una carta ben forta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053853
+    m_Localized: "Normalment el teu 3 empataria en Parda contra el meu 3... per\xF2
+      mira la fitxa del teu 3 de Bastos ara que Muhammad Ali est\xE0 actiu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053854
+    m_Localized: Inspecciona el teu 3 de Bastos (clic dret o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053855
+    m_Localized: "Quina meravella! En \xABEFECTO AHORA\xBB veus +1 de Muhammad Ali.
+      Fins i tot una carta espanyola normal puja un escal\xF3 sencer gr\xE0cies al
+      teu Rei: ara el teu 3 val com un 7 d'Ors i ven\xE7 el meu 3!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053856
+    m_Localized: Aprofita l'espenta del teu Rei i canta Truc per a guanyar 2 cigrons!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053857
+    m_Localized: "Vull! A vore si eixe boxejador tan simp\xE0tic fa que el teu 3
+      supere el meu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053858
+    m_Localized: "Llan\xE7a el teu 3 de Bastos potenciat al centre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053859
+    m_Localized: Arrossega el 3 de Bastos al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053860
+    m_Localized: "L'ha ven\xE7ut de sobra! Ara remata la m\xE0 amb el teu 7 d'Ors."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053861
+    m_Localized: Arrossega el 7 d'Ors al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053862
+    m_Localized: El meu 7 de Copes ja no pot amb el teu 7 d'Ors. Altres 2 cigrons
+      per a tu, carinyo!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053863
+    m_Localized: "11 cigrons ja! Nom\xE9s te'n falten 4 per a guanyar a l'\xE0via.
+      I per a acabar, els teus amics m'han contat el truc m\xE9s enginy\xF3s de tots:
+      apilar diversos efectes alhora!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053864
+    m_Localized: "Pots portar fins a dos Reis junts i combinar-los amb les teues
+      cartes especials. Pren este segon Rei, un xicot molt llest dels escacs segons
+      diuen, i a vore qu\xE8 passa quan tot se suma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053865
+    m_Localized: "Rebre 2n Rei \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053866
+    m_Localized: Primer fes una ullada al teu segon Rei, Magnus Carlsen, per a vore
+      com t'ajuda.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053867
+    m_Localized: Inspecciona el teu Rei Magnus Carlsen (clic dret o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053868
+    m_Localized: "Si el rival llan\xE7a un 7 o una carta superior, Magnus Carlsen
+      et dona +0,5 nivells. Eixe mig nivell \xE9s or pur, perqu\xE8 fa que guanyes
+      els empats en lloc de quedar en Parda. Ara vor\xE0s qu\xE8 passa quan ajuntes
+      els teus dos Reis amb dos cartes especials!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053869
+    m_Localized: "Mira primer \xABFernando Alonso\xBB: estos xiquets fiquen fins
+      i tot cotxes de carreres, quin art que tenen! Obri la seua fitxa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053870
+    m_Localized: Inspecciona Fernando Alonso (clic dret o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053871
+    m_Localized: "Si el jugues en la 1a base, perd eixa base a canvi de donar +1
+      nivell a la teua carta seg\xFCent... i en perdre la base, tamb\xE9 despertar\xE0
+      Muhammad Ali! Dos bonus d'un tir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053872
+    m_Localized: "Llan\xE7a Fernando Alonso al centre per a preparar la gran jugada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053873
+    m_Localized: Arrossega Fernando Alonso al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248064
+    m_Localized: "Jo guanye la primera base amb un 5 de Copes. A vore qu\xE8 est\xE0s
+      tramant, xiquet!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248065
+    m_Localized: "Ac\xED va el meu 7 d'Ors, una de les cartes braves del Truc! A
+      vore si de veritat aconseguixes superar-lo amb el que portes..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248066
+    m_Localized: "Atenci\xF3! El teu Carlos Alcaraz \xE9s nom\xE9s un humil 6 de
+      Bastos... per\xF2 obri-li la fitxa ara mateix i mira el requadre \xABEFECTO
+      AHORA\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248067
+    m_Localized: Inspecciona Carlos Alcaraz (clic dret o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248068
+    m_Localized: "Mare meua, mira eixe +3,5! S'han apilat Alcaraz (+1), el bonus
+      d'Alonso (+1), Muhammad Ali (+1) i Magnus Carlsen (+0,5). Amb els tres nivells
+      sencers empataries amb el 7 d'Ors, per\xF2 eixe +0,5 fa que guanyes l'empat
+      i t'emportes la base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248069
+    m_Localized: "Et falten 4 cigrons per a arribar a 15. Pujarem l'aposta fins a
+      \xABQuatre val\xBB! Comen\xE7a prement \xABTrucar\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248070
+    m_Localized: "Ui, que valent! Doncs l'\xE0via et respon \xABRetruc\xBB per 3
+      cigrons."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248071
+    m_Localized: "Mira com el bot\xF3 taronja ara diu \xABQuatre val\xBB (4 cigrons).
+      Prem-lo per a jugar-te la vict\xF2ria final!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248072
+    m_Localized: Prem Quatre val per a pujar a 4 cigrons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248073
+    m_Localized: Vull! A vore si eixe 6 apilat de veritat tomba el meu 7 d'Ors...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248074
+    m_Localized: "Avant, tresor! Llan\xE7a Carlos Alcaraz al centre i fes hist\xF2ria."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248075
+    m_Localized: Arrossega Carlos Alcaraz al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248076
+    m_Localized: "Per\xF2 bo, l'ha ven\xE7ut de veritat! Un 6 guanyant al 7 d'Ors
+      gr\xE0cies al mig nivell extra de Magnus Carlsen... Quina creativitat tan meravellosa
+      teniu els xiquets amb estes combinacions!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248077
+    m_Localized: "Queda la 3a base decisiva. Mira la fitxa de la teua \xFAltima carta,
+      \xABMichael Jordan\xBB, per a vore com s'enc\xE9n just en l'\xFAltim torn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248078
+    m_Localized: Inspecciona Michael Jordan (clic dret o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248079
+    m_Localized: "+2 nivells en la tercera base! Amb aix\xF2 el teu 7 de Bastos puja
+      dos escalons fins al nivell del 7 d'Ors."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248080
+    m_Localized: "Llan\xE7a Michael Jordan per a encistellar l'\xFAltim tir i emportar-te
+      els 4 cigrons!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248081
+    m_Localized: Arrossega Michael Jordan al centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248082
+    m_Localized: "Pose el meu 3 d'Espases... i ni amb aix\xF2 et pare! Quina jugada
+      m\xE9s bonica, carinyo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248083
+    m_Localized: "Quinze cigrons! M'has guanyat amb totes les de la llei, xiquet
+      meu! Que orgullosa estic de tu: ja domines el Truc de l'\xE0via i totes eixes
+      cartes i Reis nous tan creatius que vos heu inventat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248084
+    m_Localized: "Gr\xE0cies, \xE0via! \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248085
+    m_Localized: Vols acabar ja el tutorial i tornar on estaves, o preferixes repetir-lo
+      per a repassar?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248086
+    m_Localized: Acabar tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248087
+    m_Localized: Repetir tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248088
+    m_Localized: "Ent\xE9s \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248089
+    m_Localized: "\xC0via"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

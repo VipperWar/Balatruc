@@ -868,6 +868,688 @@ MonoBehaviour:
     m_Localized: Talk
     m_Metadata:
       m_Items: []
+  - m_Id: 22248223710887936
+    m_Localized: Oh, sweetheart! What a joy to see you sitting at the table with
+      Grandma at last. Let's play a nice quiet game so you can learn Truc the way
+      it has always been played.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053760
+    m_Localized: "Let's go! \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053761
+    m_Localized: We'll start with just our classic Spanish deck, nice and slow. First
+      let me show you where everything is on the table.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053762
+    m_Localized: "Continue \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053763
+    m_Localized: On the left you have the 15-chickpea scoreboard. The blue ones at
+      the bottom are yours and the red ones at the top are mine. The first to collect
+      15 chickpeas wins the game!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053764
+    m_Localized: 'Up here on the right you can see how the hand is going: the 3 circles
+      for the tricks, how many chickpeas are at stake in the Truc and the Envit,
+      and the last thing I called.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053765
+    m_Localized: "In each hand we deal 3 cards and play the best of 3 tricks: whoever
+      wins 2 tricks takes the hand. Since you lead this time, we say that you are
+      \xABmano\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053766
+    m_Localized: 'Remember the order of strength in Truc, from highest to lowest:
+      Ace of Swords, Ace of Clubs, 7 of Swords, 7 of Coins, the Threes, 7 of Cups
+      and Clubs, Sixes, Fives and Fours.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053767
+    m_Localized: Look how lucky you are, darling! You got the Ace of Swords, the
+      strongest card in Truc. Drag it to the centre of the mat to open the first
+      trick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053768
+    m_Localized: Drag the Ace of Swords to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053769
+    m_Localized: I'll play my 7 of Coins... but there's nothing to be done against
+      the Ace of Swords! Well done, dear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053770
+    m_Localized: See? The first circle has turned green because you won the 1st trick.
+      And in Truc, whoever wins a trick leads the next one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053771
+    m_Localized: Now try throwing your 6 of Cups to the centre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053772
+    m_Localized: Drag the 6 of Cups to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053773
+    m_Localized: "Well, look at that! I have a 6 too. Since they are worth the same,
+      we have a \xABParda\xBB, which is a tie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053774
+    m_Localized: 'Keep this golden rule in mind, my dear: when there is a Parda and
+      the tricks end up level, whoever won the first trick that wasn''t tied wins!
+      That''s why the 1st one matters so much.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053775
+    m_Localized: Throw your last card, the 4 of Coins, and you'll see how that rule
+      works.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053776
+    m_Localized: Drag the 4 of Coins to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053777
+    m_Localized: My 5 wins this last trick... but since you won the first and we
+      tied the second, the hand is yours! You get your first chickpea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053778
+    m_Localized: 'That''s the way! You already have 1 chickpea. But if we only went
+      up one at a time we''d be here all night... Now I''ll teach you the bets: the
+      Envit and the Truc.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053779
+    m_Localized: "We take turns being \xABmano\xBB in each hand. Now I lead with
+      my 7 of Clubs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053780
+    m_Localized: "Before the 1st trick closes you can call \xABEnvit\xBB. If you
+      have two cards of the same suit, you add 20 plus their numbers (the Ace counts
+      as 1). If no suit repeats, only your highest number counts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053781
+    m_Localized: 'With your 7 and your 6 of Cups you get 20 + 7 + 6 = 33, the maximum
+      in classic Truc! And no need to do the maths in your head: that blue box always
+      works it out for you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053782
+    m_Localized: "With 33 you have to make the most of it! Press the blue \xABEnvit\xBB
+      button to bet 2 extra chickpeas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053783
+    m_Localized: Press the Envit button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053784
+    m_Localized: "Ooh, Grandma has some very good Clubs too! I raise the bet to \xABTorne\xBB
+      for 3 chickpeas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053785
+    m_Localized: "When a bet is raised you get \xABVull\xBB (accept) and \xABNo vull\xBB
+      (reject). With 33 you can't lose (and if we tied, whoever is mano would win).
+      Press \xABVull\xBB!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053786
+    m_Localized: Press Vull to accept the Torne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053787
+    m_Localized: Great! The Envit is now settled and will be scored at the end of
+      the hand, always before the Truc in case someone reaches 15 with it. Now let's
+      carry on with the tricks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053788
+    m_Localized: Play your 3 of Coins to take this first trick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053789
+    m_Localized: Drag the 3 of Coins to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053790
+    m_Localized: "Now comes the Truc bet, which decides how much winning the hand
+      is worth: with no call it's 1 chickpea; \xABTruc\xBB is worth 2; \xABRetruc\xBB
+      is worth 3; \xABQuatre val\xBB and \xABJoc fora\xBB are worth 4. And you can
+      never raise your own bet: the other player always answers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053791
+    m_Localized: "You've already won the first trick and you have good cards. Try
+      pressing \xABTrucar\xBB to raise the hand to 2 chickpeas!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053792
+    m_Localized: Press the Trucar button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053793
+    m_Localized: Vull! I accept your Truc, dear. Let's see who takes the hand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053794
+    m_Localized: Throw your 7 of Cups.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053795
+    m_Localized: Drag the 7 of Cups to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053796
+    m_Localized: Aha! Here Grandma brings out the Ace of Clubs. I take the second
+      trick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053797
+    m_Localized: All I have left is this 5 of Clubs... oh dear, I think you're going
+      to catch me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053798
+    m_Localized: Your 6 of Cups beats my 5! Throw it to take the hand and the 3 chickpeas
+      from the Torne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053799
+    m_Localized: Hooray, 6 chickpeas already! Now that you know the rules, let me
+      give you some grandmotherly tips on betting wisely and not falling into traps.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053800
+    m_Localized: 'Note down this guide for the Envit: with less than 25 it''s rarely
+      worth betting; between 26 and 28 is a doubtful zone (better if you are mano);
+      and from 29 to 33 you already have a very solid hand.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053801
+    m_Localized: Today you got an Envit of 6 and very low cards (4, 5 and 6). On
+      days like this the smartest thing is not to take risks. Play the 4 of Clubs
+      without calling anything.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053802
+    m_Localized: Drag your 4 of Clubs to the centre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053803
+    m_Localized: Drag the 4 of Clubs to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053804
+    m_Localized: Envit! I do have two very nice Swords.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053805
+    m_Localized: "With an Envit of 6 you'd surely lose 2 chickpeas. If you press
+      \xABNo vull\xBB, you only give me 1 chickpea and save the other. Try it!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053806
+    m_Localized: Press No vull to reject the Envit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053807
+    m_Localized: Good thinking, sweetheart. Now I win this trick with my 7 of Swords...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053808
+    m_Localized: ...and I open the second with the Ace of Swords. What a hand luck
+      has given me!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053809
+    m_Localized: "You can't come back from this one. If you see a hand is lost, press
+      the red \xABM'en vaig\xBB button to fold in time without giving away more chickpeas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053810
+    m_Localized: Press M'en vaig to fold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053811
+    m_Localized: "Very clever! Grandma only scraped 2 chickpeas. But in Truc it's
+      not only good cards that win... cunning wins too! Let's practise a \xABbluff\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053812
+    m_Localized: I'll lead with a 6 of Coins to test the waters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053813
+    m_Localized: 'Win this first trick with your 7 of Swords. Remember: holding the
+      1st trick earns a lot of respect from your rival.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053814
+    m_Localized: Drag the 7 of Swords to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053815
+    m_Localized: 'Look at your hand: you only have a 4 and a 5 left. If you play
+      normally, you''ll probably lose... but I can NOT see your cards! Since you
+      won the first trick, I''ll think you''re hiding an Ace or a 3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053816
+    m_Localized: "Put on a serious face and bluff, you rascal! Press \xABTrucar\xBB
+      as if you were invincible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053817
+    m_Localized: Press Trucar to bluff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053818
+    m_Localized: Oh my, you call Truc so confidently after winning the first one...
+      You must be holding an Ace. No vull, I fold!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053819
+    m_Localized: Hahaha, you fooled me well! You win 1 chickpea without any high
+      cards. But don't bluff too often or your rivals will end up seeing through
+      you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053820
+    m_Localized: Oh, dear heart, you've already mastered old-time Truc like a champion.
+      But now comes that new thing you kids recently came up with for the game...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053821
+    m_Localized: Those strange cards you put in the deck! I have no idea where you
+      get them, from sports or from other colourful games, but what an imagination
+      you kids have. They break the limits of normal Truc and are great fun!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053822
+    m_Localized: "Let's see them! \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053823
+    m_Localized: "These kids and their new things! Since every strange card does
+      something different, you can check its sheet whenever you like: right-click
+      \xABUsain Bolt\xBB (or leave the mouse over it for 2 seconds)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053824
+    m_Localized: Right-click (or hold the mouse for 2 s) on Usain Bolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053825
+    m_Localized: "What a handy invention! At the top you see the ladder of strength,
+      on the left what the card does, and \xABEFECTO AHORA\xBB (effect now) already
+      shows +1 because you lead in the 1st trick. A 4 that runs like a 5!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053826
+    m_Localized: Try throwing Usain Bolt to the centre. In normal Truc two 4s would
+      tie... look what happens now!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053827
+    m_Localized: Drag Usain Bolt to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053828
+    m_Localized: Oh, my poor 4 of Cups! Your runner overtook it on the right. What
+      a lovely idea!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053829
+    m_Localized: Now play your normal 6 of Coins. Grandma has decided to slip in
+      one of your modern cards too!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053830
+    m_Localized: Drag the 6 of Coins to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053831
+    m_Localized: There! That nice tennis lad you lent me... and my 6 has just beaten
+      your 6!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053832
+    m_Localized: Wondering how my 6 beat yours? The cards I throw land upside down,
+      but if you move the mouse over my card in the centre it turns around, and with
+      a right-click (or 2 s) you see what it does. Try it!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053833
+    m_Localized: Move the mouse over the card in the centre and right-click (or wait
+      2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053834
+    m_Localized: There you have it! Carlos Alcaraz goes up +1 level when played second.
+      Always remember to check the strange cards your rivals throw.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053835
+    m_Localized: One trick each... Here comes my Ace of Swords! In my day this would
+      already be over, dear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053836
+    m_Localized: But wait... what's that yellow card with arrows you have left? Open
+      its sheet to see what invention you've brought this time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053837
+    m_Localized: Right-click (or hold the mouse for 2 s) on UNO Reverse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053838
+    m_Localized: "Goodness me, how creative you are! \xABUNO Reverse\xBB flips the
+      trick so that the weakest card wins. Since its base level is 0, it even beats
+      my Ace of Swords!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053839
+    m_Localized: With that surprise up your sleeve, call Truc before you throw it!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053840
+    m_Localized: Vull! With an Ace of Swords on the table Grandma never backs down...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053841
+    m_Localized: "Now, sweetheart! Throw \xABUNO Reverse\xBB and turn the rules of
+      Truc upside down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053842
+    m_Localized: Drag UNO Reverse to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053843
+    m_Localized: 'That card with the arrows made me laugh so much, my dear! You know,
+      these new ideas really suit Truc. And there''s still another stroke of genius
+      of yours: the Kings.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053844
+    m_Localized: Kings weren't even used in Truc before, but you kids came up with
+      the idea of placing up to two Kings here on the left as passive charms that
+      help throughout the whole game. Take your first King!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053845
+    m_Localized: "Receive King \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053846
+    m_Localized: I'm not quite sure which championship they got this strong man from,
+      but look how nicely painted he is. Right-click (or wait 2 s) on your new King
+      to read what he does.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053847
+    m_Localized: Inspect your King Muhammad Ali (right-click or 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053848
+    m_Localized: "See the golden \xABREY\xBB (King) strip? Kings aren't thrown to
+      the centre: they are always with you. Every time you lose a trick, Muhammad
+      Ali will raise your next card by exactly +1 level."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053849
+    m_Localized: 'Let''s try it together: I lead with my 5 of Swords.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053850
+    m_Localized: Throw your 4 of Cups to lose this first trick on purpose and wake
+      up Muhammad Ali's effect.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053851
+    m_Localized: Drag the 4 of Cups to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053852
+    m_Localized: I take the first one and now I play a 3 of Coins, a pretty strong
+      card.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053853
+    m_Localized: Normally your 3 would tie in a Parda with my 3... but look at the
+      sheet of your 3 of Clubs now that Muhammad Ali is active.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053854
+    m_Localized: Inspect your 3 of Clubs (right-click or 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053855
+    m_Localized: "How wonderful! \xABEFECTO AHORA\xBB shows +1 from Muhammad Ali.
+      Even a normal Spanish card goes up a whole step thanks to your King: now your
+      3 is worth as much as a 7 of Coins and beats my 3!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053856
+    m_Localized: Use your King's push and call Truc to win 2 chickpeas!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053857
+    m_Localized: Vull! Let's see if that charming boxer makes your 3 beat mine.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053858
+    m_Localized: Throw your boosted 3 of Clubs to the centre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053859
+    m_Localized: Drag the 3 of Clubs to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053860
+    m_Localized: It won easily! Now finish the hand with your 7 of Coins.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053861
+    m_Localized: Drag the 7 of Coins to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053862
+    m_Localized: My 7 of Cups can't beat your 7 of Coins. Another 2 chickpeas for
+      you, sweetheart!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053863
+    m_Localized: '11 chickpeas already! You only need 4 more to beat Grandma. And
+      for the grand finale your friends have told me the cleverest trick of all:
+      stacking several effects at once!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053864
+    m_Localized: You can have up to two Kings together and combine them with your
+      special cards. Take this second King, a very clever chess lad so they say,
+      and let's see what happens when everything adds up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053865
+    m_Localized: "Receive 2nd King \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053866
+    m_Localized: First have a look at your second King, Magnus Carlsen, to see how
+      he helps you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053867
+    m_Localized: Inspect your King Magnus Carlsen (right-click or 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053868
+    m_Localized: If your rival throws a 7 or a higher card, Magnus Carlsen gives
+      you +0.5 levels. That half level is pure gold, because it makes you win ties
+      instead of ending in a Parda. Now you'll see what happens when your two Kings
+      join two special cards!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053869
+    m_Localized: "First look at \xABFernando Alonso\xBB: these kids even put in racing
+      cars, what talent! Open his sheet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053870
+    m_Localized: Inspect Fernando Alonso (right-click or 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053871
+    m_Localized: If you play him in the 1st trick, he loses it in exchange for giving
+      +1 level to your next card... and losing the trick will also wake up Muhammad
+      Ali! Two bonuses in one go.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053872
+    m_Localized: Throw Fernando Alonso to the centre to set up the big play.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053873
+    m_Localized: Drag Fernando Alonso to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248064
+    m_Localized: I win the first trick with a 5 of Cups. Let's see what you're up
+      to, my dear!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248065
+    m_Localized: Here goes my 7 of Coins, one of the fierce cards in Truc! Let's
+      see if you can really beat it with what you have...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248066
+    m_Localized: "Watch out! Your Carlos Alcaraz is only a humble 6 of Clubs... but
+      open his sheet right now and look at the \xABEFECTO AHORA\xBB box."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248067
+    m_Localized: Inspect Carlos Alcaraz (right-click or 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248068
+    m_Localized: Goodness, look at that +3.5! Alcaraz (+1), Alonso's bonus (+1),
+      Muhammad Ali (+1) and Magnus Carlsen (+0.5) have all stacked. With the three
+      whole levels you would tie with the 7 of Coins, but that +0.5 makes you win
+      the tie and take the trick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248069
+    m_Localized: "You need 4 more chickpeas to reach 15. Let's raise the bet all
+      the way to \xABQuatre val\xBB! Start by pressing \xABTrucar\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248070
+    m_Localized: "Ooh, how brave! Then Grandma answers with \xABRetruc\xBB for 3
+      chickpeas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248071
+    m_Localized: "See how the orange button now says \xABQuatre val\xBB (4 chickpeas).
+      Press it to play for the final victory!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248072
+    m_Localized: Press Quatre val to raise to 4 chickpeas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248073
+    m_Localized: Vull! Let's see if that stacked 6 really knocks down my 7 of Coins...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248074
+    m_Localized: Go on, darling! Throw Carlos Alcaraz to the centre and make history.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248075
+    m_Localized: Drag Carlos Alcaraz to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248076
+    m_Localized: Well I never, it really won! A 6 beating the 7 of Coins thanks to
+      Magnus Carlsen's extra half level... What wonderful creativity you kids have
+      with these combinations!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248077
+    m_Localized: "The deciding 3rd trick is left. Look at the sheet of your last
+      card, \xABMichael Jordan\xBB, to see how he lights up right on the last turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248078
+    m_Localized: Inspect Michael Jordan (right-click or 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248079
+    m_Localized: +2 levels in the third trick! With that your 7 of Clubs goes up
+      two steps to the level of the 7 of Coins.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248080
+    m_Localized: Throw Michael Jordan to sink the last shot and take the 4 chickpeas!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248081
+    m_Localized: Drag Michael Jordan to the centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248082
+    m_Localized: I play my 3 of Swords... and not even that stops you! What a beautiful
+      play, sweetheart!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248083
+    m_Localized: 'Fifteen chickpeas! You beat me fair and square, my dear! I''m so
+      proud of you: you''ve mastered Grandma''s Truc and all those new cards and
+      Kings you kids so creatively came up with.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248084
+    m_Localized: "Thank you! \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248085
+    m_Localized: Do you want to finish the tutorial now and go back to where you
+      were, or would you rather repeat it for practice?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248086
+    m_Localized: Finish tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248087
+    m_Localized: Repeat tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248088
+    m_Localized: "Got it \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248089
+    m_Localized: Grandma
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

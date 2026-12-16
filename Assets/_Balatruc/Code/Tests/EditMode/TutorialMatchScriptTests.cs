@@ -1,11 +1,15 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
 using Balatruc.Combat;
 using Balatruc.Core.Cards;
 using Balatruc.Core.Truc;
 using Balatruc.Deck;
 using Balatruc.Presentation.Cards;
+using Balatruc.Tutorial;
 using CraftCards;
 using NUnit.Framework;
+using UnityEditor.Localization;
 
 namespace Balatruc.Tests.EditMode
 {
@@ -40,6 +44,21 @@ namespace Balatruc.Tests.EditMode
                 CardData card = catalog.Find(keys[i]);
                 Assert.IsNotNull(card, $"Falta la carta '{keys[i]}' en CardDataCatalog.");
             }
+        }
+
+        [Test]
+        public void EveryLineIsInTheUiTableInAllLanguages()
+        {
+            string source = File.ReadAllText("Assets/_Balatruc/Code/Tutorial/TutorialMatchController.cs");
+            var keys = new HashSet<string> { "speaker" };
+            foreach (Match match in Regex.Matches(source, "\"((?:[1-7]|end)\\.[a-z.]+|continue|understood|trucar\\.hint)\""))
+                keys.Add(match.Groups[1].Value);
+            Assert.Greater(keys.Count, 100, "No se han encontrado las claves del guion.");
+
+            foreach (var table in LocalizationEditorSettings.GetStringTableCollection("UI").StringTables)
+                foreach (string key in keys)
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(table.GetEntry(TutorialMatchOverlayView.KeyPrefix + key)?.Value),
+                                   $"Falta {TutorialMatchOverlayView.KeyPrefix}{key} en {table.LocaleIdentifier.Code}.");
         }
 
         [Test]

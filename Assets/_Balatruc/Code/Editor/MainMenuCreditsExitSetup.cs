@@ -20,6 +20,8 @@ namespace Balatruc.EditorTools
     ///     ObjectParts (las piezas), InteractableObject («Salir») y ObjectOutline, y un MeshCollider en cada pieza.
     ///     Las piezas no se mueven: ni la cinemática (BedSeatPoint es hijo de NewRunCinematic, no de la cama) ni la
     ///     luz horneada cambian.
+    ///   · Todos los objetos del menú: el contorno dorado de serie pasa a un crema suave. Las piezas de la cama dejan de ser
+    ///     Batching Static, para que pueda crecer un poco con el ratón encima; siguen contando para la luz horneada.
     ///   · Escena MainMenu: enlaza el On Click de la persiana a MainMenuController.OpenCredits y el de la cama a
     ///     MainMenuController.QuitGame.
     /// Se puede repetir: no duplica nada ni pisa los textos o colores que ya se hayan cambiado a mano.
@@ -43,6 +45,8 @@ namespace Balatruc.EditorTools
 
         // De este objeto se copia el aspecto del contorno, para que todos los del menú se vean igual.
         private const string OutlineReference = "laptop_lowpoly";
+
+        private static readonly Color DefaultOutline = new Color(1f, 0.83f, 0.35f), SoftOutline = new Color(0.93f, 0.86f, 0.7f);
 
         [MenuItem("Balatruc/Menú/Montar créditos (persiana) y salir (cama)")]
         public static void RunFromMenu()
@@ -149,7 +153,36 @@ namespace Balatruc.EditorTools
                 changed = true;
             }
             changed |= MakeInteractable(bed.gameObject, "Salir", "menu.item.exit", reference);
+            changed |= ClearBatching(parts);
+            changed |= SoftenOutlines(root);
             if (changed && shutter != null) log.AppendLine("Prefab: persiana («Créditos») y cama («Salir») interactuables, con collider y contorno.");
+            return changed;
+        }
+
+        private static bool ClearBatching(GameObject[] parts)
+        {
+            bool changed = false;
+            foreach (var part in parts)
+            {
+                var flags = GameObjectUtility.GetStaticEditorFlags(part);
+                if ((flags & StaticEditorFlags.BatchingStatic) == 0) continue;
+                GameObjectUtility.SetStaticEditorFlags(part, flags & ~StaticEditorFlags.BatchingStatic);
+                changed = true;
+            }
+            return changed;
+        }
+
+        // Solo cambia el color de serie: si alguien ha elegido otro en el inspector, se respeta.
+        private static bool SoftenOutlines(GameObject root)
+        {
+            bool changed = false;
+            foreach (var outline in root.GetComponentsInChildren<ObjectOutline>(true))
+            {
+                if (outline.Color != DefaultOutline) continue;
+                outline.Color = SoftOutline;
+                EditorUtility.SetDirty(outline);
+                changed = true;
+            }
             return changed;
         }
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Balatruc.Presentation.Vfx;
+using Balatruc.Run;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Localization;
@@ -8,7 +9,8 @@ namespace Balatruc.MainMenu
 {
     /// <summary>
     /// Va en cada objeto de la habitacion. RoomRaycaster le avisa de hover y click.
-    /// Si el objeto tiene ObjectOutline, el contorno pasa a su color de resaltado con el raton encima.
+    /// Con el raton encima, el objeto se aclara con un pulso suave, crece un poco y su contorno (ObjectOutline) pasa al
+    /// color de resaltado. Con «Reducir animaciones» solo se aclara, sin transicion.
     /// Con ObjectParts (p. ej. la cama, que son varias piezas del FBX) el grupo es un solo objeto: se resaltan todas
     /// las piezas y el clic en cualquiera de ellas cuenta (RoomRaycaster lo busca con Under).
     /// </summary>
@@ -25,10 +27,15 @@ namespace Balatruc.MainMenu
         [SerializeField, ColorUsage(false, true)]
         private Color highlightColor = new Color(1.5f, 1.5f, 1.3f, 1f);
 
+        [Tooltip("Cuanto crece con el raton encima. 1 = nada. Los objetos con Batching Static no pueden crecer.")]
+        [SerializeField, Range(1f, 1.15f)] private float hoverScale = 1.04f;
+
         [Header("Eventos")]
         public UnityEvent onClick = new UnityEvent();
         public UnityEvent onHoverEnter = new UnityEvent();
         public UnityEvent onHoverExit = new UnityEvent();
+
+        private const float HoverSeconds = 0.18f, PulseSpeed = 4f;
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
@@ -37,6 +44,13 @@ namespace Balatruc.MainMenu
 
         private readonly List<Renderer> renderers = new List<Renderer>();
         private readonly List<Collider> partColliders = new List<Collider>();
+        private readonly List<Color> baseColors = new List<Color>();
+        private readonly List<Transform> movable = new List<Transform>();
+        private readonly List<Vector3> restPositions = new List<Vector3>();
+        private readonly List<Vector3> restScales = new List<Vector3>();
+        private Vector3 pivot;
+        private bool hovered;
+        private float amount; // 0 = reposo, 1 = resaltado
         private MaterialPropertyBlock block;
         private ObjectOutline outline;
         private bool outlineSearched;
@@ -127,6 +141,8 @@ namespace Balatruc.MainMenu
             if (label != null) label.StringChanged -= OnLabelChanged;
             foreach (var c in partColliders)
                 if (c != null && PartOwners.TryGetValue(c, out var owner) && owner == this) PartOwners.Remove(c);
+            hovered = false;
+            if (amount > 0f) ApplyHover(0f);
         }
 
         private void OnLabelChanged(string value) => localizedLabel = value;
@@ -149,13 +165,13 @@ namespace Balatruc.MainMenu
 
         public void HoverEnter()
         {
-            SetHighlight(true);
+            hovered = true;
             onHoverEnter.Invoke();
         }
 
         public void HoverExit()
         {
-            SetHighlight(false);
+            hovered = false;
             onHoverExit.Invoke();
         }
 
@@ -175,25 +191,76 @@ namespace Balatruc.MainMenu
             displayName = name.Replace("_lowpoly", "");
         }
 
-        // Aclara el objeto (y sus piezas) sin tocar el material compartido (los demas objetos no cambian) y resalta el contorno.
-        private void SetHighlight(bool on)
+        void Update()
         {
-            if (Outline != null) Outline.Highlighted = on;
-            if (!useHighlight) return;
+            float target = hovered ? 1f : 0f;
+            if (amount == target && !hovered) return;
+            float step = GameplaySettings.ReduceMotion ? 1f : Time.unscaledDeltaTime / HoverSeconds;
+            ApplyHover(Mathf.MoveTowards(amount, target, step));
+        }
 
+        private void ApplyHover(float value)
+        {
+            if (amount == 0f && value > 0f) SaveRest();
+            amount = value;
+            float eased = Mathf.SmoothStep(0f, 1f, amount);
+
+            if (Outline != null) Outline.HighlightAmount = eased;
+            Grow(GameplaySettings.ReduceMotion ? 0f : eased);
+            if (useHighlight) Lighten(eased);
+        }
+
+        // Donde esta cada pieza antes de crecer, y el punto desde el que crecen todas: el centro de la base.
+        private void SaveRest()
+        {
+            baseColors.Clear();
+            movable.Clear();
+            restPositions.Clear();
+            restScales.Clear();
+
+            var bounds = new Bounds();
             foreach (var rend in renderers)
             {
+                var material = rend != null ? rend.sharedMaterial : null;
+                baseColors.Add(material != null && material.HasProperty(BaseColor) ? material.GetColor(BaseColor) : Color.white);
+                if (rend == null || rend.isPartOfStaticBatch) continue; // una malla combinada no se puede escalar
+
+                if (movable.Count == 0) bounds = rend.bounds;
+                else bounds.Encapsulate(rend.bounds);
+                movable.Add(rend.transform);
+                restPositions.Add(rend.transform.position);
+                restScales.Add(rend.transform.localScale);
+            }
+            pivot = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        }
+
+        private void Grow(float eased)
+        {
+            float scale = Mathf.Lerp(1f, hoverScale, eased);
+            for (int i = 0; i < movable.Count; i++)
+            {
+                if (movable[i] == null) continue;
+                movable[i].position = pivot + (restPositions[i] - pivot) * scale;
+                movable[i].localScale = restScales[i] * scale;
+            }
+        }
+
+        // Aclara el objeto (y sus piezas) sin tocar el material compartido: los demas objetos no cambian.
+        private void Lighten(float eased)
+        {
+            float pulse = GameplaySettings.ReduceMotion ? 1f : 0.8f + 0.2f * Mathf.Cos(Time.unscaledTime * PulseSpeed);
+            for (int i = 0; i < renderers.Count; i++)
+            {
+                var rend = renderers[i];
                 if (rend == null) continue;
-                if (on)
-                {
-                    rend.GetPropertyBlock(block);
-                    block.SetColor(BaseColor, highlightColor);
-                    rend.SetPropertyBlock(block);
-                }
-                else
+                if (eased <= 0f)
                 {
                     rend.SetPropertyBlock(null);
+                    continue;
                 }
+                rend.GetPropertyBlock(block);
+                block.SetColor(BaseColor, Color.LerpUnclamped(baseColors[i], baseColors[i] * highlightColor, eased * pulse));
+                rend.SetPropertyBlock(block);
             }
         }
     }

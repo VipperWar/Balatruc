@@ -14,16 +14,37 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.3 · Menú principal y textos de la partida de la abuela**
+
+| Pieza | Cambio |
+|---|---|
+| Partida tutorial (`PartidaCartasTutorial`) | ➕ Sus 141 textos pasan a la tabla `UI` (`tutorial.match.*`) en español, inglés y valenciano. El bocadillo abierto cambia si se cambia de idioma en Opciones |
+| `MainMenuController` | 🔄 Fuera los botones *Salir* y *Créditos*: ya están en la cama y en la persiana |
+| `ObjectOutline` | 🐛 El contorno ya no se ve encima de lo que tapa al objeto. Vale también para los personajes del mapa |
+| `InteractableObject` | ➕ Con el ratón encima, el objeto se aclara con un pulso suave y crece un 4 %. La persiana no crece. Con *Reducir animaciones* solo se aclara |
+| Contorno del menú | 🔄 De dorado a crema suave |
+
+- 🐛 La flecha de los botones de la abuela salía como un cuadrado: la fuente no tiene ese símbolo.
+- ✅ Los 423 textos comprobados en el bocadillo: caben y no les faltan letras.
+- ⏳ El panel de la partida, sus botones y las fichas de las cartas siguen solo en español.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.2 · Acabado visual, fase 5: medición y guía**
 
 | Pieza | Cambio |
 |---|---|
-| `RenderingBenchmark` | ➕ Mide la GPU en salas y pasillos del colegio y del sueño, en los tres niveles y sin cada efecto. Solo en builds de desarrollo, con `-rendering-benchmark`. No guarda partida ni ajustes |
+| `RenderingBenchmark` | ➕ Mide la GPU en salas y pasillos de `Map` y del tutorial, en los tres niveles y sin cada efecto, y guarda una captura de cada sitio. Solo en builds de desarrollo, con `-rendering-benchmark`. No guarda partida ni ajustes |
 | `Rendering_Guia.md` | ➕ Dónde se ajusta cada cosa, reglas, cómo añadir un sector, cómo medir y los resultados |
 | `com.unity.springbone` | 🐛 Su carpeta `Editor` se compilaba dentro del juego y no se podía hacer ninguna build. Ahora es solo de editor |
 
-- **Medido** en una build de desarrollo a 1920 × 1080 con una RTX 5070 Ti: en Alta, sombras, SSAO, antialiasing y postprocesado cuestan entre 0,38 y 0,50 ms de GPU. El máximo orientativo es de 4 ms.
-- ⏳ Falta medir en un equipo modesto.
+- **Medido** en una build de desarrollo a 1920 × 1080 con una RTX 5070 Ti: en Alta, sombras, SSAO, antialiasing y postprocesado cuestan entre 0,39 y 0,67 ms de GPU, con el aula, el pasillo interior y el patio. El máximo orientativo es de 4 ms.
+- ➕ Requisitos mínimos y recomendados, estimados, en la guía.
+- ⏳ Falta medir en un equipo modesto, y la partida de cartas.
 
 ---
 

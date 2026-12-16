@@ -1,9 +1,10 @@
 // Contorno de pantalla para ObjectOutline (Code/Presentation/Vfx). No se asigna a mano a ningún material:
 // lo usa ObjectOutlinePass en dos pasos.
 //  0 Mask:      pinta la silueta de cada objeto en una textura aparte. RGB = color del contorno,
-//               A = grosor en píxeles a 1080p / OUTLINE_WIDTH_SCALE (0 = vacío).
+//               A = grosor en píxeles a 1080p / OUTLINE_WIDTH_SCALE (0 = vacío). Guarda también su profundidad.
 //  1 Composite: a pantalla completa. Cada píxel fuera de una silueta busca la más cercana dentro de su grosor
-//               y se mezcla con su color. El borde exterior se suaviza medio píxel.
+//               y se mezcla con su color. El borde exterior se suaviza medio píxel. Donde otra cosa está delante del
+//               objeto (el niño, un mueble), no hay contorno.
 Shader "Hidden/Balatruc/ObjectOutline"
 {
     SubShader
@@ -13,9 +14,10 @@ Shader "Hidden/Balatruc/ObjectOutline"
         Pass
         {
             Name "Mask"
-            // Sin profundidad: el contorno sigue la silueta entera aunque algo tape parte del objeto.
-            ZTest Always
-            ZWrite Off
+            // Contra su propia profundidad, no contra la de la escena: la silueta sale entera y lo tapado se quita en
+            // Composite. Así no aparece un contorno falso en el borde de lo que lo tapa.
+            ZTest LEqual
+            ZWrite On
             Cull Off
             Blend Off
 
@@ -69,6 +71,7 @@ Shader "Hidden/Balatruc/ObjectOutline"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             // Igual que ObjectOutline.WidthScale en C#.
             #define OUTLINE_WIDTH_SCALE 64.0
@@ -77,6 +80,12 @@ Shader "Hidden/Balatruc/ObjectOutline"
             float _OutlineMaxWidth;
             // Píxeles reales por píxel de diseño (alto de la cámara / 1080).
             float _OutlinePixelScale;
+            // Profundidad de las siluetas, y 1 si hay profundidad de la escena con la que compararla.
+            TEXTURE2D_X_FLOAT(_OutlineMaskDepth);
+            float _OutlineOcclusion;
+
+            // Margen al comparar distancias a la cámara: lo que toca el objeto (el suelo, la pared) no lo tapa.
+            #define OCCLUSION_MARGIN 0.98
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -90,6 +99,7 @@ Shader "Hidden/Balatruc/ObjectOutline"
 
                 int radius = (int)ceil(_OutlineMaxWidth);
                 float radiusSq = (radius + 0.5) * (radius + 0.5);
+                float sceneDistance = LinearEyeDepth(LoadSceneDepth(pixel), _ZBufferParams);
                 float bestCover = -1.0;
                 half3 color = 0;
 
@@ -102,8 +112,12 @@ Shader "Hidden/Balatruc/ObjectOutline"
                         float distSq = x * x + y * y;
                         if (distSq > radiusSq) continue;
 
-                        half4 mask = LOAD_TEXTURE2D_X(_BlitTexture, clamp(pixel + int2(x, y), int2(0, 0), maxPixel));
+                        int2 neighbour = clamp(pixel + int2(x, y), int2(0, 0), maxPixel);
+                        half4 mask = LOAD_TEXTURE2D_X(_BlitTexture, neighbour);
                         if (mask.a <= 0.0) continue;
+
+                        float distance = LinearEyeDepth(LOAD_TEXTURE2D_X(_OutlineMaskDepth, neighbour).r, _ZBufferParams);
+                        if (_OutlineOcclusion > 0.5 && sceneDistance < distance * OCCLUSION_MARGIN) continue;
 
                         // Cuánto entra este píxel en el contorno de ese objeto: > 0 dentro, < 0 fuera.
                         float cover = mask.a * OUTLINE_WIDTH_SCALE * _OutlinePixelScale - sqrt(distSq);

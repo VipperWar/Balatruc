@@ -63,8 +63,8 @@ Las cámaras guardan el **número** de su renderer, no su nombre. Por eso la lis
 Objetivo: 60 fps a 1080p, con un máximo orientativo de **4 ms de GPU** entre sombras, SSAO, antialiasing y postprocesado.
 
 1. Haz una build con **Development Build** marcado. La medición no existe en las builds normales.
-2. Ejecuta `Balatruc.exe -rendering-benchmark`. Recorre una sala y un pasillo del colegio y del sueño, y se cierra sola en un par de minutos. No guarda partida ni ajustes.
-3. Abre `rendering-benchmark.txt` en `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Balatruc`.
+2. Ejecuta `Balatruc.exe -rendering-benchmark`. Recorre la primera sala, una de evento y un pasillo de cada una, en `Map` y en el tutorial, y se cierra sola en un par de minutos. No guarda partida ni ajustes.
+3. Abre `rendering-benchmark.txt` (y las capturas de cada sitio, para ver qué se ha medido) en `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Balatruc`.
 
 Lo que cuesta el acabado es **High** menos **sin nada**. Lo que cuesta un efecto es **High** menos la fila sin él. El antialiasing y el postprocesado no se pueden separar del todo: sin postprocesado, URP no aplica el SMAA.
 
@@ -74,11 +74,27 @@ RTX 5070 Ti, i9-14900K, Direct3D 12, 1920 × 1080. Milisegundos de GPU, mediana 
 
 | Espacio | Baja | Media | Alta | Alta sin efectos | Coste del acabado en Alta |
 |---|---|---|---|---|---|
-| Colegio, sala | 0,27 | 0,48 | 0,55 | 0,09 | 0,46 |
-| Colegio, pasillo | 0,33 | 0,57 | 0,66 | 0,16 | 0,50 |
-| Sueño, sala | 0,38 | 0,62 | 0,73 | 0,24 | 0,49 |
-| Sueño, pasillo | 0,38 | 0,59 | 0,62 | 0,24 | 0,38 |
+| Aula | 0,32 | 0,60 | 0,70 | 0,17 | 0,53 |
+| Pasillo interior | 0,33 | 0,60 | 0,83 | 0,16 | 0,67 |
+| Patio | 0,29 | 0,56 | 0,71 | 0,15 | 0,56 |
+| Sueño, sala | 0,38 | 0,62 | 0,72 | 0,24 | 0,48 |
+| Sueño, pasillo | 0,38 | 0,60 | 0,63 | 0,24 | 0,39 |
 
-Lo más caro es el SSAO (0,2–0,3 ms), y es lo primero que conviene bajar en un equipo flojo. Esta gráfica es de gama alta: **falta medir en un equipo modesto**, que es donde el presupuesto puede apretar.
+El aula, el patio y el pasillo se midieron en una build con los catálogos `RoomCatalog_Patio_Test` y `CorridorCatalog_School_Test` puestos en `Map`, que de momento usa los greybox. El camino exterior del patio no está medido.
+
+Lo más caro es el SSAO (0,2–0,4 ms), y es lo primero que conviene bajar en un equipo flojo. La memoria máxima fue de 1,1 GB de RAM y 0,7 GB de gráfica.
+
+### Requisitos estimados
+
+**Son una estimación, no una prueba.** Salen de multiplicar lo medido por la diferencia de potencia entre gráficas. Faltan la partida de cartas y un equipo modesto de verdad.
+
+| | Mínimo (720p, Baja, 60 fps) | Recomendado (1080p, Alta, 60 fps) |
+|---|---|---|
+| Sistema | Windows 10 21H1, 64 bits | Windows 10 u 11, 64 bits |
+| Procesador | Doble núcleo de 2017 o posterior (i3-8130U) | Cuatro núcleos (i5-8400, Ryzen 5 2600) |
+| RAM | 4 GB | 8 GB |
+| Gráfica | Integrada, tipo Intel UHD 620 | GTX 1650 o equivalente, 4 GB |
+| DirectX | 11 (sin probar) | 12 |
+| Disco | 1 GB | 1 GB |
 
 Para ver un fotograma por dentro: *Window > Analysis > Profiler* (módulo GPU) y *Frame Debugger*, conectados a la build de desarrollo.

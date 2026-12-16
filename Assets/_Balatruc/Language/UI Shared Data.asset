@@ -835,6 +835,570 @@ MonoBehaviour:
     m_Key: map.dialogue.prompt
     m_Metadata:
       m_Items: []
+  - m_Id: 22248223710887936
+    m_Key: tutorial.match.1.welcome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053760
+    m_Key: tutorial.match.1.welcome.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053761
+    m_Key: tutorial.match.1.classic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053762
+    m_Key: tutorial.match.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053763
+    m_Key: tutorial.match.1.score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053764
+    m_Key: tutorial.match.1.panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053765
+    m_Key: tutorial.match.1.hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053766
+    m_Key: tutorial.match.1.order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053767
+    m_Key: tutorial.match.1.ace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053768
+    m_Key: tutorial.match.1.ace.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053769
+    m_Key: tutorial.match.1.ace.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053770
+    m_Key: tutorial.match.1.lead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053771
+    m_Key: tutorial.match.1.six
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053772
+    m_Key: tutorial.match.1.six.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053773
+    m_Key: tutorial.match.1.six.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053774
+    m_Key: tutorial.match.1.parda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053775
+    m_Key: tutorial.match.1.four
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053776
+    m_Key: tutorial.match.1.four.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053777
+    m_Key: tutorial.match.1.four.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053778
+    m_Key: tutorial.match.2.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053779
+    m_Key: tutorial.match.2.seven.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053780
+    m_Key: tutorial.match.2.envit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053781
+    m_Key: tutorial.match.2.envit.sum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053782
+    m_Key: tutorial.match.2.envit.call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053783
+    m_Key: tutorial.match.2.envit.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053784
+    m_Key: tutorial.match.2.torne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053785
+    m_Key: tutorial.match.2.vull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053786
+    m_Key: tutorial.match.2.vull.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053787
+    m_Key: tutorial.match.2.envit.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053788
+    m_Key: tutorial.match.2.three
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053789
+    m_Key: tutorial.match.2.three.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053790
+    m_Key: tutorial.match.2.truc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053791
+    m_Key: tutorial.match.2.truc.call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053792
+    m_Key: tutorial.match.trucar.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053793
+    m_Key: tutorial.match.2.truc.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053794
+    m_Key: tutorial.match.2.seven
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053795
+    m_Key: tutorial.match.2.seven.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053796
+    m_Key: tutorial.match.2.seven.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053797
+    m_Key: tutorial.match.2.five.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053798
+    m_Key: tutorial.match.2.six
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053799
+    m_Key: tutorial.match.3.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053800
+    m_Key: tutorial.match.3.guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053801
+    m_Key: tutorial.match.3.low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053802
+    m_Key: tutorial.match.3.four
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053803
+    m_Key: tutorial.match.3.four.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053804
+    m_Key: tutorial.match.3.envit.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053805
+    m_Key: tutorial.match.3.reject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053806
+    m_Key: tutorial.match.3.reject.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053807
+    m_Key: tutorial.match.3.seven.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053808
+    m_Key: tutorial.match.3.ace.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053809
+    m_Key: tutorial.match.3.fold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053810
+    m_Key: tutorial.match.3.fold.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053811
+    m_Key: tutorial.match.4.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053812
+    m_Key: tutorial.match.4.six.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053813
+    m_Key: tutorial.match.4.seven
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053814
+    m_Key: tutorial.match.4.seven.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053815
+    m_Key: tutorial.match.4.bluff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053816
+    m_Key: tutorial.match.4.bluff.call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053817
+    m_Key: tutorial.match.4.bluff.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053818
+    m_Key: tutorial.match.4.bluff.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053819
+    m_Key: tutorial.match.4.end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053820
+    m_Key: tutorial.match.5.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053821
+    m_Key: tutorial.match.5.special
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053822
+    m_Key: tutorial.match.5.special.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053823
+    m_Key: tutorial.match.5.bolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053824
+    m_Key: tutorial.match.5.bolt.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053825
+    m_Key: tutorial.match.5.bolt.sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053826
+    m_Key: tutorial.match.5.bolt.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053827
+    m_Key: tutorial.match.5.bolt.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053828
+    m_Key: tutorial.match.5.bolt.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053829
+    m_Key: tutorial.match.5.six
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053830
+    m_Key: tutorial.match.5.six.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053831
+    m_Key: tutorial.match.5.six.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053832
+    m_Key: tutorial.match.5.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053833
+    m_Key: tutorial.match.5.rival.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053834
+    m_Key: tutorial.match.5.rival.sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053835
+    m_Key: tutorial.match.5.ace.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053836
+    m_Key: tutorial.match.5.uno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053837
+    m_Key: tutorial.match.5.uno.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053838
+    m_Key: tutorial.match.5.uno.sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053839
+    m_Key: tutorial.match.5.uno.truc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053840
+    m_Key: tutorial.match.5.uno.truc.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053841
+    m_Key: tutorial.match.5.uno.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053842
+    m_Key: tutorial.match.5.uno.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053843
+    m_Key: tutorial.match.6.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053844
+    m_Key: tutorial.match.6.kings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053845
+    m_Key: tutorial.match.6.kings.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053846
+    m_Key: tutorial.match.6.ali
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053847
+    m_Key: tutorial.match.6.ali.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053848
+    m_Key: tutorial.match.6.ali.sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053849
+    m_Key: tutorial.match.6.five.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053850
+    m_Key: tutorial.match.6.four
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053851
+    m_Key: tutorial.match.6.four.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053852
+    m_Key: tutorial.match.6.three.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053853
+    m_Key: tutorial.match.6.three
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053854
+    m_Key: tutorial.match.6.three.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053855
+    m_Key: tutorial.match.6.three.sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053856
+    m_Key: tutorial.match.6.truc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053857
+    m_Key: tutorial.match.6.truc.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053858
+    m_Key: tutorial.match.6.three.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053859
+    m_Key: tutorial.match.6.three.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053860
+    m_Key: tutorial.match.6.seven
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053861
+    m_Key: tutorial.match.6.seven.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053862
+    m_Key: tutorial.match.6.seven.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053863
+    m_Key: tutorial.match.7.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053864
+    m_Key: tutorial.match.7.kings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053865
+    m_Key: tutorial.match.7.kings.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053866
+    m_Key: tutorial.match.7.carlsen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053867
+    m_Key: tutorial.match.7.carlsen.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053868
+    m_Key: tutorial.match.7.carlsen.sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053869
+    m_Key: tutorial.match.7.alonso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053870
+    m_Key: tutorial.match.7.alonso.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053871
+    m_Key: tutorial.match.7.alonso.sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053872
+    m_Key: tutorial.match.7.alonso.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053873
+    m_Key: tutorial.match.7.alonso.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248064
+    m_Key: tutorial.match.7.alonso.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248065
+    m_Key: tutorial.match.7.seven.rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248066
+    m_Key: tutorial.match.7.alcaraz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248067
+    m_Key: tutorial.match.7.alcaraz.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248068
+    m_Key: tutorial.match.7.alcaraz.sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248069
+    m_Key: tutorial.match.7.raise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248070
+    m_Key: tutorial.match.7.raise.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248071
+    m_Key: tutorial.match.7.quatre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248072
+    m_Key: tutorial.match.7.quatre.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248073
+    m_Key: tutorial.match.7.quatre.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248074
+    m_Key: tutorial.match.7.alcaraz.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248075
+    m_Key: tutorial.match.7.alcaraz.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248076
+    m_Key: tutorial.match.7.alcaraz.win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248077
+    m_Key: tutorial.match.7.jordan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248078
+    m_Key: tutorial.match.7.jordan.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248079
+    m_Key: tutorial.match.7.jordan.sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248080
+    m_Key: tutorial.match.7.jordan.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248081
+    m_Key: tutorial.match.7.jordan.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248082
+    m_Key: tutorial.match.7.jordan.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248083
+    m_Key: tutorial.match.end.win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248084
+    m_Key: tutorial.match.end.win.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248085
+    m_Key: tutorial.match.end.choice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248086
+    m_Key: tutorial.match.end.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248087
+    m_Key: tutorial.match.end.repeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248088
+    m_Key: tutorial.match.understood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248089
+    m_Key: tutorial.match.speaker
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

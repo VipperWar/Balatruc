@@ -870,6 +870,700 @@ MonoBehaviour:
     m_Localized: Hablar
     m_Metadata:
       m_Items: []
+  - m_Id: 22248223710887936
+    m_Localized: "\xA1Ay, cari\xF1o! Qu\xE9 alegr\xEDa verte por fin sentado a la
+      mesa con la abuela. Vamos a echar una partidita tranquila para que aprendas
+      a jugar al Truc como toda la vida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053760
+    m_Localized: "\xA1Vamos all\xE1! \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053761
+    m_Localized: "Empezaremos solo con nuestra baraja espa\xF1ola cl\xE1sica, despacito
+      y sin l\xEDos. Primero d\xE9jame que te ense\xF1e d\xF3nde est\xE1 cada cosa
+      en la mesa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053762
+    m_Localized: "Continuar \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053763
+    m_Localized: "A la izquierda tienes el marcador de 15 garbanzos. Los azules de
+      abajo son los tuyos y los rojos de arriba son los m\xEDos. \xA1El primero en
+      reunir 15 garbanzos gana la partida!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053764
+    m_Localized: "Aqu\xED arriba a la derecha ver\xE1s c\xF3mo va la mano: los 3
+      c\xEDrculos de las bazas, cu\xE1ntos garbanzos hay en juego en el Truc y el
+      Envit, y lo \xFAltimo que he cantado yo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053765
+    m_Localized: "En cada mano repartimos 3 cartas y jugamos al mejor de 3 bazas:
+      quien gana 2 bazas se lleva la mano. Como sales primero esta vez, decimos que
+      t\xFA eres \xABmano\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053766
+    m_Localized: "Acu\xE9rdate del orden de fuerza del Truc, de mayor a menor: As
+      de Espadas, As de Bastos, 7 de Espadas, 7 de Oros, los Treses, 7 de Copas y
+      Bastos, Seises, Cincos y Cuatros."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053767
+    m_Localized: "\xA1Mira qu\xE9 suerte tienes, tesoro! Te ha tocado el As de Espadas,
+      la carta m\xE1s fuerte del Truc. Arr\xE1stralo al centro del tapete para abrir
+      la primera baza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053768
+    m_Localized: Arrastra el As de Espadas al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053769
+    m_Localized: "Yo pongo mi 7 de Oros... \xA1pero contra el As de Espadas no hay
+      nada que hacer! Muy bien, cielo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053770
+    m_Localized: "\xBFVes? El primer c\xEDrculo se ha puesto verde porque has ganado
+      la 1.\xAA baza. Y en el Truc, quien gana una baza vuelve a salir primero en
+      la siguiente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053771
+    m_Localized: Ahora prueba a lanzar tu 6 de Copas al centro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053772
+    m_Localized: Arrastra el 6 de Copas al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053773
+    m_Localized: "\xA1Mira t\xFA por d\xF3nde! Yo tambi\xE9n tengo un 6. Como ambos
+      valen lo mismo, hacemos una \xABParda\xBB, que es un empate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053774
+    m_Localized: "Qu\xE9date con esta regla de oro, nieto: cuando hay una Parda y
+      la mano queda empatada en bazas, \xA1gana quien se llev\xF3 la primera baza
+      sin empatar! Por eso ganar la 1.\xAA vale tanto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053775
+    m_Localized: "Lanza tu \xFAltima carta, el 4 de Oros, y ver\xE1s c\xF3mo funciona
+      esa regla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053776
+    m_Localized: Arrastra el 4 de Oros al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053777
+    m_Localized: "Mi 5 gana esta \xFAltima baza... \xA1pero como t\xFA ganaste la
+      primera y empatamos la segunda, la mano es tuya! Te llevas tu primer garbanzo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053778
+    m_Localized: "\xA1As\xED me gusta! Ya tienes 1 garbanzo. Pero si solo sum\xE1ramos
+      de uno en uno nos dar\xEDan las uvas... Ahora te voy a ense\xF1ar las apuestas:
+      el Envit y el Truc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053779
+    m_Localized: "En cada mano nos turnamos para ser \xABmano\xBB. Ahora salgo yo
+      con mi 7 de Bastos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053780
+    m_Localized: "Antes de cerrar la 1.\xAA baza se puede cantar \xABEnvit\xBB. Si
+      tienes dos cartas del mismo palo, sumas 20 m\xE1s sus n\xFAmeros (el As vale
+      1). Si no repites palo, cuenta solo tu n\xFAmero m\xE1s alto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053781
+    m_Localized: "Con tu 7 y tu 6 de Copas sumas 20 + 7 + 6 = 33, \xA1el m\xE1ximo
+      del Truc cl\xE1sico! Y no hace falta hacer cuentas de cabeza: ese recuadro
+      azul siempre te lo calcula."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053782
+    m_Localized: "\xA1Con 33 hay que aprovechar! Pulsa el bot\xF3n azul \xABEnvit\xBB
+      para apostar 2 garbanzos extra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053783
+    m_Localized: "Pulsa el bot\xF3n Envit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053784
+    m_Localized: "\xA1Uy, la abuela tambi\xE9n lleva muy buenas cartas de Bastos!
+      Te subo la apuesta a \xABTorne\xBB por 3 garbanzos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053785
+    m_Localized: "Cuando te suben una apuesta aparecen \xABVull\xBB (aceptar) y \xABNo
+      vull\xBB (rechazar). Con 33 no puedes perder (y si empat\xE1ramos, ganar\xEDa
+      quien es mano). \xA1Dale a \xABVull\xBB!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053786
+    m_Localized: Pulsa Vull para aceptar el Torne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053787
+    m_Localized: "\xA1Genial! El Envit ya ha quedado cerrado y se puntuar\xE1 al
+      terminar la mano, siempre antes que el Truc por si alguien llega a 15 con \xE9l.
+      Ahora seguimos jugando las bazas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053788
+    m_Localized: Suelta tu 3 de Oros para llevarte esta primera baza.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053789
+    m_Localized: Arrastra el 3 de Oros al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053790
+    m_Localized: "Ahora viene la apuesta del Truc, que decide cu\xE1nto vale ganar
+      la mano: sin cantar vale 1 garbanzo; \xABTruc\xBB vale 2; \xABRetruc\xBB vale
+      3; \xABQuatre val\xBB y \xABJoc fora\xBB valen 4. Y nunca puedes subir tu propia
+      apuesta, siempre responde el otro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053791
+    m_Localized: "Ya has ganado la primera baza y llevas buenas cartas. \xA1Prueba
+      a pulsar \xABTrucar\xBB para subir la mano a 2 garbanzos!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053792
+    m_Localized: "Pulsa el bot\xF3n Trucar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053793
+    m_Localized: "\xA1Vull! Acepto tu Truc, cielo. Veamos qui\xE9n se lleva la mano."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053794
+    m_Localized: Lanza tu 7 de Copas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053795
+    m_Localized: Arrastra el 7 de Copas al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053796
+    m_Localized: "\xA1Aj\xE1! Aqu\xED saca la abuela el As de Bastos. Me llevo la
+      segunda baza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053797
+    m_Localized: Solo me queda este 5 de Bastos... ay, que me parece que me vas a
+      pillar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053798
+    m_Localized: "\xA1Tu 6 de Copas supera mi 5! L\xE1nzalo para llevarte la mano
+      y los 3 garbanzos del Torne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053799
+    m_Localized: "\xA1Ol\xE9, 6 garbanzos ya! Ahora que conoces las reglas, d\xE9jame
+      darte unos consejitos de abuela para apostar con cabeza y no caer en trampas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053800
+    m_Localized: "Ap\xFAntate esta gu\xEDa para el Envit: con menos de 25 rara vez
+      compensa apostar; entre 26 y 28 es zona dudosa (mejor si eres mano); y de 29
+      a 33 ya tienes una mano muy s\xF3lida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053801
+    m_Localized: "Hoy te ha tocado un Envit de 6 y cartas muy bajitas (4, 5 y 6).
+      En d\xEDas as\xED lo m\xE1s inteligente es no arriesgar. Suelta el 4 de Bastos
+      sin cantar nada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053802
+    m_Localized: Arrastra tu 4 de Bastos al centro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053803
+    m_Localized: Arrastra el 4 de Bastos al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053804
+    m_Localized: "\xA1Envit! Yo s\xED tengo dos Espadas muy majas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053805
+    m_Localized: "Con 6 de Envit perder\xEDas seguro 2 garbanzos. Si pulsas \xABNo
+      vull\xBB, solo me cedes 1 garbanzo y ahorras el otro. \xA1Haz la prueba!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053806
+    m_Localized: Pulsa No vull para rechazar el Envit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053807
+    m_Localized: "Bien pensado, cari\xF1o. Ahora gano esta baza con mi 7 de Espadas..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053808
+    m_Localized: "...y abro la segunda con el As de Espadas. \xA1Menuda mano me ha
+      dado la suerte!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053809
+    m_Localized: "Aqu\xED ya no puedes remontar. Si ves una mano perdida, pulsa el
+      bot\xF3n rojo \xABM'en vaig\xBB para retirarte a tiempo sin regalar m\xE1s
+      garbanzos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053810
+    m_Localized: Pulsa M'en vaig para retirarte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053811
+    m_Localized: "\xA1Muy listo! La abuela solo ha rascado 2 garbanzos. Pero en el
+      Truc no solo ganan las cartas buenas... \xA1tambi\xE9n gana la picard\xEDa!
+      Vamos a practicar un \xABfarol\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053812
+    m_Localized: Salgo yo con un 6 de Oros para tantear el terreno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053813
+    m_Localized: "Gana esta primera baza con tu 7 de Espadas. Recuerda: llevar la
+      1.\xAA baza mete mucho respeto al rival."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053814
+    m_Localized: Arrastra el 7 de Espadas al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053815
+    m_Localized: "F\xEDjate en tu mano: solo te quedan un 4 y un 5. Si juegas normal,
+      probablemente pierdas... \xA1pero yo NO veo tus cartas! Como has ganado la
+      primera, pensar\xE9 que escondes un As o un 3."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053816
+    m_Localized: "\xA1Ponme cara seria y t\xEDrate un farol, travieso! Pulsa \xABTrucar\xBB
+      como si fueras invencible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053817
+    m_Localized: Pulsa Trucar para farolear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053818
+    m_Localized: "Uy, uy, qu\xE9 seguro cantas Truc despu\xE9s de ganar la primera...
+      Seguro que guardas un As. \xA1No vull, me retiro!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053819
+    m_Localized: "\xA1Jajaja, me has enga\xF1ado bien! Te llevas 1 garbanzo sin tener
+      cartas altas. Eso s\xED, no abuses del farol o tus rivales acabar\xE1n cal\xE1ndote."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053820
+    m_Localized: "Ay, coraz\xF3n, ya dominas el Truc de toda la vida como un campe\xF3n.
+      Pero ahora viene esa novedad que os hab\xE9is inventado los ni\xF1os hace poco
+      para el juego..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053821
+    m_Localized: "\xA1Estas cartas tan raras que met\xE9is en la baraja! No s\xE9
+      ni de d\xF3nde las sac\xE1is, de deportes o de otros juegos de colores, pero
+      qu\xE9 imaginaci\xF3n ten\xE9is los chicos. \xA1Rompen los l\xEDmites del Truc
+      normal y dan una alegr\xEDa tremenda!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053822
+    m_Localized: "\xA1A verlas! \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053823
+    m_Localized: "\xA1Estos ni\xF1os y sus cosas nuevas! Como cada carta rara hace
+      algo distinto, puedes consultar su ficha cuando quieras: haz clic derecho sobre
+      \xABUsain Bolt\xBB (o deja el rat\xF3n 2 segundos encima)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053824
+    m_Localized: "Haz clic derecho (o mant\xE9n el rat\xF3n 2 s) sobre Usain Bolt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053825
+    m_Localized: "\xA1Qu\xE9 invento m\xE1s apa\xF1ado! Arriba ves la escalera de
+      fuerza, a la izquierda qu\xE9 hace la carta, y en \xABEFECTO AHORA\xBB ya marca
+      +1 porque sales primero en la 1.\xAA baza. \xA1Un 4 que corre como un 5!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053826
+    m_Localized: "Prueba a lanzar a Usain Bolt al centro. En el Truc normal dos 4
+      empatar\xEDan... \xA1mira qu\xE9 pasa ahora!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053827
+    m_Localized: Arrastra a Usain Bolt al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053828
+    m_Localized: "\xA1Ay, mi pobre 4 de Copas! Tu corredor le ha adelantado por la
+      derecha. \xA1Qu\xE9 ocurrencia m\xE1s simp\xE1tica!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053829
+    m_Localized: "Ahora juega tu 6 de Oros normal. \xA1Que la abuela tambi\xE9n se
+      ha animado a meter una de vuestras cartas modernas!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053830
+    m_Localized: Arrastra el 6 de Oros al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053831
+    m_Localized: "\xA1Toma! Este muchacho tan majete del tenis que me prestaste...
+      \xA1y mi 6 acaba de vencer a tu 6!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053832
+    m_Localized: "\xBFTe preguntas c\xF3mo ha vencido mi 6 al tuyo? Las cartas que
+      lanzo caen del rev\xE9s, pero si pasas el rat\xF3n sobre mi carta del centro
+      se gira y con clic derecho (o 2 s) ves qu\xE9 hace. \xA1Pru\xE9balo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053833
+    m_Localized: "Pasa el rat\xF3n por la carta del centro y haz clic derecho (o
+      2 s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053834
+    m_Localized: "\xA1Ah\xED lo tienes! Carlos Alcaraz sube +1 nivel cuando se juega
+      en segundo lugar. Acu\xE9rdate siempre de revisar las cartas raras que lancen
+      tus rivales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053835
+    m_Localized: "Empatados a una baza... \xA1Aqu\xED va mi As de Espadas! En mis
+      tiempos esto ya estar\xEDa sentenciado, cielo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053836
+    m_Localized: "Pero espera... \xBFqu\xE9 es esa carta amarilla con flechas que
+      te queda? \xC1brele la ficha para ver qu\xE9 invento os hab\xE9is tra\xEDdo
+      esta vez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053837
+    m_Localized: "Haz clic derecho (o mant\xE9n el rat\xF3n 2 s) sobre UNO Reverse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053838
+    m_Localized: "\xA1Madre m\xEDa, qu\xE9 creatividad ten\xE9is! \xABUNO Reverse\xBB
+      invierte la baza para que gane la carta m\xE1s d\xE9bil. Como su nivel base
+      es 0, \xA1vence incluso a mi As de Espadas!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053839
+    m_Localized: "\xA1Con esa sorpresa en la manga, aprovecha y c\xE1ntame Truc antes
+      de lanzarla!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053840
+    m_Localized: "\xA1Vull! Con un As de Espadas en la mesa la abuela nunca se echa
+      atr\xE1s..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053841
+    m_Localized: "\xA1Ahora s\xED, cari\xF1o! Lanza \xABUNO Reverse\xBB y dale la
+      vuelta a las reglas del Truc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053842
+    m_Localized: Arrastra UNO Reverse al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053843
+    m_Localized: "\xA1Qu\xE9 risa me ha dado esa carta de las flechas, nieto m\xEDo!
+      Oye, qu\xE9 bien le sientan estas ideas nuevas al Truc. Y a\xFAn falta otra
+      genialidad vuestra: los Reyes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053844
+    m_Localized: "Antes los Reyes ni se usaban en el Truc, pero a los chavales se
+      os ha ocurrido poner hasta dos Reyes aqu\xED a la izquierda como amuletos pasivos
+      que ayudan durante toda la partida. \xA1Toma tu primer Rey!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053845
+    m_Localized: "Recibir Rey \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053846
+    m_Localized: "No s\xE9 muy bien de qu\xE9 campeonato han sacado a este se\xF1or
+      tan fuerte, pero mira qu\xE9 bien pintado est\xE1. Haz clic derecho (o espera
+      2 s) sobre tu nuevo Rey para leer qu\xE9 hace."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053847
+    m_Localized: Inspecciona a tu Rey Muhammad Ali (clic derecho o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053848
+    m_Localized: "\xBFVes la franja dorada de \xABREY\xBB? Los Reyes no se lanzan
+      al centro: te acompa\xF1an siempre. Cada vez que pierdas una baza, Muhammad
+      Ali subir\xE1 +1 nivel exacto a tu siguiente carta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053849
+    m_Localized: 'Vamos a probarlo juntos: salgo yo con mi 5 de Espadas.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053850
+    m_Localized: "Lanza tu 4 de Copas para perder esta primera baza a prop\xF3sito
+      y despertar el efecto de Muhammad Ali."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053851
+    m_Localized: Arrastra el 4 de Copas al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053852
+    m_Localized: Me llevo la primera y ahora pongo un 3 de Oros, una carta bien fuerte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053853
+    m_Localized: "Normalmente tu 3 empatar\xEDa en Parda contra mi 3... pero mira
+      la ficha de tu 3 de Bastos ahora que Muhammad Ali est\xE1 activo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053854
+    m_Localized: Inspecciona tu 3 de Bastos (clic derecho o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053855
+    m_Localized: "\xA1Qu\xE9 maravilla! En \xABEFECTO AHORA\xBB ves +1 de Muhammad
+      Ali. Incluso una carta espa\xF1ola normal sube un escal\xF3n entero gracias
+      a tu Rey: \xA1ahora tu 3 vale como un 7 de Oros y vence a mi 3!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053856
+    m_Localized: "\xA1Aprovecha el empuj\xF3n de tu Rey y canta Truc para ganar 2
+      garbanzos!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053857
+    m_Localized: "\xA1Vull! A ver si ese boxeador tan simp\xE1tico hace que tu 3
+      supere al m\xEDo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053858
+    m_Localized: Lanza tu 3 de Bastos potenciado al centro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053859
+    m_Localized: Arrastra el 3 de Bastos al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053860
+    m_Localized: "\xA1Lo venci\xF3 de sobra! Ahora remata la mano con tu 7 de Oros."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053861
+    m_Localized: Arrastra el 7 de Oros al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053862
+    m_Localized: "Mi 7 de Copas ya no puede con tu 7 de Oros. \xA1Otros 2 garbanzos
+      para ti, cari\xF1o!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053863
+    m_Localized: "\xA111 garbanzos ya! Solo te faltan 4 para ganar a la abuela. Y
+      para el broche final me han contado tus amigos el truco m\xE1s ingenioso de
+      todos: \xA1apilar varios efectos a la vez!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053864
+    m_Localized: "Puedes llevar hasta dos Reyes juntos y combinarlos con tus cartas
+      especiales. Toma este segundo Rey, un chaval muy listo del ajedrez seg\xFAn
+      dicen, y vamos a ver qu\xE9 pasa cuando todo se suma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053865
+    m_Localized: "Recibir 2.\xBA Rey \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053866
+    m_Localized: "Primero echa un vistazo a tu segundo Rey, Magnus Carlsen, para
+      ver c\xF3mo te ayuda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053867
+    m_Localized: Inspecciona a tu Rey Magnus Carlsen (clic derecho o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053868
+    m_Localized: "Si el rival lanza un 7 o una carta superior, Magnus Carlsen te
+      da +0,5 niveles. Ese medio nivel es oro puro, porque hace que ganes los empates
+      en vez de quedar en Parda. \xA1Ahora ver\xE1s qu\xE9 ocurre al juntar tus dos
+      Reyes con dos cartas especiales!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053869
+    m_Localized: "Mira primero a \xABFernando Alonso\xBB: estos chicos meten hasta
+      coches de carreras, \xA1qu\xE9 arte tienen! Abre su ficha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053870
+    m_Localized: Inspecciona a Fernando Alonso (clic derecho o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053871
+    m_Localized: "Si lo juegas en la 1.\xAA baza, pierde esa baza a cambio de dar
+      +1 nivel a tu siguiente carta... \xA1y al perder la baza, tambi\xE9n despertar\xE1
+      a Muhammad Ali! Dos bonos de un tiro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053872
+    m_Localized: Lanza a Fernando Alonso al centro para preparar la gran jugada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223736053873
+    m_Localized: Arrastra a Fernando Alonso al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248064
+    m_Localized: "Yo gano la primera baza con un 5 de Copas. \xA1A ver qu\xE9 est\xE1s
+      tramando, nieto!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248065
+    m_Localized: "\xA1Ah\xED va mi 7 de Oros, una de las cartas bravas del Truc!
+      A ver si de verdad logras superarlo con lo que llevas..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248066
+    m_Localized: "\xA1Atenci\xF3n! Tu Carlos Alcaraz es solo un humilde 6 de Bastos...
+      pero \xE1brele la ficha ahora mismo y mira el recuadro \xABEFECTO AHORA\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248067
+    m_Localized: Inspecciona a Carlos Alcaraz (clic derecho o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248068
+    m_Localized: "\xA1Madre m\xEDa, mira ese +3,5! Se han apilado Alcaraz (+1), el
+      bono de Alonso (+1), Muhammad Ali (+1) y Magnus Carlsen (+0,5). Con los tres
+      niveles enteros empatar\xEDas al 7 de Oros, pero ese +0,5 hace que ganes el
+      empate y te lleves la baza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248069
+    m_Localized: "Te faltan 4 garbanzos para llegar a 15. \xA1Vamos a subir la apuesta
+      hasta \xABQuatre val\xBB! Empieza pulsando \xABTrucar\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248070
+    m_Localized: "\xA1Uy, qu\xE9 valiente! Pues la abuela te responde \xABRetruc\xBB
+      por 3 garbanzos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248071
+    m_Localized: "Mira c\xF3mo el bot\xF3n naranja ahora dice \xABQuatre val\xBB
+      (4 garbanzos). \xA1P\xFAlsalo para jugarte la victoria final!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248072
+    m_Localized: Pulsa Quatre val para subir a 4 garbanzos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248073
+    m_Localized: "\xA1Vull! A ver si ese 6 apilado de verdad tumba a mi 7 de Oros..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248074
+    m_Localized: "\xA1Adelante, tesoro! Lanza a Carlos Alcaraz al centro y haz historia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248075
+    m_Localized: Arrastra a Carlos Alcaraz al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248076
+    m_Localized: "\xA1Pero bueno, lo ha vencido de verdad! Un 6 ganando al 7 de Oros
+      gracias al medio nivel extra de Magnus Carlsen... \xA1Qu\xE9 creatividad tan
+      maravillosa ten\xE9is los ni\xF1os con estas combinaciones!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248077
+    m_Localized: "Queda la 3.\xAA baza decisiva. Mira la ficha de tu \xFAltima carta,
+      \xABMichael Jordan\xBB, para ver c\xF3mo se enciende justo en el \xFAltimo
+      turno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248078
+    m_Localized: Inspecciona a Michael Jordan (clic derecho o 2 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248079
+    m_Localized: "\xA1+2 niveles en la tercera baza! Con eso tu 7 de Bastos sube
+      dos escalones hasta el nivel del 7 de Oros."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248080
+    m_Localized: "\xA1Lanza a Michael Jordan para encestar el \xFAltimo tiro y llevarte
+      los 4 garbanzos!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248081
+    m_Localized: Arrastra a Michael Jordan al centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248082
+    m_Localized: "Pongo mi 3 de Espadas... \xA1y ni con esas te paro! \xA1Qu\xE9
+      jugada m\xE1s bonita, cari\xF1o!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248083
+    m_Localized: "\xA1Quince garbanzos! \xA1Me has ganado con todas las de la ley,
+      nieto m\xEDo! Qu\xE9 orgullosa estoy de ti: ya dominas el Truc de la abuela
+      y todas esas cartas y Reyes nuevos tan creativos que os hab\xE9is inventado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248084
+    m_Localized: "\xA1Gracias, abuela! \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248085
+    m_Localized: "\xBFQuieres acabar ya el tutorial y volver a donde estabas, o prefieres
+      repetirlo para repasar?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248086
+    m_Localized: Acabar tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248087
+    m_Localized: Repetir tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248088
+    m_Localized: "Entendido \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22248223740248089
+    m_Localized: Abuela
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

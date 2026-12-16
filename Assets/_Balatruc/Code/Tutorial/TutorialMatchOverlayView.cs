@@ -6,6 +6,8 @@ using CraftCards;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 namespace Balatruc.Tutorial
@@ -17,6 +19,8 @@ namespace Balatruc.Tutorial
     /// - Bocadillo de texto de la Abuela (rival) situado en la parte superior central con cola hacia arriba.
     /// - Botón discreto para saltar el tutorial.
     /// Se dibuja en sortingOrder = 400 (por debajo de CardTooltipView = 500) para no oscurecer las fichas de carta.
+    /// Recibe claves de la tabla UI sin el prefijo <see cref="KeyPrefix"/>, no textos: así el bocadillo abierto también cambia
+    /// si se cambia de idioma en Opciones.
     /// </summary>
     public sealed class TutorialMatchOverlayView : MonoBehaviour
     {
@@ -26,6 +30,8 @@ namespace Balatruc.Tutorial
             FullScreen,
             FocusTarget
         }
+
+        public const string KeyPrefix = "tutorial.match.";
 
         private const int OverlaySortingOrder = 400;
         private const float TypewriterCharsPerSecond = 62f;
@@ -86,6 +92,7 @@ namespace Balatruc.Tutorial
         private int _selectedChoice = -1;
         private bool _isTyping;
         private string _fullDialogueText = string.Empty;
+        private string _messageKey, _continueKey, _secondaryKey, _hintKey;
         private Coroutine _typewriterCoroutine;
         private bool _continueClicked;
 
@@ -96,6 +103,37 @@ namespace Balatruc.Tutorial
         private void Awake()
         {
             BuildUi();
+        }
+
+        private void OnEnable()
+        {
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            RefreshLabels();
+        }
+
+        private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+        private static string Localize(string key) =>
+            string.IsNullOrEmpty(key) ? string.Empty : new LocalizedString("UI", KeyPrefix + key).GetLocalizedString();
+
+        // El bocadillo abierto se enseña entero en el idioma nuevo, sin volver a escribirlo letra a letra.
+        private void OnLocaleChanged(Locale locale)
+        {
+            RefreshLabels();
+            if (string.IsNullOrEmpty(_messageKey)) return;
+            StopTypewriter();
+            _fullDialogueText = Localize(_messageKey);
+            if (_dialogueText == null) return;
+            _dialogueText.text = _fullDialogueText;
+            _dialogueText.maxVisibleCharacters = int.MaxValue;
+        }
+
+        private void RefreshLabels()
+        {
+            if (_speakerLabel != null) _speakerLabel.text = Localize("speaker");
+            if (_continueButtonText != null) _continueButtonText.text = Localize(_continueKey);
+            if (_secondaryChoiceButtonText != null) _secondaryChoiceButtonText.text = Localize(_secondaryKey);
+            if (_hintPillText != null) _hintPillText.text = Localize(_hintKey);
         }
 
         private void Update()
@@ -119,20 +157,12 @@ namespace Balatruc.Tutorial
         // API PÚBLICA
         // ------------------------------------------------------------------
 
-        public void SetSpeakerName(string speaker)
-        {
-            if (_speakerLabel != null)
-            {
-                _speakerLabel.text = string.IsNullOrWhiteSpace(speaker) ? "Abuela" : speaker;
-            }
-        }
-
         /// <summary>
         /// Muestra un bocadillo de la Abuela esperando que el jugador pulse «Continuar» (o clic/Espacio).
         /// </summary>
         public IEnumerator ShowMessageAndWait(
             string message,
-            string continueLabel = "Continuar ▸",
+            string continueLabel = "continue",
             RectTransform focusTarget = null,
             bool dimBackground = true,
             bool showArrow = false,
@@ -184,13 +214,13 @@ namespace Balatruc.Tutorial
             if (_continueButton != null)
             {
                 _continueButton.gameObject.SetActive(true);
-                if (_continueButtonText != null) _continueButtonText.text = primaryLabel;
             }
 
             if (_secondaryChoiceButton != null)
             {
                 _secondaryChoiceButton.gameObject.SetActive(true);
-                if (_secondaryChoiceButtonText != null) _secondaryChoiceButtonText.text = secondaryLabel;
+                _secondaryKey = secondaryLabel;
+                RefreshLabels();
             }
 
             while (_selectedChoice < 0)
@@ -287,13 +317,15 @@ namespace Balatruc.Tutorial
             _bubbleRoot.gameObject.SetActive(true);
             _allowBubbleAdvance = waitForContinue;
             _continueClicked = false;
-            _fullDialogueText = message ?? string.Empty;
+            _messageKey = message;
+            _fullDialogueText = Localize(message);
+            if (!string.IsNullOrEmpty(continueLabel)) _continueKey = continueLabel;
+            _hintKey = actionHint;
+            RefreshLabels();
 
             if (_continueButton != null)
             {
                 _continueButton.gameObject.SetActive(waitForContinue);
-                if (_continueButtonText != null && !string.IsNullOrEmpty(continueLabel))
-                    _continueButtonText.text = continueLabel;
             }
 
             if (_secondaryChoiceButton != null)
@@ -305,8 +337,6 @@ namespace Balatruc.Tutorial
             {
                 bool hasHint = !waitForContinue && !string.IsNullOrWhiteSpace(actionHint);
                 _hintPillObj.SetActive(hasHint);
-                if (hasHint && _hintPillText != null)
-                    _hintPillText.text = actionHint;
             }
 
             if (_bubbleAdvanceButton != null)
@@ -791,7 +821,7 @@ namespace Balatruc.Tutorial
             badgeOutline.effectColor = ColorTinta;
             badgeOutline.effectDistance = new Vector2(2f, -2f);
 
-            _speakerLabel = CreateTmp(badgeRt, "Texto_Hablante", "Abuela", 22f, FontStyles.Bold, TextAlignmentOptions.Center, ColorTinta);
+            _speakerLabel = CreateTmp(badgeRt, "Texto_Hablante", string.Empty, 22f, FontStyles.Bold, TextAlignmentOptions.Center, ColorTinta);
             Stretch(_speakerLabel.rectTransform);
 
             // Texto principal del bocadillo
@@ -826,7 +856,7 @@ namespace Balatruc.Tutorial
             _continueButton.targetGraphic = contImg;
             _continueButton.onClick.AddListener(HandlePrimaryButtonClick);
 
-            _continueButtonText = CreateTmp(contRt, "Texto", "Continuar ▸", 18f, FontStyles.Bold, TextAlignmentOptions.Center, ColorTinta);
+            _continueButtonText = CreateTmp(contRt, "Texto", string.Empty, 18f, FontStyles.Bold, TextAlignmentOptions.Center, ColorTinta);
             Stretch(_continueButtonText.rectTransform);
 
             // Botón secundario de elección (junto a Continuar/Acabar al terminar el tutorial)
@@ -849,7 +879,7 @@ namespace Balatruc.Tutorial
             _secondaryChoiceButton.targetGraphic = secImg;
             _secondaryChoiceButton.onClick.AddListener(HandleSecondaryChoiceClick);
 
-            _secondaryChoiceButtonText = CreateTmp(secRt, "Texto", "Repetir tutorial", 18f, FontStyles.Bold, TextAlignmentOptions.Center, ColorTinta);
+            _secondaryChoiceButtonText = CreateTmp(secRt, "Texto", string.Empty, 18f, FontStyles.Bold, TextAlignmentOptions.Center, ColorTinta);
             Stretch(_secondaryChoiceButtonText.rectTransform);
             secObj.SetActive(false);
 

@@ -20,6 +20,8 @@ namespace Balatruc.Tutorial
     /// - Bloque 1 (Manos 1–2): Truc Valencià clásico (todas sus reglas) + UI del combate (solo cartas españolas, sin Reyes).
     /// - Bloque 2 (Manos 3–4): Tácticas simples (umbrales de apuesta, No vull, M'en vaig y Farol).
     /// - Bloque 3 (Manos 5–7): Fórmula Balatruc (cartas especiales, inspección de fichas propias y del rival, Reyes pasivos y apilamiento).
+    /// Los textos están en la tabla UI (tutorial.match.*). Aquí van solo sus claves, sin ese prefijo: TutorialMatchOverlayView
+    /// busca el texto en el idioma del juego.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public sealed class TutorialMatchController : MonoBehaviour
@@ -29,7 +31,6 @@ namespace Balatruc.Tutorial
         [SerializeField] private TutorialMatchOverlayView _overlay;
 
         [Header("Ajustes del Guion")]
-        [SerializeField] private string _nombreRival = "Abuela";
         [SerializeField] private float _pausaAccionRival = 0.75f;
         [SerializeField] private float _pausaTrasReparto = 0.85f;
         [SerializeField] private float _pausaFinMano = 1.65f;
@@ -151,7 +152,6 @@ namespace Balatruc.Tutorial
 
             _matchManager.ModoGuionizadoExterno = true;
             if (_matchManager.PanelInfoPartidaView != null) _matchManager.PanelInfoPartidaView.PermiteMinimizar = false;
-            _overlay.SetSpeakerName(_nombreRival);
 
             if (!CargarCartasDelGuion())
             {
@@ -215,17 +215,17 @@ namespace Balatruc.Tutorial
         private IEnumerator EjecutarMano1_BasesYUi()
         {
             yield return _overlay.ShowMessageAndWait(
-                "¡Ay, cariño! Qué alegría verte por fin sentado a la mesa con la abuela. Vamos a echar una partidita tranquila para que aprendas a jugar al Truc como toda la vida.",
-                "¡Vamos allá! ▸");
+                "1.welcome",
+                "1.welcome.ok");
 
             yield return _overlay.ShowMessageAndWait(
-                "Empezaremos solo con nuestra baraja española clásica, despacito y sin líos. Primero déjame que te enseñe dónde está cada cosa en la mesa.",
-                "Continuar ▸");
+                "1.classic",
+                "continue");
 
             // Tour de la UI del combate
             yield return _overlay.ShowMessageAndWait(
-                "A la izquierda tienes el marcador de 15 garbanzos. Los azules de abajo son los tuyos y los rojos de arriba son los míos. ¡El primero en reunir 15 garbanzos gana la partida!",
-                "Continuar ▸",
+                "1.score",
+                "continue",
                 focusTarget: _matchManager.MarcadorGarbanzosView != null
                     ? _matchManager.MarcadorGarbanzosView.GetComponent<RectTransform>()
                     : null,
@@ -233,8 +233,8 @@ namespace Balatruc.Tutorial
                 padding: new Vector2(14f, 14f));
 
             yield return _overlay.ShowMessageAndWait(
-                "Aquí arriba a la derecha verás cómo va la mano: los 3 círculos de las bazas, cuántos garbanzos hay en juego en el Truc y el Envit, y lo último que he cantado yo.",
-                "Continuar ▸",
+                "1.panel",
+                "continue",
                 focusTarget: _matchManager.PanelInfoPartidaView != null
                     ? _matchManager.PanelInfoPartidaView.GetComponent<RectTransform>()
                     : null,
@@ -251,8 +251,8 @@ namespace Balatruc.Tutorial
             yield return new WaitForSeconds(_pausaTrasReparto);
 
             yield return _overlay.ShowMessageAndWait(
-                "En cada mano repartimos 3 cartas y jugamos al mejor de 3 bazas: quien gana 2 bazas se lleva la mano. Como sales primero esta vez, decimos que tú eres «mano».",
-                "Continuar ▸",
+                "1.hand",
+                "continue",
                 focusTarget: _matchManager.ManoJugador != null
                     ? _matchManager.ManoJugador.GetComponent<RectTransform>()
                     : null,
@@ -260,22 +260,22 @@ namespace Balatruc.Tutorial
                 padding: new Vector2(20f, 14f));
 
             yield return _overlay.ShowMessageAndWait(
-                "Acuérdate del orden de fuerza del Truc, de mayor a menor: As de Espadas, As de Bastos, 7 de Espadas, 7 de Oros, los Treses, 7 de Copas y Bastos, Seises, Cincos y Cuatros.",
-                "Continuar ▸");
+                "1.order",
+                "continue");
 
             // Baza 1: Jugador juega As de Espadas -> Rival 7 de Oros (Gana Jugador)
             yield return EsperarCartaJugador(
                 _asEspadas,
-                "¡Mira qué suerte tienes, tesoro! Te ha tocado el As de Espadas, la carta más fuerte del Truc. Arrástralo al centro del tapete para abrir la primera baza.",
-                "Arrastra el As de Espadas al centro");
+                "1.ace",
+                "1.ace.hint");
 
             yield return EjecutarCartaRivalConDialogo(
                 _sieteOros,
-                "Yo pongo mi 7 de Oros... ¡pero contra el As de Espadas no hay nada que hacer! Muy bien, cielo.");
+                "1.ace.reply");
 
             yield return _overlay.ShowMessageAndWait(
-                "¿Ves? El primer círculo se ha puesto verde porque has ganado la 1.ª baza. Y en el Truc, quien gana una baza vuelve a salir primero en la siguiente.",
-                "Continuar ▸",
+                "1.lead",
+                "continue",
                 focusTarget: _matchManager.PanelInfoPartidaView != null
                     ? _matchManager.PanelInfoPartidaView.GetComponent<RectTransform>()
                     : null,
@@ -284,26 +284,26 @@ namespace Balatruc.Tutorial
             // Baza 2: Jugador juega 6 de Copas -> Rival 6 de Bastos (Parda!)
             yield return EsperarCartaJugador(
                 _seisCopas,
-                "Ahora prueba a lanzar tu 6 de Copas al centro.",
-                "Arrastra el 6 de Copas al centro");
+                "1.six",
+                "1.six.hint");
 
             yield return EjecutarCartaRivalConDialogo(
                 _seisBastos,
-                "¡Mira tú por dónde! Yo también tengo un 6. Como ambos valen lo mismo, hacemos una «Parda», que es un empate.");
+                "1.six.reply");
 
             yield return _overlay.ShowMessageAndWait(
-                "Quédate con esta regla de oro, nieto: cuando hay una Parda y la mano queda empatada en bazas, ¡gana quien se llevó la primera baza sin empatar! Por eso ganar la 1.ª vale tanto.",
-                "Continuar ▸");
+                "1.parda",
+                "continue");
 
             // Baza 3: Jugador juega 4 de Oros -> Rival 5 de Espadas (Rival gana baza 3, pero Jugador gana la mano por 1.ª baza!)
             yield return EsperarCartaJugador(
                 _cuatroOros,
-                "Lanza tu última carta, el 4 de Oros, y verás cómo funciona esa regla.",
-                "Arrastra el 4 de Oros al centro");
+                "1.four",
+                "1.four.hint");
 
             yield return EjecutarCartaRivalConDialogo(
                 _cincoEspadas,
-                "Mi 5 gana esta última baza... ¡pero como tú ganaste la primera y empatamos la segunda, la mano es tuya! Te llevas tu primer garbanzo.");
+                "1.four.reply");
 
             yield return new WaitForSeconds(_pausaFinMano);
         }
@@ -314,8 +314,8 @@ namespace Balatruc.Tutorial
         private IEnumerator EjecutarMano2_EnvitTorneYTruc()
         {
             yield return _overlay.ShowMessageAndWait(
-                "¡Así me gusta! Ya tienes 1 garbanzo. Pero si solo sumáramos de uno en uno nos darían las uvas... Ahora te voy a enseñar las apuestas: el Envit y el Truc.",
-                "Continuar ▸");
+                "2.intro",
+                "continue");
 
             _overlay.HideAll();
             _matchManager.RepartirManoGuionizada(
@@ -328,12 +328,12 @@ namespace Balatruc.Tutorial
             // Rival abre Baza 1 con 7 de Bastos
             yield return EjecutarCartaRivalConDialogo(
                 _sieteBastos,
-                "En cada mano nos turnamos para ser «mano». Ahora salgo yo con mi 7 de Bastos.");
+                "2.seven.rival");
 
             // Explicar el cuadro de Envit y cómo se calcula
             yield return _overlay.ShowMessageAndWait(
-                "Antes de cerrar la 1.ª baza se puede cantar «Envit». Si tienes dos cartas del mismo palo, sumas 20 más sus números (el As vale 1). Si no repites palo, cuenta solo tu número más alto.",
-                "Continuar ▸",
+                "2.envit",
+                "continue",
                 focusTarget: _matchManager.BotonesApuestasView != null
                     ? _matchManager.BotonesApuestasView.RectanguloInfoEnvit
                     : null,
@@ -341,8 +341,8 @@ namespace Balatruc.Tutorial
                 padding: new Vector2(14f, 14f));
 
             yield return _overlay.ShowMessageAndWait(
-                "Con tu 7 y tu 6 de Copas sumas 20 + 7 + 6 = 33, ¡el máximo del Truc clásico! Y no hace falta hacer cuentas de cabeza: ese recuadro azul siempre te lo calcula.",
-                "Continuar ▸",
+                "2.envit.sum",
+                "continue",
                 focusTarget: _matchManager.BotonesApuestasView != null
                     ? _matchManager.BotonesApuestasView.RectanguloInfoEnvit
                     : null,
@@ -352,36 +352,36 @@ namespace Balatruc.Tutorial
             // Jugador canta Envit
             yield return EsperarBotonJugador(
                 BetButtonKind.Envit,
-                "¡Con 33 hay que aprovechar! Pulsa el botón azul «Envit» para apostar 2 garbanzos extra.",
-                "Pulsa el botón Envit");
+                "2.envit.call",
+                "2.envit.hint");
 
             // Rival sube a Torne (3 pts)
             yield return EjecutarApuestaRivalConDialogo(
                 PlayerAction.CallEnvit(ScoreBoard.Opponent, EnvitLevel.Torne),
-                "¡Uy, la abuela también lleva muy buenas cartas de Bastos! Te subo la apuesta a «Torne» por 3 garbanzos.");
+                "2.torne");
 
             // Jugador acepta con Vull
             yield return EsperarBotonJugador(
                 BetButtonKind.Aceptar,
-                "Cuando te suben una apuesta aparecen «Vull» (aceptar) y «No vull» (rechazar). Con 33 no puedes perder (y si empatáramos, ganaría quien es mano). ¡Dale a «Vull»!",
-                "Pulsa Vull para aceptar el Torne");
+                "2.vull",
+                "2.vull.hint");
 
             yield return _overlay.ShowMessageAndWait(
-                "¡Genial! El Envit ya ha quedado cerrado y se puntuará al terminar la mano, siempre antes que el Truc por si alguien llega a 15 con él. Ahora seguimos jugando las bazas.",
-                "Continuar ▸");
+                "2.envit.closed",
+                "continue");
 
             // Baza 1: Jugador gana con 3 de Oros sobre 7 de Bastos
             yield return EsperarCartaJugador(
                 _tresOros,
-                "Suelta tu 3 de Oros para llevarte esta primera baza.",
-                "Arrastra el 3 de Oros al centro");
+                "2.three",
+                "2.three.hint");
 
             yield return new WaitForSeconds(0.55f);
 
             // Baza 2: Cantar Truc!
             yield return _overlay.ShowMessageAndWait(
-                "Ahora viene la apuesta del Truc, que decide cuánto vale ganar la mano: sin cantar vale 1 garbanzo; «Truc» vale 2; «Retruc» vale 3; «Quatre val» y «Joc fora» valen 4. Y nunca puedes subir tu propia apuesta, siempre responde el otro.",
-                "Continuar ▸",
+                "2.truc",
+                "continue",
                 focusTarget: _matchManager.BotonesApuestasView != null && _matchManager.BotonesApuestasView.BotonTrucar != null
                     ? _matchManager.BotonesApuestasView.BotonTrucar.GetComponent<RectTransform>()
                     : null,
@@ -389,32 +389,32 @@ namespace Balatruc.Tutorial
 
             yield return EsperarBotonJugador(
                 BetButtonKind.Trucar,
-                "Ya has ganado la primera baza y llevas buenas cartas. ¡Prueba a pulsar «Trucar» para subir la mano a 2 garbanzos!",
-                "Pulsa el botón Trucar");
+                "2.truc.call",
+                "trucar.hint");
 
             yield return EjecutarApuestaRivalConDialogo(
                 PlayerAction.Accept(ScoreBoard.Opponent),
-                "¡Vull! Acepto tu Truc, cielo. Veamos quién se lleva la mano.");
+                "2.truc.reply");
 
             // Jugador tira 7 de Copas -> Rival tira As de Bastos (gana Rival Baza 2)
             yield return EsperarCartaJugador(
                 _sieteCopas,
-                "Lanza tu 7 de Copas.",
-                "Arrastra el 7 de Copas al centro");
+                "2.seven",
+                "2.seven.hint");
 
             yield return EjecutarCartaRivalConDialogo(
                 _asBastos,
-                "¡Ajá! Aquí saca la abuela el As de Bastos. Me llevo la segunda baza.");
+                "2.seven.reply");
 
             // Baza 3: Rival tira 5 de Bastos -> Jugador remata con 6 de Copas
             yield return EjecutarCartaRivalConDialogo(
                 _cincoBastos,
-                "Solo me queda este 5 de Bastos... ay, que me parece que me vas a pillar.");
+                "2.five.rival");
 
             yield return EsperarCartaJugador(
                 _seisCopas,
-                "¡Tu 6 de Copas supera mi 5! Lánzalo para llevarte la mano y los 3 garbanzos del Torne.",
-                "Arrastra el 6 de Copas al centro");
+                "2.six",
+                "1.six.hint");
 
             yield return new WaitForSeconds(_pausaFinMano);
         }
@@ -425,8 +425,8 @@ namespace Balatruc.Tutorial
         private IEnumerator EjecutarMano3_UmbralesYRetirarse()
         {
             yield return _overlay.ShowMessageAndWait(
-                "¡Olé, 6 garbanzos ya! Ahora que conoces las reglas, déjame darte unos consejitos de abuela para apostar con cabeza y no caer en trampas.",
-                "Continuar ▸");
+                "3.intro",
+                "continue");
 
             _overlay.HideAll();
             _matchManager.RepartirManoGuionizada(
@@ -437,8 +437,8 @@ namespace Balatruc.Tutorial
             yield return new WaitForSeconds(_pausaTrasReparto);
 
             yield return _overlay.ShowMessageAndWait(
-                "Apúntate esta guía para el Envit: con menos de 25 rara vez compensa apostar; entre 26 y 28 es zona dudosa (mejor si eres mano); y de 29 a 33 ya tienes una mano muy sólida.",
-                "Continuar ▸",
+                "3.guide",
+                "continue",
                 focusTarget: _matchManager.BotonesApuestasView != null
                     ? _matchManager.BotonesApuestasView.RectanguloInfoEnvit
                     : null,
@@ -446,38 +446,38 @@ namespace Balatruc.Tutorial
                 padding: new Vector2(14f, 14f));
 
             yield return _overlay.ShowMessageAndWait(
-                "Hoy te ha tocado un Envit de 6 y cartas muy bajitas (4, 5 y 6). En días así lo más inteligente es no arriesgar. Suelta el 4 de Bastos sin cantar nada.",
-                "Continuar ▸");
+                "3.low",
+                "continue");
 
             // Baza 1: Jugador juega 4 de Bastos -> Rival canta Envit -> Jugador pulsa No vull
             yield return EsperarCartaJugador(
                 _cuatroBastos,
-                "Arrastra tu 4 de Bastos al centro.",
-                "Arrastra el 4 de Bastos al centro");
+                "3.four",
+                "3.four.hint");
 
             yield return EjecutarApuestaRivalConDialogo(
                 PlayerAction.CallEnvit(ScoreBoard.Opponent, EnvitLevel.Envit),
-                "¡Envit! Yo sí tengo dos Espadas muy majas.");
+                "3.envit.rival");
 
             yield return EsperarBotonJugador(
                 BetButtonKind.Rechazar,
-                "Con 6 de Envit perderías seguro 2 garbanzos. Si pulsas «No vull», solo me cedes 1 garbanzo y ahorras el otro. ¡Haz la prueba!",
-                "Pulsa No vull para rechazar el Envit");
+                "3.reject",
+                "3.reject.hint");
 
             // Rival gana Baza 1 con 7 de Espadas y abre Baza 2 con As de Espadas
             yield return EjecutarCartaRivalConDialogo(
                 _sieteEspadas,
-                "Bien pensado, cariño. Ahora gano esta baza con mi 7 de Espadas...");
+                "3.seven.rival");
 
             yield return EjecutarCartaRivalConDialogo(
                 _asEspadas,
-                "...y abro la segunda con el As de Espadas. ¡Menuda mano me ha dado la suerte!");
+                "3.ace.rival");
 
             // Jugador se retira con M'en vaig
             yield return EsperarBotonJugador(
                 BetButtonKind.MenVaig,
-                "Aquí ya no puedes remontar. Si ves una mano perdida, pulsa el botón rojo «M'en vaig» para retirarte a tiempo sin regalar más garbanzos.",
-                "Pulsa M'en vaig para retirarte");
+                "3.fold",
+                "3.fold.hint");
 
             yield return new WaitForSeconds(_pausaFinMano);
         }
@@ -488,8 +488,8 @@ namespace Balatruc.Tutorial
         private IEnumerator EjecutarMano4_ElFarol()
         {
             yield return _overlay.ShowMessageAndWait(
-                "¡Muy listo! La abuela solo ha rascado 2 garbanzos. Pero en el Truc no solo ganan las cartas buenas... ¡también gana la picardía! Vamos a practicar un «farol».",
-                "Continuar ▸");
+                "4.intro",
+                "continue");
 
             _overlay.HideAll();
             _matchManager.RepartirManoGuionizada(
@@ -502,32 +502,32 @@ namespace Balatruc.Tutorial
             // Baza 1: Rival tira 6 de Oros -> Jugador gana con 7 de Espadas
             yield return EjecutarCartaRivalConDialogo(
                 _seisOros,
-                "Salgo yo con un 6 de Oros para tantear el terreno.");
+                "4.six.rival");
 
             yield return EsperarCartaJugador(
                 _sieteEspadas,
-                "Gana esta primera baza con tu 7 de Espadas. Recuerda: llevar la 1.ª baza mete mucho respeto al rival.",
-                "Arrastra el 7 de Espadas al centro");
+                "4.seven",
+                "4.seven.hint");
 
             yield return new WaitForSeconds(0.55f);
 
             // Ahora solo le quedan un 4 y un 5 -> Farol!
             yield return _overlay.ShowMessageAndWait(
-                "Fíjate en tu mano: solo te quedan un 4 y un 5. Si juegas normal, probablemente pierdas... ¡pero yo NO veo tus cartas! Como has ganado la primera, pensaré que escondes un As o un 3.",
-                "Continuar ▸");
+                "4.bluff",
+                "continue");
 
             yield return EsperarBotonJugador(
                 BetButtonKind.Trucar,
-                "¡Pónme cara seria y tírate un farol, travieso! Pulsa «Trucar» como si fueras invencible.",
-                "Pulsa Trucar para farolear");
+                "4.bluff.call",
+                "4.bluff.hint");
 
             yield return EjecutarApuestaRivalConDialogo(
                 PlayerAction.Reject(ScoreBoard.Opponent),
-                "Uy, uy, qué seguro cantas Truc después de ganar la primera... Seguro que guardas un As. ¡No vull, me retiro!");
+                "4.bluff.reply");
 
             yield return _overlay.ShowMessageAndWait(
-                "¡Jajaja, me has engañado bien! Te llevas 1 garbanzo sin tener cartas altas. Eso sí, no abuses del farol o tus rivales acabarán calándote.",
-                "Continuar ▸");
+                "4.end",
+                "continue");
 
             yield return new WaitForSeconds(0.7f);
         }
@@ -538,12 +538,12 @@ namespace Balatruc.Tutorial
         private IEnumerator EjecutarMano5_CartasEspecialesEInspeccion()
         {
             yield return _overlay.ShowMessageAndWait(
-                "Ay, corazón, ya dominas el Truc de toda la vida como un campeón. Pero ahora viene esa novedad que os habéis inventado los niños hace poco para el juego...",
-                "Continuar ▸");
+                "5.intro",
+                "continue");
 
             yield return _overlay.ShowMessageAndWait(
-                "¡Estas cartas tan raras que metéis en la baraja! No sé ni de dónde las sacáis, de deportes o de otros juegos de colores, pero qué imaginación tenéis los chicos. ¡Rompen los límites del Truc normal y dan una alegría tremenda!",
-                "¡A verlas! ▸");
+                "5.special",
+                "5.special.ok");
 
             _overlay.HideAll();
             _matchManager.RepartirManoGuionizada(
@@ -557,63 +557,63 @@ namespace Balatruc.Tutorial
             CardInteraction boltCard = _matchManager.BuscarCartaEnManoJugador(_spcUsainBolt);
             yield return EsperarInspeccionCarta(
                 boltCard,
-                "¡Estos niños y sus cosas nuevas! Como cada carta rara hace algo distinto, puedes consultar su ficha cuando quieras: haz clic derecho sobre «Usain Bolt» (o deja el ratón 2 segundos encima).",
-                "Haz clic derecho (o mantén el ratón 2 s) sobre Usain Bolt",
-                "¡Qué invento más apañado! Arriba ves la escalera de fuerza, a la izquierda qué hace la carta, y en «EFECTO AHORA» ya marca +1 porque sales primero en la 1.ª baza. ¡Un 4 que corre como un 5!");
+                "5.bolt",
+                "5.bolt.inspect",
+                "5.bolt.sheet");
 
             // Baza 1: Usain Bolt (50+10 = 60) vence a 4 de Copas (50)
             yield return EsperarCartaJugador(
                 _spcUsainBolt,
-                "Prueba a lanzar a Usain Bolt al centro. En el Truc normal dos 4 empatarían... ¡mira qué pasa ahora!",
-                "Arrastra a Usain Bolt al centro");
+                "5.bolt.play",
+                "5.bolt.hint");
 
             yield return EjecutarCartaRivalConDialogo(
                 _cuatroCopas,
-                "¡Ay, mi pobre 4 de Copas! Tu corredor le ha adelantado por la derecha. ¡Qué ocurrencia más simpática!");
+                "5.bolt.reply");
 
             // Baza 2: Jugador 6 de Oros (70) -> Rival juega carta especial Carlos Alcaraz (70+10 = 80)
             yield return EsperarCartaJugador(
                 _seisOros,
-                "Ahora juega tu 6 de Oros normal. ¡Que la abuela también se ha animado a meter una de vuestras cartas modernas!",
-                "Arrastra el 6 de Oros al centro");
+                "5.six",
+                "5.six.hint");
 
             yield return EjecutarCartaRivalConDialogo(
                 _spcAlcaraz,
-                "¡Toma! Este muchacho tan majete del tenis que me prestaste... ¡y mi 6 acaba de vencer a tu 6!");
+                "5.six.reply");
 
             // Inspeccionar la CARTA DEL RIVAL en el centro (se endereza al pasar el ratón)
             CardInteraction cartaRivalEnMesa = _matchManager.ObtenerCartaSuperiorEnMesa();
             yield return EsperarInspeccionCarta(
                 cartaRivalEnMesa,
-                "¿Te preguntas cómo ha vencido mi 6 al tuyo? Las cartas que lanzo caen del revés, pero si pasas el ratón sobre mi carta del centro se gira y con clic derecho (o 2 s) ves qué hace. ¡Pruébalo!",
-                "Pasa el ratón por la carta del centro y haz clic derecho (o 2 s)",
-                "¡Ahí lo tienes! Carlos Alcaraz sube +1 nivel cuando se juega en segundo lugar. Acuérdate siempre de revisar las cartas raras que lancen tus rivales.");
+                "5.rival",
+                "5.rival.inspect",
+                "5.rival.sheet");
 
             // Baza 3: Rival abre con As de Espadas (100) -> Jugador inspecciona UNO Reverse -> Trucar -> UNO Reverse vence al As!
             yield return EjecutarCartaRivalConDialogo(
                 _asEspadas,
-                "Empatados a una baza... ¡Aquí va mi As de Espadas! En mis tiempos esto ya estaría sentenciado, cielo.");
+                "5.ace.rival");
 
             CardInteraction unoCard = _matchManager.BuscarCartaEnManoJugador(_spcUnoReverse);
             yield return EsperarInspeccionCarta(
                 unoCard,
-                "Pero espera... ¿qué es esa carta amarilla con flechas que te queda? Ábrele la ficha para ver qué invento os habéis traído esta vez.",
-                "Haz clic derecho (o mantén el ratón 2 s) sobre UNO Reverse",
-                "¡Madre mía, qué creatividad tenéis! «UNO Reverse» invierte la baza para que gane la carta más débil. Como su nivel base es 0, ¡vence incluso a mi As de Espadas!");
+                "5.uno",
+                "5.uno.inspect",
+                "5.uno.sheet");
 
             yield return EsperarBotonJugador(
                 BetButtonKind.Trucar,
-                "¡Con esa sorpresa en la manga, aprovecha y cántame Truc antes de lanzarla!",
-                "Pulsa el botón Trucar");
+                "5.uno.truc",
+                "trucar.hint");
 
             yield return EjecutarApuestaRivalConDialogo(
                 PlayerAction.Accept(ScoreBoard.Opponent),
-                "¡Vull! Con un As de Espadas en la mesa la abuela nunca se echa atrás...");
+                "5.uno.truc.reply");
 
             yield return EsperarCartaJugador(
                 _spcUnoReverse,
-                "¡Ahora sí, cariño! Lanza «UNO Reverse» y dale la vuelta a las reglas del Truc.",
-                "Arrastra UNO Reverse al centro");
+                "5.uno.play",
+                "5.uno.hint");
 
             yield return new WaitForSeconds(_pausaFinMano);
         }
@@ -624,12 +624,12 @@ namespace Balatruc.Tutorial
         private IEnumerator EjecutarMano6_ReyesPasivos()
         {
             yield return _overlay.ShowMessageAndWait(
-                "¡Qué risa me ha dado esa carta de las flechas, nieto mío! Oye, qué bien le sientan estas ideas nuevas al Truc. Y aún falta otra genialidad vuestra: los Reyes.",
-                "Continuar ▸");
+                "6.intro",
+                "continue");
 
             yield return _overlay.ShowMessageAndWait(
-                "Antes los Reyes ni se usaban en el Truc, pero a los chavales se os ha ocurrido poner hasta dos Reyes aquí a la izquierda como amuletos pasivos que ayudan durante toda la partida. ¡Toma tu primer Rey!",
-                "Recibir Rey ▸");
+                "6.kings",
+                "6.kings.ok");
 
             // Entregar el 1.er Rey (Muhammad Ali) con animación pop-in
             _overlay.HideAll();
@@ -657,59 +657,59 @@ namespace Balatruc.Tutorial
                 : null;
             yield return EsperarInspeccionCarta(
                 reyAliInteraction,
-                "No sé muy bien de qué campeonato han sacado a este señor tan fuerte, pero mira qué bien pintado está. Haz clic derecho (o espera 2 s) sobre tu nuevo Rey para leer qué hace.",
-                "Inspecciona a tu Rey Muhammad Ali (clic derecho o 2 s)",
-                "¿Ves la franja dorada de «REY»? Los Reyes no se lanzan al centro: te acompañan siempre. Cada vez que pierdas una baza, Muhammad Ali subirá +1 nivel exacto a tu siguiente carta.");
+                "6.ali",
+                "6.ali.inspect",
+                "6.ali.sheet");
 
             // Baza 1: Rival abre con 5 de Espadas -> Jugador pierde con 4 de Copas para activar a Muhammad Ali
             yield return EjecutarCartaRivalConDialogo(
                 _cincoEspadas,
-                "Vamos a probarlo juntos: salgo yo con mi 5 de Espadas.");
+                "6.five.rival");
 
             yield return EsperarCartaJugador(
                 _cuatroCopas,
-                "Lanza tu 4 de Copas para perder esta primera baza a propósito y despertar el efecto de Muhammad Ali.",
-                "Arrastra el 4 de Copas al centro");
+                "6.four",
+                "6.four.hint");
 
             yield return new WaitForSeconds(0.55f);
 
             // Baza 2: Rival abre con 3 de Oros (90) -> Jugador inspecciona 3 de Bastos (90 + 10 = 100, nivel de 7 de Oros!)
             yield return EjecutarCartaRivalConDialogo(
                 _tresOros,
-                "Me llevo la primera y ahora pongo un 3 de Oros, una carta bien fuerte.");
+                "6.three.rival");
 
             CardInteraction tresBastosCard = _matchManager.BuscarCartaEnManoJugador(_tresBastos);
             yield return EsperarInspeccionCarta(
                 tresBastosCard,
-                "Normalmente tu 3 empataría en Parda contra mi 3... pero mira la ficha de tu 3 de Bastos ahora que Muhammad Ali está activo.",
-                "Inspecciona tu 3 de Bastos (clic derecho o 2 s)",
-                "¡Qué maravilla! En «EFECTO AHORA» ves +1 de Muhammad Ali. Incluso una carta española normal sube un escalón entero gracias a tu Rey: ¡ahora tu 3 vale como un 7 de Oros y vence a mi 3!");
+                "6.three",
+                "6.three.inspect",
+                "6.three.sheet");
 
             yield return EsperarBotonJugador(
                 BetButtonKind.Trucar,
-                "¡Aprovecha el empujón de tu Rey y canta Truc para ganar 2 garbanzos!",
-                "Pulsa el botón Trucar");
+                "6.truc",
+                "trucar.hint");
 
             yield return EjecutarApuestaRivalConDialogo(
                 PlayerAction.Accept(ScoreBoard.Opponent),
-                "¡Vull! A ver si ese boxeador tan simpático hace que tu 3 supere al mío.");
+                "6.truc.reply");
 
             yield return EsperarCartaJugador(
                 _tresBastos,
-                "Lanza tu 3 de Bastos potenciado al centro.",
-                "Arrastra el 3 de Bastos al centro");
+                "6.three.play",
+                "6.three.hint");
 
             yield return new WaitForSeconds(0.55f);
 
             // Baza 3: Jugador remata con 7 de Oros (100) > Rival 7 de Copas (80)
             yield return EsperarCartaJugador(
                 _sieteOros,
-                "¡Lo venció de sobra! Ahora remata la mano con tu 7 de Oros.",
-                "Arrastra el 7 de Oros al centro");
+                "6.seven",
+                "6.seven.hint");
 
             yield return EjecutarCartaRivalConDialogo(
                 _sieteCopas,
-                "Mi 7 de Copas ya no puede con tu 7 de Oros. ¡Otros 2 garbanzos para ti, cariño!");
+                "6.seven.reply");
 
             yield return new WaitForSeconds(_pausaFinMano);
         }
@@ -720,12 +720,12 @@ namespace Balatruc.Tutorial
         private IEnumerator EjecutarMano7_ApilamientoYVictoriaFinal()
         {
             yield return _overlay.ShowMessageAndWait(
-                "¡11 garbanzos ya! Solo te faltan 4 para ganar a la abuela. Y para el broche final me han contado tus amigos el truco más ingenioso de todos: ¡apilar varios efectos a la vez!",
-                "Continuar ▸");
+                "7.intro",
+                "continue");
 
             yield return _overlay.ShowMessageAndWait(
-                "Puedes llevar hasta dos Reyes juntos y combinarlos con tus cartas especiales. Toma este segundo Rey, un chaval muy listo del ajedrez según dicen, y vamos a ver qué pasa cuando todo se suma.",
-                "Recibir 2.º Rey ▸");
+                "7.kings",
+                "7.kings.ok");
 
             // Entregar el 2.º Rey (Magnus Carlsen) con animación pop-in
             _overlay.HideAll();
@@ -752,85 +752,85 @@ namespace Balatruc.Tutorial
                 : null;
             yield return EsperarInspeccionCarta(
                 reyCarlsenInteraction,
-                "Primero echa un vistazo a tu segundo Rey, Magnus Carlsen, para ver cómo te ayuda.",
-                "Inspecciona a tu Rey Magnus Carlsen (clic derecho o 2 s)",
-                "Si el rival lanza un 7 o una carta superior, Magnus Carlsen te da +0,5 niveles. Ese medio nivel es oro puro, porque hace que ganes los empates en vez de quedar en Parda. ¡Ahora verás qué ocurre al juntar tus dos Reyes con dos cartas especiales!");
+                "7.carlsen",
+                "7.carlsen.inspect",
+                "7.carlsen.sheet");
 
             // Baza 1: Fernando Alonso sacrifica Baza 1 -> carga +1 (Alonso) Y +1 (Muhammad Ali)!
             CardInteraction alonsoCard = _matchManager.BuscarCartaEnManoJugador(_spcAlonso);
             yield return EsperarInspeccionCarta(
                 alonsoCard,
-                "Mira primero a «Fernando Alonso»: estos chicos meten hasta coches de carreras, ¡qué arte tienen! Abre su ficha.",
-                "Inspecciona a Fernando Alonso (clic derecho o 2 s)",
-                "Si lo juegas en la 1.ª baza, pierde esa baza a cambio de dar +1 nivel a tu siguiente carta... ¡y al perder la baza, también despertará a Muhammad Ali! Dos bonos de un tiro.");
+                "7.alonso",
+                "7.alonso.inspect",
+                "7.alonso.sheet");
 
             yield return EsperarCartaJugador(
                 _spcAlonso,
-                "Lanza a Fernando Alonso al centro para preparar la gran jugada.",
-                "Arrastra a Fernando Alonso al centro");
+                "7.alonso.play",
+                "7.alonso.hint");
 
             yield return EjecutarCartaRivalConDialogo(
                 _cincoCopas,
-                "Yo gano la primera baza con un 5 de Copas. ¡A ver qué estás tramando, nieto!");
+                "7.alonso.reply");
 
             // Baza 2: Rival abre con 7 DE OROS (100) -> Jugador inspecciona CARLOS ALCARAZ (70 + 35 = 105 > 100!)
             yield return EjecutarCartaRivalConDialogo(
                 _sieteOros,
-                "¡Ahí va mi 7 de Oros, una de las cartas bravas del Truc! A ver si de verdad logras superarlo con lo que llevas...");
+                "7.seven.rival");
 
             CardInteraction alcarazCard = _matchManager.BuscarCartaEnManoJugador(_spcAlcaraz);
             yield return EsperarInspeccionCarta(
                 alcarazCard,
-                "¡Atención! Tu Carlos Alcaraz es solo un humilde 6 de Bastos... pero ábrele la ficha ahora mismo y mira el recuadro «EFECTO AHORA».",
-                "Inspecciona a Carlos Alcaraz (clic derecho o 2 s)",
-                "¡Madre mía, mira ese +3,5! Se han apilado Alcaraz (+1), el bono de Alonso (+1), Muhammad Ali (+1) y Magnus Carlsen (+0,5). Con los tres niveles enteros empatarías al 7 de Oros, pero ese +0,5 hace que ganes el empate y te lleves la baza.");
+                "7.alcaraz",
+                "7.alcaraz.inspect",
+                "7.alcaraz.sheet");
 
             // Escalada completa hasta Quatre val (4 garbanzos para ganar 11 -> 15!)
             yield return EsperarBotonJugador(
                 BetButtonKind.Trucar,
-                "Te faltan 4 garbanzos para llegar a 15. ¡Vamos a subir la apuesta hasta «Quatre val»! Empieza pulsando «Trucar».",
-                "Pulsa el botón Trucar");
+                "7.raise",
+                "trucar.hint");
 
             yield return EjecutarApuestaRivalConDialogo(
                 PlayerAction.Raise(ScoreBoard.Opponent, (int)TrucLevel.Retruc),
-                "¡Uy, qué valiente! Pues la abuela te responde «Retruc» por 3 garbanzos.");
+                "7.raise.reply");
 
             yield return EsperarBotonJugador(
                 BetButtonKind.Trucar,
-                "Mira cómo el botón naranja ahora dice «Quatre val» (4 garbanzos). ¡Púlsalo para jugarte la victoria final!",
-                "Pulsa Quatre val para subir a 4 garbanzos");
+                "7.quatre",
+                "7.quatre.hint");
 
             yield return EjecutarApuestaRivalConDialogo(
                 PlayerAction.Accept(ScoreBoard.Opponent),
-                "¡Vull! A ver si ese 6 apilado de verdad tumba a mi 7 de Oros...");
+                "7.quatre.reply");
 
             yield return EsperarCartaJugador(
                 _spcAlcaraz,
-                "¡Adelante, tesoro! Lanza a Carlos Alcaraz al centro y haz historia.",
-                "Arrastra a Carlos Alcaraz al centro");
+                "7.alcaraz.play",
+                "7.alcaraz.hint");
 
             yield return new WaitForSeconds(0.65f);
 
             yield return _overlay.ShowMessageAndWait(
-                "¡Pero bueno, lo ha vencido de verdad! Un 6 ganando al 7 de Oros gracias al medio nivel extra de Magnus Carlsen... ¡Qué creatividad tan maravillosa tenéis los niños con estas combinaciones!",
-                "Continuar ▸");
+                "7.alcaraz.win",
+                "continue");
 
             // Baza 3: 1-1 decisiva -> Michael Jordan (80 + 20 en 3.ª baza + 5 Magnus Carlsen = 105 > 3 Espadas 90!)
             CardInteraction jordanCard = _matchManager.BuscarCartaEnManoJugador(_spcJordan);
             yield return EsperarInspeccionCarta(
                 jordanCard,
-                "Queda la 3.ª baza decisiva. Mira la ficha de tu última carta, «Michael Jordan», para ver cómo se enciende justo en el último turno.",
-                "Inspecciona a Michael Jordan (clic derecho o 2 s)",
-                "¡+2 niveles en la tercera baza! Con eso tu 7 de Bastos sube dos escalones hasta el nivel del 7 de Oros.");
+                "7.jordan",
+                "7.jordan.inspect",
+                "7.jordan.sheet");
 
             yield return EsperarCartaJugador(
                 _spcJordan,
-                "¡Lanza a Michael Jordan para encestar el último tiro y llevarte los 4 garbanzos!",
-                "Arrastra a Michael Jordan al centro");
+                "7.jordan.play",
+                "7.jordan.hint");
 
             yield return EjecutarCartaRivalConDialogo(
                 _tresEspadas,
-                "Pongo mi 3 de Espadas... ¡y ni con esas te paro! ¡Qué jugada más bonita, cariño!");
+                "7.jordan.reply");
 
             yield return new WaitForSeconds(_pausaFinMano);
         }
@@ -841,8 +841,8 @@ namespace Balatruc.Tutorial
             GameplaySettings.TutorialCompleted = true;
 
             yield return _overlay.ShowMessageAndWait(
-                "¡Quince garbanzos! ¡Me has ganado con todas las de la ley, nieto mío! Qué orgullosa estoy de ti: ya dominas el Truc de la abuela y todas esas cartas y Reyes nuevos tan creativos que os habéis inventado.",
-                "¡Gracias, abuela! ▸",
+                "end.win",
+                "end.win.ok",
                 focusTarget: _matchManager.MarcadorGarbanzosView != null
                     ? _matchManager.MarcadorGarbanzosView.GetComponent<RectTransform>()
                     : null,
@@ -850,9 +850,9 @@ namespace Balatruc.Tutorial
 
             int eleccion = 0;
             yield return _overlay.ShowChoiceAndWait(
-                "¿Quieres acabar ya el tutorial y volver a donde estabas, o prefieres repetirlo para repasar?",
-                primaryLabel: "Acabar tutorial",
-                secondaryLabel: "Repetir tutorial",
+                "end.choice",
+                primaryLabel: "end.finish",
+                secondaryLabel: "end.repeat",
                 onChoice: c => eleccion = c);
 
             if (eleccion == 1)
@@ -936,7 +936,7 @@ namespace Balatruc.Tutorial
 
             if (cardInteraction == null)
             {
-                yield return _overlay.ShowMessageAndWait(mensajeTrasAbrirFicha, "Continuar ▸");
+                yield return _overlay.ShowMessageAndWait(mensajeTrasAbrirFicha, "continue");
                 yield break;
             }
 
@@ -973,7 +973,7 @@ namespace Balatruc.Tutorial
             // Mostrar explicación de la Abuela sobre la ficha manteniendo el foco en la carta
             yield return _overlay.ShowMessageAndWait(
                 mensajeTrasAbrirFicha,
-                "Entendido ▸",
+                "understood",
                 focusTarget: focusRect,
                 dimBackground: true,
                 showArrow: false,
@@ -1004,7 +1004,7 @@ namespace Balatruc.Tutorial
             {
                 yield return _overlay.ShowMessageAndWait(
                     comentarioAbuela,
-                    "Continuar ▸",
+                    "continue",
                     focusTarget: null,
                     dimBackground: false,
                     showArrow: false);
@@ -1032,7 +1032,7 @@ namespace Balatruc.Tutorial
             {
                 yield return _overlay.ShowMessageAndWait(
                     comentarioAbuela,
-                    "Continuar ▸",
+                    "continue",
                     focusTarget: null,
                     dimBackground: false,
                     showArrow: false);

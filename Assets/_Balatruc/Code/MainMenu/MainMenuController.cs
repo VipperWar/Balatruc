@@ -31,10 +31,6 @@ namespace Balatruc.MainMenu
         [SerializeField] private Text hintText;
         [SerializeField] private Text hoverLabel;
 
-        [Header("Botones (Placeholder)")]
-        [SerializeField] private Button quitButton;
-        [SerializeField] private Button creditsButton;
-
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString introText = new LocalizedString("UI", "menu.intro");
         [SerializeField] private LocalizedString menuText = new LocalizedString("UI", "menu.hint");
@@ -70,15 +66,12 @@ namespace Balatruc.MainMenu
 
         private void Awake()
         {
-            if (hintText == null || hoverLabel == null || quitButton == null || creditsButton == null) CreateUI();
+            if (hintText == null || hoverLabel == null) CreateUI();
         }
 
         private void Start()
         {
             EnsureEventSystem();
-            if (quitButton != null) quitButton.onClick.AddListener(QuitGame);
-            if (creditsButton != null) creditsButton.onClick.AddListener(ShowCredits);
-
             if (raycaster == null)
             {
                 Debug.LogError("[MainMenuController] Falta asignar el RoomRaycaster.", this);
@@ -261,21 +254,6 @@ namespace Balatruc.MainMenu
                 });
         }
 
-        /// <summary>
-        /// Muestra la caja de texto con los créditos y los nombres de los desarrolladores (rúbrica apartado b).
-        /// </summary>
-        public void ShowCredits()
-        {
-            ConfirmDialog.Show(
-                "<b>Créditos</b>\n\n" +
-                "Enrique Castrillo Casado\n" +
-                "Steven José Silva Gómez\n" +
-                "Daniel Carracedo Rodríguez\n" +
-                "Ivan Crespo Gadea",
-                "Cerrar"
-            );
-        }
-
         /// <summary>Hay partida guardada: continuar (0), nueva expedición (1) o cancelar (2, también Esc).</summary>
         private void AskContinue(Bootstrapper boot)
         {
@@ -346,7 +324,7 @@ namespace Balatruc.MainMenu
         // ------------------------------------------------------------------ UI por defecto
 
         /// <summary>
-        /// Crea o actualiza el Canvas del menú con los textos y los botones de Salir y Créditos.
+        /// Crea o actualiza el Canvas del menú con los textos.
         /// </summary>
         [ContextMenu("Crear UI del menú")]
         public void CreateUI()
@@ -384,22 +362,6 @@ namespace Balatruc.MainMenu
                     CreateText(canvasGo.transform, "HoverLabel", 34, new Vector2(0f, 1f), Vector2.zero, TextAnchor.UpperLeft);
             }
 
-            // Botón Salir en la esquina inferior izquierda
-            if (quitButton == null)
-            {
-                var tr = canvasGo.transform.Find("QuitButton");
-                quitButton = tr != null ? tr.GetComponent<Button>() :
-                    CreateButton(canvasGo.transform, "QuitButton", "Salir", new Vector2(0f, 0f), new Vector2(140f, 55f), new Vector2(180f, 60f));
-            }
-
-            // Botón Créditos en la esquina inferior derecha
-            if (creditsButton == null)
-            {
-                var tr = canvasGo.transform.Find("CreditsButton");
-                creditsButton = tr != null ? tr.GetComponent<Button>() :
-                    CreateButton(canvasGo.transform, "CreditsButton", "Créditos", new Vector2(1f, 0f), new Vector2(-140f, 55f), new Vector2(180f, 60f));
-            }
-
 #if UNITY_EDITOR
             if (!Application.isPlaying)
             {
@@ -408,45 +370,13 @@ namespace Balatruc.MainMenu
 #endif
         }
 
-        private static Button CreateButton(Transform parent, string name, string label, Vector2 anchor, Vector2 position, Vector2 size)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(Outline));
-            go.transform.SetParent(parent, false);
-
-            var rect = (RectTransform)go.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-
-            var img = go.GetComponent<Image>();
-            img.color = new Color32(0xFB, 0xEB, 0xC9, 0xFF); // Crema
-
-            var outline = go.GetComponent<Outline>();
-            outline.effectColor = new Color32(0x03, 0x20, 0x27, 0xFF); // Tinta
-            outline.effectDistance = new Vector2(2f, -2f);
-
-            var btn = go.GetComponent<Button>();
-            btn.targetGraphic = img;
-            var colors = btn.colors;
-            colors.highlightedColor = new Color(1f, 0.98f, 0.92f, 1f);
-            colors.pressedColor = new Color(0.85f, 0.78f, 0.65f, 1f);
-            colors.selectedColor = Color.white;
-            btn.colors = colors;
-
-            var text = CreateText(go.transform, "Label", 28, new Vector2(0.5f, 0.5f), Vector2.zero, TextAnchor.MiddleCenter, size);
-            text.text = label;
-            text.fontStyle = FontStyle.Bold;
-            text.color = new Color32(0x03, 0x20, 0x27, 0xFF);
-            return btn;
-        }
-
         private static void EnsureEventSystem()
         {
             if (EventSystem.current != null) return;
             new GameObject("EventSystem (temporal)", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }
 
-        private static Text CreateText(Transform parent, string name, int size, Vector2 anchor, Vector2 position, TextAnchor alignment, Vector2? sizeDelta = null)
+        private static Text CreateText(Transform parent, string name, int size, Vector2 anchor, Vector2 position, TextAnchor alignment)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(Outline));
             go.transform.SetParent(parent, false);
@@ -454,7 +384,7 @@ namespace Balatruc.MainMenu
             var rect = (RectTransform)go.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
             rect.anchoredPosition = position;
-            rect.sizeDelta = sizeDelta ?? new Vector2(1200f, 80f);
+            rect.sizeDelta = new Vector2(1200f, 80f);
 
             var text = go.GetComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");

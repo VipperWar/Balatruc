@@ -9,8 +9,8 @@ namespace Balatruc.Presentation.Vfx
     /// <summary>
     /// Contorno de color alrededor de un objeto 3D, para que se vea que se puede usar. El color se elige en el
     /// inspector (uno en reposo y otro al resaltarlo, p. ej. al pasar el ratón) y se ve al momento, también sin Play.
-    /// Es un efecto de pantalla: el grosor va en píxeles (a 1080p; escala con la resolución), sigue la silueta entera
-    /// aunque algo la tape, y no necesita materiales ni tocar el URP Renderer. Lo pinta ObjectOutlinePass, que se
+    /// Es un efecto de pantalla: el grosor va en píxeles (a 1080p; escala con la resolución), no se ve encima de lo que
+    /// tape al objeto, y no necesita materiales ni tocar el URP Renderer. Lo pinta ObjectOutlinePass, que se
     /// añade solo a cada cámara mientras haya algún contorno activo. Dibuja el Renderer del objeto y, si se marca,
     /// los de sus hijos (MeshRenderer y SkinnedMeshRenderer), y también los de sus piezas sueltas (ObjectParts).
     /// En juego respeta Opciones > Accesibilidad > Resaltar objetos interactuables (GameplaySettings.HighlightInteractables).
@@ -80,7 +80,10 @@ namespace Balatruc.Presentation.Vfx
         public bool ShowWhenIdle { get => showWhenIdle; set => showWhenIdle = value; }
 
         /// <summary>Resaltado (p. ej. con el ratón encima): usa el color y el grosor de resaltado.</summary>
-        public bool Highlighted { get; set; }
+        public bool Highlighted { get => HighlightAmount > 0f; set => HighlightAmount = value ? 1f : 0f; }
+
+        /// <summary>Lo mismo, de 0 (reposo) a 1 (resaltado), para pasar de uno a otro poco a poco.</summary>
+        public float HighlightAmount { get; set; }
 
         /// <summary>Interruptor general: false lo oculta aunque esté resaltado (p. ej. durante una cinemática).</summary>
         public bool Visible { get => visible; set => visible = value; }
@@ -88,9 +91,9 @@ namespace Balatruc.Presentation.Vfx
         internal bool IsShown => visible && (Highlighted || showWhenIdle) && CurrentWidth > 0f && renderers.Count > 0 &&
                                  (!followAccessibilityOption || optionEnabled || !Application.isPlaying);
 
-        internal Color CurrentColor => Highlighted ? highlightColor : color;
+        internal Color CurrentColor => Color.Lerp(color, highlightColor, HighlightAmount);
 
-        internal float CurrentWidth => Highlighted ? highlightWidth : width;
+        internal float CurrentWidth => Mathf.Lerp(showWhenIdle ? width : 0f, highlightWidth, HighlightAmount);
 
         private void Reset() => FindShader();
 
