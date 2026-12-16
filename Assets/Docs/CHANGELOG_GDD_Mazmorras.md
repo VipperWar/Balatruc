@@ -14,6 +14,23 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.2 · Fondo negro fuera de las salas y paisajes de las ventanas**
+
+| Pieza | Cambio |
+|---|---|
+| Cámara de `Map` y `Sandbox_Map` | 🔄 Lo que queda fuera de las salas y tras las puertas abiertas se ve negro. Antes salía el cielo gris por defecto de Unity. El sueño conserva su azul noche |
+| `Room_Aula_Basica_02` y `_03` | 🐛 Las láminas del paisaje asomaban por encima del muro oeste y, vistas de lado, dejaban un hueco en el marco de la ventana. Ahora son un 25 % más anchas, un 10 % más bajas y van casi juntas. Así tampoco se ve la franja negra del huerto y del barrio, que es el recorte que cada lámina lleva para la de delante |
+| `RenderingSetup` | ➕ Menú *Balatruc > Rendering > Ajustar paisajes de las ventanas*. El color de fondo lo pone *Configurar luz y sombras* |
+
+- **Validado** en `Room_Aula_Basica_03` con la cámara de sala a 5:4, 4:3, 16:9, 21:9 y 32:9, con tres zooms y 15 posiciones del jugador: sin huecos en las ventanas ni láminas por encima del muro (antes, hasta 2241 y 6781 píxeles). En Play, ni el patio ni el pasillo exterior enseñan el negro por los bordes a 4:3, 16:9 y 21:9.
+- Las rendijas de 1 px del techo del pasillo interior se ven ahora negras en vez de grises.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.2 · Acabado visual, fase 1: luz y sombras**
 
 | Pieza | Cambio |

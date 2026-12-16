@@ -11,10 +11,11 @@ using UnityEngine.SceneManagement;
 namespace Balatruc.EditorTools
 {
     /// <summary>
-    /// Acabado visual, fase 1: luz y sombras. Configura el URP Asset y las escenas de mapa. Se puede repetir: si todo
-    /// está como debe, no guarda nada. Los colores salen del Design System (sectores «El colegio» y «El sueño del Truc»).
+    /// Acabado visual: luz, sombras y color de fondo. Configura el URP Asset y las escenas de mapa. Se puede repetir: si
+    /// todo está como debe, no guarda nada. Los colores salen del Design System (sectores «El colegio» y «El sueño del Truc»).
+    /// Los paisajes de las ventanas están en RenderingSetup.Windows.cs.
     /// </summary>
-    public static class RenderingSetup
+    public static partial class RenderingSetup
     {
         private const string UrpAssetPath = "Assets/Settings/UniversalRP.asset";
         private const string ScenesFolder = "Assets/_Balatruc/Scenes/";
@@ -26,20 +27,21 @@ namespace Balatruc.EditorTools
         // Por debajo de la luz principal más floja (0,5 en Sandbox_Map), para que URP no la tome por la principal.
         private const float RimIntensity = 0.35f;
 
-        /// <summary>Luz y ambiente de un sector.</summary>
+        /// <summary>Luz, ambiente y color del vacío (lo que se ve fuera de las salas) de un sector.</summary>
         public readonly struct Look
         {
             public readonly Vector3 LightAngles;
-            public readonly Color Sky, Equator, Ground, Rim;
+            public readonly Color Sky, Equator, Ground, Rim, Void;
             public readonly float RoomShadowDistance;
 
-            public Look(Vector3 lightAngles, Color sky, Color equator, Color ground, Color rim, float roomShadowDistance)
+            public Look(Vector3 lightAngles, Color sky, Color equator, Color ground, Color rim, Color voidColor, float roomShadowDistance)
             {
                 LightAngles = lightAngles;
                 Sky = sky;
                 Equator = equator;
                 Ground = ground;
                 Rim = rim;
+                Void = voidColor;
                 RoomShadowDistance = roomShadowDistance;
             }
         }
@@ -55,6 +57,7 @@ namespace Balatruc.EditorTools
             Scale(Color.Lerp(Cielo, Marfil, 0.4f), 0.66f),
             Scale(Color.Lerp(Ladrillo, Arena, 0.5f), 0.4f),
             Color.Lerp(Cielo, Marfil, 0.5f),
+            Color.black,
             42f);
 
         public static readonly Look Dream = new Look(
@@ -63,25 +66,36 @@ namespace Balatruc.EditorTools
             Color.Lerp(AzulNoche, Lavanda, 0.35f),
             Noche,
             Lavanda,
+            Noche,
             45f);
 
         [MenuItem("Balatruc/Rendering/Configurar luz y sombras")]
         public static void ConfigureLightAndShadows()
         {
+            if (!CanRun()) return;
+            ConfigureAsset();
+            ForEachMapScene(ConfigureOpenScene);
+        }
+
+        private static bool CanRun()
+        {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                Debug.LogWarning("[RenderingSetup] Sal de Play para configurar la luz.");
-                return;
+                Debug.LogWarning("[RenderingSetup] Sal de Play para configurar el acabado visual.");
+                return false;
             }
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            return EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
+        }
 
-            ConfigureAsset();
+        // Abre cada escena de mapa, la configura, la guarda si ha cambiado y vuelve a la que estaba abierta.
+        private static void ForEachMapScene(System.Action<Look> configure)
+        {
             var open = EditorSceneManager.GetSceneManagerSetup();
             try
             {
-                ConfigureScene("Map.unity", School);
-                ConfigureScene("_Sandbox/Sandbox_Map.unity", School);
-                ConfigureScene("Tutorial_PruebaModelos.unity", Dream);
+                ConfigureScene("Map.unity", School, configure);
+                ConfigureScene("_Sandbox/Sandbox_Map.unity", School, configure);
+                ConfigureScene("Tutorial_PruebaModelos.unity", Dream, configure);
             }
             finally
             {
@@ -106,16 +120,17 @@ namespace Balatruc.EditorTools
             Debug.Log($"[RenderingSetup] {UrpAssetPath}: {(changed ? "actualizado" : "sin cambios")}.");
         }
 
-        private static void ConfigureScene(string file, Look look)
+        private static void ConfigureScene(string file, Look look, System.Action<Look> configure)
         {
             var scene = EditorSceneManager.OpenScene(ScenesFolder + file, OpenSceneMode.Single);
-            ConfigureOpenScene(look);
-            if (scene.isDirty) EditorSceneManager.SaveScene(scene);
-            Debug.Log($"[RenderingSetup] {scene.name}: luz y sombras configuradas.");
+            configure(look);
+            bool changed = scene.isDirty;
+            if (changed) EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[RenderingSetup] {scene.name}: {(changed ? "actualizada" : "sin cambios")}.");
         }
 
         /// <summary>
-        /// Luz, ambiente, contraluz y distancia de sombras de la escena abierta. No toca el color ni la intensidad de la
+        /// Luz, ambiente, contraluz, distancia de sombras y color de fondo de la escena abierta. No toca el color ni la intensidad de la
         /// luz principal. No guarda. También lo usa TutorialDreamBuilder.
         /// </summary>
         public static void ConfigureOpenScene(Look look)
@@ -149,6 +164,13 @@ namespace Balatruc.EditorTools
                 RenderSettings.ambientGroundColor = look.Ground;
                 EditorSceneManager.MarkSceneDirty(sun.gameObject.scene);
             }
+
+            // Fuera de las salas no hay nada: un color liso en vez del cielo gris por defecto de Unity.
+            Write(camera.GetComponent<Camera>(), so =>
+            {
+                so.FindProperty("m_ClearFlags").intValue = (int)CameraClearFlags.SolidColor;
+                so.FindProperty("m_BackGroundColor").colorValue = look.Void;
+            });
 
             var distance = GetOrAdd<ShadowDistanceController>(camera.gameObject);
             Write(distance, so => so.FindProperty("roomDistance").floatValue = look.RoomShadowDistance);
