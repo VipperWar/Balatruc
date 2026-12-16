@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Balatruc.Core.Truc;
+using Balatruc.Run;
 using Balatruc.Presentation.Audio;
 
 namespace Balatruc.Presentation.Hud
@@ -28,6 +29,8 @@ namespace Balatruc.Presentation.Hud
     /// - Botones contextuales Vull / No vull cuando el rival propone una apuesta.
     /// Si un botón no se puede pulsar (ej. ya pasó la ventana de envit o el jugador decidió no seguir),
     /// adquiere un tinte gris y se desactiva su interacción.
+    /// Siguen la escala de la interfaz (Opciones > Accesibilidad): crecen desde su esquina hasta donde caben sin tapar el
+    /// panel de bazas ni la mano.
     /// </summary>
     [ExecuteAlways]
     public sealed class BetButtonsView : MonoBehaviour
@@ -102,6 +105,54 @@ namespace Balatruc.Presentation.Hud
         /// Cuando es null, se aplica el comportamiento estándar.
         /// </summary>
         public Func<BetButtonKind, bool> ButtonInteractableFilter { get; set; }
+
+        // Caja de los botones respecto al centro del panel, a tamaño de diseño (incluye Vull / No vull, que sale debajo).
+        private const float MitadAncho = 110f, Arriba = 182f, Abajo = 175f;
+        // Distancia de esa caja a la esquina inferior derecha de Zona_Juego.
+        private const float MargenEsquina = 45f;
+        // Media anchura de la mano de tres cartas, y separación mínima con ella y con el panel de bazas.
+        private const float MitadMano = 345f, Separacion = 12f;
+
+        private float _escalaPedida, _escalaAplicada;
+        private Vector2 _zonaAplicada;
+        private MatchInfoPanelView _panelInfo;
+
+        // En Update y no solo al cambiar la opción: el hueco disponible depende también de la forma de la ventana.
+        private void Update()
+        {
+            if (Application.isPlaying) AplicarEscalaInterfaz();
+        }
+
+        private void AplicarEscalaInterfaz()
+        {
+            if (!(transform.parent is RectTransform zona)) return;
+            var rt = (RectTransform)transform;
+            float deseada = GameplaySettings.HudSize;
+            // La escala del objeto también se mira: PartidaCartasManager la devuelve a 1 al recolocar el HUD.
+            if (deseada == _escalaPedida && zona.rect.size == _zonaAplicada && rt.localScale.x == _escalaAplicada) return;
+            _escalaPedida = deseada;
+            _zonaAplicada = zona.rect.size;
+
+            if (_panelInfo == null) _panelInfo = zona.GetComponentInChildren<MatchInfoPanelView>(true);
+            var info = _panelInfo != null ? (RectTransform)_panelInfo.transform : null;
+            float bajoPanel = info != null ? info.rect.height - info.anchoredPosition.y : 0f;
+            float escala = _escalaAplicada = EscalaQueCabe(deseada, zona.rect.size, bajoPanel);
+
+            rt.localScale = new Vector3(escala, escala, 1f);
+            rt.anchoredPosition = new Vector2(-MargenEsquina - MitadAncho * escala, MargenEsquina + Abajo * escala);
+        }
+
+        /// <summary>
+        /// La escala pedida o, si no cabe, la mayor con la que los botones no tapan la mano ni el panel de bazas.
+        /// </summary>
+        /// <param name="zona">Tamaño de Zona_Juego.</param>
+        /// <param name="bajoPanel">Distancia del borde de arriba de Zona_Juego al borde de abajo del panel de bazas.</param>
+        public static float EscalaQueCabe(float deseada, Vector2 zona, float bajoPanel)
+        {
+            float alto = (zona.y - bajoPanel - Separacion - MargenEsquina) / (Arriba + Abajo);
+            float ancho = (zona.x * 0.5f - MitadMano - Separacion - MargenEsquina) / (MitadAncho * 2f);
+            return Mathf.Max(0.5f, Mathf.Min(deseada, alto, ancho));
+        }
 
         private void OnEnable()
         {

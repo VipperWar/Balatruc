@@ -9,6 +9,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Localization;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Balatruc.Map
@@ -21,6 +22,8 @@ namespace Balatruc.Map
     ///   · Guardar y salir: guarda la expedición y cierra el juego.
     ///   · Abandonar: pide confirmación, borra la partida guardada y vuelve al menú principal.
     /// Mientras está abierto el tiempo se detiene (timeScale 0) y el jugador no responde a las teclas.
+    /// En una partida de cartas, Esc abre directamente Opciones por encima de la mesa, también con el tiempo detenido:
+    /// guardar, abandonar o crear otro mapa a mitad de un duelo dejaría la partida a medias.
     /// La UI se crea por código, como el resto de paneles hasta que haya diseño.
     /// </summary>
     public sealed class PauseMenu : MonoBehaviour
@@ -103,6 +106,7 @@ namespace Balatruc.Map
             if (optionsClosedFrame == Time.frameCount) return;
 
             if (IsOpen) Close();
+            else if (Balatruc.Combat.PartidaCartasLauncher.IsActive) OpenOptionsInMatch();
             else Open();
         }
 
@@ -149,15 +153,26 @@ namespace Balatruc.Map
             if (optionsPanel == null)
             {
                 optionsPanel = optionsPanelPrefab != null ? Instantiate(optionsPanelPrefab) : OptionsPanel.CreateDefault();
+                // Durante una partida la escena activa es la suya: allí el panel desaparecería al acabar el duelo.
+                SceneManager.MoveGameObjectToScene(optionsPanel.gameObject, gameObject.scene);
                 optionsPanel.Closed += () =>
                 {
                     optionsClosedFrame = Time.frameCount;
                     if (IsOpen && root != null) root.SetActive(true);
+                    if (!IsOpen) Time.timeScale = 1f; // se abrieron desde una partida
                 };
             }
             // La pausa se queda debajo: el panel de opciones va por encima de todo (OptionsPanel.SortingOrder)
             // y su fondo oscuro recoge los clics.
             optionsPanel.Open();
+        }
+
+        private void OpenOptionsInMatch()
+        {
+            // Cargándose o cerrándose no: la escena que viene después apagaría el panel con el tiempo detenido.
+            if (Balatruc.Combat.PartidaCartasLauncher.IsTransitioning || UiLayers.InSequence) return;
+            Time.timeScale = 0f;
+            OpenOptions();
         }
 
         private void SaveAndQuit()

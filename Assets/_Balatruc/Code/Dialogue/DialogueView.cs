@@ -512,7 +512,7 @@ namespace Balatruc.Dialogue
             }
 
             boxCard.anchoredPosition = pos;
-            float scale = Mathf.Clamp(GameplaySettings.HudScale, 0.85f, 1.2f);
+            float scale = Mathf.Clamp(GameplaySettings.HudSize, 0.85f, 1.2f);
             stageGroup.localScale = Vector3.one * scale;
         }
 

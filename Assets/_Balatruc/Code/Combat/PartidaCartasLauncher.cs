@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Balatruc.Core.AI;
 using Balatruc.Deck;
+using Balatruc.Presentation.Hud;
 using Balatruc.Rewards;
 using Balatruc.Run;
 using CraftCards;
@@ -39,6 +40,9 @@ namespace Balatruc.Combat
 
         /// <summary>Indica si actualmente hay una partida de cartas activa o cargándose sobre la mazmorra.</summary>
         public static bool IsActive { get; private set; }
+
+        /// <summary>La partida se está cargando o cerrando (incluido el anuncio final).</summary>
+        public static bool IsTransitioning => _instance != null && _instance._isTransitioning;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -169,7 +173,7 @@ namespace Balatruc.Combat
         // Depuración: F9 gana la partida en curso (una vez cargada; no durante la carga ni la salida).
         private void Update()
         {
-            if (!IsActive || _isTransitioning || PendingSetup == null || !GameplaySettings.DebugToolsAvailable) return;
+            if (!IsActive || _isTransitioning || PendingSetup == null || !GameplaySettings.DebugToolsAvailable || UiLayers.OptionsOpen) return;
             var keyboard = Keyboard.current;
             if (keyboard == null || !keyboard[DebugWinKey].wasPressedThisFrame) return;
             Debug.Log($"[PartidaCartasLauncher] Depuración: partida ganada con {DebugWinKey}.");

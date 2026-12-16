@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using Balatruc.Presentation.Audio;
+using Balatruc.Presentation.Hud;
 using CraftCards;
 using TMPro;
 using UnityEngine;
@@ -99,7 +100,7 @@ namespace Balatruc.Tutorial
 
         private void Update()
         {
-            if (_bubbleRoot != null && _bubbleRoot.gameObject.activeSelf)
+            if (_bubbleRoot != null && _bubbleRoot.gameObject.activeSelf && !UiLayers.OptionsOpen)
             {
                 Keyboard kb = Keyboard.current;
                 if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))

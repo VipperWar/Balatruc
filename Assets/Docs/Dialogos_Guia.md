@@ -15,7 +15,7 @@ Sistema modular de conversaciones con estética **naipe Balatruc** (Design Syste
 
 - **`E` / `Espacio` / `Intro` / Clic**: completa la frase si la máquina de escribir sigue en curso; si ya terminó, avanza a la siguiente intervención o confirma la opción marcada.
 - **`↑` / `↓` o `W` / `S`** (o teclas **`1`–`4`**, o **ratón**): navega y elige decisiones.
-- Respeta automáticamente **Opciones › Accesibilidad › Reducir animaciones** (`GameplaySettings.ReduceMotion`), **Escala del HUD** (`HudScale`), **Resaltar interactuables** (`HighlightInteractables`) y los volúmenes de sonido.
+- Respeta automáticamente **Opciones › Accesibilidad › Reducir animaciones** (`GameplaySettings.ReduceMotion`), **Escala de la interfaz** (`HudSize`), **Resaltar interactuables** (`HighlightInteractables`) y los volúmenes de sonido.
 
 ## Cómo sustituir los bloques por los modelos 3D definitivos (1 clic)
 

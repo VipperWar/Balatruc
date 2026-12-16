@@ -97,7 +97,7 @@ namespace Balatruc.Map
 
         private void ApplyScale()
         {
-            var scale = Vector3.one * GameplaySettings.HudScale;
+            var scale = Vector3.one * GameplaySettings.HudSize;
             if (topLeft != null) topLeft.localScale = scale;
             if (bottomRight != null) bottomRight.localScale = scale;
             if (topRight != null) topRight.localScale = scale;

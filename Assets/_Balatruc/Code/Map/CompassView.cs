@@ -387,7 +387,7 @@ namespace Balatruc.Map
         // Escala de la interfaz: crece desde arriba en el centro, sin moverse de su sitio.
         private void ApplyScale()
         {
-            if (root != null) root.localScale = Vector3.one * GameplaySettings.HudScale;
+            if (root != null) root.localScale = Vector3.one * GameplaySettings.HudSize;
         }
 
         private static RectTransform NewRect(string name, Transform parent, Vector2 anchorAndPivot)

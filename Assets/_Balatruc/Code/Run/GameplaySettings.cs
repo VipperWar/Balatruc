@@ -28,7 +28,8 @@ namespace Balatruc.Run
         private const string MinimapScaleKey = "Balatruc.Minimap.Scale";
         private const string MinimapShowSeedKey = "Balatruc.Minimap.ShowSeed";
         private const string CompassVisibleKey = "Balatruc.Hud.Compass";
-        private const string HudScaleKey = "Balatruc.Hud.Scale";
+        private const string HudScaleKey = "Balatruc.Interface.Scale";
+        private const string OldHudScaleKey = "Balatruc.Hud.Scale"; // hasta el 16/12/2026: 1× era el tamaño original
         private const string WheelZoomKey = "Balatruc.Camera.WheelZoom";
         private const string ReduceMotionKey = "Balatruc.Accessibility.ReduceMotion";
         private const string HighlightInteractablesKey = "Balatruc.Accessibility.HighlightInteractables";
@@ -40,7 +41,11 @@ namespace Balatruc.Run
         private const string SfxVolumeKey = "Balatruc.Sound.Sfx";
         private const string DebugAutoWinDuelsKey = "Balatruc.Debug.AutoWinDuels";
         public const float MasterVolumeDefault = 1f, MusicVolumeDefault = 0.45f, SfxVolumeDefault = 0.8f;
-        public const float HudScaleMin = 0.75f, HudScaleMax = 1.5f, HudScaleDefault = 1f;
+        public const float HudScaleMin = 1f, HudScaleMax = 2f, HudScaleDefault = 1f;
+
+        // Tamaño real de la interfaz a 1×, respecto al tamaño con el que está diseñada.
+        private const float HudBaseSize = 0.75f;
+
         public const float PassiveItemsOpacityMin = 0.3f, PassiveItemsOpacityMax = 1f, PassiveItemsOpacityDefault = 0.7f;
 
         public const float MinimapOpacityMin = 0.2f, MinimapOpacityMax = 1f, MinimapOpacityDefault = 0.85f;
@@ -109,12 +114,24 @@ namespace Balatruc.Run
             }
         }
 
-        /// <summary>Escala del HUD de exploración (0,75–1,5). Cada elemento crece desde su esquina.</summary>
+        /// <summary>
+        /// Escala de la interfaz que elige el jugador (1–2). Para escalar un elemento se usa <see cref="HudSize"/>.
+        /// </summary>
         public static float HudScale
         {
-            get => Mathf.Clamp(PlayerPrefs.GetFloat(HudScaleKey, HudScaleDefault), HudScaleMin, HudScaleMax);
+            get
+            {
+                // Quien ya la hubiera cambiado con la numeración antigua conserva el mismo tamaño en pantalla.
+                float saved = PlayerPrefs.HasKey(HudScaleKey) ? PlayerPrefs.GetFloat(HudScaleKey)
+                    : PlayerPrefs.HasKey(OldHudScaleKey) ? PlayerPrefs.GetFloat(OldHudScaleKey) / HudBaseSize
+                    : HudScaleDefault;
+                return Mathf.Clamp(saved, HudScaleMin, HudScaleMax);
+            }
             set => SetFloat(HudScaleKey, Mathf.Clamp(value, HudScaleMin, HudScaleMax));
         }
+
+        /// <summary>Lo que se multiplica el tamaño de diseño de cada elemento (0,75–1,5). Crecen desde su esquina.</summary>
+        public static float HudSize => HudScale * HudBaseSize;
 
         /// <summary>Mostrar los objetos pasivos bajo el activo, en el HUD. Por defecto, ocultos.</summary>
         public static bool ShowPassiveItems

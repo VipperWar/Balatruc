@@ -14,6 +14,25 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.2 · Opciones durante la partida y nueva escala de la interfaz**
+
+| Pieza | Cambio |
+|---|---|
+| `PauseMenu` | 🐛 En la partida de cartas, Esc no hacía nada. Ahora abre Opciones por encima de la mesa y detiene el juego hasta cerrarlas, también en la partida del tutorial. Abre Opciones y no la pausa: guardar, abandonar o crear otro mapa dejaría el duelo a medias |
+| `BetButtonsView` | ➕ Trucar, Envit, M'en vaig y Vull / No vull siguen la *Escala de la interfaz*, al momento. Crecen desde su esquina y paran donde taparían el panel de bazas o la mano: a 16:9, a partir de 1,47× ya no crecen más, y en pantallas 21:9 se quedan siempre en 0,96× |
+| `GameplaySettings` | 🔄 El tamaño que antes era 0,75× es el nuevo 1×, también por defecto. La opción va de 1× a 2×, que son los mismos tamaños de antes (0,75–1,5×). Quien la hubiera cambiado conserva su tamaño. Para escalar un elemento se usa `HudSize` |
+| `TutorialMatchOverlayView`, `PartidaCartasLauncher` | 🔄 Con Opciones abiertas, Espacio e Intro no avanzan el texto de la abuela y F9 no gana la partida |
+| `BetButtonsScaleTests` | ➕ Los botones no tapan el panel ni la mano a 16:9, 4:3 y 21:9 |
+
+- **Validado** en Play: Esc abre y cierra Opciones en la partida normal y en la del tutorial. Botones a 1×, 1,33× y 2× en 1920 × 1080, 1024 × 768, 1680 × 720 y 1458 × 676, siempre dentro de la pantalla.
+- ✅ Los diálogos conservan su tamaño mínimo (0,85 del diseño) para que se lean.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.2 · Acabado visual, fase 3: postprocesado**
 
 | Pieza | Cambio |
