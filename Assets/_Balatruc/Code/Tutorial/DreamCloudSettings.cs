@@ -82,28 +82,16 @@ namespace Balatruc.Tutorial
         [Header("Pasillos: nubes delante del puente (marco)")]
         [Tooltip("Planos de nubes entre el puente y la cámara, del más lejano al más cercano. Se colocan en pantalla " +
                  "(alturas de 0 = borde de abajo a 1 = borde de arriba), así que no tapan el puente. El más cercano, oscuro, " +
-                 "hace de marco. Solo con la cámara de pasillo en perspectiva.")]
+                 "hace de marco y va pegado a la cámara. Solo con la cámara de pasillo en perspectiva.")]
         public FrontLayer[] corridorFrontLayers =
         {
             new FrontLayer("Lila", distance: 14f, bottomTops: new Vector2(0.18f, 0.23f), bottomPerScreen: 2f,
                            topBottoms: new Vector2(0.9f, 1f), topPerScreen: 0f, width: new Vector2(0.3f, 0.5f),
                            color: new Color(0.8f, 0.74f, 0.92f, 0.75f), blurred: false, drift: 0.05f),
-            new FrontLayer("Marco", distance: 7f, bottomTops: new Vector2(0.14f, 0.2f), bottomPerScreen: 3f,
-                           topBottoms: new Vector2(0.84f, 0.93f), topPerScreen: 0.35f, width: new Vector2(0.45f, 0.7f),
+            new FrontLayer("Marco", distance: 3f, bottomTops: new Vector2(0.14f, 0.2f), bottomPerScreen: 6f,
+                           topBottoms: new Vector2(0.8f, 0.86f), topPerScreen: 2f, width: new Vector2(0.45f, 0.7f),
                            color: Color.white, blurred: false, drift: 0f, frame: true),
         };
-
-        [Tooltip("Cuerpo del marco: un degradado del color de las nubes del marco, delante de su parte de abajo, que baja muy por " +
-                 "debajo de la pantalla. Sin zoom apenas se ve; al alejar, el marco se queda atrás y encoge (no va pegado " +
-                 "a la cámara) y lo que asoma por debajo es este cuerpo en vez del vacío. Alfa 0 = sin cuerpo.")]
-        [ColorUsage(true, false)] public Color corridorFrameFillColor = new Color(0.13f, 0.1f, 0.25f, 1f);
-
-        [Tooltip("Altura en pantalla (sin zoom) donde empieza el cuerpo del marco, transparente (0 = borde de abajo). " +
-                 "Con 0 no se ve sin zoom; si sube mucho, tapa la parte de arriba de las nubes del marco y se ve su borde recto.")]
-        [Range(-0.5f, 0.5f)] public float corridorFrameFillTop = 0f;
-
-        [Tooltip("Cuánto tarda en volverse opaco desde su borde de arriba, en altos de pantalla.")]
-        [Range(0.02f, 0.5f)] public float corridorFrameFillFade = 0.08f;
 
         [Header("Pasillos: nubes del fondo (con paralaje)")]
         [Tooltip("Nubes por cada 10 m de la capa del fondo (mide 1,8 veces el pasillo).")]
@@ -187,7 +175,8 @@ namespace Balatruc.Tutorial
             [Tooltip("Solo para reconocerlo en el inspector.")]
             public string name;
 
-            [Tooltip("Distancia a la cámara sin zoom, en metros (el puente está a unos 23).")]
+            [Tooltip("Distancia a la cámara sin zoom, en metros (el puente está a unos 23). El marco guarda siempre esta " +
+                     "distancia: por debajo de 4 queda delante de las cartas que cruzan volando.")]
             [Min(0.5f)] public float distance;
 
             [Tooltip("Nubes de abajo: altura en pantalla de su borde de arriba (0 = abajo del todo, 1 = arriba). El " +
@@ -212,8 +201,9 @@ namespace Balatruc.Tutorial
             [Tooltip("Nubes desenfocadas: fuera de foco, como un primer plano muy cercano.")]
             public bool blurred;
 
-            [Tooltip("Usa las nubes del marco (frameMaterials) en vez de las normales. Ya traen su color y su " +
-                     "desenfoque: el color de arriba en blanco y «Blurred» desactivado.")]
+            [Tooltip("Marco: pegado a la cámara, con sus nubes (frameMaterials) repartidas de borde a borde de la pantalla. " +
+                     "Ya traen su color y su desenfoque: el color de arriba en blanco y «Blurred» desactivado. La " +
+                     "deriva no se usa.")]
             public bool frame;
 
             [Tooltip("Deriva horizontal en m/s (el signo es el sentido).")]

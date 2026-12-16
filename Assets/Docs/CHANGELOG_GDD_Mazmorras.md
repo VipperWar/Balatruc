@@ -14,6 +14,23 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.2 · Pasillos del sueño: el marco de nubes va pegado a la cámara**
+
+| Pieza | Cambio |
+|---|---|
+| `DreamCloudFrame` | ➕ Las nubes moradas del marco siguen a la cámara del pasillo: están siempre en los mismos bordes de la pantalla, al andar y con el zoom de la rueda. Antes estaban quietas en el pasillo y, al alejar, encogían hacia el centro. El puente y los objetos se mueven por detrás, y eso da la profundidad |
+| `DreamCloudField` (`CorridorFront`) | 🐛 El marco está a 3 m de la cámara (antes, a 7): las cartas que cruzan volando, que van a 4–6 m, ya no lo atraviesan y pasan por detrás. 🔄 Sus nubes se reparten de borde a borde de la pantalla, no a lo largo del pasillo. 🔄 Quitado el cuerpo plano de debajo: solo tapaba el vacío que dejaba el marco al encoger |
+| `DreamCloudSettings` | 🔄 **Marco**: 6 nubes abajo y 2 arriba, una en cada esquina. 🔄 Quitados `corridorFrameFillColor`, `corridorFrameFillTop` y `corridorFrameFillFade` |
+
+- **Validado** en Play en el pasillo 0→1 de `Tutorial_PruebaModelos`: con y sin zoom a 4:3, 2,16:1 y 21:9, en el centro y cerca de los dos extremos, y con cartas cruzando por arriba y por abajo. Al volver a la sala el marco desaparece.
+- ⏳ `DreamSky` mide 460 m de ancho y no llega a los lados en pantallas más anchas de 1,97:1: se ve un corte vertical en el cielo. Ya pasaba antes.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.2 · Acabado visual, fase 2: antialiasing y SSAO**
 
 | Pieza | Cambio |

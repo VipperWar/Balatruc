@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Balatruc.Map
 {
     /// <summary>
-    /// Planos de delante del puente (nubes del marco, objetos cercanos): con el zoom de la rueda acompañan a la cámara
+    /// Planos de delante del puente (nubes lila, objetos cercanos): con el zoom de la rueda acompañan a la cámara
     /// en Y y Z solo en parte (follow). Al alejar se van quedando atrás, como objetos de verdad, pero sin llegar a tapar
     /// el puente. En X no se mueven: el paralaje al andar sale de su profundidad. Solo hace algo con CorridorCamera en
     /// perspectiva (allí el zoom solo aleja).
@@ -13,8 +13,8 @@ namespace Balatruc.Map
     public sealed class CorridorZoomFollow : MonoBehaviour
     {
         [Tooltip("Cuánto acompañan a la cámara al alejar: 1 = pegados a ella (no cambian en pantalla), 0 = quietos " +
-                 "en su sitio. Con 0,5, al alejar del todo el marco pasa de 7 a unos 12 m de la cámara y su borde queda " +
-                 "justo por debajo del puente; con 0 llegaría a taparlo.")]
+                 "en su sitio, donde llegarían a tapar el puente. El marco de nubes no depende de esto: va siempre pegado " +
+                 "(DreamCloudFrame).")]
         [SerializeField, Range(0f, 1f)] private float follow = 0.5f;
 
         private Vector3 basePosition;

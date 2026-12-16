@@ -106,19 +106,16 @@ MonoBehaviour:
     frame: 0
     drift: 0.05
   - name: Marco
-    distance: 7
+    distance: 3
     bottomTops: {x: 0.14, y: 0.2}
-    bottomPerScreen: 3
-    topBottoms: {x: 0.84, y: 0.93}
-    topPerScreen: 0.35
+    bottomPerScreen: 6
+    topBottoms: {x: 0.8, y: 0.86}
+    topPerScreen: 2
     width: {x: 0.45, y: 0.7}
     color: {r: 1, g: 1, b: 1, a: 1}
     blurred: 0
     frame: 1
     drift: 0
-  corridorFrameFillColor: {r: 0.13, g: 0.1, b: 0.25, a: 1}
-  corridorFrameFillTop: 0
-  corridorFrameFillFade: 0.08
   corridorBackgroundPer10m: 1.6
   corridorBackgroundWidth: {x: 9, y: 15}
   corridorBackgroundBlurred: 1
