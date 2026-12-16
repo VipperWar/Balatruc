@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Balatruc.Map
 {
@@ -9,6 +10,7 @@ namespace Balatruc.Map
     /// 0 = quieta, pegada al pasillo · 1 = se mueve con la cámara (como si estuviera infinitamente lejos) ·
     /// negativo = primer plano, por delante del pasillo (se desplaza más que él, en sentido contrario a la cámara).
     /// Se ejecuta después de CorridorCamera.
+    /// Ni proyecta ni recibe sombras: es fondo, y la sombra de una capa sobre otra delataría que son planos.
     /// Con cámara de perspectiva no hace nada (la capa se queda en su sitio): la profundidad real ya da el paralaje,
     /// y sumarle este lo duplicaría.
     /// </summary>
@@ -28,6 +30,12 @@ namespace Balatruc.Map
             basePosition = transform.localPosition;
             var corridor = GetComponentInParent<CorridorController>();
             anchor = corridor != null ? corridor.transform : transform.parent;
+
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
         }
 
         private void LateUpdate()

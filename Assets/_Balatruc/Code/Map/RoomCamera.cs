@@ -31,7 +31,7 @@ namespace Balatruc.Map
         [Tooltip("Desplazamiento del punto de mira respecto al centro de la sala (p. ej., subirlo para ver la pared del fondo).")]
         [SerializeField] private Vector3 offset = new Vector3(0f, 1.5f, 0f);
 
-        [Tooltip("Ocultar la pared del lado de la cámara (South). Sigue proyectando sombra y chocando.")]
+        [Tooltip("Ocultar la pared del lado de la cámara (South). Tampoco proyecta sombra, pero sigue chocando.")]
         [SerializeField] private bool hideCameraSideWall = true;
 
         [Header("Seguimiento (opcional)")]

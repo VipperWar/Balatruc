@@ -14,6 +14,28 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.2 · Acabado visual, fase 1: luz y sombras**
+
+| Pieza | Cambio |
+|---|---|
+| Luz direccional | 🔄 Desde el sureste en `Map` y `Sandbox_Map` (55°, −30°); `Tutorial_PruebaModelos` ya venía de ahí (55°, −35°). El plan pedía el noroeste, pero así la pared del fondo, las taquillas y las caras quedaban en sombra. Color e intensidad, sin cambios |
+| `RoomController` | 🔄 La pared sur oculta ya no proyecta sombra dentro de la sala. Su collider sigue funcionando |
+| Ambiente | 🔄 En degradado (Trilight) con los colores del Design System: cielo y marfil en el colegio, noche y lavanda en el sueño |
+| `UniversalRP.asset` | 🔄 Sombras suaves activadas (calidad media) y distancia de 45 m en vez de 50. Sigue en 2048 y 1 cascada |
+| `ShadowDistanceController` | ➕ Distancia de sombras por espacio: 42 m en las salas (45 en el tutorial) y, en los pasillos, la que pide el encuadre (25 m en el interior). Solo cambia el valor mientras se dibuja la cámara de exploración; el asset no se queda modificado |
+| `CorridorRimLight` | ➕ Contraluz suave y sin sombras que solo se enciende en los pasillos |
+| `ParallaxLayer` | 🔄 Las capas de fondo ni proyectan ni reciben sombras. Se aplica por código, así que vale también al regenerar los prefabs |
+| `RenderingSetup` | ➕ Menú *Balatruc > Rendering > Configurar luz y sombras*. Se puede repetir. `TutorialDreamBuilder` usa la misma configuración |
+
+- **Validado** en Play: aula, pasillo interior y patio de `Sandbox_Map`, sala y pasillo del tutorial, y sala y pasillo de `Map` con el zoom al máximo. Pasan los 4 tests de `MapLightingTests`.
+- ⏳ No se ha probado el modo sala a sala ni se ha medido el coste en una build. Al guardar las escenas, Unity ha escrito también campos que otros scripts habían añadido y que faltaban en ellas.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **10.3 · Pasillo interior en todas las resoluciones**
 
 | Pieza | Cambio |

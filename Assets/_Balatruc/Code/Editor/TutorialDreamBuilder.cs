@@ -167,7 +167,8 @@ namespace Balatruc.EditorTools
                 : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // Luz y ambiente del sueño: luz de lámpara cálida y ambiente azul lavanda, sin niebla (el cielo es un plano).
-            var light = Object.FindFirstObjectByType<Light>();
+            var light = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
+                .FirstOrDefault(l => !l.GetComponent<Balatruc.Presentation.Rendering.CorridorRimLight>());
             if (light == null)
             {
                 light = new GameObject("Dream Light").AddComponent<Light>();
@@ -176,9 +177,6 @@ namespace Balatruc.EditorTools
             light.color = Color.Lerp(Crema, Lavanda, 0.25f);
             light.intensity = 1.1f;
             light.shadows = LightShadows.Soft;
-            light.transform.rotation = Quaternion.Euler(55f, -35f, 0f);
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = Color.Lerp(AzulNoche, Lavanda, 0.35f);
             RenderSettings.fog = false;
             RenderSettings.skybox = null;
 
@@ -197,6 +195,9 @@ namespace Balatruc.EditorTools
 
             // Lo común de cualquier escena de mapa (MapBuilder, navegadores, cámaras, jugador, pausa y HUD)...
             MapGreyboxBuilder.SetUpOpenScene();
+
+            // Dirección de la luz, ambiente, contraluz y sombras: los mismos que en Tutorial_PruebaModelos.
+            RenderingSetup.ConfigureOpenScene(RenderingSetup.Dream);
 
             // ...con los catálogos del sueño y la cámara del tutorial.
             var builder = Object.FindFirstObjectByType<MapBuilder>(FindObjectsInactive.Include);

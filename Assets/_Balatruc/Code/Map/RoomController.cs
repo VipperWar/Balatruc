@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Balatruc.Core.Map;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Balatruc.Map
 {
@@ -95,14 +94,13 @@ namespace Balatruc.Map
         }
 
         /// <summary>
-        /// Muestra u oculta la pared del lado de la cámara. Oculta = invisible pero sigue proyectando sombra
-        /// y su collider sigue funcionando (el jugador no puede salir por ahí).
+        /// Muestra u oculta la pared del lado de la cámara. Oculta = ni se ve ni proyecta sombra (la luz viene del sur
+        /// y oscurecería la sala con una pared que no está en pantalla), pero su collider sigue funcionando.
         /// </summary>
         public void SetCameraSideVisible(bool visible)
         {
-            var mode = visible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
             foreach (var r in cameraSideRenderers)
-                if (r != null) r.shadowCastingMode = mode;
+                if (r != null) r.forceRenderingOff = !visible;
         }
 
         /// <summary>
