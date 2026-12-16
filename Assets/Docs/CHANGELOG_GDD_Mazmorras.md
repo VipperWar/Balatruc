@@ -12,6 +12,26 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · miércoles 16 de diciembre de 2026
+
+**10.3 · Pasillo interior en todas las resoluciones**
+
+| Pieza | Cambio |
+|---|---|
+| `CorridorCamera` | 🐛 En el pasillo interior se veía el vacío por encima del techo y por debajo del suelo. El ancho visible era fijo y el alto salía de la proporción de la pantalla: a 16:9 ya asomaba un poco y a 4:3 ocupaba un tercio de la imagen. Ahora, si el pasillo es cerrado, el alto visible tiene un tope y la cámara se acerca lo justo. El zoom de la rueda también lo respeta. A 16:9 se ven unos 7,4 m de ancho en vez de 8,2 |
+| `CorridorCamera` | 🐛 Al entrar por un extremo, el primer encuadre usaba un ancho que no era el real y en pantallas muy anchas asomaba el vacío por el lado |
+| `CorridorController` | ➕ *Encuadre (pasillos cerrados)*: `limitView`, `viewFloor`, `viewCeiling` y `viewFront`. Desactivado por defecto: los pasillos abiertos (sueño, exterior, greybox) encuadran lo mismo que antes |
+| `Corridor_Pasillo_Interior_02` | 🔄 Límite activado: suelo 0, techo 3,05 y borde delantero −2,5 |
+
+- **Validado** con la cámara y el prefab reales en el editor, a 5:4, 4:3, 16:10, 16:9, 21:9 y 32:9, en el centro y en los dos extremos: sin vacío en los bordes. Pasan los 16 tests nuevos de `CorridorCameraTests`.
+- Comprobado también en Play a 4:3 y 16:9.
+- ⏳ Quedan rendijas de 1 px entre las placas del techo y la pared, que son del modelo.
+- ⏳ Al pasar todos los tests de EditMode fallan dos de `SpecialCardsTests` (número de cartas del catálogo), ajenos a este cambio.
+
+---
+
+---
+
 ## Codex · miércoles 16 de diciembre de 2026
 
 **2.2 · Pasillo exterior y fachadas del patio**

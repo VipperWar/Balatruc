@@ -28,6 +28,20 @@ namespace Balatruc.Map
         [Tooltip("Altura y fondo a los que mira la cámara (la X la marca el jugador). Si está vacío, el pivote.")]
         [SerializeField] private Transform cameraFocus;
 
+        [Header("Encuadre (pasillos cerrados)")]
+        [Tooltip("Activado: la cámara no enseña nada por encima del techo ni por debajo del suelo, sea cual sea la " +
+                 "proporción de la pantalla. Desactivado (pasillos abiertos, con cielo o nubes): sin límite.")]
+        [SerializeField] private bool limitView;
+
+        [Tooltip("Altura del suelo respecto al pivote.")]
+        [SerializeField] private float viewFloor;
+
+        [Tooltip("Altura del techo respecto al pivote.")]
+        [SerializeField] private float viewCeiling = 3f;
+
+        [Tooltip("Z del borde del suelo y del techo más cercano a la cámara, respecto al pivote.")]
+        [SerializeField] private float viewFront = -2.5f;
+
         [Tooltip("Se rellena solo con los CorridorExitTrigger hijos.")]
         [SerializeField] private CorridorExitTrigger[] exits = Array.Empty<CorridorExitTrigger>();
 
@@ -78,6 +92,19 @@ namespace Balatruc.Map
         public Transform EncounterAnchor => encounterAnchor ? encounterAnchor : transform;
         public Transform CameraFocus => cameraFocus ? cameraFocus : transform;
 
+        /// <summary>
+        /// Hueco por el que se ve un pasillo cerrado, en el mundo: alturas del suelo y del techo y Z de su borde
+        /// delantero. False si el pasillo es abierto y la cámara no tiene límite.
+        /// </summary>
+        public bool TryGetViewOpening(out float floorY, out float ceilingY, out float frontZ)
+        {
+            var origin = transform.position;
+            floorY = origin.y + viewFloor;
+            ceilingY = origin.y + viewCeiling;
+            frontZ = origin.z + viewFront;
+            return limitView && viewCeiling > viewFloor;
+        }
+
         public Transform SpawnAt(CorridorEnd end)
         {
             var spawn = end == CorridorEnd.Start ? startSpawn : endSpawn;
@@ -113,6 +140,10 @@ namespace Balatruc.Map
         {
             Gizmos.color = Color.cyan;
             Gizmos.DrawWireCube(transform.position + Vector3.up, new Vector3(length, 2f, 5f));
+            if (!TryGetViewOpening(out float floorY, out float ceilingY, out float frontZ)) return;
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireCube(new Vector3(transform.position.x, (floorY + ceilingY) * 0.5f, frontZ),
+                                new Vector3(length, ceilingY - floorY, 0f));
         }
     }
 }

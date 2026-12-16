@@ -336,6 +336,10 @@ MonoBehaviour:
   endSpawn: {fileID: 6472470164583363620}
   encounterAnchor: {fileID: 4278207973801771815}
   cameraFocus: {fileID: 6450294252055316382}
+  limitView: 1
+  viewFloor: 0
+  viewCeiling: 3.05
+  viewFront: -2.5
   exits:
   - {fileID: 8161210425586783654}
   - {fileID: 5246392190778286545}

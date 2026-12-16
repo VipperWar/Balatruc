@@ -11,6 +11,8 @@ namespace Balatruc.Map
     /// En perspectiva (como Hollow Knight) el paralaje sale solo de la profundidad de cada capa: lo lejano se mueve
     /// menos y se ve más pequeño. La distancia se calcula para ver visibleWidth en el plano del pasillo, y el zoom de
     /// la rueda aleja la cámara sin cambiar el ángulo de visión (acercar no: lo impide el marco de nubes de delante).
+    /// En los pasillos cerrados (CorridorController.TryGetViewOpening) el alto visible tiene un tope: en pantallas poco
+    /// anchas, o al alejar con la rueda, se ve menos ancho en vez del vacío de encima del techo y de debajo del suelo.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class CorridorCamera : MonoBehaviour
@@ -46,6 +48,9 @@ namespace Balatruc.Map
 
         public bool IsActive => corridor != null;
 
+        /// <summary>Pasillo que se está encuadrando, o null en las salas.</summary>
+        public CorridorController Corridor => corridor;
+
         /// <summary>
         /// Cuánto se ha movido la cámara por el zoom de la rueda respecto a su sitio sin zoom (solo en perspectiva; en
         /// ortográfica, cero). Lo usa CorridorZoomFollow para que los planos de delante guarden su encuadre.
@@ -78,7 +83,9 @@ namespace Balatruc.Map
         {
             corridor = corridorToFrame;
             target = follow;
-            x = ClampX(target != null ? target.position.x : corridor.transform.position.x);
+            x = corridor.transform.position.x;
+            Apply(); // primero el alto visible: sin él, ClampX no sabe cuánto ancho se ve y asomaría el extremo
+            if (target != null) x = ClampX(target.position.x);
             Apply();
         }
 
@@ -114,6 +121,36 @@ namespace Balatruc.Map
             return min > max ? corridor.transform.position.x : Mathf.Clamp(worldX, min, max);
         }
 
+        // Mayor medio alto (en el plano del foco) con el que los bordes de arriba y de abajo de la pantalla no pasan del
+        // techo ni del suelo en su borde delantero, que es donde antes se verían. Sin límite en los pasillos abiertos.
+        private float MaxHalfHeight(Vector3 center)
+        {
+            if (!corridor.TryGetViewOpening(out float floorY, out float ceilingY, out float frontZ))
+                return float.PositiveInfinity;
+
+            float up = ceilingY - center.y, down = center.y - floorY, front = center.z - frontZ;
+            float angle = pitch * Mathf.Deg2Rad;
+            float limit;
+            if (orthographic)
+            {
+                float drop = front * Mathf.Tan(angle);
+                limit = Mathf.Min(up - drop, down + drop) * Mathf.Cos(angle);
+            }
+            else
+            {
+                // Altura del borde de la pantalla en el plano frontZ, con la cámara a una distancia d del foco:
+                //   arriba:  d·sin(a) + (d·cos(a) − front)·tan(h − a) ≤ up
+                //   abajo:  −d·sin(a) + (d·cos(a) − front)·tan(h + a) ≤ down
+                float half = fieldOfView * 0.5f * Mathf.Deg2Rad;
+                float sin = Mathf.Sin(angle), cos = Mathf.Cos(angle);
+                float tanUp = Mathf.Tan(half - angle), tanDown = Mathf.Tan(half + angle);
+                float d = Mathf.Min((up + front * tanUp) / (sin + cos * tanUp),
+                                    (down + front * tanDown) / (cos * tanDown - sin));
+                limit = d * Mathf.Tan(half);
+            }
+            return limit > 0f ? limit : float.PositiveInfinity; // hueco mal puesto: mejor como siempre
+        }
+
         private void Apply()
         {
             if (cam == null) cam = GetComponent<Camera>();
@@ -125,8 +162,9 @@ namespace Balatruc.Map
             // Size de siempre, con el zoom de la rueda (CameraZoom) aplicado. En perspectiva es el medio alto que se ve
             // en el plano del foco.
             if (zoom == null) zoom = CameraZoom.On(gameObject);
-            float baseHalfHeight = visibleWidth / Mathf.Max(0.01f, cam.aspect) * 0.5f;
-            halfHeight = zoom.Resolve(baseHalfHeight);
+            float maxHalfHeight = MaxHalfHeight(center);
+            float baseHalfHeight = Mathf.Min(visibleWidth / Mathf.Max(0.01f, cam.aspect) * 0.5f, maxHalfHeight);
+            halfHeight = Mathf.Min(zoom.Resolve(baseHalfHeight), maxHalfHeight);
             // En perspectiva solo se aleja: al acercarse, el puente baja en pantalla y lo taparía el marco de nubes de
             // delante (que casi guarda su sitio en pantalla, CorridorZoomFollow). En las salas el zoom sigue igual.
             if (!orthographic) halfHeight = Mathf.Max(halfHeight, baseHalfHeight);
