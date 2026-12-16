@@ -12,7 +12,8 @@
         "Unity.ResourceManager",
         "Unity.Cinemachine",
         "Unity.RenderPipelines.Universal.Runtime",
-        "CraftCards.Runtime"
+        "CraftCards.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [
         "Editor"

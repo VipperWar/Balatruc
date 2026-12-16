@@ -14,6 +14,25 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.2 · Acabado visual, fase 3: postprocesado**
+
+| Pieza | Cambio |
+|---|---|
+| `PP_Base`, `PP_Sector_Dream`, `PP_Sector_School` y `PP_State_Duel` (`Settings/Rendering/`) | ➕ Perfiles con bloom, viñeta, temperatura, saturación, contraste y tinte de sombras y luces. Tonemapping Neutral y exposición +0,25 en el base, para que los blancos no queden grises. Respecto al plan, temperatura más suave (colegio +4, sueño −6) y tintes al 40 %: con los valores de partida, los verdes azulados del colegio tiraban a oliva y el crema del sueño se apagaba |
+| `PostProcessDirector` | ➕ Mezcla los perfiles: el del sector de la escena y, en los pasillos con el rival pendiente, el de duelo, que deja los colores neutros. Funde en 360 ms al cambiar de espacio, en 320 ms al ganar el duelo y en 120 ms con *Reducir animaciones*. Durante la partida espera: el fundido se ve al volver |
+| `RenderingSetup` | 🔄 *Configurar escenas de mapa* crea los perfiles y los Volumes en `Map`, `Sandbox_Map` y `Tutorial_PruebaModelos`. No cambia un efecto que ya esté en su perfil |
+| `QualitySettings.asset` | 🔄 MSAA 4x en el nivel activo: URP lo copia de `UniversalRP.asset` (fase 2) |
+| `PostProcessProfilesTests` | ➕ Comprueba que los perfiles solo usan los efectos acordados y que el tonemapping es Neutral |
+
+- **Validado** en Play: isla y pasillo del sueño, aula, patio y pasillo interior. Los fundidos duran lo previsto y no dan saltos. Una muestra `#FBEBC9` sale exacta en la UI, tanto en la mazmorra como en la partida; dibujada por la cámara de la partida, que no lleva postprocesado, sale `#FBEBC8`.
+- ⏳ Sin medir el coste en una build.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.2 · Pasillos del sueño: el marco de nubes va pegado a la cámara**
 
 | Pieza | Cambio |

@@ -13,7 +13,7 @@ namespace Balatruc.EditorTools
     /// <summary>
     /// Acabado visual: luz, sombras y color de fondo. Configura el URP Asset y las escenas de mapa. Se puede repetir: si
     /// todo está como debe, no guarda nada. Los colores salen del Design System (sectores «El colegio» y «El sueño del Truc»).
-    /// El antialiasing y el SSAO están en RenderingSetup.Quality.cs; los paisajes de las ventanas, en RenderingSetup.Windows.cs.
+    /// El antialiasing y el SSAO están en RenderingSetup.Quality.cs; el postprocesado, en RenderingSetup.PostProcess.cs; los paisajes de las ventanas, en RenderingSetup.Windows.cs.
     /// </summary>
     public static partial class RenderingSetup
     {
@@ -33,8 +33,10 @@ namespace Balatruc.EditorTools
             public readonly Vector3 LightAngles;
             public readonly Color Sky, Equator, Ground, Rim, Void;
             public readonly float RoomShadowDistance;
+            public readonly PostProcessSector Sector;
 
-            public Look(Vector3 lightAngles, Color sky, Color equator, Color ground, Color rim, Color voidColor, float roomShadowDistance)
+            public Look(Vector3 lightAngles, Color sky, Color equator, Color ground, Color rim, Color voidColor, float roomShadowDistance,
+                        PostProcessSector sector)
             {
                 LightAngles = lightAngles;
                 Sky = sky;
@@ -43,6 +45,7 @@ namespace Balatruc.EditorTools
                 Rim = rim;
                 Void = voidColor;
                 RoomShadowDistance = roomShadowDistance;
+                Sector = sector;
             }
         }
 
@@ -58,7 +61,8 @@ namespace Balatruc.EditorTools
             Scale(Color.Lerp(Ladrillo, Arena, 0.5f), 0.4f),
             Color.Lerp(Cielo, Marfil, 0.5f),
             Color.black,
-            42f);
+            42f,
+            PostProcessSector.School);
 
         public static readonly Look Dream = new Look(
             new Vector3(55f, -35f, 0f),
@@ -67,7 +71,8 @@ namespace Balatruc.EditorTools
             Noche,
             Lavanda,
             Noche,
-            45f);
+            45f,
+            PostProcessSector.Dream);
 
         [MenuItem("Balatruc/Rendering/Configurar escenas de mapa")]
         public static void ConfigureMapScenes()
@@ -75,6 +80,7 @@ namespace Balatruc.EditorTools
             if (!CanRun()) return;
             ConfigureAsset();
             ConfigureDungeonRenderer();
+            ConfigureProfiles();
             ForEachMapScene(ConfigureOpenScene);
         }
 
@@ -132,7 +138,8 @@ namespace Balatruc.EditorTools
         }
 
         /// <summary>
-        /// Luz, ambiente, contraluz, distancia de sombras, color de fondo y calidad de la cámara de la escena abierta.
+        /// Luz, ambiente, contraluz, distancia de sombras, color de fondo, calidad de la cámara y postprocesado de la escena
+        /// abierta.
         /// No toca el color ni la intensidad de la luz principal. No guarda. También lo usa TutorialDreamBuilder.
         /// </summary>
         public static void ConfigureOpenScene(Look look)
@@ -174,6 +181,7 @@ namespace Balatruc.EditorTools
                 so.FindProperty("m_BackGroundColor").colorValue = look.Void;
             });
             ConfigureCameraQuality(camera.GetComponent<Camera>());
+            ConfigurePostProcess(camera, look.Sector);
 
             var distance = GetOrAdd<ShadowDistanceController>(camera.gameObject);
             Write(distance, so => so.FindProperty("roomDistance").floatValue = look.RoomShadowDistance);
