@@ -50,7 +50,7 @@ namespace Balatruc.Tutorial
 
         private void Update()
         {
-            if (!Application.isPlaying || DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
+            if (!Application.isPlaying || Balatruc.Combat.PartidaCartasLauncher.IsActive || DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             if (card != null) return;
             if (timer < 0f) timer = Random.Range(interval.x, interval.y) * 0.5f;
             timer -= Time.deltaTime;

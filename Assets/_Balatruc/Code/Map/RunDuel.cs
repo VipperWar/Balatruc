@@ -17,6 +17,8 @@ namespace Balatruc.Map
     ///      Las cartas pintadas con el Rotulador permanente (RunState.cardPaints) también van al duelo.
     ///   2. Al acabar, gasta la ventaja y cierra el duelo en la run (RunManager.ReportDuel: garbanzos, carga del
     ///      activo y sucesos para los objetos). Después avisa a quien lo lanzó, que resuelve el pasillo o la sala.
+    /// En la run del tutorial, el primer duelo (DuelKind.Normal, en el pasillo o en la sala) es la partida guionizada de la
+    /// abuela (PartidaCartasTutorial). El de práctica (jefe) es una partida normal.
     /// Sin run en marcha (escenas de prueba), lanza el duelo sin más.
     /// </summary>
     public static class RunDuel
@@ -70,7 +72,10 @@ namespace Balatruc.Map
             if (preparation.PlayerStartScore > 0 || preparation.RivalStartScore > 0)
                 Debug.Log($"[RunDuel] Duelo {kind} ({encounterKey}): empieza {preparation.PlayerStartScore}–{preparation.RivalStartScore}.");
 
-            PartidaCartasLauncher.Launch(setup);
+            if (inRun && run.State.tutorial && kind == DuelKind.Normal)
+                PartidaCartasLauncher.LaunchTutorial(setup.OnPartidaTerminada);
+            else
+                PartidaCartasLauncher.Launch(setup);
         }
 
         /// <summary>Clave del duelo de un pasillo, para sus ventajas guardadas.</summary>

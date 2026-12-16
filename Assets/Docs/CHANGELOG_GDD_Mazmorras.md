@@ -14,6 +14,23 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**7.2 · La partida de la abuela es el primer duelo del sueño**
+
+| Pieza | Cambio |
+|---|---|
+| `RunDuel` | ➕ En la run del tutorial, el primer duelo (en el pasillo o en la sala) abre `PartidaCartasTutorial`. El de práctica sigue siendo una partida normal |
+| `PartidaCartasLauncher` | 🐛 Esconde los objetos 3D y los contornos de la escena de detrás mientras dura la partida. En el sueño tapaban parte de la mesa y de las cartas |
+| `MusicPlayer`, `Bootstrapper`, `DreamFlyingCards` | 🔄 La partida de la abuela lleva la música de duelo y se descarga al volver al menú. Las cartas voladoras del sueño no salen durante una partida |
+
+- **Validado** en Play desde `Tutorial_PruebaModelos`, con el duelo en el pasillo: al acabar se vuelve al pasillo, el duelo queda ganado y se cobran los garbanzos.
+- ⏳ Falta jugar las siete manos seguidas.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.3 · Menú principal y textos de la partida de la abuela**
 
 | Pieza | Cambio |

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Balatruc.Core.AI;
 using Balatruc.Deck;
 using Balatruc.Presentation.Hud;
+using Balatruc.Presentation.Vfx;
 using Balatruc.Rewards;
 using Balatruc.Run;
 using CraftCards;
@@ -56,6 +57,8 @@ namespace Balatruc.Combat
         private readonly List<AudioListener> _disabledAudioListeners = new List<AudioListener>();
         private readonly List<EventSystem> _disabledEventSystems = new List<EventSystem>();
         private readonly List<Canvas> _disabledOverlayCanvases = new List<Canvas>();
+        private readonly List<Renderer> _disabledRenderers = new List<Renderer>();
+        private readonly List<(ObjectOutline outline, bool wasVisible)> _hiddenOutlines = new List<(ObjectOutline, bool)>();
         private Scene _previousActiveScene;
         private bool _isTransitioning;
 
@@ -234,7 +237,7 @@ namespace Balatruc.Combat
 
             _previousActiveScene = SceneManager.GetActiveScene();
 
-            // Desactivar cámaras, EventSystems y HUDs de exploración de la mazmorra mientras se carga y se juega
+            // Desactivar cámaras, EventSystems, HUDs y objetos 3D de exploración de la mazmorra mientras se carga y se juega
             // PartidaCartas (los AudioListeners, después de cargarla: ver SuspendBackgroundListeners)
             SuspendBackgroundScenes();
 
@@ -375,6 +378,8 @@ namespace Balatruc.Combat
             _disabledAudioListeners.Clear();
             _disabledEventSystems.Clear();
             _disabledOverlayCanvases.Clear();
+            _disabledRenderers.Clear();
+            _hiddenOutlines.Clear();
 
             var cameras = FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < cameras.Length; i++)
@@ -406,6 +411,29 @@ namespace Balatruc.Combat
                 {
                     canvas.enabled = false;
                     _disabledOverlayCanvases.Add(canvas);
+                }
+            }
+
+            // La cámara de la partida pinta todas las capas: lo que quede entre ella y la mesa la taparía.
+            var outlines = FindObjectsByType<ObjectOutline>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < outlines.Length; i++)
+            {
+                ObjectOutline outline = outlines[i];
+                if (outline != null && outline.gameObject.scene.name != _activeSceneName)
+                {
+                    _hiddenOutlines.Add((outline, outline.Visible));
+                    outline.Visible = false;
+                }
+            }
+
+            var renderers = FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Renderer r = renderers[i];
+                if (r != null && r.enabled && r.gameObject.scene.name != _activeSceneName)
+                {
+                    r.enabled = false;
+                    _disabledRenderers.Add(r);
                 }
             }
         }
@@ -459,6 +487,18 @@ namespace Balatruc.Combat
                 if (_disabledOverlayCanvases[i] != null) _disabledOverlayCanvases[i].enabled = true;
             }
             _disabledOverlayCanvases.Clear();
+
+            for (int i = 0; i < _disabledRenderers.Count; i++)
+            {
+                if (_disabledRenderers[i] != null) _disabledRenderers[i].enabled = true;
+            }
+            _disabledRenderers.Clear();
+
+            for (int i = 0; i < _hiddenOutlines.Count; i++)
+            {
+                if (_hiddenOutlines[i].outline != null) _hiddenOutlines[i].outline.Visible = _hiddenOutlines[i].wasVisible;
+            }
+            _hiddenOutlines.Clear();
         }
     }
 }

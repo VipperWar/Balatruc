@@ -87,7 +87,7 @@ namespace Balatruc.Presentation.Audio
                 if (!scene.isLoaded || scene == ignore) continue;
                 string name = scene.name;
                 if (name == "Recompensa") reward = true;
-                else if (name == "Combat" || name == "PartidaCartas" || name == "Sandbox_Combat") combat = true;
+                else if (name == "Combat" || name == "PartidaCartas" || name == "PartidaCartasTutorial" || name == "Sandbox_Combat") combat = true;
                 else if (name.StartsWith("Tutorial")) tutorial = true;
                 else if (name == "MainMenu") menu = true;
                 else if (name == "Map" || name == "Sandbox_Map") map = true;

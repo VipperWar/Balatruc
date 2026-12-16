@@ -151,6 +151,7 @@ namespace Balatruc.Run
             IsBusy = true;
             yield return Unload(combatScene);
             yield return Unload(Balatruc.Combat.PartidaCartasLauncher.SCENE_NAME);
+            yield return Unload(Balatruc.Combat.PartidaCartasLauncher.TUTORIAL_SCENE_NAME);
             yield return Unload(Balatruc.Deck.DeckManagementLauncher.SCENE_NAME);
             yield return Unload(Balatruc.Rewards.RewardSceneLauncher.SCENE_NAME);
             yield return Unload(mapScene);
