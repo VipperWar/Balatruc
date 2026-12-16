@@ -38,6 +38,7 @@ namespace Balatruc.Run
         private const string MasterVolumeKey = "Balatruc.Sound.Master";
         private const string MusicVolumeKey = "Balatruc.Sound.Music";
         private const string SfxVolumeKey = "Balatruc.Sound.Sfx";
+        private const string DebugAutoWinDuelsKey = "Balatruc.Debug.AutoWinDuels";
         public const float MasterVolumeDefault = 1f, MusicVolumeDefault = 0.6f, SfxVolumeDefault = 0.8f;
         public const float HudScaleMin = 0.75f, HudScaleMax = 1.5f, HudScaleDefault = 1f;
         public const float PassiveItemsOpacityMin = 0.3f, PassiveItemsOpacityMax = 1f, PassiveItemsOpacityDefault = 0.7f;
@@ -184,6 +185,28 @@ namespace Balatruc.Run
             {
                 if (value == HighlightInteractables) return;
                 PlayerPrefs.SetInt(HighlightInteractablesKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Herramientas de depuración disponibles: en el editor y en las builds de desarrollo (Debug.isDebugBuild).
+        /// En una build normal no hay ninguna, aunque quede guardado algún ajuste de depuración.
+        /// </summary>
+        public static bool DebugToolsAvailable => Debug.isDebugBuild;
+
+        /// <summary>
+        /// Depuración: los duelos se ganan al instante, sin jugar la partida de cartas (PartidaCartasLauncher), para
+        /// avanzar rápido por el mapa o el tutorial. Solo con DebugToolsAvailable. Por defecto, desactivado.
+        /// </summary>
+        public static bool DebugAutoWinDuels
+        {
+            get => DebugToolsAvailable && PlayerPrefs.GetInt(DebugAutoWinDuelsKey, 0) == 1;
+            set
+            {
+                if (value == (PlayerPrefs.GetInt(DebugAutoWinDuelsKey, 0) == 1)) return;
+                PlayerPrefs.SetInt(DebugAutoWinDuelsKey, value ? 1 : 0);
                 PlayerPrefs.Save();
                 Changed?.Invoke();
             }

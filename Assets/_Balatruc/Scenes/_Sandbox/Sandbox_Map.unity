@@ -217,7 +217,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d120438580a969e42b2c5821307348fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.MapBuilder
-  catalog: {fileID: 11400000, guid: a257a909b80a5ff41b3a6a670f249962, type: 2}
+  catalog: {fileID: 11400000, guid: 17cc864580520204bac89ec907c565d8, type: 2}
   doorFrames: []
   corridorCards: []
   roomsParent: {fileID: 125752680}

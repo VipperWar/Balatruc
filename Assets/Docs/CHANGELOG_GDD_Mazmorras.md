@@ -12,6 +12,195 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Codex · miércoles 16 de diciembre de 2026
+
+**2.2 · Patio del colegio en pantallas panorámicas**
+
+- Se sustituye el terreno recortado por baldosas de 4 × 4 m con las texturas originales de pradera y tierra adaptadas a los módulos. Cada portillo activa su propio sendero. La fachada y los cierres dejan el césped libre. El área jugable sigue siendo de 24 × 16 m. Se conservan la cámara, los accesos y sus colisiones.
+- Se ajustan las UV de la vegetación y el filtrado de las texturas. La pista y los dibujos de tiza conservan solo su cara superior para evitar superficies superpuestas.
+
+---
+
+---
+
+## Codex · martes 15 de diciembre de 2026
+
+**Pruebas de exploración · Victoria automática**
+
+- Se incorpora la parte de depuración de `4910bbf` de Steven. En el editor y en versiones de desarrollo, **Opciones → Jugabilidad → Ganar los duelos sin jugar (depuración)** resuelve los duelos nuevos sin abrir la escena de cartas. F9 permite ganar una partida ya cargada.
+- La preferencia es local y afecta a todos los duelos que pasan por `PartidaCartasLauncher`. Viene desactivada por defecto y se ignora en versiones normales.
+
+---
+
+---
+
+## Codex · martes 15 de diciembre de 2026
+
+**Patio jugable en Sandbox_Map · GDD 2.2 y 7.1**
+
+- **Mapa.** El catálogo de pruebas `RoomCatalog_Patio_Test` asigna el patio a los eventos y usa el aula como forma genérica. Mantiene el contenido de cada encuentro. Con semilla 1234 se llega por el este de la sala inicial.
+- **Accesos.** `RoomNavigator` comunica la primera llegada a `PlaygroundLayout`. El nodo guarda el vecino de procedencia para que la fachada permanezca en ese lado. `MapBuilder` restaura la distribución al reconstruir el piso. Un vecino adicional recibe portillo y camino. Los lados libres y los secretos sin revelar quedan cerrados.
+- **Física y cámara.** Suelo de 24 × 16 m, obstáculos, cuatro disparadores con topes y puntos de entrada interiores. La cámara mantiene visible la valla sur y puede ocultar la fachada alta cuando corresponde al sur.
+- **Validación.** En el editor se comprobaron las 16 combinaciones de conexiones, 32 entradas y la revelación de un acceso oculto. En Play Mode sin gráficos, con semilla 1234, se comprobó la ida y vuelta por el pasillo entre el aula y el patio con el controlador del personaje, el contacto con el suelo, ambos cierres y seis obstáculos. Queda la revisión visual en Game.
+- **Pendiente.** El catálogo de pasillos de prueba sigue usando el modelo interior en todas las conexiones hasta disponer del pasillo exterior.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Importación del patio de 24 × 16 m · GDD 2.2**
+
+- **Arte.** Se mantiene visible la valla sur de rejilla y se retira la marca del umbral en Blender y Unity. La ocultación frontal se reserva para interiores con paredes que obstruyan la cámara.
+- **Unity.** Se importan 67 modelos independientes, los cierres alternativos y una única composición completa. Los 69 FBX comparten 31 materiales externos y 26 texturas entre las que se reutiliza el esmalte de la papelera del aula. Los prefabs del patio y de cierres orientan sus grupos con el norte hacia +Z y la fachada al oeste.
+- **Pendiente.** El prefab de sala es visual. Faltan la física, los disparadores, la vinculación al mapa y las pruebas en partida.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Patio básico de 24 × 16 m · GDD 2.2**
+
+- **Arte.** Se monta en Blender el patio con fachada oeste y tres portillos, caminos al norte y al este, vegetación asimétrica y fondo recortado. Se prepara un recorrido con la cámara de salas y un indicador para la salida sur.
+- **Entrega.** FBX del conjunto y cierres alternativos con origen común. Quedan pendientes el prefab, la física y la selección de acceso y pasillo según el mapa en Unity.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Vegetación del sendero norte**
+
+- **Arte.** Se sustituyen las franjas repetidas por grupos pequeños con distribuciones distintas a cada lado. Se reduce la cobertura de vegetación y se actualizan las sombras de la pradera. Los planos de flores se separan al menos 62 cm de la tierra.
+- **Montaje.** Se mantienen el pivote, las seis capas, la geometría del sendero y la cámara de salas. El nuevo reparto suma 392 triángulos.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Continuidad del sendero norte**
+
+- **Diseño.** Se mantiene la cámara de salas. El siguiente edificio se revela al final del pasillo exterior. Se conserva la fachada del pasillo interior de procedencia.
+- **Arte.** Se retira el pabellón del fondo norte. La pradera crece de 36 a 42 m de profundidad y el sendero de 6,25 a 15,25 m. Se amplían las franjas de vegetación y se exportan seis capas y el FBX conjunto.
+- **Prueba.** La cámara de Blender conserva el seguimiento de sala durante los 621 fotogramas. Queda pendiente probar el montaje en Unity.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Fondos del patio y prueba de cámara**
+
+- **Arte.** Siete capas exportadas individualmente y en `Fondos_Norte.fbx`. El suelo y el sendero combinan con imágenes de los modelos propios del colegio.
+- **Comprobación.** En Blender, `Patio_Camara_Salas.blend` incluye el recorrido del niño durante 621 fotogramas con el encuadre de `RoomCamera.ApplyPerspective` y una alternativa de anticipo. Pendientes la decisión de cámara, la integración y la medición del rendimiento en Unity.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Vegetación para el patio y el pasillo exterior**
+
+- **Arte.** Doce FBX independientes en `Vegetacion_Patio_01` con dos arbustos, un seto de tres piezas, tres plantas bajas y cuatro flores. Comparten una textura opaca.
+- **Comprobación.** Se reimportaron los FBX en Blender y se revisaron las piezas en los alcorques y en una muestra lateral de camino. Pendiente de integración en Unity.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Fuente de agua del patio**
+
+- **Arte.** Fuente de pedestal y rejilla corta en dos FBX con una textura compartida en `Fuente_Patio_01`. El pulsador y la boquilla son decorativos.
+- **Comprobación.** Reimportación en Blender y prueba de colocación junto a los árboles en una copia del patio. Pendiente de integración en Unity.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Juegos de tiza del patio**
+
+- **Arte.** Ocho FBX y seis texturas en `Juegos_Patio_01`. Rayuela con piedra, tres en raya con marcas independientes y circuito con dos chapas. La composición reutiliza la papelera del aula a escala 1,35.
+- **Comprobación.** Piezas reimportadas en Blender y revisadas sobre las losas. Pendientes los materiales con recorte alfa y la prueba en Unity. Son elementos decorativos.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Zona de sombra del patio**
+
+- **Arte.** Siete FBX independientes en `Arboles_Bancos_Patio_01` con dos árboles, dos alcorques, dos bancos y una mata. Se reimportaron en Blender y se montaron en una copia del patio. Queda pendiente su integración en Unity.
+- **Dirección visual.** El pasillo exterior tiene una propuesta de concepto pendiente de valoración. La maqueta de terreno verde y camino de la fachada anterior queda fuera del montaje del patio.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Fachada modular del colegio**
+
+- **Arte.** Doce módulos de Blender y tres conjuntos FBX en `Fachada_Patio_01`. El acceso, la hoja, la marquesina y los faroles permanecen separados.
+- **Comprobación.** En Blender se reimportaron los quince FBX. Se probaron las cuatro orientaciones del patio y una entrada lateral de pasillo con apertura de la puerta hasta 90°. Pendiente de integración en Unity.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Portillo de doble hoja**
+
+- **Arte.** Se añadió a la biblioteca de Blender el conjunto `Portillo_Patio_01`, con dos hojas independientes y soportes superior e inferior. Se reimportaron los FBX en Blender y se comprobó el giro independiente y simultáneo en el acceso norte del patio. Pendiente de integración en Unity.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Valla modular del patio**
+
+- **Arte.** Cinco tramos y dos postes independientes en `Valla_Patio_01`, con un atlas de color compartido. Se reimportaron los siete FBX en Blender y se comprobó el encaje sobre los muretes en una copia del patio de 24 × 16 m. Quedan pendientes los portillos y la integración en Unity.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Muretes modulares del patio**
+
+- **Arte.** Se prepararon cuatro longitudes de murete, esquina y pilar de remate en `Muretes_Patio_01`. Los seis FBX comparten tres texturas. Se comprobó la reimportación en Blender. La integración en Unity queda pendiente.
+
+---
+
+---
+
+## Codex · lunes 14 de diciembre de 2026
+
+**Primera base del patio en Blender**
+
+- **Arte.** `Patio_Base_01` reúne losas, pista lisa, marcas intercambiables, canasta y balón. Los cinco FBX se reimportaron con texturas en Blender. Pendiente de integración en Unity.
+- **Recorrido.** Se documentó la continuidad visual entre el portillo del patio, el camino exterior y el siguiente edificio escolar.
+
+---
+
+---
+
 ## Codex · lunes 14 de diciembre de 2026
 
 **Alineación de las puertas y numeración de aulas**

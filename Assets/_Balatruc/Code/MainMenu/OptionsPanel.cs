@@ -98,6 +98,8 @@ namespace Balatruc.MainMenu
         [SerializeField] private SliderRow fogDensityRow = new SliderRow();
         [SerializeField] private ToggleRow reduceMotionRow = new ToggleRow();
         [SerializeField] private ToggleRow highlightRow = new ToggleRow();
+        [Tooltip("Depuración: ganar los duelos sin jugar. Solo se ve en el editor y en builds de desarrollo.")]
+        [SerializeField] private ToggleRow debugAutoWinRow = new ToggleRow();
         [SerializeField] private Text itemsLabelText;
         [SerializeField] private ToggleRow passiveItemsRow = new ToggleRow();
         [SerializeField] private SliderRow passiveOpacityRow = new SliderRow();
@@ -247,6 +249,7 @@ namespace Balatruc.MainMenu
             fogDensityRow.slider.onValueChanged.AddListener(v => DisplayOptions.FogDensity = v);
             reduceMotionRow.button.onClick.AddListener(() => GameplaySettings.ReduceMotion = !GameplaySettings.ReduceMotion);
             highlightRow.button.onClick.AddListener(() => GameplaySettings.HighlightInteractables = !GameplaySettings.HighlightInteractables);
+            debugAutoWinRow.button.onClick.AddListener(() => GameplaySettings.DebugAutoWinDuels = !GameplaySettings.DebugAutoWinDuels);
             passiveItemsRow.button.onClick.AddListener(() => GameplaySettings.ShowPassiveItems = !GameplaySettings.ShowPassiveItems);
             passiveOpacityRow.slider.minValue = GameplaySettings.PassiveItemsOpacityMin;
             passiveOpacityRow.slider.maxValue = GameplaySettings.PassiveItemsOpacityMax;
@@ -311,6 +314,7 @@ namespace Balatruc.MainMenu
             BindKey("options.gfx.fog.density", v => Set(fogDensityRow.label, v));
             BindKey("options.accessibility.motion", v => Set(reduceMotionRow.label, v));
             BindKey("options.accessibility.highlight", v => Set(highlightRow.label, v));
+            BindKey("options.debug.autowin", v => Set(debugAutoWinRow.label, v));
             BindKey("options.items.label", v => Set(itemsLabelText, v));
             BindKey("options.items.passives", v => Set(passiveItemsRow.label, v));
             BindKey("options.items.opacity", v => Set(passiveOpacityRow.label, v));
@@ -440,6 +444,12 @@ namespace Balatruc.MainMenu
                 bool highlight = GameplaySettings.HighlightInteractables;
                 Paint(highlightRow.button, highlightRow.value, selected: highlight);
                 Set(highlightRow.value, highlight ? yesValue : noValue);
+            }
+            if (!debugAutoWinRow.IsMissing)
+            {
+                bool autoWin = GameplaySettings.DebugAutoWinDuels;
+                Paint(debugAutoWinRow.button, debugAutoWinRow.value, selected: autoWin);
+                Set(debugAutoWinRow.value, autoWin ? yesValue : noValue);
             }
             if (!passiveItemsRow.IsMissing && !passiveOpacityRow.IsMissing)
             {
@@ -690,6 +700,9 @@ namespace Balatruc.MainMenu
             Row(Tab.Gameplay, "Note", 50f, (noteText, 0f));
             Row(Tab.Gameplay, "Compass", 64f, (compassLabelText, LabelX), (compassToggleButton, ToggleX));
             Row(Tab.Gameplay, "Seed", 64f, (seedLabelText, LabelX), (seedToggleButton, ToggleX));
+            Row(Tab.Gameplay, "DebugAutoWin", 64f, (debugAutoWinRow.label, LabelX), (debugAutoWinRow.button, ToggleX));
+            // Solo en el editor y en builds de desarrollo: en una build normal la fila no se ve.
+            GetRow(Tab.Gameplay, "DebugAutoWin", 64f).gameObject.SetActive(GameplaySettings.DebugToolsAvailable);
 
             Row(Tab.Sound, "MasterVolume", 64f, (masterVolumeRow.label, LabelX), (masterVolumeRow.slider, SliderX), (masterVolumeRow.value, ValueX));
             Row(Tab.Sound, "MusicVolume", 64f, (musicVolumeRow.label, LabelX), (musicVolumeRow.slider, SliderX), (musicVolumeRow.value, ValueX));
@@ -744,6 +757,7 @@ namespace Balatruc.MainMenu
             }
             if (reduceMotionRow.IsMissing) reduceMotionRow = NewToggleRow(window, "ReduceMotion");
             if (highlightRow.IsMissing) highlightRow = NewToggleRow(window, "Highlight");
+            if (debugAutoWinRow.IsMissing) debugAutoWinRow = NewToggleRow(window, "DebugAutoWin");
 
             // Objetos del HUD (pasivos bajo el activo).
             if (itemsLabelText == null)

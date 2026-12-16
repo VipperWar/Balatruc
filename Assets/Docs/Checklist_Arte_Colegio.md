@@ -309,44 +309,60 @@ Es un recorrido lateral al aire libre. Mantener el suelo transitable en primer t
 
 ### Pavimento y límites
 
-- [ ] **Losas de paseo.** Paño repetible de hormigón cálido con juntas espaciadas y dos tonos de árido dibujado. Alinear los extremos con el suelo interior. Reutilizable como borde peatonal alrededor de la pista.
+- [x] **Losas de paseo.** Paño de 4 × 4 m de `Patio_Base_01`, con juntas y variación de tono. Reutilizable en el pasillo exterior. Importado en Unity.
 - [ ] **Bordillo y pieza curva.** Perfil de piedra crema con canto gastado y remate de cuarto de vuelta. Separar recta, curva y terminal para definir parterres o distinguir la zona de paso del recreo.
 - [ ] **Canaleta de lluvia.** Banda estrecha de rejilla con ranuras agrupadas en la textura. Encajarla entre pavimento y fachada, al mismo nivel del suelo. La versión corta recibe una bajante o remata la fuente.
-- [ ] **Murete de ladrillo.** Tramo modular bajo con remate de albardilla y ladrillos teja agrupados en grandes manchas. Añadir extremo limpio para dejar accesos abiertos. Sirve de perímetro a pista y jardín.
-- [ ] **Valla de barrotes.** Bastidor de metal azul grisáceo con barras de grosor legible en cámara lateral. Compartir postes entre tramos. Encajar tanto sobre el murete como a ras de suelo en el patio.
-- [ ] **Portillo peatonal.** Hoja de barrotes con cierre grande y pivote en el poste. Igualar altura y espaciado a la valla. Colocar abierto en un acceso jugable o cerrado cuando delimite el jardín.
+- [x] **Murete de ladrillo.** `Muretes_Patio_01` incluye tramos de 0,5, 1, 2 y 4 m, esquina a 90° y pilar de remate. Albardilla crema a 0,80 m y pilar a 0,92 m. Reutilizable en pasillo exterior y patio. FBX y texturas preparados en Blender, importados en Unity.
+- [x] **Valla metálica azul grisácea.** `Valla_Patio_01` incluye paneles de 0,5, 0,75, 1, 2 y 4 m y postes independientes para murete y pilar. La cuadrícula está modelada en 3D. Siete FBX verificados en Blender, importados en Unity.
+- [x] **Portillo peatonal de doble hoja.** `Portillo_Patio_01` incluye el conjunto y cuatro FBX por piezas. Hojas de barrotes con pivotes independientes, tirador mostaza y soportes fijos sobre los pilares y postes de la valla. Giro comprobado en Blender. Importado en Unity.
 - [ ] **Junta entre interior y paseo.** Banda plana que reciba el linóleo a un lado y las losas al otro. Probarla junto al cerco doble para hacer visible el cambio de ambiente sin escalón en el recorrido.
 
 ### Fachada y porche
 
-- [ ] **Fachada exterior del colegio.** Paño de revoco ocre con zócalo de ladrillo. Reservar un vano compatible con el ancho del ventanal existente. Repetir el paño como fondo lejano de la sala de patio.
+- [x] **Fachada exterior del colegio.** `Fachada_Patio_01` incluye paños ciegos de 1, 2 y 4 m, ventanales de 2 y 4 m con reflejos pintados, acceso de 2 m, hoja con bisagra y cornisas. Conjuntos montados de 4, 16 y 24 m. Verificada en Blender e importada en Unity.
+- [x] **Marquesina de entrada.** Cubierta nervada teja de 2,72 m con dos soportes azules. Se coloca sobre la puerta y se puede retirar por separado.
 - [ ] **Marquesina de paso cubierto.** Cubierta de poca pendiente, frente esmaltado y cara inferior clara. Modularla por crujías para alternar paseo cubierto y descubierto. Reutilizable como zona de espera del recreo.
 - [ ] **Columna de porche.** Pilar fino sobre dado de piedra con chapa de unión superior. Alinear con la junta de la marquesina y situar la fila detrás del recorrido para conservar visible al personaje.
 - [ ] **Bajante y codo.** Tubo de pared con dos abrazaderas grandes y salida orientable a la canaleta. Darle el tono de la fachada con una sombra fría para que se lea sin competir con las entradas.
-- [ ] **Farol de pared exterior.** Carcasa corta con visera, difusor crema y soporte de metal pintado. Probar su silueta contra una fachada clara. También puede señalar el acceso al almacén de juegos.
+- [x] **Farol de pared exterior.** Pieza independiente de la fachada con visera, difusor crema y soporte azul. Se puede reutilizar en el almacén. La iluminación se configura aparte en Unity.
 - [ ] **Placa cerámica del colegio.** Componer cuatro azulejos con un motivo propio del centro, por ejemplo una corona de papel. Compartir marco y variar la ilustración para la fachada de acceso y el porche del patio.
 
 ### Vegetación y mobiliario de paso
 
 - [ ] **Jardinera de obra.** Recipiente rectangular de ladrillo con coronación y tierra hundida. Ajustar el largo al murete y dejar las plantas independientes. Puede separar zona tranquila y pista de recreo.
-- [ ] **Seto modular.** Tres masas de follaje a distinta altura y dos terminaciones redondeadas. Pintar hojas en grupos amplios y variar la secuencia. Reutilizable como fondo de patio o bajo las ventanas.
-- [ ] **Árbol de sombra.** Tronco bifurcado con copa formada por tres masas y huecos amplios de cielo. Usar una copa asimétrica que permita girar ejemplares. Sirve de fondo lateral y de hito central en el patio.
-- [ ] **Alcorque.** Anillo enrasado con las losas, hueco de tierra y rejilla opcional. Dimensionarlo con el tronco anterior y variar el relleno en el patio. Mantener libre el contorno de paso.
+- [x] **Seto modular.** Tramo de tres alturas y remates izquierdo y derecho en `Vegetacion_Patio_01`. Para reproducir la prueba, separar los centros de los tramos 1,85 m y colocar los remates a 1,28 m del tramo más próximo.
+- [x] **Arbustos y plantas bajas.** Arbusto oliva, arbusto verde limón, agave, hierba y helecho en FBX independientes. Alternar alturas a lo largo del camino y en los alcorques.
+- [x] **Flores pequeñas.** Margarita, botón de oro, amapola y lavanda independientes. Agrupar por especie delante del seto y dejar huecos entre grupos.
+- [x] **Árbol de sombra.** Copas ancha y alta con tronco bifurcado en `Arboles_Bancos_Patio_01`. Girar los ejemplares para variar su silueta y dejar los accesos despejados.
+- [x] **Alcorque.** Versión baja de 1,64 m de lado y elevada de ladrillo de 3,10 × 2 m. La mata, el árbol y el banco se pueden colocar por separado.
 - [ ] **Aparcabicis.** Tres arcos robustos de tubo pintado sobre dos travesaños. Separar el módulo de las bicicletas para alternar ocupación. Ubicarlo tras el portillo o bajo el porche del recreo.
 - [ ] **Bicicleta infantil aparcada.** Marco de color mostaza, ruedas de radios simplificados y guardabarros ancho. Apoyarla en el aparcabicis con un leve giro de manillar. Una variante de color basta para una segunda plaza.
-- [ ] **Papelera exterior.** Cuerpo de listones con aro superior y cubeta interior oscura. Reutilizar los tonos de metal del banco y dar al conjunto una base pesada. Funciona en paseo, pista y kiosco.
+- [ ] **Papelera exterior de listones (opcional).** Para el patio básico reutilizar `ENV_Papelera_Aula_01` junto al banco. La prueba de Blender usa escala uniforme 1,35. Queda como variante futura el cuerpo de listones con aro superior y cubeta oscura.
 
 ## Patio o recreo
+
+**Continuidad del campus.** La primera entrada fija la fachada. Los portillos hacia otras aulas dan a caminos exteriores. Desde el patio el sendero norte continúa entre vegetación fuera de la vista. Reservar la fachada de destino para el final del pasillo exterior. El patio de 24 × 16 m está conectado al mapa de pruebas.
+
+- [x] **Composición Patio_Basico_24x16_01.** Fachada oeste, portillos norte, este y sur con cierres alternativos, pista, juegos de tiza, bancos, fuente, papelera y arbolado. El fondo combina vegetación por capas y un perímetro rectangular de baldosas. Revisar la escala con el niño en `Recorrido_Patio.blend`.
+- [x] **Importación visual del patio.** En `Art/Environment/Colegio/Patio` quedan los módulos y el montaje final. Usar `Prefabs/Rooms/Colegio/Room_Patio_Basico_24x16_01` con los cuatro cierres desactivados de partida y el portillo sur visible. Las piezas independientes están en `Prefabs/Environment/Colegio/Patio`. No añadir los montajes intermedios de Blender.
+- [x] **Integración jugable del patio.** Cuatro entradas, fachada según procedencia, colisiones y cierres con murete y valla. En `Sandbox_Map` usar `RoomCatalog_Patio_Test` y la semilla 1234. La primera sala de evento queda al este del aula inicial.
+- [x] **Terreno_Modular_4m_01.** Tres céspedes y cuatro tramos de tierra de 4 × 4 m con FBX, materiales y prefabs. Los caminos de entrada, recto e irregular acompañan a los portillos. La curva de 90° queda disponible para otros recorridos.
+- [x] **Encuadre panorámico del patio.** Verificar los extremos de la sala y los senderos con la cámara normal y alejada en 16:9, 16:7 y 32:9. Revisar la vegetación, las líneas de la pista y los juegos de tiza.
+- [ ] **Pasillo exterior.** Modelar el recorrido entre el portillo y el edificio siguiente. Seleccionar el pasillo según la conexión y conservarlo al volver. Las pruebas actuales usan el pasillo interior.
+
+- [x] **Fondo norte por capas.** En el estudio previo `Fondos_Patio_01` de Blender, pradera, sendero de 15,25 m, flores, matorral, arboleda y bosque en FBX independientes con pivote común en el portillo. Los márgenes tienen composiciones distintas y claros de hierba. El fotograma 135 de `Patio_Camara_Salas.blend` muestra el encuadre elegido. En Unity usar las capas recortadas del patio final, sin el bosque distante.
+- [ ] **Validar la cámara del patio en Unity.** Mantener la cámara habitual de sala con límite de 3,05 m. Revisar que el camino continúe fuera del encuadre, la interfaz y el disparador de transición.
 
 Es una sala con movimiento en profundidad y accesos de sala. Diseñar la pista como superficie transitable y repartir los objetos altos por el perímetro. Reutilizar del pasillo exterior losas, murete, valla, portillo, árbol, jardinera y papelera. El banco y el kiosco tienen sus casillas en «Piezas de juego del colegio». La canasta pintada tras el ventanal da la referencia de color para su equivalente tridimensional.
 
 ### Pista y deporte
 
-- [ ] **Suelo de pista deportiva.** Superficie modular ocre con dos tonos de desgaste amplio. Separar el pavimento de las líneas para que un mismo recinto admita baloncesto, fútbol o juego libre sin cambiar los accesos.
-- [ ] **Líneas deportivas.** Juego de arcos, círculos y bandas claras sobre la pista. Montar las marcas como una lámina intercambiable ajustada al campo. Emplear tiza crema para diferenciarlas de las señales jugables de ruta y límite.
-- [ ] **Canasta escolar 3D.** Poste acodado, tablero crema con rectángulo teja y aro grueso que se reconozca de perfil. Simplificar la red en pocos rombos. Colocarla al fondo o en el lateral que deje visible el área de juego.
+- [x] **Suelo de pista deportiva.** `Pista_Teja_10m` en Blender, pavimento liso de 10 × 10 m independiente de las marcas.
+- [x] **Líneas deportivas.** `Marcas_Baloncesto_10m`, lámina intercambiable de media pista en crema y ocre.
+- [x] **Canasta escolar 3D.** `Canasta_Escolar` con poste acodado, tablero crema y red de rombos. Aro a 2,75 m.
+- [x] **Balón de baloncesto.** `Balon_Baloncesto` independiente de 24,4 cm de diámetro.
 - [ ] **Portería de recreo.** Marco tubular bicolor con profundidad suficiente para leer la boca desde arriba. Preparar la red como pieza independiente de trama ancha. Puede montarse sola contra un muro o por parejas.
-- [ ] **Pelotas de patio.** Preparar un balón de fútbol de paneles grandes y otro de baloncesto con canales oscuros. Mantenerlos independientes para colocarlos en pista, junto a la portería o dentro del contenedor.
+- [ ] **Balón de fútbol.** Paneles grandes. Mantenerlo independiente para colocarlo en pista, junto a la portería o dentro del contenedor.
 - [ ] **Baúl de material deportivo.** Arcón exterior con ventilación, bisagras grandes y tapa que pueda quedar abierta. Dimensionar la boca con el balón. El mismo baúl puede vestir el porche de entrada al recreo.
 - [ ] **Red baja de juegos.** Dos postes con base y cinta superior de un color desaturado. Usar una malla amplia y modular el ancho para una zona de minivóley. Situarla al fondo del campo cuando pudiera ocultar al niño.
 - [ ] **Grada baja.** Dos alturas de banco corrido con patas de obra y remates redondeados. Preparar un bloque que se pueda repetir sin duplicar el apoyo central. Probar la altura con el personaje junto al primer escalón.
@@ -354,7 +370,9 @@ Es una sala con movimiento en profundidad y accesos de sala. Diseñar la pista c
 
 ### Juego libre y reunión
 
-- [ ] **Rayuela pintada.** Secuencia corta de casillas irregulares con números gruesos en tiza pastel. Usar una gráfica de suelo que pueda rotarse y combinarse con el pavimento común lejos de las salidas.
+- [x] **Rayuela pintada.** Diez números en tiza pastel y piedra independiente en `Juegos_Patio_01`. Reservar 2 × 4 m lejos del eje de las salidas.
+- [x] **Tres en raya.** Cuadrícula de 2 × 2 m y marcas X y O separadas. Duplicar las marcas a intervalos de 60 cm para cambiar la partida.
+- [x] **Circuito de chapas.** Recorrido de tiza de 4 × 2 m con línea de meta y dos chapas independientes. Los tres juegos son decorativos, sin lógica de minijuego.
 - [ ] **Mesa de pimpón.** Tablero verde mate con borde crema, estructura pesada y red rígida. Separar palas y pelota para alternar estado libre o preparado. Mantener un claro alrededor que explique cómo se juega.
 - [ ] **Mesa de merienda.** Tablero de listones anchos con dos bancos laterales sobre bastidor común. Probar la altura con el niño sentado y dejar superficie para reutilizar fiambreras y cantimploras del aula.
 - [ ] **Rincón de cromos.** Manta corta doblada en un extremo y bandeja plana para apoyar el álbum existente. Situar el conjunto bajo un árbol o en un banco. Reservar la señal de interacción al encuentro que la use.
@@ -364,7 +382,7 @@ Es una sala con movimiento en profundidad y accesos de sala. Diseñar la pista c
 
 ### Sombra, agua y mantenimiento
 
-- [ ] **Fuente de beber.** Pedestal bajo con cubeta inclinada, pulsador y pequeña rejilla. Situarla sobre la canaleta del paseo. Usar un borde claro que haga reconocible la cubeta desde la cámara elevada.
+- [x] **Fuente de beber.** `Fuente_Patio_01` tiene pedestal azul, cubeta ovalada con pendiente hacia el desagüe, pulsador y distintivo de gota. La rejilla corta `Rejilla_Fuente` se coloca por separado delante de la base. Probada en Blender junto a la zona de sombra. Importado en Unity.
 - [ ] **Vela de sombra.** Lona triangular con ligera caída entre tres anclajes y bordes tensos. Dejar los postes independientes y probar la proyección desde la cámara antes de cubrir la zona de bancos.
 - [ ] **Parterre de huerto escolar.** Bancal bajo con hileras de tierra y tablillas para nombres. Reutilizar plantas del semillero de biología a varias alturas. Formar una esquina tranquila del recreo junto a la valla.
 - [ ] **Caseta de material.** Volumen compacto con cubierta a una pendiente, doble hoja y pequeño alero. Reutilizar la paleta de la fachada y dimensionar la entrada para el baúl deportivo. Funciona como cierre de fondo.
@@ -383,7 +401,7 @@ Es una sala con movimiento en profundidad y accesos de sala. Diseñar la pista c
 - [ ] **Álbum del coleccionista.** Carpeta abierta con bolsillos de cromos, algunos ocupados y otros vacíos. Usar ilustraciones secundarias y reservar la presentación de una carta jugable para su punto de interacción real.
 - [ ] **Rincón de conversación.** Disponer un banco o dos sillas formando una L junto al corcho y dejar un claro para el personaje. Diseñar la composición de modo que quede sitio sobre su cabeza para la señal de conversación del evento.
 - [ ] **Salida de piso del colegio.** Vestir el acceso de transición con una carpintería escolar reconocible y una placa situada por encima del protagonista. Probar la señal de salida y el aviso previstos por el juego antes de decorar los laterales.
-- [ ] **Banco del patio.** Listones gruesos y apoyos de metal pintado que recuerden al pupitre desde el exterior. Sirve para delimitar el paseo del recreo y como fondo del encuentro con el Campeón.
+- [x] **Banco del patio.** Listones de madera y apoyos azules. Versión con respaldo y brazos de 2,12 m y versión corta de 1,52 m sin respaldo. Sirven para delimitar el paseo del recreo y como fondo del encuentro con el Campeón.
 - [ ] **Marcas de ruta y límite.** Preparar gráficos de suelo cortos y repetibles siguiendo las señales del colegio. Ensayar giros y encuentros junto a puertas sobre los dos pavimentos, con prioridad de lectura sobre el moteado decorativo.
 - [ ] **Bolsa de garbanzos.** Representación opcional del objeto citado en la guía. Una bolsita baja con boca doblada y dos o tres granos visibles comunica mejor su contenido que un saco genérico. Coordinar su presentación con el objeto recogible existente.
 
@@ -402,4 +420,3 @@ Es una sala con movimiento en profundidad y accesos de sala. Diseñar la pista c
 | Tienda de recreo | Toldo bicolor y ventanilla visibles desde el acceso | Poner el kiosco contra la pared de fondo o en el borde del patio. Dejar despejado el frente de compra y colocar el banco y la mercancía decorativa en los laterales. |
 
 **Prueba de sala interior.** Usar la forma de sala de Unity y situar la pizarra en el fondo, los pupitres en profundidad y un rincón de estantes en un lateral. Revisar la lectura desde la cámara elevada con el niño junto a cada acceso. Probar los tramos del pasillo por separado con su cámara lateral.
-

@@ -1,0 +1,391 @@
+fileFormatVersion: 2
+guid: 453d350ccc964494aa91676a79afad2f
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Entorno de prueba
+    second: {fileID: 2100000, guid: 4661db169aecfa442956a889a51a1c40, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fondo_Recibidor
+    second: {fileID: 2100000, guid: 5a637f2da61ed344a8a0631a60192523, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lateral_Recibidor
+    second: {fileID: 2100000, guid: 62fd42c0bc52adc418a6c81f2a368046, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lateral_Recibidor.001
+    second: {fileID: 2100000, guid: 62fd42c0bc52adc418a6c81f2a368046, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Acero_Azul_Patio
+    second: {fileID: 2100000, guid: 4e516bcbdee4f704797ff1d2baf1af6f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Albardilla_Crema
+    second: {fileID: 2100000, guid: ad632d3ed718a794e9c58a67a00d61ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Albardilla_Crema.001
+    second: {fileID: 2100000, guid: ad632d3ed718a794e9c58a67a00d61ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Albardilla_Crema.002
+    second: {fileID: 2100000, guid: ad632d3ed718a794e9c58a67a00d61ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Albardilla_Crema.003
+    second: {fileID: 2100000, guid: ad632d3ed718a794e9c58a67a00d61ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Albardilla_Crema.004
+    second: {fileID: 2100000, guid: ad632d3ed718a794e9c58a67a00d61ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Albardilla_Crema.005
+    second: {fileID: 2100000, guid: ad632d3ed718a794e9c58a67a00d61ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arboleda.001
+    second: {fileID: 2100000, guid: 479c520e711cde84d84161e9f78312a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Balon_Patio
+    second: {fileID: 2100000, guid: ddf1a58d825982e4286a7412294e4781, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Caminos_4m
+    second: {fileID: 2100000, guid: ada7ffb1e80fc344c9557b5dd1dcc943, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Canasta_Escolar
+    second: {fileID: 2100000, guid: 997157cea78651149911c00cce796983, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cesped_4m
+    second: {fileID: 2100000, guid: f886a1c5b59654749a0cd58f970486f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Circuito_Chapas
+    second: {fileID: 2100000, guid: e5dd732bccbb45b48a7c99a37b35b3ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fachada_Colegio
+    second: {fileID: 2100000, guid: 9b87a47e0a1676841ad12209b26726d9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fichas_Patio
+    second: {fileID: 2100000, guid: b5b3187787cf81b40b6b019163621a56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fichas_Patio.001
+    second: {fileID: 2100000, guid: b5b3187787cf81b40b6b019163621a56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fichas_Patio.002
+    second: {fileID: 2100000, guid: b5b3187787cf81b40b6b019163621a56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Flores.001
+    second: {fileID: 2100000, guid: 01eb0baa2cf60244ca02ca224c990049, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fuente_Patio
+    second: {fileID: 2100000, guid: ae84027ae28ef5f4ea7bc605f00f605f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Ladrillo_Teja
+    second: {fileID: 2100000, guid: c48b8a9ed336d574d96aa2bdb0da1d88, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Ladrillo_Teja.001
+    second: {fileID: 2100000, guid: c48b8a9ed336d574d96aa2bdb0da1d88, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Ladrillo_Teja.002
+    second: {fileID: 2100000, guid: c48b8a9ed336d574d96aa2bdb0da1d88, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Ladrillo_Teja.003
+    second: {fileID: 2100000, guid: c48b8a9ed336d574d96aa2bdb0da1d88, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Ladrillo_Teja.004
+    second: {fileID: 2100000, guid: c48b8a9ed336d574d96aa2bdb0da1d88, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Ladrillo_Teja.005
+    second: {fileID: 2100000, guid: c48b8a9ed336d574d96aa2bdb0da1d88, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Losas_Patio
+    second: {fileID: 2100000, guid: 2bdb5a846181de2439392681864262b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Marcas_Media_Pista
+    second: {fileID: 2100000, guid: c41fba61d98c3134da68dd4c13a8c722, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Matorral.001
+    second: {fileID: 2100000, guid: 6fcf6ce884da88f40a35b05fc5191d4d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Papelera_Esmalte
+    second: {fileID: 2100000, guid: 42f4eefb998e68747ac9cb0ed8914b75, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Patio_Sombra
+    second: {fileID: 2100000, guid: 144bf425081214a418948122ce30b8c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Patio_Sombra.001
+    second: {fileID: 2100000, guid: 144bf425081214a418948122ce30b8c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Patio_Sombra.002
+    second: {fileID: 2100000, guid: 144bf425081214a418948122ce30b8c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Patio_Sombra.007
+    second: {fileID: 2100000, guid: 144bf425081214a418948122ce30b8c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Patio_Sombra.008
+    second: {fileID: 2100000, guid: 144bf425081214a418948122ce30b8c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Patio_Sombra.009
+    second: {fileID: 2100000, guid: 144bf425081214a418948122ce30b8c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Pista_Teja
+    second: {fileID: 2100000, guid: f2795c308214ab64d9a8ebe4c689e13b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Portillo_Patio
+    second: {fileID: 2100000, guid: e71d6e224e21c3941b17817f55a98069, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Pradera.001
+    second: {fileID: 2100000, guid: 1effedb44bb83364fa58c22a84f5ec6d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Rayuela_10
+    second: {fileID: 2100000, guid: 75cb26e2bd763bb4ea6fd31cc5af26d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Sendero.001
+    second: {fileID: 2100000, guid: 500803ecc3081a543bc3a0fae120ebca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tiza_O
+    second: {fileID: 2100000, guid: 9cab69b1025f8824c9aac74352caaf93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tiza_X
+    second: {fileID: 2100000, guid: 714206f0a51c623459fa2696f7c6a697, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tres_En_Raya
+    second: {fileID: 2100000, guid: a2c1d9d483a597b488b99b55389c2933, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Vegetacion_Patio
+    second: {fileID: 2100000, guid: 0b7fd831b84f54e4f9b15ef18af1b9ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Zocalo_Cocido
+    second: {fileID: 2100000, guid: 570892a29cbde52468cb5a27110b925a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Zocalo_Cocido.001
+    second: {fileID: 2100000, guid: 570892a29cbde52468cb5a27110b925a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Zocalo_Cocido.002
+    second: {fileID: 2100000, guid: 570892a29cbde52468cb5a27110b925a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Zocalo_Cocido.003
+    second: {fileID: 2100000, guid: 570892a29cbde52468cb5a27110b925a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Zocalo_Cocido.004
+    second: {fileID: 2100000, guid: 570892a29cbde52468cb5a27110b925a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Zocalo_Cocido.005
+    second: {fileID: 2100000, guid: 570892a29cbde52468cb5a27110b925a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Suelo_Recibidor
+    second: {fileID: 2100000, guid: 889202f0291727e4391b68b9693ec412, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Techo_Recibidor
+    second: {fileID: 2100000, guid: e90be344c7c482d44b34bc542f257043, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

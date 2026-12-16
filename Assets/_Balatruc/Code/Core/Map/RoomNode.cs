@@ -25,6 +25,8 @@ namespace Balatruc.Core.Map
 
         // Estado de la expedición: no se reinicia al volver a la sala (GDD 7.1).
         public bool visited;
+        /// <summary>Vecino de primera llegada al patio. Se conserva al volver y al continuar la partida.</summary>
+        public int playgroundEntryNeighbor = -1;
         public bool resolved; // rival derrotado, cofre abierto, evento consumido...
     }
 }

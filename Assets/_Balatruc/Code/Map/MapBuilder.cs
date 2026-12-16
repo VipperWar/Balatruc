@@ -198,6 +198,8 @@ namespace Balatruc.Map
                         state = map.IsHiddenDoor(node.id, neighbor) ? DoorState.Hidden : DoorState.Open;
                     door.Configure(state);
                 }
+                if (room.TryGetComponent<PlaygroundLayout>(out var patio))
+                    patio.Arrange(room, map, null);
 
                 // Con pasillos, el duelo de una sala de combate está en el pasillo: la sala queda vacía (sala de paso).
                 bool transit = CorridorMode && CorridorPlanner.IsTransitRoom(node);

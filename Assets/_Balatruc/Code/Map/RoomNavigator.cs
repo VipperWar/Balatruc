@@ -130,6 +130,8 @@ namespace Balatruc.Map
             if (next == null) return;
 
             if (Current != null) Current.gameObject.SetActive(false);
+            if (next.TryGetComponent<PlaygroundLayout>(out var patio))
+                patio.Arrange(next, builder.Map, throughDoor);
             next.gameObject.SetActive(true);
             Current = next;
 

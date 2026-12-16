@@ -484,6 +484,38 @@ Las fuentes van incrustadas en el .docx, así que el documento se ve igual aunqu
 
 La cámara de exploración tiene 39° de inclinación y 36° de campo visual vertical. Para revisar una variante, recorrer las cuatro esquinas y comprobar que el niño conserva pies y cabeza dentro del encuadre. La pizarra queda al norte y la pared sur se oculta desde la cámara. Las placas identifican el aula desde el pasillo.
 
+### Patio y pasillo exterior
+
+El prefab jugable conserva la orientación del suelo y los fondos. Cada lado tiene su cierre, portillo y variante de fachada de 16 o 24 m. La primera llegada elige la fachada y los retornos respetan esa elección. Si el edificio ocupa el sur se oculta la fachada alta para encuadrar al jugador. La valla sur queda visible en las demás distribuciones. Limitar la cámara y las colisiones al suelo jugable, excluyendo el terreno decorativo.
+
+Para el patio jugable, dimensionar el terreno decorativo según el borde superior de la vista panorámica con la cámara alejada. No incluirlo en los límites de movimiento. El perímetro de 64 × 32 m lleva 104 baldosas de 4 × 4 m agrupadas en una malla, con el patio de 24 × 16 m libre en su interior. Conservar las texturas originales `T_Pradera_24` y `T_Sendero` al preparar los mapas de 4 m. El césped del patio usa UV continuas para mantener las sombras en su sitio. Las tres piezas independientes usan zonas sin sombras. Centrar los caminos sobre el eje del portillo, con el inicio de la primera pieza en el umbral. Colocarlos 14 mm por encima del césped con recorte alfa, sin colisión. Hay cinco piezas en cada lateral, tres al norte y una al sur. Cada grupo Sendero depende del portillo de su lado. Los dos laterales tienen recorridos distintos. En los planos de vegetación dejar un margen vertical del 1 % en las UV y usar `Clamp` para evitar que el extremo opuesto de la textura aparezca al pie de las plantas. Usar planos de una cara para la pintura de la pista y la tiza.
+
+En la composición de 24 × 16 m, centrar los accesos en cada lado y mantener despejado el eje entre portillos. El ejemplo lleva la fachada al oeste. El camino del este tiene su propio reparto de flores y arbustos. El fondo norte prolonga el camino hasta el borde del césped sin mostrar el edificio de destino. En el patio se ven el murete bajo, la valla de rejilla y el portillo sur. La abertura identifica la salida sin flechas en el suelo. Reservar la ocultación frontal para paredes interiores que tapen al personaje.
+
+Distribuir cada margen del camino por separado. Alternar claros de hierba, árboles sueltos y grupos de flores de distinta composición, sin repetir hileras en espejo. En el fondo norte, dejar 62 cm como mínimo entre el plano de flores y el borde de tierra a su altura. Comprobar la proyección desde el portillo y durante el seguimiento lateral al cambiar la curva o la cámara.
+
+El fondo norte de `Fondos_Patio_01` tiene seis capas fijas. El pivote común se alinea con el portillo. Usar material opaco para pradera y sendero y recorte alfa sin proyección de sombras para las cuatro capas de vegetación. La separación entre planos produce el paralaje. En la prueba de 24 × 16 m a 16:9, con inclinación de 39°, campo vertical de 36° y límite de 3,05 m, se ven hasta 7,98 m del sendero de 15,25 m. Mantener la cámara de salas y reservar el bosque opcional para vistas más bajas.
+
+En el borde del camino, colocar el seto al fondo, alternar arbustos bajos con plantas de hojas largas y agrupar flores en primer plano sin invadir el paso. En los alcorques, reservar espacio para las raíces y dejar visible parte de la tierra. Las doce piezas de `Vegetacion_Patio_01` comparten el atlas opaco `T_Vegetacion_Patio.png`. Usar UV2 independientes para hornear iluminación.
+
+La fuente de patio conserva la gota y el pulsador cálido de la fuente interior sobre un pedestal azul. Dejar libre el frente de la cubeta. La rejilla mide 18 mm de alto y comparte el atlas de la fuente. En la prueba se sitúa a 41,9 cm por delante del eje del pedestal y se hunde 8 mm en el pavimento. Evitar que la rejilla añada un escalón de colisión.
+
+Las marcas de juegos de patio usan tiza pastel con bordes irregulares. Colocar la base 2 mm por encima del pavimento y las X y O a 6 mm del suelo. Usar recorte alfa, sin proyección de sombras ni colisión en los dibujos. Mantener el eje de acceso despejado. El concepto aprobado del pasillo exterior se guarda en `Arboles_Bancos_Patio_01/Concepto_Pasillo_Exterior.png`.
+
+En el patio, agrupar el banco de listones miel y metal azul con un árbol de copa ancha y un alcorque de ladrillo teja. Para espacios estrechos usar la copa alta, el alcorque bajo y el banco corto. Mantener libres las líneas de paso y la vista de los portillos.
+
+Desde el portillo norte dejar el camino abierto entre flores, matorrales y árboles. Evitar que se vea el final del recorrido desde el patio. El pasillo exterior tendrá un recorrido lateral de arena clara fina, con arbustos y árboles entre el camino y la fachada del fondo. La puerta lateral del edificio de destino conduce directamente al aula. Pendiente de montaje.
+
+La fachada de 3,05 m combina revoco crema, franja salvia, base de ladrillo y ventanas azules con reflejos pintados. Usar los conjuntos de 16 m en los lados cortos y de 24 m en los largos. El origen coincide con el centro del umbral a ras del suelo. Girar el conjunto completo hacia el patio sin escalarlo en negativo. Para una entrada lateral de pasillo usar el conjunto de 4 m. Si la fachada sur oculta al jugador, ocultar sus elementos visuales desde la cámara conservando el acceso jugable.
+
+El portillo usa barras verticales y un tirador mostaza para distinguir la entrada de la cuadrícula fija. En el hueco de 2 m, alinear el centro de `Portillo_Doble_01` con el suelo. Las hojas giran en sentidos opuestos sobre ejes a 0,95 m del centro. Mantener los anclajes fijos al muro y al poste. Con ambas hojas a 90° quedan unos 1,70 m de paso entre manillas.
+
+La valla usa acero azul grisáceo mate con cuadrícula abierta de varillas 3D. Las medidas de los paneles se toman entre centros de poste. Colocar los paneles a 0,80 m y elegir el poste según el apoyo, `Poste_Murete_080` o `Poste_Pilar_092`. Los remates quedan a 2,156 m. Compartir un único poste en los giros y usar el tramo de 75 cm para enlazar el pilar de acceso con la retícula.
+
+El murete de ladrillo teja lleva cuatro hiladas, zócalo tostado y albardilla crema de 36 cm de ancho. La valla se apoyará a 80 cm del suelo. La esquina reserva 1 m por lado medido desde el cruce de los ejes. Los pilares de remate ocupan 50 cm cada uno y alcanzan 92 cm. Dejar 2 m libres entre sus caras interiores para el portillo de prueba.
+
+En el primer patio, concentrar la media pista teja en el lado izquierdo y reservar la derecha para sombra y encuentro. Desde el portillo norte, alinear el camino con una entrada escolar a distancia media. Repetir su silueta, el zócalo salvia y la carpintería azul en la fachada de llegada del pasillo exterior. Los árboles enmarcan la entrada sin taparla.
+
 ### Pasillo interior del colegio
 
 En las dos paredes laterales, colocar las placas junto al marco hacia el fondo del pasillo (Z local +0,80 m). Así quedan dentro del encuadre cuando la cámara alcanza el límite de cada extremo.
