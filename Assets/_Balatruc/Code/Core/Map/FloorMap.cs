@@ -46,7 +46,31 @@ namespace Balatruc.Core.Map
             return false;
         }
 
-        /// <summary>La puerta de `fromId` hacia `toId` está oculta (entrada a la sala secreta).</summary>
+        /// <summary>
+        /// La puerta de `fromId` hacia `toId` es la entrada a la sala secreta. Solo la forma del piso: no cambia al
+        /// descubrirla (lo usa CorridorPlanner al planificar). Para saber si hoy se ve, IsDoorConcealed.
+        /// </summary>
         public bool IsHiddenDoor(int fromId, int toId) => Get(toId).secret && !Get(fromId).secret;
+
+        /// <summary>La puerta de `fromId` hacia `toId` sigue pareciendo pared: entrada a una sala secreta aún sin conocer.</summary>
+        public bool IsDoorConcealed(int fromId, int toId) => IsHiddenDoor(fromId, toId) && Get(toId).Concealed;
+
+        /// <summary>Salas secretas aún sin conocer con entrada directa desde `roomId` (las que revelarían las Lentes).</summary>
+        public List<int> ConcealedSecretsNextTo(int roomId)
+        {
+            var found = new List<int>();
+            if (roomId < 0 || roomId >= rooms.Count) return found;
+            foreach (int other in Get(roomId).connections)
+                if (IsDoorConcealed(roomId, other)) found.Add(other);
+            return found;
+        }
+
+        /// <summary>Descubre las salas secretas con entrada directa desde `roomId`. Devuelve las descubiertas.</summary>
+        public List<int> DiscoverSecretsNextTo(int roomId)
+        {
+            var found = ConcealedSecretsNextTo(roomId);
+            foreach (int id in found) Get(id).discovered = true;
+            return found;
+        }
     }
 }

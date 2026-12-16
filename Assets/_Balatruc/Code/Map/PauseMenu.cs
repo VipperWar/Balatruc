@@ -91,8 +91,11 @@ namespace Balatruc.Map
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame) return;
 
             // Esc ya lo usan el diálogo, el mapa (M), la gestión de mazo y el panel de opciones: no se encadena con la pausa.
-            if (DeckManagementLauncher.IsActive || DeckManagementLauncher.ClosedThisFrame) return;
+            if (DeckManagementLauncher.IsActive || DeckManagementLauncher.ClosedThisFrame || Balatruc.Rewards.RewardSceneLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.ClosedThisFrame) return;
             if (ConfirmDialog.IsOpen || ConfirmDialog.ClosedThisFrame) return;
+            if (ShopView.IsOpen || ShopView.ClosedThisFrame) return;
+            if (Balatruc.Dialogue.DialogueView.IsOpen || Balatruc.Dialogue.DialogueView.ClosedThisFrame) return;
+            if (Balatruc.Dialogue.DialogueShowcaseOverlay.IsOpen || Balatruc.Dialogue.DialogueShowcaseOverlay.ClosedThisFrame) return;
             if (map == null) map = FindFirstObjectByType<MinimapView>();
             if (map != null && map.CloseWithEsc()) return;
             if (MinimapView.EscClosedFrame == Time.frameCount) return;
@@ -131,8 +134,8 @@ namespace Balatruc.Map
         // Ni durante un fundido, ni con un diálogo abierto, ni mientras Bootstrapper cambia de escena, ni durante una partida de cartas o gestión de mazo.
         private bool CanPause()
         {
-            if (Balatruc.Combat.PartidaCartasLauncher.IsActive || DeckManagementLauncher.IsActive) return false;
-            if (ConfirmDialog.IsOpen) return false;
+            if (Balatruc.Combat.PartidaCartasLauncher.IsActive || DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return false;
+            if (ConfirmDialog.IsOpen || ShopView.IsOpen || Balatruc.Dialogue.DialogueView.IsOpen || Balatruc.Dialogue.DialogueShowcaseOverlay.IsOpen) return false;
             if (UiLayers.InSequence) return false; // despertar del tutorial, resolución de una baza…
             if (builder != null && builder.Navigator != null && builder.Navigator.IsTransitioning) return false;
             if (Bootstrapper.Instance != null && Bootstrapper.Instance.IsBusy) return false;

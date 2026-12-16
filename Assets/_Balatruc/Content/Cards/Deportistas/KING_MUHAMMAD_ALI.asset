@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: KING_MUHAMMAD_ALI
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: KING_MUHAMMAD_ALI
-  cardName: Muhammad Ali Â· Encajar y responder
+  cardName: "Muhammad Ali \xB7 Encajar y responder"
   rarity: {fileID: 0}
-  description: Pasivo: cada vez que pierdes una baza en la mano, tu siguiente carta gana +10 de fuerza.
+  description: 'Rey pasivo: cada vez que pierdes una baza en la mano, tu siguiente
+    carta sube 1 nivel.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: d1bc86c369852b086e04022a48b9256a, type: 3}
@@ -32,4 +33,3 @@ MonoBehaviour:
   - Especial
   rewardNodeTypes: []
   rewardRarityOverrideKey: 
-

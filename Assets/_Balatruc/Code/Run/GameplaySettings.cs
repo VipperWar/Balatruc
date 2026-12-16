@@ -39,7 +39,7 @@ namespace Balatruc.Run
         private const string MusicVolumeKey = "Balatruc.Sound.Music";
         private const string SfxVolumeKey = "Balatruc.Sound.Sfx";
         private const string DebugAutoWinDuelsKey = "Balatruc.Debug.AutoWinDuels";
-        public const float MasterVolumeDefault = 1f, MusicVolumeDefault = 0.6f, SfxVolumeDefault = 0.8f;
+        public const float MasterVolumeDefault = 1f, MusicVolumeDefault = 0.45f, SfxVolumeDefault = 0.8f;
         public const float HudScaleMin = 0.75f, HudScaleMax = 1.5f, HudScaleDefault = 1f;
         public const float PassiveItemsOpacityMin = 0.3f, PassiveItemsOpacityMax = 1f, PassiveItemsOpacityDefault = 0.7f;
 
@@ -219,7 +219,7 @@ namespace Balatruc.Run
             set => SetFloat(MasterVolumeKey, Mathf.Clamp01(value));
         }
 
-        /// <summary>Volumen de la música (0–1). Por defecto, 0,6.</summary>
+        /// <summary>Volumen de la música (0–1). Por defecto, 0,45.</summary>
         public static float MusicVolume
         {
             get => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, MusicVolumeDefault));

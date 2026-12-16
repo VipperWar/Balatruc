@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: DEP_FAKER_READ
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: DEP_FAKER_READ
+  cardName: "Faker \xB7 Lectura perfecta"
+  rarity: {fileID: 0}
+  description: Si abres la baza con Faker y aciertas el palo de la carta rival, sube
+    2 niveles en esta baza.
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: d0665d39039af7b879d7331b96281d4a, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.75, g: 0.08, b: 0.18, a: 1}
+  gemColor: {r: 1, g: 0.25, b: 0.35, a: 1}
+  gemIcon: {fileID: 0}
+  stats:
+  - statName: Numero
+    value: 7
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
+  tags:
+  - Deportes
+  - Rara
+  - Bastos
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

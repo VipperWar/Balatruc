@@ -13,17 +13,17 @@ namespace Balatruc.Core.Cards.Special
         public UnoPlusFourModifier() : base(
             CardId,
             "UNO +4 · Comer 4",
-            "Pierdes esta baza, pero la siguiente carta del rival recibe −4 de fuerza (−20 puntos).")
+            "Pierdes esta baza, pero la siguiente carta del rival baja 2 niveles.")
         {
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (context != null)
             {
                 int opponentSide = 1 - selfSide;
                 context.SetPendingPowerPenalty(opponentSide, PenaltyValue);
-                result = new TrickResult(result.Winner, result.IsTie, "UNO +4: ¡el rival come 4! Próxima carta: −20 fuerza.");
+                result = new TrucResult(result.Winner, result.IsTie, "UNO +4: ¡el rival come 4! Próxima carta: −20 fuerza.");
             }
         }
     }

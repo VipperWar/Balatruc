@@ -8,24 +8,24 @@ namespace Balatruc.Core.Cards.Special
     public sealed class BilesRoutineModifier : CardModifierBase
     {
         public const string CardId = "DEP_BILES_ROUTINE";
-        public const int PerfectPower = 101;
+        public const int PerfectPower = TrucPowerTable.AceEspadasPower + 1;
 
         public BilesRoutineModifier() : base(
             CardId,
             "Simone Biles · Rutina completa",
-            "Si tu mano tiene al menos dos palos distintos, Biles alcanza la perfección (poder 101).")
+            "Al jugarla alcanza el nivel máximo y supera incluso al As de Espadas.")
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
             // Poder máximo de rutina
             return PerfectPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
-            result = new TrickResult(result.Winner, result.IsTie, "Simone Biles: ¡ejecución perfecta 10/10!");
+            result = new TrucResult(result.Winner, result.IsTie, "Simone Biles: ¡ejecución perfecta 10/10!");
         }
     }
 }

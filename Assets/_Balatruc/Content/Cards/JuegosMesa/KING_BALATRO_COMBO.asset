@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: KING_BALATRO_COMBO
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: KING_BALATRO_COMBO
+  cardName: "Balatro \xB7 Multiplicador de Combos"
+  rarity: {fileID: 11400000, guid: 11b1ac5aa38e08948b8909ae8950b05b, type: 2}
+  description: "Rey pasivo: si 2 o m\xE1s efectos afectan a tu carta (sin contar
+    a Balatro), sube 1 nivel por cada efecto a partir del segundo (2 efectos: +1,
+    3 efectos: +2, etc.)."
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: 98777f9191e4aca48a493f7063007c64, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 21300000, guid: 5cbe4c936665a3b4ebf7bdb63b7fa25a, type: 3}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.15, g: 0.18, b: 0.32, a: 1}
+  gemColor: {r: 0.95, g: 0.25, b: 0.45, a: 1}
+  gemIcon: {fileID: 21300000, guid: 1ed5cced957934c49af170953f6962ca, type: 3}
+  stats: []
+  tags:
+  - JuegosMesa
+  - Especial
+  - Rey
+  - Copas
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

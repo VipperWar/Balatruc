@@ -34,7 +34,7 @@ namespace Balatruc.Tutorial
 
         private void Update()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
 
             elapsed += Time.deltaTime;
             if (drift != 0f)

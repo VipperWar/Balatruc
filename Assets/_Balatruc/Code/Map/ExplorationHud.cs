@@ -18,7 +18,8 @@ namespace Balatruc.Map
     ///   · Arriba a la derecha: los objetos (ItemsHudView): el recuadro del activo con su barra de carga y, debajo,
     ///     los pasivos (si están activados en Opciones). Player/UseItem (Q o gatillo derecho) usa el activo.
     ///     ActiveItemCharger lo recarga con las victorias y, mientras se explora, con el tiempo.
-    ///   · Abajo a la derecha: TAB (mazo de la expedición; aún no existe, avisa) y M (abre el mapa, MinimapView).
+    ///   · Abajo a la derecha: TAB (abre la gestión de mazo; con ella abierta, Tab la cierra: DeckManagementController) y
+    ///     M (abre el mapa, MinimapView).
     /// Las teclas funcionan igual que los botones. Pruebas (editor y development build): I da el siguiente objeto
     /// del catálogo que pueda salir (con la confirmación si cambia el activo), O los quita todos, V simula una
     /// victoria contra un rival normal y B contra el guardián o el jefe. Monta también el mapa y la brújula si la escena no los trae.
@@ -123,13 +124,17 @@ namespace Balatruc.Map
                 if (keyboard.oKey.wasPressedThisFrame) ClearTestItems();
                 if (keyboard.vKey.wasPressedThisFrame) SimulateVictory(guardianOrBoss: false);
                 if (keyboard.bKey.wasPressedThisFrame) SimulateVictory(guardianOrBoss: true);
+                if (keyboard.f8Key.wasPressedThisFrame) Balatruc.Dialogue.DialogueShowcaseOverlay.Toggle(Player());
             }
         }
 
         // Ni en pausa, ni con un diálogo abierto, ni durante una partida de cartas o la gestión de mazo.
         private bool CanUseKeys() =>
-            Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame &&
-            !Balatruc.Combat.PartidaCartasLauncher.IsActive && !DeckManagementLauncher.IsActive && !DeckManagementLauncher.ClosedThisFrame;
+            Time.timeScale > 0f && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame && !ShopView.IsOpen &&
+            !Balatruc.Dialogue.DialogueView.IsOpen && !Balatruc.Dialogue.DialogueView.ClosedThisFrame &&
+            !Balatruc.Dialogue.DialogueShowcaseOverlay.IsOpen && !Balatruc.Dialogue.DialogueShowcaseOverlay.ClosedThisFrame &&
+            !Balatruc.Combat.PartidaCartasLauncher.IsActive && !DeckManagementLauncher.IsActive && !DeckManagementLauncher.ClosedThisFrame &&
+            !Balatruc.Rewards.RewardSceneLauncher.IsActive && !Balatruc.Rewards.RewardSceneLauncher.ClosedThisFrame;
 
         // Explorando: se puede jugar y el personaje no está bloqueado (duelo, diálogo, pausa) ni hay opciones abiertas.
         private bool IsExploring()
@@ -180,17 +185,19 @@ namespace Balatruc.Map
             switch (run.Items.UseActive())
             {
                 case RunInventory.UseResult.Used: items.PlayUsed(); break;
-                case RunInventory.UseResult.NotCharged: items.PlayDenied(); break;
+                case RunInventory.UseResult.NotCharged:
+                case RunInventory.UseResult.Unavailable: items.PlayDenied(); break;
             }
         }
 
-        // Pruebas: como ganar un duelo (V) o al guardián o el jefe (B).
+        // Pruebas: como ganar un duelo (V) o al guardián (B): garbanzos, carga del activo y sucesos de los objetos,
+        // sin resolver ningún pasillo.
         private static void SimulateVictory(bool guardianOrBoss)
         {
             var run = RunManager.Instance;
             if (run == null || run.State == null) return;
-            Debug.Log($"[Objetos] Prueba: victoria simulada{(guardianOrBoss ? " contra el guardián o el jefe" : "")}.");
-            run.Items.AddVictoryCharge(guardianOrBoss);
+            Debug.Log($"[Objetos] Prueba: victoria simulada{(guardianOrBoss ? " contra el guardián" : "")}.");
+            run.ReportDuel(guardianOrBoss ? Balatruc.Core.Map.DuelKind.Guardian : Balatruc.Core.Map.DuelKind.Normal, won: true);
         }
 
         /// <summary>Tecla de Player/UseItem para el teclado (Q si no hay acción).</summary>

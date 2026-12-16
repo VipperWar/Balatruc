@@ -34,6 +34,13 @@ namespace Balatruc.Core.Truc
             return lastCallerSide < 0 || lastCallerSide != side;
         }
 
+        /// <summary>Indica si <paramref name="side"/> puede responder a la oferta pendiente subiendo directamente a <paramref name="nextLevel"/>.</summary>
+        public bool CanRaiseFromPending(int side, TrucLevel nextLevel)
+        {
+            if (side != ScoreBoard.Player && side != ScoreBoard.Opponent) return false;
+            return WaitingForResponse && side == Responder && IsNext(pendingLevel, nextLevel);
+        }
+
         public bool Offer(int side, TrucLevel level)
         {
             ValidateSide(side);
@@ -78,6 +85,20 @@ namespace Balatruc.Core.Truc
         {
             ValidateSide(side);
             if (WaitingForResponse || side != Turn) return BetDecision.Invalid;
+
+            int winner = 1 - side;
+            int points = PointsFor(Level);
+            return new BetDecision(true, winner, points);
+        }
+
+        /// <summary>
+        /// Concede la apuesta aceptada sin depender de <see cref="Turn"/> (para uso desde <see cref="TrucHand"/>,
+        /// que ya valida el turno real de juego de cartas).
+        /// </summary>
+        public BetDecision Concede(int side)
+        {
+            ValidateSide(side);
+            if (WaitingForResponse) return BetDecision.Invalid;
 
             int winner = 1 - side;
             int points = PointsFor(Level);

@@ -116,6 +116,9 @@ MonoBehaviour:
     blurred: 0
     frame: 1
     drift: 0
+  corridorFrameFillColor: {r: 0.13, g: 0.1, b: 0.25, a: 1}
+  corridorFrameFillTop: 0
+  corridorFrameFillFade: 0.08
   corridorBackgroundPer10m: 1.6
   corridorBackgroundWidth: {x: 9, y: 15}
   corridorBackgroundBlurred: 1

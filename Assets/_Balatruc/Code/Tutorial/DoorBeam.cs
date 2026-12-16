@@ -40,7 +40,7 @@ namespace Balatruc.Tutorial
 
         private void Update()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
             elapsed += Time.deltaTime;
             Apply(1f + Mathf.Sin(elapsed * speed + phase) * pulse);
         }

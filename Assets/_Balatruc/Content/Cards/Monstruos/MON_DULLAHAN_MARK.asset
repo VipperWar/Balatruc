@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MON_DULLAHAN_MARK
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: MON_DULLAHAN_MARK
-  cardName: Dullahan · Jinete Sin Cabeza
+  cardName: "Dullahan \xB7 Jinete Sin Cabeza"
   rarity: {fileID: 0}
-  description: Marca de la Muerte: Si el rival gana la baza contra Dullahan, su siguiente carta sufrirá una penalización de -25 de fuerza.
+  description: Si el rival gana esta baza, su siguiente carta baja 2,5 niveles.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: fcdf58a59667aab999cbe13eb1f21fbb, type: 3}
@@ -25,7 +25,10 @@ MonoBehaviour:
   backgroundColor: {r: 0.15, g: 0.2, b: 0.15, a: 1}
   gemColor: {r: 0.3, g: 0.7, b: 0.4, a: 1}
   gemIcon: {fileID: 0}
-  stats: []
+  stats:
+  - statName: Numero
+    value: 3
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
   tags:
   - Criaturas
   - Rara

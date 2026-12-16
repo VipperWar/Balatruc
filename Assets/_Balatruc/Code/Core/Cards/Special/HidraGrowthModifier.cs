@@ -1,0 +1,42 @@
+using System;
+using Balatruc.Core.Truc;
+
+namespace Balatruc.Core.Cards.Special
+{
+    /// <summary>
+    /// MON_HIDRA_GROWTH: Hidra · Dos cabezas más.
+    /// Cada vez que Hidra pierde una baza, gana permanentemente +10 de fuerza (+1 escalón) para el resto del duelo,
+    /// hasta un máximo de +20 (+2 escalones).
+    /// </summary>
+    public sealed class HidraGrowthModifier : CardModifierBase
+    {
+        public const string CardId = "MON_HIDRA_GROWTH";
+        public const int BonusPerDefeat = 10;
+        public const int MaxStacks = 2;
+
+        public HidraGrowthModifier() : base(
+            CardId,
+            "Hidra · Dos cabezas más",
+            "Cada vez que Hidra pierde una baza, sube 1 nivel de forma permanente durante el duelo (máximo 2 niveles).")
+        {
+        }
+
+        public int DefeatStacks { get; private set; }
+
+        public void ResetForNewDuel() => DefeatStacks = 0;
+
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
+        {
+            return currentPower + (DefeatStacks * BonusPerDefeat);
+        }
+
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
+        {
+            if (!result.IsTie && result.Winner == (1 - selfSide) && DefeatStacks < MaxStacks)
+            {
+                DefeatStacks = Math.Min(MaxStacks, DefeatStacks + 1);
+                result = new TrucResult(result.Winner, result.IsTie, $"Hidra: ¡crecen dos cabezas más! (+{DefeatStacks * BonusPerDefeat} fuerza permanente en este duelo).");
+            }
+        }
+    }
+}

@@ -228,7 +228,8 @@ namespace Balatruc.MainMenu
                 yield return Idle(openDoorLead);
             }
 
-            // 4. La hoja gira sobre las bisagras.
+            // 4. La hoja gira sobre las bisagras, con su sonido.
+            PlayDoorSound();
             onDoorOpening.Invoke();
             for (float t = 0f; t < doorOpenDuration; t += Time.deltaTime)
             {
@@ -440,6 +441,26 @@ namespace Balatruc.MainMenu
         private void SetSpeed(float value)
         {
             if (animator != null && speedHash != 0) animator.SetFloat(speedHash, value, AnimatorDamping, Time.deltaTime);
+        }
+
+        private AudioSource sfxSource;
+
+        /// <summary>
+        /// Sonido de la puerta al abrirse (AudioLibrary.doorOpen), sin posición en el espacio, con el volumen general y
+        /// el de efectos de Opciones. Sin clip en la biblioteca no suena nada.
+        /// </summary>
+        private void PlayDoorSound()
+        {
+            var library = Balatruc.Presentation.Audio.AudioLibrary.Instance;
+            if (library == null || library.doorOpen == null) return;
+            if (sfxSource == null)
+            {
+                sfxSource = gameObject.AddComponent<AudioSource>();
+                sfxSource.playOnAwake = false;
+                sfxSource.spatialBlend = 0f;
+            }
+            float volume = library.doorOpenVolume * Balatruc.Run.GameplaySettings.MasterVolume * Balatruc.Run.GameplaySettings.SfxVolume;
+            sfxSource.PlayOneShot(library.doorOpen, Mathf.Clamp01(volume));
         }
 
         private static bool HasParameter(Animator animator, string parameter, AnimatorControllerParameterType type)

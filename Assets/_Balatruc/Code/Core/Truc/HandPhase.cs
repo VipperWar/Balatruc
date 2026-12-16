@@ -8,7 +8,7 @@ namespace Balatruc.Core.Truc
         Dealing,
         AwaitingAction,
         AwaitingBetResponse,
-        ResolvingTrick,
+        ResolvingTruc,
         Scoring,
         Finished
     }

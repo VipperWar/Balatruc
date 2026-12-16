@@ -1,0 +1,35 @@
+using Balatruc.Core.Truc;
+
+namespace Balatruc.Core.Cards.Special
+{
+    /// <summary>
+    /// MON_BASILISCO_GAZE: Basilisco · Mirada petrificante.
+    /// Tras jugarlo, petrifica el orden rival (marca bloqueo de orden) y debilita en -10 la siguiente carta rival
+    /// si coincide con el palo de la carta rival jugada en esta baza.
+    /// </summary>
+    public sealed class BasiliscoGazeModifier : CardModifierBase
+    {
+        public const string CardId = "MON_BASILISCO_GAZE";
+
+        public BasiliscoGazeModifier() : base(
+            CardId,
+            "Basilisco · Mirada petrificante",
+            "Al jugarlo, bloquea el orden rival y marca el palo de la carta rival para que su siguiente carta de ese palo baje 1 nivel.")
+        {
+        }
+
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
+        {
+            if (context == null) return;
+
+            int opponentSide = 1 - selfSide;
+            context.SetOrderBlocked(opponentSide, true);
+            if (opponentCard != null && opponentCard.HasSuit)
+            {
+                context.SetMarkedWeakSuit(opponentSide, opponentCard.Suit);
+            }
+
+            result = new TrucResult(result.Winner, result.IsTie, "Basilisco: ¡mirada petrificante! Orden rival bloqueado y palo debilitado (-10).");
+        }
+    }
+}

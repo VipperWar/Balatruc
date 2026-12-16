@@ -1,28 +1,28 @@
-// Prueba por consola del generador de pisos de Balatruc (el mismo código de Core que usa el juego).
+// Prueba por consola del generador de pisos de Balatruc: el mismo código de Core/Map que usa el juego.
+// Cada conexión entre dos salas es un pasillo, y los duelos van en los pasillos (CorridorPlanner); la única sala con
+// duelo es la del jefe. Los valores por defecto de MapGenerationSettings son los del juego (MapGenerationConfig.asset).
 //
 //   dotnet run                          → expedición de 2 pisos con semilla aleatoria
-//   dotnet run -- --semilla 42          → misma semilla que en el juego (SeedService, RngSystem.Map)
-//   dotnet run -- --pisos 4             → nº de pisos de la expedición
-//   dotnet run -- --lineas              → pinta también las puertas ( - | ) entre salas
+//   dotnet run -- --semilla 1234        → misma semilla que en el juego (la 1234 es la del sandbox, Sandbox_Map)
+//   dotnet run -- --pisos 4             → nº de pisos de la expedición (en el juego, 2)
 //   dotnet run -- --validar 20000       → genera 20 000 expediciones y saca estadísticas por piso
-//   dotnet run -- --type sala           → modo sala-sala (por defecto): puerta → sala vecina, duelos en salas
-//   dotnet run -- --type pasillo        → modo sala-pasillo-sala: cada conexión es un pasillo, duelos en pasillos
-//   dotnet run -- --ciclos 0.5          → probabilidad de unir salas pegadas de ramas distintas (por defecto 0: sin ciclos)
+//   dotnet run -- --tutorial            → piso fijo del tutorial (TutorialLayout)
+//   dotnet run -- --duelos 3,4          → duelos de cada piso (el último se repite en los siguientes)
+//   dotnet run -- --peso-eventos 40     → peso de los eventos en el sorteo
+//   dotnet run -- --peso-vacias 10      → peso de las salas vacías en el sorteo
+//   dotnet run -- --sin-guardian        → sin guardián (el duelo asegurado va en un pasillo obligatorio al azar)
+//   dotnet run -- --sin-secreta         → sin sala secreta obligatoria (vuelve a secretChance)
+//   dotnet run -- --adyacencia 3        → regla de adyacencia: sala con N o más vecinas abre puerta a todas (0 = no)
+//   dotnet run -- --ciclos 0.5          → probabilidad de unir salas pegadas de ramas distintas (0 = no)
 //   dotnet run -- --max-ciclos 2        → máximo de uniones por piso (por defecto 1)
-//   dotnet run -- --adyacencia          → regla de adyacencia: sala con 3 o más vecinas abre puerta a todas
-//                                         (salvo entrada, salida, jefe, tesoro, tienda y sala secreta: una sola puerta)
-//   dotnet run -- --adyacencia-combate  → igual, pero solo abren puertas las salas de combate
-//   dotnet run -- --callejones 2        → callejones garantizados en pisos pequeños (por defecto 1)
-//   dotnet run -- --guardian            → guardián del piso [G]: combate asegurado en la antesala de la salida
-//                                         (solo en pisos sin jefe)
-//   dotnet run -- --duelo-sala          → modo pasillo: el duelo pertenece a la sala; lo puede lanzar cualquier
-//                                         pasillo que entre en ella y se juega en el primero que se cruce
 //   dotnet run -- --mapa-seguro         → fuerza el mapa seguro (fallback) en todos los pisos, para revisarlo
+//   dotnet run -- --salas 8,2,10        → tamaño: salas base, salas más por piso y máximo (por defecto 6,1,7)
 //
-// Las salas son las mismas en los dos modos (misma semilla → mismo piso); --type solo cambia cómo se leen las conexiones.
+// Compilar sin SDK de .NET: ver README.md (sh Tools/MapConsole/build.sh ...).
 //
-// Leyenda:  [E] entrada · [S] salida · [J] jefe · [C] combate · [G] guardián · [TS] tesoro · [EV] evento · [T] tienda · {EV} sala secreta
-// Pasillos: [·] sala de paso · --C-- / C pasillo con duelo · ----- / | pasillo vacío · ..... / : pasillo oculto
+// Salas:    [E] entrada · [S] salida · [J] jefe (duelo en la sala) · [·] vacía · [TS] tesoro · [EV] evento
+//           [T] tienda · {EV} sala secreta · [C] sala de paso tras un duelo (solo en el tutorial)
+// Pasillos: --C-- / C con duelo · --G-- / G guardián · ----- / | vacío · ..... / : oculto
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,11 +33,7 @@ using Balatruc.Core.Map;
 static class Program
 {
     const int CellWidth = 4;   // "[TS]" ocupa 4: así todas las columnas quedan alineadas
-    const char Filler = 'x';
     const int MapSystem = 0;   // RngSystem.Map en Balatruc.Run
-
-    /// <summary>--duelo-sala: el duelo pertenece a la sala (propuesta 3).</summary>
-    static bool roomDuels;
 
     static int Main(string[] args)
     {
@@ -46,57 +42,49 @@ static class Program
         int seed     = ReadInt(args, "--semilla", Guid.NewGuid().GetHashCode());
         int floors   = ReadInt(args, "--pisos", 2);
         int validate = ReadInt(args, "--validar", 0);
-        bool lines   = args.Contains("--lineas");
-        if (!TryReadMode(args, out var mode)) return 2;
+
+        if (args.Contains("--tutorial")) return ShowTutorial();
 
         var settings = new MapGenerationSettings();
+        settings.duelsByFloor = ReadInts(args, "--duelos", settings.duelsByFloor);
+        SetWeight(settings, RoomType.Event, ReadInt(args, "--peso-eventos", -1));
+        SetWeight(settings, RoomType.Empty, ReadInt(args, "--peso-vacias", -1));
+        if (args.Contains("--sin-guardian")) settings.guardianRoom = false;
+        if (args.Contains("--sin-secreta")) settings.requireSecret = false;
+        settings.linkMinNeighbors = ReadInt(args, "--adyacencia", settings.linkMinNeighbors);
         settings.loopChance = ReadFloat(args, "--ciclos", settings.loopChance);
         settings.maxLoops = ReadInt(args, "--max-ciclos", settings.maxLoops);
-        if (args.Contains("--adyacencia") || args.Contains("--adyacencia-combate")) settings.linkMinNeighbors = 3;
-        settings.linkOnlyFromCombat = args.Contains("--adyacencia-combate");
-        settings.deadEndsMin = ReadInt(args, "--callejones", settings.deadEndsMin);
-        settings.guardianRoom = args.Contains("--guardian");
         if (args.Contains("--mapa-seguro")) settings.maxAttempts = 0;
-        roomDuels = args.Contains("--duelo-sala");
+        var size = ReadInts(args, "--salas", null);
+        if (size != null && size.Length == 3)
+        {
+            settings.baseRooms = size[0];
+            settings.roomsPerFloor = size[1];
+            settings.maxRooms = size[2];
+        }
+
         var generator = new MapGenerator(settings);
         FloorMap Generate(int s, int floor) =>
             generator.Generate(new SeededRng(SeededRng.Derive(s, MapSystem, floor)), floor, floor == floors - 1);
 
-        if (validate > 0) return Validate(settings, Generate, validate, floors, mode);
+        if (validate > 0) return Validate(settings, Generate, validate, floors);
 
-        Console.WriteLine($"Semilla de la run: {seed}   ·   modo: {ModeName(mode)}" +
-                          (settings.loopChance > 0f ? $"   ·   ciclos: {settings.loopChance:0.##} (máx. {settings.maxLoops})" : "") +
-                          (settings.linkMinNeighbors > 0 ? $"   ·   adyacencia ≥{settings.linkMinNeighbors}{(settings.linkOnlyFromCombat ? " (solo combate)" : "")}" : "") +
-                          (settings.guardianRoom ? "   ·   guardián" : "") +
-                          (roomDuels && mode == MapLayoutMode.RoomCorridorRoom ? "   ·   duelo de sala" : ""));
-        Console.WriteLine("Leyenda: [E] entrada · [S] salida · [J] jefe · [C] combate · [G] guardián · [TS] tesoro · [EV] evento · [T] tienda · {EV} sala secreta");
-        if (mode == MapLayoutMode.RoomCorridorRoom)
-            Console.WriteLine(roomDuels
-                ? "Pasillos: [·] sala de paso · --C-- / C puede lanzar el duelo de la sala de combate · ----- / | vacío · ..... / : oculto"
-                : "Pasillos: [·] sala de paso · --C-- / C con duelo · ----- / | vacío · ..... / : oculto");
+        Console.WriteLine($"Semilla de la run: {seed}   ·   {SettingsText(settings)}");
+        Console.WriteLine("Salas: [E] entrada · [S] salida · [J] jefe (duelo en la sala) · [·] vacía · [TS] tesoro · [EV] evento · [T] tienda · {EV} secreta");
+        Console.WriteLine("Pasillos: --C-- / C con duelo · --G-- / G guardián · ----- / | vacío · ..... / : oculto");
 
         for (int floor = 0; floor < floors; floor++)
         {
             var map = Generate(seed, floor);
+            var corridors = CorridorPlanner.Plan(map, settings);
             bool last = floor == floors - 1;
 
             Console.WriteLine();
-            if (mode == MapLayoutMode.RoomCorridorRoom)
-            {
-                var corridors = CorridorPlanner.Plan(map, roomDuels);
-                Console.WriteLine($"── Piso {floor + 1}{(last ? " (jefe)" : "")} · {map.rooms.Count} salas · " +
-                                  $"{corridors.Count} pasillos ({corridors.Count(c => c.encounter == CorridorEncounter.Combat)} con duelo) · " +
-                                  $"{Branches(map)} rama(s){LoopsText(map)}{(map.usedFallback ? "  ⚠ MAPA SEGURO" : "")}");
-                Console.WriteLine(DrawWithCorridors(map, corridors));
-                Console.WriteLine("Pasillos: " + CorridorList(map, corridors));
-            }
-            else
-            {
-                Console.WriteLine($"── Piso {floor + 1}{(last ? " (jefe)" : "")} · {map.rooms.Count} salas · " +
-                                  $"{Branches(map)} rama(s){LoopsText(map)}{(map.usedFallback ? "  ⚠ MAPA SEGURO" : "")}");
-                Console.WriteLine(lines || Loops(map) > 0 ? DrawWithDoors(map) : Draw(map));
-                if (!lines) Console.WriteLine("Conexiones: " + Connections(map));
-            }
+            Console.WriteLine($"── Piso {floor + 1}{(last ? " (jefe)" : "")} · {map.rooms.Count} salas · " +
+                              $"{corridors.Count} pasillos ({corridors.Count(IsDuel)} con duelo) · " +
+                              $"{Branches(map)} rama(s){LoopsText(map)}{(map.usedFallback ? "  ⚠ MAPA SEGURO" : "")}");
+            Console.WriteLine(Draw(map, corridors));
+            Console.WriteLine("Pasillos: " + CorridorList(map, corridors));
 
             bool ok = MapValidator.IsValid(map, settings, out var reason);
             Console.WriteLine(ok ? "Validación: OK" : $"Validación: FALLA → {reason}");
@@ -104,81 +92,53 @@ static class Program
         return 0;
     }
 
+    static string SettingsText(MapGenerationSettings s) =>
+        $"duelos por piso: {string.Join("/", s.duelsByFloor)}" +
+        $"   ·   guardián: {(s.guardianRoom ? "sí" : "no")}" +
+        $"   ·   secreta: {(s.requireSecret ? "en todos los pisos" : $"{s.secretChance:P0} desde {s.secretMinRooms} salas")}" +
+        $"   ·   eventos/vacías: {Weight(s, RoomType.Event)}/{Weight(s, RoomType.Empty)}" +
+        (s.linkMinNeighbors > 0 ? $"   ·   adyacencia ≥{s.linkMinNeighbors}" : "") +
+        (s.loopChance > 0f ? $"   ·   ciclos: {s.loopChance:0.##} (máx. {s.maxLoops})" : "");
+
+    static int Weight(MapGenerationSettings s, RoomType type)
+    {
+        int i = s.rules.FindIndex(r => r.type == type);
+        return i < 0 ? 0 : s.rules[i].weight;
+    }
+
+    static void SetWeight(MapGenerationSettings s, RoomType type, int weight)
+    {
+        if (weight < 0) return;
+        int i = s.rules.FindIndex(r => r.type == type);
+        if (i < 0) return;
+        var rule = s.rules[i];
+        rule.weight = rule.repeatWeight = weight;
+        s.rules[i] = rule;
+    }
+
+    static int ShowTutorial()
+    {
+        var map = TutorialLayout.Build();
+        var corridors = TutorialLayout.Corridors(map);
+        Console.WriteLine("Tutorial «El sueño del Truc» (TutorialLayout, piso fijo)");
+        Console.WriteLine("Recorrido: Sueño → pasillo de duelo → Primer duelo (sala de paso) → Corona (elegir Rey) → Práctica (duelo final en la sala)");
+        Console.WriteLine();
+        Console.WriteLine(Draw(map, corridors));
+        Console.WriteLine("Pasillos: " + CorridorList(map, corridors));
+        var duel = corridors.First(IsDuel);
+        Console.WriteLine($"Duelo obligatorio: {(CorridorPlanner.IsMandatory(map, duel) ? "sí" : "NO")}");
+        return 0;
+    }
+
+    static bool IsDuel(CorridorNode c) => c.encounter == CorridorEncounter.Combat;
+
     // ------------------------------------------------------------------ Dibujo
 
-    static string Draw(FloorMap m)
-    {
-        int minX = m.rooms.Min(r => r.pos.x), maxX = m.rooms.Max(r => r.pos.x);
-        int minY = m.rooms.Min(r => r.pos.y), maxY = m.rooms.Max(r => r.pos.y);
-        var byCell = m.rooms.ToDictionary(r => r.pos);
-
-        var sb = new StringBuilder();
-        for (int y = maxY; y >= minY; y--)   // y positivo arriba (fondo), negativo abajo (primer plano)
-        {
-            sb.Append(Filler);
-            for (int x = minX; x <= maxX; x++)
-            {
-                string cell = byCell.TryGetValue(new GridPos(x, y), out var r) ? Tag(r) : "";
-                sb.Append(cell.PadRight(CellWidth, Filler));
-            }
-            sb.Append(Filler, 3);
-            sb.AppendLine();
-        }
-        return sb.ToString().TrimEnd();
-    }
-
-    /// <summary>Cuadrícula a doble resolución: filas de salas intercaladas con filas de puertas verticales.</summary>
-    static string DrawWithDoors(FloorMap m)
-    {
-        const int step = CellWidth + 1;
-        int minX = m.rooms.Min(r => r.pos.x), maxX = m.rooms.Max(r => r.pos.x);
-        int minY = m.rooms.Min(r => r.pos.y), maxY = m.rooms.Max(r => r.pos.y);
-        int width = (maxX - minX + 1) * step, height = (maxY - minY) * 2 + 1;
-
-        var g = new char[height, width];
-        for (int r = 0; r < height; r++) for (int c = 0; c < width; c++) g[r, c] = ' ';
-
-        int Row(int y) => (maxY - y) * 2;
-        int Col(int x) => (x - minX) * step;
-
-        foreach (var room in m.rooms)
-        {
-            string t = Tag(room);
-            for (int i = 0; i < t.Length; i++) g[Row(room.pos.y), Col(room.pos.x) + i] = t[i];
-        }
-
-        foreach (var room in m.rooms)
-            foreach (var other in room.connections.Where(c => c > room.id).Select(m.Get))
-            {
-                var (a, b) = room.pos.x <= other.pos.x ? (room, other) : (other, room);
-                int dx = b.pos.x - a.pos.x, dy = b.pos.y - a.pos.y;
-
-                if (dy == 0 && dx == 1)
-                {
-                    int r = Row(a.pos.y);
-                    for (int c = Col(a.pos.x) + Label(a.type).Length + 2; c < Col(b.pos.x); c++) g[r, c] = '-';
-                }
-                else if (dx == 0 && Math.Abs(dy) == 1)
-                {
-                    g[Math.Min(Row(a.pos.y), Row(b.pos.y)) + 1, Col(a.pos.x) + 1] = m.IsHiddenDoor(room.id, other.id) || m.IsHiddenDoor(other.id, room.id) ? ':' : '|';
-                }
-            }
-
-        var sb = new StringBuilder();
-        for (int r = 0; r < height; r++)
-        {
-            var line = new StringBuilder();
-            for (int c = 0; c < width; c++) line.Append(g[r, c]);
-            sb.AppendLine("  " + line.ToString().TrimEnd());
-        }
-        return sb.ToString().TrimEnd();
-    }
-
     /// <summary>
-    /// Modo pasillos: como DrawWithDoors, pero con hueco para el pasillo entre salas
-    /// (5 columnas en horizontal, 3 filas en vertical) y marcando los que tienen duelo.
+    /// Cuadrícula con hueco para el pasillo entre salas (5 columnas en horizontal, 3 filas en vertical),
+    /// marcando los pasillos con duelo (C) y el del guardián (G).
     /// </summary>
-    static string DrawWithCorridors(FloorMap m, List<CorridorNode> corridors)
+    static string Draw(FloorMap m, List<CorridorNode> corridors)
     {
         const int gapX = 5, gapY = 3;
         const int stepX = CellWidth + gapX, stepY = gapY + 1;
@@ -189,12 +149,12 @@ static class Program
         var g = new char[height, width];
         for (int r = 0; r < height; r++) for (int c = 0; c < width; c++) g[r, c] = ' ';
 
-        int Row(int y) => (maxY - y) * stepY;
+        int Row(int y) => (maxY - y) * stepY;   // y positivo arriba (fondo), negativo abajo (primer plano)
         int Col(int x) => (x - minX) * stepX;
 
         foreach (var room in m.rooms)
         {
-            string t = CorridorTag(room);
+            string t = Tag(room);
             for (int i = 0; i < t.Length; i++) g[Row(room.pos.y), Col(room.pos.x) + i] = t[i];
         }
 
@@ -202,20 +162,21 @@ static class Program
         {
             var a = m.Get(c.fromId).pos;
             var b = m.Get(c.toId).pos;
-            bool combat = c.encounter == CorridorEncounter.Combat;
+            char mark = c.guardian ? 'G' : 'C';
+            bool duel = IsDuel(c);
 
             if (a.y == b.y)
             {
                 var left = a.x < b.x ? m.Get(c.fromId) : m.Get(c.toId);
-                int row = Row(a.y), start = Col(left.pos.x) + CorridorTag(left).Length, end = Col(left.pos.x) + stepX;
+                int row = Row(a.y), start = Col(left.pos.x) + Tag(left).Length, end = Col(left.pos.x) + stepX;
                 for (int col = start; col < end; col++)
-                    g[row, col] = c.hidden ? '.' : combat && col == (start + end) / 2 ? 'C' : '-';
+                    g[row, col] = c.hidden ? '.' : duel && col == (start + end) / 2 ? mark : '-';
             }
             else
             {
                 int col = Col(a.x) + 1, top = Math.Min(Row(a.y), Row(b.y)) + 1;
                 for (int i = 0; i < gapY; i++)
-                    g[top + i, col] = c.hidden ? ':' : combat && i == gapY / 2 ? 'C' : '|';
+                    g[top + i, col] = c.hidden ? ':' : duel && i == gapY / 2 ? mark : '|';
             }
         }
 
@@ -229,41 +190,11 @@ static class Program
         return sb.ToString().TrimEnd();
     }
 
-    /// <summary>En modo pasillos, una sala de combate es una sala de paso: su duelo está en el pasillo.</summary>
-    static string CorridorTag(RoomNode r) => r.guardian ? Tag(r) : CorridorPlanner.IsTransitRoom(r) ? (r.secret ? "{·}" : "[·]") : Tag(r);
-
-    static string CorridorList(FloorMap m, List<CorridorNode> corridors) => string.Join("  ",
-        corridors.Select(c => $"{Short(m.Get(c.fromId))}{c.fromId}→{Short(m.Get(c.toId))}{c.toId}" +
-                              (c.encounter == CorridorEncounter.Combat ? "(duelo)" : c.hidden ? "(oculto)" : "")));
-
-    /// <summary>Ciclos del piso: conexiones de más respecto a un árbol (salas − 1).</summary>
-    static int Loops(FloorMap m) => m.rooms.Sum(r => r.connections.Count) / 2 - (m.rooms.Count - 1);
-
-    static string LoopsText(FloorMap m) => Loops(m) > 0 ? $" · {Loops(m)} ciclo(s)" : "";
-
-    static string ModeName(MapLayoutMode mode) => mode == MapLayoutMode.RoomCorridorRoom ? "sala-pasillo-sala" : "sala-sala";
-
-    /// <summary>--type sala | pasillo (también se aceptan plurales). Sin --type, sala.</summary>
-    static bool TryReadMode(string[] a, out MapLayoutMode mode)
+    static string Tag(RoomNode r)
     {
-        mode = MapLayoutMode.RoomToRoom;
-        int i = Array.IndexOf(a, "--type");
-        if (i < 0) return true;
-
-        string value = i + 1 < a.Length ? a[i + 1].ToLowerInvariant() : "";
-        switch (value)
-        {
-            case "sala": case "salas":
-                mode = MapLayoutMode.RoomToRoom; return true;
-            case "pasillo": case "pasillos":
-                mode = MapLayoutMode.RoomCorridorRoom; return true;
-            default:
-                Console.Error.WriteLine($"--type: valor no válido «{value}». Usa --type sala o --type pasillo.");
-                return false;
-        }
+        string label = Label(r.type);
+        return r.secret ? $"{{{label}}}" : $"[{label}]";
     }
-
-    static string Tag(RoomNode r) => r.guardian ? "[G]" : r.secret ? $"{{{Label(r.type)}}}" : $"[{Label(r.type)}]";
 
     static string Label(RoomType t) => t switch
     {
@@ -274,16 +205,20 @@ static class Program
         RoomType.Chest  => "TS",
         RoomType.Event  => "EV",
         RoomType.Shop   => "T",
+        RoomType.Empty  => "·",
         _ => "?"
     };
 
-    static string Connections(FloorMap m) => string.Join("  ",
-        m.rooms.SelectMany(r => r.connections.Where(c => c > r.id)
-            .Select(c => $"{Short(r)}{r.id}–{Short(m.Get(c))}{c}")));
+    static string CorridorList(FloorMap m, List<CorridorNode> corridors) => string.Join("  ",
+        corridors.Select(c => $"{Label(m.Get(c.fromId).type)}{c.fromId}→{Label(m.Get(c.toId).type)}{c.toId}" +
+                              (c.guardian ? "(guardián)" : IsDuel(c) ? "(duelo)" : c.hidden ? "(oculto)" : "")));
 
-    static string Short(RoomNode r) => r.guardian ? "G" : Label(r.type);
+    /// <summary>Ciclos del piso: conexiones de más respecto a un árbol (salas − 1).</summary>
+    static int Loops(FloorMap m) => m.rooms.Sum(r => r.connections.Count) / 2 - (m.rooms.Count - 1);
 
-    /// <summary>Nº de ramas: salas fuera de la fila 0 conectadas directamente a la ruta.</summary>
+    static string LoopsText(FloorMap m) => Loops(m) > 0 ? $" · {Loops(m)} ciclo(s)" : "";
+
+    /// <summary>Nº de ramas: salas fuera de la fila 0 conectadas directamente a la ruta (la secreta cuenta).</summary>
     static int Branches(FloorMap m) =>
         m.rooms.Count(r => r.pos.y != 0 && r.connections.Any(c => m.Get(c).pos.y == 0));
 
@@ -291,16 +226,15 @@ static class Program
 
     class Stats
     {
-        public int failures, fallbacks, secrets;
-        public Dictionary<int, int> sizes = new(), branches = new();
+        public int failures, fallbacks, secrets, guardians;
+        public Dictionary<int, int> sizes = new(), branches = new(), loops = new();
         public Dictionary<RoomType, Dictionary<int, int>> histogram = new();
-        public int shops, shopsInDeadEnd, chests, chestsInDeadEnd;
-        public Dictionary<int, int> corridors = new(), combatCorridors = new(), loops = new();
-        public int corridorFailures, guardians;
-        public Dictionary<int, int> minDuels = new();
+        public int shops, shopsInDeadEnd, chests, chestsInDeadEnd, shopsGuarded, chestsGuarded;
+        public Dictionary<int, int> corridors = new(), duels = new(), minDuels = new();
+        public Dictionary<string, int> problems = new();
     }
 
-    static int Validate(MapGenerationSettings settings, Func<int, int, FloorMap> generate, int n, int floors, MapLayoutMode mode)
+    static int Validate(MapGenerationSettings settings, Func<int, int, FloorMap> generate, int n, int floors)
     {
         var stats = Enumerable.Range(0, floors).Select(_ => new Stats()).ToArray();
         int nonDeterministic = 0;
@@ -310,20 +244,21 @@ static class Program
             {
                 var st = stats[f];
                 var m = generate(s, f);
+                var corridors = CorridorPlanner.Plan(m, settings);
 
                 if (!MapValidator.IsValid(m, settings, out var reason))
                 {
                     st.failures++;
-                    if (st.failures <= 3) Console.WriteLine($"Piso {f + 1}, semilla {s}: {reason}\n{DrawWithDoors(m)}\n");
+                    st.problems[reason] = st.problems.GetValueOrDefault(reason) + 1;
+                    if (st.failures <= 3) Console.WriteLine($"Piso {f + 1}, semilla {s}: {reason}\n{Draw(m, corridors)}\n");
                 }
                 if (m.usedFallback) st.fallbacks++;
                 if (m.rooms.Any(r => r.secret)) st.secrets++;
+                if (corridors.Any(c => c.guardian)) st.guardians++;
 
                 Add(st.sizes, m.rooms.Count);
                 Add(st.branches, Branches(m));
                 Add(st.loops, Loops(m));
-                if (m.rooms.Any(r => r.guardian)) st.guardians++;
-                Add(st.minDuels, MinDuels(m));
                 foreach (var rule in settings.rules)
                 {
                     if (!st.histogram.TryGetValue(rule.type, out var h)) st.histogram[rule.type] = h = new();
@@ -331,103 +266,60 @@ static class Program
                 }
 
                 var deadEnds = new HashSet<int>(MapValidator.DeadEnds(m));
+                // Se entra por un pasillo con duelo (el que viene del lado de la entrada).
+                bool Guarded(RoomNode r) => corridors.Any(c => c.toId == r.id && IsDuel(c));
                 foreach (var r in m.rooms)
                 {
-                    if (r.type == RoomType.Shop)  { st.shops++;  if (deadEnds.Contains(r.id)) st.shopsInDeadEnd++; }
-                    if (r.type == RoomType.Chest) { st.chests++; if (deadEnds.Contains(r.id)) st.chestsInDeadEnd++; }
+                    if (r.type == RoomType.Shop)
+                    {
+                        st.shops++;
+                        if (deadEnds.Contains(r.id)) st.shopsInDeadEnd++;
+                        if (Guarded(r)) st.shopsGuarded++;
+                    }
+                    if (r.type == RoomType.Chest)
+                    {
+                        st.chests++;
+                        if (deadEnds.Contains(r.id)) st.chestsInDeadEnd++;
+                        if (Guarded(r)) st.chestsGuarded++;
+                    }
                 }
 
-                if (s < 200 && Signature(m) != Signature(generate(s, f))) nonDeterministic++;
+                Add(st.corridors, corridors.Count);
+                Add(st.duels, corridors.Count(IsDuel));
+                Add(st.minDuels, CorridorPlanner.MinDuelsToExit(m, corridors));
 
-                if (mode == MapLayoutMode.RoomCorridorRoom)
+                if (s < 200)
                 {
-                    var corridors = CorridorPlanner.Plan(m, roomDuels);
-                    Add(st.corridors, corridors.Count);
-                    Add(st.combatCorridors, corridors.Count(c => c.encounter == CorridorEncounter.Combat));
-                    var problem = CheckCorridors(m, corridors);
-                    if (problem != null)
-                    {
-                        st.corridorFailures++;
-                        if (st.corridorFailures <= 3) Console.WriteLine($"Piso {f + 1}, semilla {s}: {problem}\n{DrawWithCorridors(m, corridors)}\n");
-                    }
+                    var again = generate(s, f);
+                    if (Signature(m) != Signature(again) || DuelSignature(corridors) != DuelSignature(CorridorPlanner.Plan(again, settings)))
+                        nonDeterministic++;
                 }
             }
 
-        Console.WriteLine($"Modo: {ModeName(mode)}");
+        Console.WriteLine(SettingsText(settings));
         Console.WriteLine($"Expediciones: {n} × {floors} pisos   ·   no deterministas: {nonDeterministic}");
         for (int f = 0; f < floors; f++)
         {
             var st = stats[f];
             Console.WriteLine();
             Console.WriteLine($"── Piso {f + 1}{(f == floors - 1 ? " (jefe)" : "")}   inválidos: {st.failures}   mapas seguros: {st.fallbacks}");
+            foreach (var (problem, count) in st.problems.OrderByDescending(p => p.Value))
+                Console.WriteLine($"     {count,6} × {problem}");
             Console.WriteLine($"  Salas      {Hist(st.sizes, n)}");
             Console.WriteLine($"  Ramas      {Hist(st.branches, n)}");
             if (settings.loopChance > 0f || settings.linkMinNeighbors > 0) Console.WriteLine($"  Ciclos     {Hist(st.loops, n)}");
             foreach (var (type, h) in st.histogram)
                 Console.WriteLine($"  {type,-10} {Hist(h, n)}");
             Console.WriteLine($"  En callejón: tienda {Pct(st.shopsInDeadEnd, st.shops)}   tesoro {Pct(st.chestsInDeadEnd, st.chests)}");
+            Console.WriteLine($"  Tras un duelo: tienda {Pct(st.shopsGuarded, st.shops)}   tesoro {Pct(st.chestsGuarded, st.chests)}");
             Console.WriteLine($"  Secreta    {Pct(st.secrets, n)} de los pisos");
             if (settings.guardianRoom) Console.WriteLine($"  Guardián   {Pct(st.guardians, n)} de los pisos");
-            Console.WriteLine($"  Duelos en el camino más corto  {Hist(st.minDuels, n)}");
-            if (mode == MapLayoutMode.RoomCorridorRoom)
-            {
-                Console.WriteLine($"  Pasillos   {Hist(st.corridors, n)}");
-                Console.WriteLine($"  Con duelo  {Hist(st.combatCorridors, n)}");
-                Console.WriteLine($"  Pasillos inválidos: {st.corridorFailures}");
-            }
+            Console.WriteLine($"  Pasillos   {Hist(st.corridors, n)}");
+            Console.WriteLine($"  Con duelo  {Hist(st.duels, n)}");
+            Console.WriteLine($"  Duelos en el mejor camino  {Hist(st.minDuels, n)}");
         }
 
-        return stats.Sum(s => s.failures + s.corridorFailures) + nonDeterministic == 0 ? 0 : 1;
-    }
-
-    /// <summary>Mínimo de salas de combate que hay que cruzar para ir de la entrada a la salida (0–1 BFS).</summary>
-    static int MinDuels(FloorMap m)
-    {
-        var cost = m.rooms.ToDictionary(r => r.id, _ => int.MaxValue);
-        var deque = new LinkedList<int>();
-        cost[m.entranceId] = 0;
-        deque.AddFirst(m.entranceId);
-        while (deque.Count > 0)
-        {
-            int room = deque.First.Value; deque.RemoveFirst();
-            foreach (int next in m.Get(room).connections)
-            {
-                int w = m.Get(next).type == RoomType.Combat ? 1 : 0;
-                if (cost[room] + w >= cost[next]) continue;
-                cost[next] = cost[room] + w;
-                if (w == 0) deque.AddFirst(next); else deque.AddLast(next);
-            }
-        }
-        return cost[m.exitId];
-    }
-
-    /// <summary>Reglas de la capa de pasillos. null si todo está bien.</summary>
-    static string CheckCorridors(FloorMap m, List<CorridorNode> corridors)
-    {
-        int edges = m.rooms.Sum(r => r.connections.Count) / 2;
-        if (corridors.Count != edges) return $"{corridors.Count} pasillos para {edges} conexiones";
-        if (corridors.Select(c => (Math.Min(c.fromId, c.toId), Math.Max(c.fromId, c.toId))).Distinct().Count() != corridors.Count)
-            return "Pasillo duplicado";
-
-        if (corridors.Any(c => c.hidden && c.encounter == CorridorEncounter.Combat)) return "Duelo en un pasillo oculto";
-
-        if (roomDuels)
-        {
-            // El duelo es de la sala: basta con que todo camino cruce una sala de combate (igual que sala a sala).
-            int touching = corridors.Count(c => !c.hidden &&
-                (m.Get(c.fromId).type == RoomType.Combat || m.Get(c.toId).type == RoomType.Combat));
-            if (corridors.Count(c => c.encounter == CorridorEncounter.Combat) != touching)
-                return "Algún pasillo que entra en una sala de combate no puede lanzar su duelo";
-            if (!MapValidator.EveryPathCrossesCombat(m)) return "Se puede llegar a la salida sin pasar por un duelo";
-            return null;
-        }
-
-        int combatRooms = m.rooms.Count(r => r.type == RoomType.Combat);
-        int combat = corridors.Count(c => c.encounter == CorridorEncounter.Combat);
-        if (combat != combatRooms) return $"{combat} pasillos con duelo para {combatRooms} salas de combate";
-        if (!corridors.Any(c => c.encounter == CorridorEncounter.Combat && CorridorPlanner.IsMandatory(m, c)))
-            return "Se puede llegar a la salida sin pasar por un pasillo con duelo";
-        return null;
+        return stats.Sum(s => s.failures) + nonDeterministic == 0 ? 0 : 1;
     }
 
     static void Add(Dictionary<int, int> h, int k) => h[k] = h.GetValueOrDefault(k) + 1;
@@ -435,8 +327,11 @@ static class Program
         string.Join("   ", h.OrderBy(k => k.Key).Select(k => $"{k.Key} → {100.0 * k.Value / n,5:F1} %"));
     static string Pct(int a, int b) => b == 0 ? "—" : $"{100.0 * a / b:F1} %";
 
-    static string Signature(FloorMap m) => string.Join("|", m.rooms.Select(r =>
+    static string Signature(FloorMap m) => $"{m.visualSeed}|" + string.Join("|", m.rooms.Select(r =>
         $"{r.id}:{r.type}:{r.pos}:{r.secret}:{string.Join(",", r.connections.OrderBy(c => c))}"));
+
+    static string DuelSignature(List<CorridorNode> cs) =>
+        string.Join(",", cs.Where(IsDuel).Select(c => c.id + (c.guardian ? "G" : "")));
 
     static float ReadFloat(string[] a, string name, float fallback)
     {
@@ -444,6 +339,14 @@ static class Program
         return i >= 0 && i + 1 < a.Length &&
                float.TryParse(a[i + 1].Replace(',', '.'), System.Globalization.NumberStyles.Float,
                               System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : fallback;
+    }
+
+    static int[] ReadInts(string[] a, string name, int[] fallback)
+    {
+        int i = Array.IndexOf(a, name);
+        if (i < 0 || i + 1 >= a.Length) return fallback;
+        var values = a[i + 1].Split(',').Select(v => int.TryParse(v, out var n) ? n : -1).ToArray();
+        return values.Length > 0 && values.All(v => v >= 0) ? values : fallback;
     }
 
     static int ReadInt(string[] a, string name, int fallback)

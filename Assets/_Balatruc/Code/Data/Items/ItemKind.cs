@@ -12,6 +12,12 @@ namespace Balatruc.Data
         Active = 1,
 
         /// <summary>Se aplica al cogerlo y desaparece, como las monedas de Isaac: no ocupa sitio y puede volver a salir.</summary>
-        Instant = 2
+        Instant = 2,
+
+        /// <summary>
+        /// Acompañante (GDD 9.4 y 9.6): interviene dentro del duelo, unas veces por duelo, o una sola vez si es de un
+        /// solo uso. Solo cabe uno: cambiarlo pide confirmación y el anterior se pierde en la expedición.
+        /// </summary>
+        Companion = 3
     }
 }

@@ -13,17 +13,17 @@ namespace Balatruc.Core.Cards.Special
         public DullahanMarkModifier() : base(
             CardId,
             "Dullahan · Jinete Sin Cabeza",
-            "Marca de la Muerte: Si el oponente gana esta baza, su siguiente carta sufrirá una penalización de -25 de fuerza.")
+            "Si el rival gana esta baza, su siguiente carta baja 2,5 niveles.")
         {
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (context != null && result.Winner == (1 - selfSide))
             {
                 int opponentSide = 1 - selfSide;
                 context.SetPendingPowerPenalty(opponentSide, Penalty);
-                result = new TrickResult(result.Winner, result.IsTie, "Dullahan: ¡Marca de la Muerte! El rival sufrirá -25 de fuerza en su próxima carta.");
+                result = new TrucResult(result.Winner, result.IsTie, "Dullahan: ¡Marca de la Muerte! El rival sufrirá -25 de fuerza en su próxima carta.");
             }
         }
     }

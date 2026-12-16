@@ -9,7 +9,7 @@ namespace Balatruc.Presentation.Audio
     /// escena. Elige la pista según las escenas cargadas, de más a menos prioridad: combate (Combat o PartidaCartas,
     /// que van encima del mapa), tutorial (Tutorial*), menú (MainMenu) y exploración (Map). Si no hay ninguna de
     /// esas, sigue la que sonaba. Cambia de pista con un fundido cruzado, y el volumen es el general por el de la
-    /// música (GameplaySettings), al momento. Los fundidos usan el tiempo real: siguen con el juego en pausa.
+    /// música (GameplaySettings) por el de normalización de cada pista (AudioLibrary), al momento. Los fundidos usan el tiempo real: siguen con el juego en pausa.
     /// </summary>
     public sealed class MusicPlayer : MonoBehaviour
     {
@@ -22,6 +22,12 @@ namespace Balatruc.Presentation.Audio
 
         /// <summary>La pista que suena ahora (null si ninguna).</summary>
         public static AudioClip CurrentClip => instance != null && instance.current != null ? instance.current.clip : null;
+
+        /// <summary>Indica si el AudioSource pertenece a MusicPlayer (para que los launchers aditivos no lo pausen).</summary>
+        public static bool Owns(AudioSource source)
+        {
+            return instance != null && source != null && source.gameObject == instance.gameObject;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => instance = null;
@@ -74,19 +80,21 @@ namespace Balatruc.Presentation.Audio
         private void ChooseTrack(Scene ignore = default)
         {
             if (library == null) return;
-            bool combat = false, tutorial = false, menu = false, map = false;
+            bool reward = false, combat = false, tutorial = false, menu = false, map = false;
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 var scene = SceneManager.GetSceneAt(i);
                 if (!scene.isLoaded || scene == ignore) continue;
                 string name = scene.name;
-                if (name == "Combat" || name == "PartidaCartas" || name == "Sandbox_Combat") combat = true;
+                if (name == "Recompensa") reward = true;
+                else if (name == "Combat" || name == "PartidaCartas" || name == "Sandbox_Combat") combat = true;
                 else if (name.StartsWith("Tutorial")) tutorial = true;
                 else if (name == "MainMenu") menu = true;
                 else if (name == "Map" || name == "Sandbox_Map") map = true;
             }
 
-            AudioClip clip = combat ? library.combatMusic
+            AudioClip clip = reward && library.rewardMusic != null ? library.rewardMusic
+                           : combat ? library.combatMusic
                            : tutorial ? library.tutorialMusic
                            : menu ? library.menuMusic
                            : map ? library.explorationMusic
@@ -118,9 +126,10 @@ namespace Balatruc.Presentation.Audio
 
         private void ApplyVolume()
         {
+            // Cada pista lleva además su volumen de normalización (AudioLibrary), para que todas suenen igual.
             float volume = GameplaySettings.MasterVolume * GameplaySettings.MusicVolume;
-            current.volume = volume * fade;
-            previous.volume = previous.isPlaying ? volume * (1f - fade) : 0f;
+            current.volume = volume * library.MusicVolumeOf(current.clip) * fade;
+            previous.volume = previous.isPlaying ? volume * library.MusicVolumeOf(previous.clip) * (1f - fade) : 0f;
         }
     }
 }

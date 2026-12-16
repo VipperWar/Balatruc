@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Balatruc.Combat;
 using Balatruc.Deck;
 using Balatruc.MainMenu;
 using CraftCards;
@@ -72,6 +73,71 @@ namespace Balatruc.EditorTools
         {
             PlayerCardCollection.ResetToSpanishDeckAndClearCollection();
             Debug.Log($"[DeckManagementSceneSetup] Mazo reseteado a la baraja española y colección vaciada ({PlayerCardCollection.FilePath}).");
+        }
+
+        [MenuItem("Balatruc/Mazo/Añadir todas las cartas especiales a la colección")]
+        public static void AddAllSpecialCardsToCollectionMenu()
+        {
+            CardDataCatalog catalog = CardDataCatalogUpdater.UpdateCatalog();
+            PlayerCardCollection.Reload();
+
+            var alreadyPresent = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            ParticipantDeckConfig activeDeck = PlayerCardCollection.GetActiveDeckConfig(catalog);
+            if (activeDeck != null)
+            {
+                if (activeDeck.reyes != null)
+                {
+                    for (int i = 0; i < activeDeck.reyes.Count; i++)
+                    {
+                        string key = CardDataCatalog.GetCardKey(activeDeck.reyes[i]);
+                        if (!string.IsNullOrEmpty(key)) alreadyPresent.Add(key);
+                    }
+                }
+
+                if (activeDeck.cartas != null)
+                {
+                    for (int i = 0; i < activeDeck.cartas.Count; i++)
+                    {
+                        string key = CardDataCatalog.GetCardKey(activeDeck.cartas[i]);
+                        if (!string.IsNullOrEmpty(key)) alreadyPresent.Add(key);
+                    }
+                }
+            }
+
+            IReadOnlyList<string> ownedIds = PlayerCardCollection.OwnedCardIds;
+            for (int i = 0; i < ownedIds.Count; i++)
+            {
+                if (!string.IsNullOrEmpty(ownedIds[i])) alreadyPresent.Add(ownedIds[i]);
+            }
+
+            var toAdd = new List<CardData>();
+            int kingsAdded = 0;
+            int cardsAdded = 0;
+
+            for (int i = 0; i < catalog.Cards.Count; i++)
+            {
+                CardData card = catalog.Cards[i];
+                if (card == null) continue;
+
+                string assetPath = AssetDatabase.GetAssetPath(card);
+                if (!string.IsNullOrEmpty(assetPath) &&
+                    assetPath.StartsWith(SpanishCardsFolder, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                string key = CardDataCatalog.GetCardKey(card);
+                if (string.IsNullOrEmpty(key) || alreadyPresent.Contains(key)) continue;
+
+                alreadyPresent.Add(key);
+                toAdd.Add(card);
+                if (CardDataCatalog.IsKing(card)) kingsAdded++;
+                else cardsAdded++;
+            }
+
+            int added = PlayerCardCollection.GiveCards(toAdd);
+            Debug.Log($"[DeckManagementSceneSetup] Añadidas {added} cartas especiales a la colección " +
+                      $"({kingsAdded} reyes, {cardsAdded} cartas jugables) en {PlayerCardCollection.FilePath}.");
         }
 
         public static string Run()

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Balatruc.Core.AI;
+using Balatruc.Rewards;
 using CraftCards;
 using UnityEngine;
 
@@ -70,7 +72,8 @@ namespace Balatruc.Combat
 
     /// <summary>
     /// Parámetros de configuración para lanzar una partida en la escena <c>PartidaCartas</c>:
-    /// incluye los mazos (y reyes) del usuario y del rival y el callback con el resultado (Victoria o Derrota).
+    /// incluye los mazos (y reyes) del usuario y del rival, los tantos con los que empieza cada uno y el callback con
+    /// el resultado (Victoria o Derrota).
     /// </summary>
     public sealed class PartidaCartasSetup
     {
@@ -81,19 +84,54 @@ namespace Balatruc.Combat
         public ParticipantDeckConfig MazoRival { get; set; }
 
         /// <summary>
+        /// Personalidad y dificultad fija de la IA para este combate.
+        /// Si es null, <see cref="PartidaCartasManager"/> usa su dificultad por defecto.
+        /// </summary>
+        public NpcPersonality PersonalidadRival { get; set; }
+
+        /// <summary>Semilla opcional para la IA de este combate (si es null se genera una por partida).</summary>
+        public int? SemillaIA { get; set; }
+
+        /// <summary>
         /// Callback invocado al regresar a la mazmorra tras acabar la partida.
         /// Recibe <c>true</c> en caso de Victoria del usuario y <c>false</c> en caso de Derrota.
         /// </summary>
         public Action<bool> OnPartidaTerminada { get; set; }
 
+        /// <summary>
+        /// Tantos con los que empieza el usuario (ventajas de objetos, ver RunDuel). Se quedan como mucho a uno de
+        /// ganar, para que la partida se juegue.
+        /// </summary>
+        public int PuntosInicialesJugador { get; set; }
+
+        /// <summary>Tantos con los que empieza el rival.</summary>
+        public int PuntosInicialesRival { get; set; }
+
+        /// <summary>
+        /// Cartas del jugador pintadas con el Rotulador permanente (RunState.cardPaints): cuentan con otro palo para el
+        /// envit. Vacío o null: ninguna.
+        /// </summary>
+        public IReadOnlyList<Balatruc.Core.Cards.CardPaint> CartasPintadasJugador { get; set; }
+
+        /// <summary>
+        /// Recompensa opcional de cartas aleatorias / sobres que se abrirá automáticamente al ganar esta partida,
+        /// transicionando directamente de <c>PartidaCartas</c> a <c>Recompensa</c> y regresando al terminar a la
+        /// escena desde la que empezó la partida sin mostrar un fotograma intermedio.
+        /// </summary>
+        public RewardSetup RecompensaVictoria { get; set; }
+
         public PartidaCartasSetup(
             ParticipantDeckConfig mazoJugador = null,
             ParticipantDeckConfig mazoRival = null,
-            Action<bool> onPartidaTerminada = null)
+            Action<bool> onPartidaTerminada = null,
+            NpcPersonality personalidadRival = null,
+            int? semillaIA = null)
         {
             MazoJugador = mazoJugador;
             MazoRival = mazoRival;
             OnPartidaTerminada = onPartidaTerminada;
+            PersonalidadRival = personalidadRival;
+            SemillaIA = semillaIA;
         }
     }
 }

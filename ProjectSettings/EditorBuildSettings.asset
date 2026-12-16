@@ -29,6 +29,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Balatruc/Scenes/GestionMazo.unity
     guid: 8dcafca5c3bdcb648a0dd9d7dfcc683d
+  - enabled: 1
+    path: Assets/_Balatruc/Scenes/PartidaCartasTutorial.unity
+    guid: c4bba49fe2b66be48acd7549cfdbd01b
+  - enabled: 1
+    path: Assets/_Balatruc/Scenes/Recompensa.unity
+    guid: 461f7a6179385654198d7f32b5144860
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: df819edede26808448f37f41d589ad9d, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

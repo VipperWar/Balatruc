@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: JM_UNO_PLUS2
   m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
   id: JM_UNO_PLUS2
-  cardName: ¡Uno! +2 · Robo Forzado
+  cardName: "\xA1Uno! +2 \xB7 Robo Forzado"
   rarity: {fileID: 0}
-  description: Toma Dos: Al jugarse, desconcierta al rival aplicando una penalización de -10 de fuerza a su próxima carta.
+  description: Al jugarla, la siguiente carta del rival baja 1 nivel.
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: f52b8db276820de49cfe9d798da217aa, type: 3}
@@ -25,7 +25,10 @@ MonoBehaviour:
   backgroundColor: {r: 0.2, g: 0.4, b: 0.8, a: 1}
   gemColor: {r: 0.3, g: 0.6, b: 1, a: 1}
   gemIcon: {fileID: 0}
-  stats: []
+  stats:
+  - statName: Numero
+    value: 5
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
   tags:
   - JuegosMesa
   - Comun

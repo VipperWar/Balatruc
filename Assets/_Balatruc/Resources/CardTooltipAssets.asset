@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d50f0f8927113da40afad887474106e0, type: 3}
+  m_Name: CardTooltipAssets
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Presentation.Cards.CardTooltipAssets
+  logoOros: {fileID: 21300000, guid: 47c5343807f4b1640be93f3bded16876, type: 3}
+  logoCopas: {fileID: 21300000, guid: 0bfed2cb5119f134093f0b38d80f2449, type: 3}
+  logoEspadas: {fileID: 21300000, guid: 34218da85a82b4b41b554d0603c23607, type: 3}
+  logoBastos: {fileID: 21300000, guid: 35f8f22edf1252346bd1d0a3b7717ef5, type: 3}
+  logoDeportes: {fileID: 21300000, guid: f2b332cc6d184174fadadcbd98bc5f86, type: 3}
+  logoJuegosMesa: {fileID: 21300000, guid: a82382e317080b24f851344bd5e95174, type: 3}
+  logoAnime: {fileID: 21300000, guid: f5c7a07574fbd99488a494eb3d61c070, type: 3}
+  logoCriaturas: {fileID: 21300000, guid: a0a6f4bd1ef10a941944a75ff3193cd2, type: 3}
+  logoVideojuegos: {fileID: 21300000, guid: 34218da85a82b4b41b554d0603c23607, type: 3}
+  logoJuegosAzar: {fileID: 21300000, guid: 34218da85a82b4b41b554d0603c23607, type: 3}
+  exodiaStageSprites:
+  - {fileID: 21300000, guid: ed9b533a50bfa99ca6fb99e1d4bb6c7c, type: 3}
+  - {fileID: 21300000, guid: 637b27b80852b8874515f3be829e3c19, type: 3}
+  - {fileID: 21300000, guid: 99c565c780f28fefc6be83a564b3085a, type: 3}
+  - {fileID: 21300000, guid: 8e96e9daabc8f4510482f7321fb4eeb0, type: 3}
+  - {fileID: 21300000, guid: c3b4a84f7808ecc0700bd18f45bf6313, type: 3}

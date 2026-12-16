@@ -19,7 +19,7 @@ namespace Balatruc.Tests
             {
                 Assert.IsNotNull(card);
                 Assert.IsTrue(seen.Add((card.Suit, card.Number)), $"Carta duplicada: {card.Number} de {card.Suit}");
-                Assert.DoesNotThrow(() => TrickPowerTable.GetPower(card));
+                Assert.DoesNotThrow(() => TrucPowerTable.GetPower(card));
             }
 
             Assert.IsTrue(seen.Contains((Suit.Espadas, 1)));

@@ -13,13 +13,13 @@ namespace Balatruc.Core.Cards.Special
         public MuhammadAliModifier() : base(
             CardId,
             "Muhammad Ali · Encajar y responder",
-            "Pasivo: cada vez que pierdes una baza en la mano, tu siguiente carta gana +10 de fuerza.")
+            "Rey pasivo: cada vez que pierdes una baza en la mano, tu siguiente carta sube 1 nivel.")
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
-            if (context != null && context.LastTrickWinner >= 0 && context.LastTrickWinner != selfSide)
+            if (context != null && context.LastTrucWinner >= 0 && context.LastTrucWinner != selfSide)
             {
                 return currentPower + CounterPunchBonus;
             }
@@ -27,11 +27,11 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
-            if (context != null && context.LastTrickWinner >= 0 && context.LastTrickWinner != selfSide)
+            if (context != null && context.LastTrucWinner >= 0 && context.LastTrucWinner != selfSide)
             {
-                result = new TrickResult(result.Winner, result.IsTie, "Muhammad Ali: ¡flota como mariposa, pica como avispa! (+10 fuerza por baza perdida).");
+                result = new TrucResult(result.Winner, result.IsTie, "Muhammad Ali: ¡flota como mariposa, pica como avispa! (+10 fuerza por baza perdida).");
             }
         }
     }

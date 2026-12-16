@@ -4,7 +4,8 @@ using System.Linq;
 namespace Balatruc.Core.Map
 {
     /// <summary>
-    /// Reglas que todo piso debe cumplir (GDD 7.1 y MapGenerationSettings). Lo usan el generador y los tests.
+    /// Reglas que todo piso generado debe cumplir (GDD 7.1 y MapGenerationSettings), incluidos los duelos de sus pasillos
+    /// (CorridorPlanner). Lo usan el generador, la consola y los tests. El piso fijo del tutorial no pasa por aquí.
     /// </summary>
     public static class MapValidator
     {
@@ -44,18 +45,9 @@ namespace Balatruc.Core.Map
             if (exitType != RoomType.Exit && exitType != RoomType.Boss)
             { reason = "La última sala no es salida ni jefe"; return false; }
 
-            if (!MandatoryRooms(map).Any(id => map.Get(id).type == RoomType.Combat))
-            { reason = "Se puede llegar a la salida sin pasar por un duelo"; return false; }
-
-            var guardians = map.rooms.Where(r => r.guardian).ToList();
-            bool bossFloor = map.Get(map.exitId).type == RoomType.Boss;
-            if (settings.guardianRoom && !bossFloor)
-            {
-                if (guardians.Count != 1 || guardians[0].id != GuardianSlot(map) || guardians[0].type != RoomType.Combat)
-                { reason = "El guardián no está en la antesala de la salida"; return false; }
-            }
-            else if (guardians.Count > 0)
-            { reason = bossFloor ? "Hay guardián en el piso del jefe" : "Hay guardián sin guardianRoom"; return false; }
+            // Ya no hay salas de duelo ni sala del guardián: los duelos (y el guardián) van en los pasillos.
+            if (map.rooms.Any(r => r.guardian)) { reason = "Sala de guardián (el guardián ahora es un pasillo)"; return false; }
+            if (map.rooms.Any(r => r.type == RoomType.Combat)) { reason = "Sala de combate (los duelos van en los pasillos)"; return false; }
 
             foreach (var rule in settings.rules)
             {
@@ -71,43 +63,20 @@ namespace Balatruc.Core.Map
 
             if (map.rooms.Any(r => r.secret) && !map.rooms.Any(r => r.type == RoomType.Event && !r.secret))
             { reason = "Hay sala secreta (2º evento) pero no 1er evento"; return false; }
+            if (settings.requireSecret && !map.rooms.Any(r => r.secret))
+            { reason = "Falta la sala secreta"; return false; }
 
             foreach (var room in map.rooms.Where(r => r.type == RoomType.Shop))
                 if (room.connections.Any(c => map.Get(c).type == RoomType.Shop))
                 { reason = "Tiendas consecutivas"; return false; }
 
+            // Duelos en pasillos (GDD 7.1: uno en la ruta obligatoria; no se llega a la salida sin pasar por él).
+            var corridors = CorridorPlanner.Plan(map, settings, out var duelProblem);
+            reason = duelProblem ?? CorridorPlanner.Check(map, corridors, settings);
+            if (reason != null) return false;
+
             reason = null;
             return true;
-        }
-
-        /// <summary>
-        /// Sala del guardián (solo pisos sin jefe): la antesala de la salida, su única vecina.
-        /// Es obligatoria porque la salida tiene una sola conexión. -1 si no la hay.
-        /// </summary>
-        public static int GuardianSlot(FloorMap map)
-        {
-            var exit = map.Get(map.exitId);
-            return exit.connections.Count == 1 ? exit.connections[0] : -1;
-        }
-
-        /// <summary>
-        /// Todo camino de la entrada a la salida cruza al menos una sala de combate.
-        /// Es la garantía de los dos modos cuando el duelo pertenece a la sala (también en pasillos).
-        /// </summary>
-        public static bool EveryPathCrossesCombat(FloorMap map)
-        {
-            var seen = new HashSet<int> { map.entranceId };
-            var queue = new Queue<int>();
-            queue.Enqueue(map.entranceId);
-            while (queue.Count > 0)
-            {
-                foreach (int next in map.Get(queue.Dequeue()).connections)
-                {
-                    if (map.Get(next).type == RoomType.Combat || !seen.Add(next)) continue;
-                    queue.Enqueue(next);
-                }
-            }
-            return !seen.Contains(map.exitId);
         }
 
         /// <summary>
@@ -126,7 +95,6 @@ namespace Balatruc.Core.Map
             foreach (var room in map.rooms)
             {
                 if (Closed(room)) continue;
-                if (settings.linkOnlyFromCombat && room.type != RoomType.Combat) continue;
 
                 var neighbors = DirectionExtensions.All
                     .Select(d => byPos.TryGetValue(room.pos.Step(d), out int id) ? id : -1)

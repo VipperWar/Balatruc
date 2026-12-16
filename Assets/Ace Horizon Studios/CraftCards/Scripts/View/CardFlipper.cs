@@ -17,10 +17,28 @@ namespace CraftCards
 
         private void Awake()
         {
-            Transform vis = transform.Find("Visuals");
-            if (vis != null) _visualsContainer = vis.gameObject;
+            EnsureInitialized();
+        }
 
-            if (_cardBackSprite != null)
+        /// <summary>
+        /// Configures the back sprite and flip duration at runtime (e.g. when adding CardFlipper dynamically).
+        /// </summary>
+        public void Configure(Sprite cardBackSprite, float flipDuration = 0.45f)
+        {
+            _cardBackSprite = cardBackSprite;
+            _flipDuration = Mathf.Max(0.05f, flipDuration);
+            EnsureInitialized();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (_visualsContainer == null)
+            {
+                Transform vis = transform.Find("Visuals");
+                if (vis != null) _visualsContainer = vis.gameObject;
+            }
+
+            if (_cardBackSprite != null && _cardBackObj == null)
             {
                 _cardBackObj = new GameObject("CardBack_Auto", typeof(RectTransform), typeof(UnityEngine.UI.Image));
                 _cardBackObj.transform.SetParent(this.transform, false);
@@ -56,9 +74,15 @@ namespace CraftCards
 
                 var img = _cardBackObj.GetComponent<UnityEngine.UI.Image>();
                 img.sprite = _cardBackSprite;
+                img.preserveAspect = true;
                 img.raycastTarget = false;
-                
+
                 _cardBackObj.SetActive(false);
+            }
+            else if (_cardBackObj != null && _cardBackSprite != null)
+            {
+                var img = _cardBackObj.GetComponent<UnityEngine.UI.Image>();
+                if (img != null) img.sprite = _cardBackSprite;
             }
         }
         

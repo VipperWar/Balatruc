@@ -74,8 +74,99 @@ namespace Balatruc.Core.Truc
             scores[Opponent] = 0;
         }
 
+        /// <summary>
+        /// Aplica la puntuación de una mano terminada respetando el orden oficial del Truc:
+        /// primero se puntúa el Envit y después el Truc. Si el ganador del Envit alcanza
+        /// el objetivo (<see cref="Target"/>), la partida termina inmediatamente y los puntos
+        /// del Truc no se aplican.
+        /// </summary>
+        public HandScoreSummary ApplyHand(TrucHand hand, bool includeEnvit = true)
+        {
+            if (hand == null) throw new System.ArgumentNullException(nameof(hand));
+            if (hand.Phase != HandPhase.Finished)
+                throw new System.InvalidOperationException("Solo se puede puntuar una mano en fase Finished.");
+
+            int envitWinner = -1;
+            int envitPointsApplied = 0;
+            bool matchEndedByEnvit = false;
+
+            if (includeEnvit && !IsFinished && hand.EnvitResolved && hand.EnvitWinner >= 0 && hand.EnvitPointsAwarded > 0)
+            {
+                if (Add(hand.EnvitWinner, hand.EnvitPointsAwarded))
+                {
+                    envitWinner = hand.EnvitWinner;
+                    envitPointsApplied = hand.EnvitPointsAwarded;
+                    if (IsFinished)
+                    {
+                        matchEndedByEnvit = true;
+                    }
+                }
+            }
+
+            int trucWinner = -1;
+            int trucPointsApplied = 0;
+
+            if (!IsFinished && hand.Winner >= 0 && hand.PointsAwarded > 0)
+            {
+                if (Add(hand.Winner, hand.PointsAwarded))
+                {
+                    trucWinner = hand.Winner;
+                    trucPointsApplied = hand.PointsAwarded;
+                }
+            }
+
+            return new HandScoreSummary(
+                envitWinner,
+                envitPointsApplied,
+                trucWinner,
+                trucPointsApplied,
+                matchEndedByEnvit,
+                IsFinished,
+                Winner);
+        }
+
         private static int GetSide(int side) => side == Player || side == Opponent ? side : -1;
         private static System.ArgumentOutOfRangeException InvalidSide() =>
             new System.ArgumentOutOfRangeException("side", "El lado debe ser Player (0) u Opponent (1).");
+    }
+
+    /// <summary>
+    /// Resumen de los puntos efectivamente aplicados al marcador al resolver una mano.
+    /// </summary>
+    public readonly struct HandScoreSummary
+    {
+        public HandScoreSummary(
+            int envitWinner,
+            int envitPointsApplied,
+            int trucWinner,
+            int trucPointsApplied,
+            bool matchEndedByEnvit,
+            bool matchFinished,
+            int matchWinner)
+        {
+            EnvitWinner = envitWinner;
+            EnvitPointsApplied = envitPointsApplied;
+            TrucWinner = trucWinner;
+            TrucPointsApplied = trucPointsApplied;
+            MatchEndedByEnvit = matchEndedByEnvit;
+            MatchFinished = matchFinished;
+            MatchWinner = matchWinner;
+        }
+
+        public int EnvitWinner { get; }
+        public int EnvitPointsApplied { get; }
+        public int TrucWinner { get; }
+        public int TrucPointsApplied { get; }
+        public bool MatchEndedByEnvit { get; }
+        public bool MatchFinished { get; }
+        public int MatchWinner { get; }
+
+        public int PointsFor(int side)
+        {
+            int total = 0;
+            if (EnvitWinner == side) total += EnvitPointsApplied;
+            if (TrucWinner == side) total += TrucPointsApplied;
+            return total;
+        }
     }
 }

@@ -14,7 +14,7 @@ namespace Balatruc.Map
     ///   · Sala a sala: salas pegadas, unidas por una puerta corta y gruesa.
     ///   · Salas y pasillos: salas separadas, unidas por un pasillo largo y fino; el pasillo actual se resalta.
     ///
-    /// Se ven todas las salas salvo la secreta, que aparece al entrar en ella (y su puerta o pasillo, al cruzarlo).
+    /// Se ven todas las salas salvo la secreta, que aparece al descubrirla (Lentes de la verdad) o al entrar en ella.
     /// Las salas sin visitar se ven más apagadas; la actual lleva un marco. Color por tipo de sala (por defecto:
     /// tesoro amarillo, jefe rojo, el resto blanco), editable en el inspector y por código (SetColor), pensado para
     /// un futuro submenú de opciones; la brújula usa los mismos colores.
@@ -38,6 +38,8 @@ namespace Balatruc.Map
         [SerializeField] private Color shopColor = Color.white;
         [SerializeField] private Color exitColor = Color.white;
         [SerializeField] private Color bossColor = new Color32(0xE0, 0x24, 0x1B, 0xFF);  // rojo
+        [Tooltip("Sala vacía (sin contenido, de paso).")]
+        [SerializeField] private Color emptyColor = new Color32(0x8C, 0x8C, 0x8C, 0xFF); // gris
 
         [Header("Colores del minimapa")]
         [SerializeField] private Color connectionColor = new Color(1f, 1f, 1f, 0.8f);
@@ -115,6 +117,7 @@ namespace Balatruc.Map
                 case RoomType.Shop:   return shopColor;
                 case RoomType.Exit:   return exitColor;
                 case RoomType.Boss:   return bossColor;
+                case RoomType.Empty:  return emptyColor;
                 default:              return Color.white;
             }
         }
@@ -130,6 +133,7 @@ namespace Balatruc.Map
                 case RoomType.Shop:   shopColor = color; break;
                 case RoomType.Exit:   exitColor = color; break;
                 case RoomType.Boss:   bossColor = color; break;
+                case RoomType.Empty:  emptyColor = color; break;
             }
             colorsVersion++;
         }
@@ -190,7 +194,7 @@ namespace Balatruc.Map
                 key = key * 31 + CurrentRoomId;
                 key = key * 31 + (CurrentCorridor?.id ?? -1);
                 key = key * 31 + colorsVersion;
-                foreach (var r in map.rooms) key = key * 31 + (r.visited ? 1 : 0) + (r.resolved ? 2 : 0);
+                foreach (var r in map.rooms) key = key * 31 + (r.visited ? 1 : 0) + (r.resolved ? 2 : 0) + (r.discovered ? 4 : 0);
                 if (builder.CorridorMode)
                     foreach (var c in builder.Corridors) if (c != null) key = key * 31 + (c.Node.hidden ? 1 : 0) + (c.Node.visited ? 2 : 0);
                 return key;
@@ -209,7 +213,7 @@ namespace Balatruc.Map
             float step = panelRoomSize + gap;
 
             var visible = new List<RoomNode>();
-            foreach (var r in map.rooms) if (!r.secret || r.visited) visible.Add(r);
+            foreach (var r in map.rooms) if (!r.Concealed) visible.Add(r);
             if (visible.Count == 0) return;
 
             int minX = int.MaxValue, maxX = int.MinValue, minY = int.MaxValue, maxY = int.MinValue;
@@ -238,7 +242,7 @@ namespace Balatruc.Map
                     if (c == null || c.Node.hidden) continue;
                     var a = map.Get(c.Node.fromId);
                     var b = map.Get(c.Node.toId);
-                    if ((a.secret && !a.visited) || (b.secret && !b.visited)) continue;
+                    if (a.Concealed || b.Concealed) continue;
                     bool isCurrent = current != null && current.id == c.Node.id;
                     DrawLink(Center(a.pos), Center(b.pos), isCurrent ? panelCorridorThickness * 2f : panelCorridorThickness,
                              isCurrent ? currentFrameColor : Dim(connectionColor, c.Node.visited));
@@ -252,7 +256,7 @@ namespace Balatruc.Map
                     {
                         if (otherId < room.id) continue;
                         var other = map.Get(otherId);
-                        if (other.secret && !other.visited) continue;
+                        if (other.Concealed) continue;
                         DrawLink(Center(room.pos), Center(other.pos), panelDoorThickness, connectionColor);
                     }
                 }

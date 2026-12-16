@@ -3,7 +3,8 @@ using System;
 namespace Balatruc.Core.Map
 {
     /// <summary>
-    /// Pasillo entre dos salas pegadas (modo RoomCorridorRoom). Hay uno por cada conexión del FloorMap.
+    /// Pasillo entre dos salas pegadas. Hay uno por cada conexión del FloorMap. Los duelos de los pisos van aquí
+    /// (encounter = Combat): el pasillo corta el paso hasta ganarlo, se cruce en el sentido que se cruce.
     /// fromId es la sala más cercana a la entrada, así que «ir hacia delante» es de fromId a toId.
     /// Solo datos: se puede guardar con JsonUtility.
     /// </summary>
@@ -22,7 +23,10 @@ namespace Balatruc.Core.Map
 
         public CorridorEncounter encounter;
 
-        // Estado de la expedición: un pasillo despejado no vuelve a tener duelo.
+        /// <summary>Duelo del guardián del piso (el pasillo que entra en la salida, en los pisos sin jefe).</summary>
+        public bool guardian;
+
+        // Estado de la expedición: un pasillo despejado (duelo ganado) no vuelve a tener duelo.
         public bool visited;
         public bool resolved;
 

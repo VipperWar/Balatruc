@@ -1,6 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using Balatruc.Combat;
+using Balatruc.Core.Cards;
+using Balatruc.Presentation.Audio;
+using Balatruc.Presentation.Cards;
+using Balatruc.Presentation.Hud;
 using CraftCards;
 using TMPro;
 using UnityEngine;
@@ -18,6 +22,9 @@ namespace Balatruc.Deck
     ///   temblar suavemente las cartas intercambiables del otro lado.
     /// - Al pulsar una carta temblando, se intercambian ambas y se guarda el cambio en <see cref="PlayerCardCollection"/>.
     /// - Al volver a pulsar la carta seleccionada, se cancela el intercambio y todo vuelve a su sitio.
+    /// Abierta con <see cref="DeckManagementLauncher.LaunchToPick"/> (Rotulador permanente) no hay intercambios: tiemblan
+    /// las cartas del mazo que se pueden elegir y, al terminar la elección, se cierra sola. Las cartas pintadas del mazo
+    /// llevan su palo del envit (<see cref="PaintedSuitBadge"/>).
     /// </summary>
     public sealed class DeckManagementController : MonoBehaviour
     {
@@ -33,9 +40,7 @@ namespace Balatruc.Deck
             "Gem",
             "Gem Icon",
             "Frame",
-            "HoloOverlay",
-            "StatsContainer ",
-            "StatsContainer"
+            "HoloOverlay"
         };
 
         [Header("UI")]
@@ -96,6 +101,13 @@ namespace Balatruc.Deck
         private Coroutine _showcaseAnimCoroutine;
         private bool _isCancelling;
 
+        // Elección de una carta (DeckManagementLauncher.PendingPick).
+        private DeckCardPick _pick;
+        private bool _pickBusy;
+        private bool _pickDone;
+        private TextMeshProUGUI _pickPrompt;
+        private readonly Dictionary<DeckCardSlotView, Suit> _paintedSlots = new Dictionary<DeckCardSlotView, Suit>();
+
         private void Awake()
         {
             EnsureEventSystem();
@@ -121,7 +133,23 @@ namespace Balatruc.Deck
         private void Start()
         {
             ClearSelectionImmediate(restoreDrawer: false);
+            _pick = DeckManagementLauncher.PendingPick;
             RebuildDisplay(DeckManagementLauncher.PendingDeck);
+            _openedFrame = Time.frameCount;
+        }
+
+        // Fotograma en que se abrió: el Tab que la abre no la cierra en el mismo fotograma.
+        private int _openedFrame = -1;
+
+        // Tab cierra la gestión de mazo, igual que la abre en exploración (ExplorationHud). Como «Salir»: no hace nada
+        // con un intercambio a medias, ni si se ha abierto la escena sola (sin escena previa a la que volver).
+        private void Update()
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard == null || !keyboard.tabKey.wasPressedThisFrame) return;
+            if (Time.frameCount == _openedFrame || !DeckManagementLauncher.IsActive) return;
+            if (ConfirmDialog.IsOpen || ConfirmDialog.ClosedThisFrame) return;
+            Exit();
         }
 
         private void OnCollectionChanged()
@@ -142,7 +170,21 @@ namespace Balatruc.Deck
         /// <summary>Vuelve a la escena que abrió la gestión de mazo.</summary>
         public void Exit()
         {
-            if (IsSwapInProgress) return;
+            if (IsSwapInProgress || _pickBusy || _pickDone || ConfirmDialog.IsOpen) return;
+            SfxPlayer.PlayButtonClick();
+            if (_pick != null && HasPickableCard())
+            {
+                // Salir sin elegir: se pierde lo que pedía la elección (el rotulador).
+                var pick = _pick;
+                ConfirmDialog.Ask(pick.ExitWarning, pick.ExitYes, pick.ExitNo, onYes: () =>
+                {
+                    _pick = null;
+                    pick.Abandoned?.Invoke();
+                    ClearSelectionImmediate(restoreDrawer: false);
+                    DeckManagementLauncher.Close();
+                });
+                return;
+            }
             ClearSelectionImmediate(restoreDrawer: false);
             DeckManagementLauncher.Close();
         }
@@ -152,6 +194,12 @@ namespace Balatruc.Deck
         private void OnCardClicked(DeckCardSlotView clicked)
         {
             if (!Application.isPlaying || clicked == null || _isCancelling) return;
+
+            if (_pick != null)
+            {
+                OnPickClicked(clicked);
+                return;
+            }
 
             // Caso 1: no había ninguna carta seleccionada -> seleccionar e iniciar modo intercambio
             if (_selectedSourceSlot == null)
@@ -177,9 +225,138 @@ namespace Balatruc.Deck
             }
         }
 
+        // ------------------------------------------------------------------ Elección de una carta (Rotulador)
+
+        private bool IsPickable(DeckCardSlotView slot) =>
+            slot != null && !slot.IsKing && !slot.IsInCollection && !slot.IsShowcaseCard && _pick != null &&
+            (_pick.CanPick == null || _pick.CanPick(slot.Data));
+
+        private bool HasPickableCard()
+        {
+            for (int i = 0; i < _activeDeckSlots.Count; i++)
+                if (IsPickable(_activeDeckSlots[i])) return true;
+            return false;
+        }
+
+        private void OnPickClicked(DeckCardSlotView clicked)
+        {
+            if (_pickBusy || _pickDone || ConfirmDialog.IsOpen || !IsPickable(clicked) || _pick.Choose == null) return;
+            SfxPlayer.PlayTossCard();
+            _pickBusy = true;
+            _pick.Choose(clicked.Data, clicked.SlotIndex, finished =>
+            {
+                _pickBusy = false;
+                if (!finished || this == null) return;
+                _pickDone = true;
+                RebuildDisplay(DeckManagementLauncher.PendingDeck); // ya con la carta pintada
+                SetPickPrompt(_pick.Done);
+                StartCoroutine(CloseAfterPick());
+            });
+        }
+
+        private IEnumerator CloseAfterPick()
+        {
+            yield return new WaitForSecondsRealtime(1f);
+            _pick = null;
+            DeckManagementLauncher.Close();
+        }
+
+        // Solo tiemblan y se pueden pulsar las cartas del mazo que admite la elección; nada se intercambia.
+        private void ApplyPickState()
+        {
+            if (_pick == null) return;
+            SetNonCardControlsLocked(true);
+            if (salirButton != null) salirButton.interactable = !_pickDone;
+
+            bool any = false;
+            for (int i = 0; i < _activeDeckSlots.Count; i++)
+            {
+                var slot = _activeDeckSlots[i];
+                if (slot == null) continue;
+                bool pickable = !_pickDone && IsPickable(slot);
+                any |= pickable;
+                slot.SetTrembling(pickable);
+                slot.SetInteractionBlocked(!pickable);
+            }
+            BlockAll(_activeKingSlots);
+            BlockAll(_collectionKingSlots);
+            BlockAll(_collectionCardSlots);
+
+            if (!_pickDone) SetPickPrompt(any ? _pick.Prompt : _pick.NothingToPick);
+        }
+
+        private static void BlockAll(List<DeckCardSlotView> slots)
+        {
+            for (int i = 0; i < slots.Count; i++)
+            {
+                if (slots[i] == null) continue;
+                slots[i].SetTrembling(false);
+                slots[i].SetInteractionBlocked(true);
+            }
+        }
+
+        private void SetPickPrompt(string text)
+        {
+            if (_pickPrompt == null)
+            {
+                Canvas canvas = deckCardsContainer != null ? deckCardsContainer.GetComponentInParent<Canvas>() : null;
+                if (canvas == null) return;
+                canvas = canvas.rootCanvas;
+
+                var go = new GameObject("AvisoEleccion", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                var rect = (RectTransform)go.transform;
+                rect.SetParent(canvas.transform, false);
+                rect.anchorMin = new Vector2(0.5f, 1f);
+                rect.anchorMax = new Vector2(0.5f, 1f);
+                rect.pivot = new Vector2(0.5f, 1f);
+                rect.anchoredPosition = new Vector2(0f, -18f);
+                rect.sizeDelta = new Vector2(1300f, 64f);
+                var background = go.GetComponent<Image>();
+                background.color = new Color(0.08f, 0.08f, 0.1f, 0.9f);
+                background.raycastTarget = false;
+
+                var textGo = new GameObject("Texto", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                var textRect = (RectTransform)textGo.transform;
+                textRect.SetParent(rect, false);
+                textRect.anchorMin = Vector2.zero;
+                textRect.anchorMax = Vector2.one;
+                textRect.offsetMin = new Vector2(20f, 4f);
+                textRect.offsetMax = new Vector2(-20f, -4f);
+                _pickPrompt = textGo.GetComponent<TextMeshProUGUI>();
+                _pickPrompt.fontSize = 30f;
+                _pickPrompt.alignment = TextAlignmentOptions.Center;
+                _pickPrompt.color = Color.white;
+                _pickPrompt.raycastTarget = false;
+                rect.SetAsLastSibling();
+            }
+            _pickPrompt.text = text;
+        }
+
+        // ------------------------------------------------------------------ Cartas pintadas (Rotulador)
+
+        // La primera copia de cada carta pintada del mazo lleva su palo del envit.
+        private void MarkPaintedDeckCards(List<CardData> cards)
+        {
+            _paintedSlots.Clear();
+            var run = Balatruc.Run.RunManager.Instance;
+            var paints = run != null && run.State != null ? run.State.cardPaints : null;
+            if (paints == null || paints.Count == 0) return;
+
+            var keys = new List<string>(cards.Count);
+            for (int i = 0; i < cards.Count; i++) keys.Add(CardDataCatalog.GetCardKey(cards[i]));
+            foreach (var painted in CardPaints.PaintedSlots(keys, paints))
+            {
+                DeckCardSlotView slot = _activeDeckSlots.Find(s => s != null && s.SlotIndex == painted.Key);
+                if (slot == null) continue;
+                PaintedSuitBadge.Apply(slot.gameObject, painted.Value);
+                _paintedSlots[slot] = painted.Value;
+            }
+        }
+
         private void BeginSelection(DeckCardSlotView source)
         {
             _selectedSourceSlot = source;
+            SfxPlayer.PlayTossCard(pitch: 1.03f, pitchJitter: 0.04f);
 
             DeckDrawerPanel relevantDrawer = source.IsKing ? kingsDrawer : deckCardsDrawer;
             _drawerWasOpenBeforeSelection = relevantDrawer != null && relevantDrawer.IsOpen;
@@ -228,6 +405,9 @@ namespace Balatruc.Deck
                     slotIndex: source.SlotIndex,
                     isShowcaseCard: true);
 
+                if (_selectedShowcaseSlot != null && _paintedSlots.TryGetValue(source, out Suit painted))
+                    PaintedSuitBadge.Apply(_selectedShowcaseSlot.gameObject, painted);
+
                 if (_selectedShowcaseSlot != null)
                 {
                     Vector3 targetWorldPos = targetAnchor.position;
@@ -248,6 +428,7 @@ namespace Balatruc.Deck
         {
             if (_selectedSourceSlot == null || _isCancelling) return;
             _isCancelling = true;
+            SfxPlayer.PlayTossCard(pitch: 0.92f, pitchJitter: 0.03f, volumeScale: 0.85f);
 
             SetAllTrembling(false);
 
@@ -296,10 +477,14 @@ namespace Balatruc.Deck
             ClearSelectionImmediate(restoreDrawer: false);
 
             bool swapped = PlayerCardCollection.SwapActiveAndOwnedCard(isKing, activeSlotIndex, ownedIndex);
-            if (swapped && relevantDrawer != null)
+            if (swapped)
             {
-                // Cerrar el desplegable tras el intercambio para ver inmediatamente la baraja actualizada
-                relevantDrawer.SetOpen(false);
+                SfxPlayer.PlayTossCard(pitch: 0.98f, pitchJitter: 0.04f);
+                if (relevantDrawer != null)
+                {
+                    // Cerrar el desplegable tras el intercambio para ver inmediatamente la baraja actualizada
+                    relevantDrawer.SetOpen(false);
+                }
             }
         }
 
@@ -472,7 +657,9 @@ namespace Balatruc.Deck
 
             if (Application.isPlaying)
             {
+                MarkPaintedDeckCards(otherDeckCards);
                 RefreshOwnedDrawers();
+                ApplyPickState();
             }
         }
 
@@ -879,6 +1066,11 @@ namespace Balatruc.Deck
             var slotView = cardObj.GetComponent<DeckCardSlotView>();
             if (slotView == null) slotView = cardObj.AddComponent<DeckCardSlotView>();
             slotView.Initialize(data, isKing, isInCollection, slotIndex, isShowcaseCard, OnCardClicked);
+
+            if (cardObj.GetComponent<CardTooltipTrigger>() == null)
+            {
+                cardObj.AddComponent<CardTooltipTrigger>();
+            }
             return slotView;
         }
 

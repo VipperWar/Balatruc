@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c8788ec2ca65864683700560fd0435b, type: 3}
+  m_Name: Item_RistraDePetardos
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.ItemDefinition
+  id: ristra_de_petardos
+  displayName: Ristra de petardos
+  description: "T\xEDralos en un pasillo con duelo: el rival se asusta, huye y pasas
+    sin jugar (pero sin premio). El guardi\xE1n y el jefe no huyen, aunque empiezas
+    el duelo ganando 3\u20130."
+  icon: {fileID: 1470239859, guid: 6a0da37d0eacb5e4984d14b34bff00ca, type: 3}
+  rarity: 1
+  basePrice: 20
+  kind: 1
+  singleUse: 0
+  usesPerDuel: 1
+  charges: 3
+  recharge: 0
+  rechargeSeconds: 30
+  effects:
+  - rid: 8140215395471367590
+  references:
+    version: 2
+    RefIds:
+    - rid: 8140215395471367590
+      type: {class: ScareCorridorRivalEffect, ns: Balatruc.Data, asm: Balatruc.Data}
+      data:
+        guardianHeadStart: 3

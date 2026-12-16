@@ -4,7 +4,11 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "Balatruc.Core"
+        "Balatruc.Core",
+        "Balatruc.Data",
+        "Balatruc.Game",
+        "CraftCards.Runtime",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

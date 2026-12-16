@@ -13,13 +13,13 @@ namespace Balatruc.Core.Cards.Special
         public JordanClutchModifier() : base(
             CardId,
             "Michael Jordan · El último tiro",
-            "Si juegas a Jordan en la tercera baza, gana +2 escalones de fuerza (+20 puntos de poder) para esa comparación.")
+            "Si juegas a Jordan en la tercera baza, sube 2 niveles.")
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
-            if (context != null && context.CurrentTrickIndex >= 2)
+            if (context != null && context.CurrentTrucIndex >= 2)
             {
                 return currentPower + BonusPower;
             }
@@ -27,11 +27,11 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
-            if (context != null && context.CurrentTrickIndex >= 2)
+            if (context != null && context.CurrentTrucIndex >= 2)
             {
-                result = new TrickResult(result.Winner, result.IsTie, "Jordan: ¡tiro ganador en la tercera baza!");
+                result = new TrucResult(result.Winner, result.IsTie, "Jordan: ¡tiro ganador en la tercera baza!");
             }
         }
     }

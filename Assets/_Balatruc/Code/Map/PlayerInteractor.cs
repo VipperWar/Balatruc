@@ -74,7 +74,7 @@ namespace Balatruc.Map
 
         private void Update()
         {
-            if (DeckManagementLauncher.IsActive) return;
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return;
 
             // Al cambiar de sala, la anterior se desactiva sin avisar (OnTriggerExit no llega).
             inRange.RemoveAll(i => i == null || !i.isActiveAndEnabled);
@@ -88,7 +88,9 @@ namespace Balatruc.Map
                 if (distance < best) { best = distance; Focus = candidate; }
             }
 
-            bool canAct = Focus != null && !ControlsLocked && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame;
+            bool canAct = Focus != null && !ControlsLocked && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame &&
+                          !Balatruc.Dialogue.DialogueView.IsOpen && !Balatruc.Dialogue.DialogueView.ClosedThisFrame &&
+                          !Balatruc.Dialogue.DialogueShowcaseOverlay.IsOpen;
             SetPrompt(canAct ? Focus.Prompt : null);
 
             if (canAct && !string.IsNullOrEmpty(promptText)) promptView.Show(keyLabel, promptText);

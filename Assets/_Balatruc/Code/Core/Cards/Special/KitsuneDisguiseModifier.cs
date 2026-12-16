@@ -16,14 +16,14 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override void BeforeTrickComparison(CardModel self, CardModel opponentCard, int selfSide, TrickContext context)
+        public override void BeforeTrucComparison(CardModel self, CardModel opponentCard, int selfSide, TrucContext context)
         {
             // El disfraz adapta el palo en tiempo de juego si el rival tiene un palo definido
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
-            result = new TrickResult(result.Winner, result.IsTie, "Kitsune: ¡nueve disfraces revelados!");
+            result = new TrucResult(result.Winner, result.IsTie, "Kitsune: ¡nueve disfraces revelados!");
         }
     }
 }

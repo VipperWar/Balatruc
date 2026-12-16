@@ -13,13 +13,13 @@ namespace Balatruc.Core.Cards.Special
         public NadalComebackModifier() : base(
             CardId,
             "Rafa Nadal · Resistir y volver",
-            "Si has perdido una baza de esta mano, gana +10 de fuerza y anula penalizaciones pendientes.")
+            "Si has perdido la baza anterior de esta mano, sube 1 nivel y anula las bajadas de nivel pendientes.")
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
-            if (context != null && context.LastTrickWinner >= 0 && context.LastTrickWinner != selfSide)
+            if (context != null && context.LastTrucWinner >= 0 && context.LastTrucWinner != selfSide)
             {
                 // Limpia penalización de fuerza si la hubiera
                 context.ConsumePowerPenalty(selfSide);
@@ -29,11 +29,11 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
-            if (context != null && context.LastTrickWinner >= 0 && context.LastTrickWinner != selfSide)
+            if (context != null && context.LastTrucWinner >= 0 && context.LastTrucWinner != selfSide)
             {
-                result = new TrickResult(result.Winner, result.IsTie, "Nadal: ¡remontada épica punto a punto!");
+                result = new TrucResult(result.Winner, result.IsTie, "Nadal: ¡remontada épica punto a punto!");
             }
         }
     }

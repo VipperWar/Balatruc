@@ -14,21 +14,21 @@ namespace Balatruc.Core.Cards
         /// <summary>
         /// Permite modificar el poder efectivo de la carta en la baza antes de la comparación.
         /// </summary>
-        int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower);
+        int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower);
 
         /// <summary>
         /// Permite modificar los puntos de Envit aportados por la carta o un rey pasivo.
         /// </summary>
-        int ModifyEnvitPoints(CardModel self, int selfSide, TrickContext context, int currentPoints);
+        int ModifyEnvitPoints(CardModel self, int selfSide, TrucContext context, int currentPoints);
 
         /// <summary>
         /// Hook invocado justo antes de comparar cartas (ej. inversión de comparación como UNO Reverse).
         /// </summary>
-        void BeforeTrickComparison(CardModel self, CardModel opponentCard, int selfSide, TrickContext context);
+        void BeforeTrucComparison(CardModel self, CardModel opponentCard, int selfSide, TrucContext context);
 
         /// <summary>
         /// Hook invocado tras resolver la baza (ej. explosión de Creeper, resta de Caparazón azul, lanzamiento de moneda).
         /// </summary>
-        void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result);
+        void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result);
     }
 }

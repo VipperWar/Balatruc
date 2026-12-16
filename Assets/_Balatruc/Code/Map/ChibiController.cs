@@ -117,7 +117,7 @@ namespace Balatruc.Map
 
         private void Update()
         {
-            if (DeckManagementLauncher.IsActive)
+            if (DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive)
             {
                 MoveIntent = Vector3.zero;
                 return;

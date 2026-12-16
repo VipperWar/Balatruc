@@ -18,21 +18,21 @@ namespace Balatruc.Core.Cards
         public string Name { get; }
         public string Description { get; }
 
-        public virtual int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public virtual int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
             return currentPower;
         }
 
-        public virtual int ModifyEnvitPoints(CardModel self, int selfSide, TrickContext context, int currentPoints)
+        public virtual int ModifyEnvitPoints(CardModel self, int selfSide, TrucContext context, int currentPoints)
         {
             return currentPoints;
         }
 
-        public virtual void BeforeTrickComparison(CardModel self, CardModel opponentCard, int selfSide, TrickContext context)
+        public virtual void BeforeTrucComparison(CardModel self, CardModel opponentCard, int selfSide, TrucContext context)
         {
         }
 
-        public virtual void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public virtual void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
         }
     }

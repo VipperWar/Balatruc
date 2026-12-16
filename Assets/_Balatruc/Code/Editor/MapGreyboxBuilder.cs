@@ -180,10 +180,59 @@ namespace Balatruc.EditorTools
                 root.AddComponent<FloorExit>();
             }
 
+            // Tienda: acercarse y pulsar E abre la interfaz (ShopStall + ShopView), con la pool de la tienda.
+            if (type == RoomType.Shop) AddShopStall(root);
+
+            // Evento: acercarse y pulsar E inicia una conversación con bloques NPC provisionales (DialogueNpc + EventRoomDirector).
+            if (type == RoomType.Event) AddEventNpc(root);
+
             string path = $"{ContentFolder}/Content_{type}.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        private const string ShopPoolPath = "Assets/_Balatruc/Content/LootTables/Pool_Tienda.asset";
+        private const string EventPoolPath = "Assets/_Balatruc/Content/LootTables/Pool_Eventos.asset";
+
+        private static void AddEventNpc(GameObject root)
+        {
+            var area = root.AddComponent<SphereCollider>();
+            area.isTrigger = true;
+            area.radius = 2.6f;
+            area.center = Vector3.up;
+            root.AddComponent<Balatruc.Dialogue.DialogueNpc>();
+            var director = root.AddComponent<Balatruc.Dialogue.EventRoomDirector>();
+            var pool = AssetDatabase.LoadAssetAtPath<LootTable>(EventPoolPath);
+            director.SetUp(pool);
+        }
+
+        private static void AddShopStall(GameObject root)
+        {
+            var area = root.AddComponent<SphereCollider>();
+            area.isTrigger = true;
+            area.radius = 2.5f;
+            area.center = Vector3.up;
+            var stall = root.AddComponent<ShopStall>();
+            var pool = AssetDatabase.LoadAssetAtPath<LootTable>(ShopPoolPath);
+            if (pool == null) Debug.LogWarning($"[Greybox] No encuentro {ShopPoolPath}: la tienda saldrá vacía.");
+            stall.SetUp(pool);
+        }
+
+        /// <summary>Añade el puesto de la tienda (ShopStall) al Content_Shop que ya existe, sin regenerar nada más.</summary>
+        [MenuItem("Balatruc/Mapa/Hacer interactuable la tienda (greybox)")]
+        public static void AddShopStallToExistingPrefab()
+        {
+            string path = $"{ContentFolder}/Content_{RoomType.Shop}.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            if (root == null) { Debug.LogError($"[Greybox] No existe {path}"); return; }
+            try
+            {
+                if (root.GetComponent<ShopStall>() == null) AddShopStall(root);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                Debug.Log($"[Greybox] Tienda interactuable: {path}");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         // ------------------------------------------------------------------ Guardián
@@ -342,7 +391,7 @@ namespace Balatruc.EditorTools
             }
         }
 
-        /// <summary>Duelo de pasillo provisional: rival, barrera que corta el paso y trigger que lanza el diálogo.</summary>
+        /// <summary>Duelo de pasillo provisional: rival, barrera que corta el paso y trigger que es el radio para retarle (E).</summary>
         private static GameObject CreateCorridorDuelPrefab(string name, Material rivalMat, Material barrierMat, Vector3 rivalSize)
         {
             var root = new GameObject(name);

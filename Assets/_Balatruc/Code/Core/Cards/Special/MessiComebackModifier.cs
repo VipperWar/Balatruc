@@ -17,7 +17,7 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
             if (context != null && context.IsSideLosing(selfSide))
             {
@@ -27,11 +27,11 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (context != null && context.IsSideLosing(selfSide))
             {
-                result = new TrickResult(selfSide, false, "Messi: ¡remontada en el minuto 90!");
+                result = new TrucResult(selfSide, false, "Messi: ¡remontada en el minuto 90!");
             }
         }
     }

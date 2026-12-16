@@ -214,6 +214,22 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Retoques de Pau, la hucha y la bolsa de garbanzos (GDD 9 y 10.2)**
+
+| Pieza | Cambio |
+|---|---|
+| Pau, el de las señas | 🔄 Flequillo de mechones curvos, manga flexionada y mano con los dedos separados de la cara para leer la V a 64 px. |
+| Hucha de cerdito | 🔄 Ranura con cavidad y bisel de cerámica, garbanzo con pico y surco, orejas redondeadas y cola en espiral. |
+| Bolsa de garbanzos | 🔄 Base ancha, pliegues de yute en el cuello y el pie, lazo de dos vueltas y garbanzos modelados de una pieza. |
+| Blender | 🔄 La escena abre con Pau visible. La función de aislamiento del texto `icon_lib.py` sincroniza el visor y el render. |
+| Unity | 🔄 Se conservan las referencias originales. AssetDatabase confirmó los tres sprites. En Play se probó a Pau en la carta de PartidaCartas cargada sobre Sandbox_Map y se mostraron la hucha y la bolsa en celdas temporales del HUD para comparar su legibilidad. La bolsa sigue siendo instantánea. |
+
+---
+
+---
+
 ## Codex · lunes 14 de diciembre de 2026
 
 **Señalización dinámica del colegio**
@@ -225,12 +241,47 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Revisión de los seis iconos escolares (GDD 9 y 10.2)**
+
+| Pieza | Cambio |
+|---|---|
+| Pau y Trufa | 🔄 Dedos separados en V, flequillo asimétrico y carta de oros más baja para dejar visibles ambos ojos de Trufa. |
+| Ristra, hucha y rotulador | 🔄 Bandas doradas, ranura más visible y gota de tinta en la punta. |
+| Bolsa de garbanzos | ➕ Yute Hessian 230 de Poly Haven empaquetado en Blender, pliegues y lazo rojo más grande. |
+| Escena y sprites | 🔄 Cycles con cámara y luces compartidas. Se conservan los GUID y las seis referencias de ItemDefinition. |
+| Pruebas | 🔄 PNG revisados a 64 px. AssetDatabase confirmó los seis sprites. En Play en Sandbox_Map se comprobó la imagen activa del HUD (60 × 60) y la de Pau y Trufa en una instancia temporal de DuelCompanionSession (152 × 122). |
+| Mesa | 🔄 Prueba visual en Play desde Sandbox_Map con PartidaCartas cargada de forma aditiva. Se mostraron los petardos en el HUD y, por separado, Pau y Trufa en la carta real de DuelCompanionSession sin iniciales. La prueba inyectó los objetos en las vistas y no recorrió un duelo completo. |
+
+---
+
+---
+
 ## Codex · lunes 14 de diciembre de 2026
 
 **Giro rápido al cruzar una puerta**
 
 - **Transiciones.** El niño se detiene durante el fundido. Un tope físico en la mitad exterior del umbral evita que salga del mapa. Si alcanza la puerta durante el bloqueo y sigue avanzando hacia fuera, el cruce se reintenta al terminar el bloqueo.
 - **Prueba en Sandbox_Map.** En Play Mode se simularon 18 cruces con inversión de dirección durante el fundido, nueve en cada extremo del pasillo. El niño se mantuvo sobre el suelo. También se probó soltar la dirección antes de terminar un bloqueo ampliado temporalmente a 1,25 s en ambos extremos, sin retornos involuntarios.
+
+---
+
+---
+
+## Steven Silva · domingo 13 de diciembre de 2026
+
+**Mensajes de consola de los objetos, para depurar**
+
+| Pieza | Cambio |
+|---|---|
+| `ItemLog` (`Data/Items/`) | ➕ Mensajes de los objetos, todos con «[Objetos]»: uso (▶), efecto aplicado (·), resultado de un efecto y motivo de que no se use (✗). Solo en el editor y en builds de desarrollo (`Debug.isDebugBuild`) |
+| `ItemDefinition.Apply` | 🔄 Escribe cada efecto que aplica. ➕ `BlockingEffect`: el efecto que no deja usarlo ahora |
+| `RunInventory.UseActive` | 🔄 Dice por qué no se usa: sin activo, barra sin llenar con cuánto lleva (`1/3`) o los segundos que le faltan, o qué efecto lo impide y por qué (`WhyNot`: sin duelo al lado, fuera de la sala de la secreta, en un duelo...) |
+| `RunInventory.UseCompanion` | 🔄 Dice el uso que gasta (`uso 1/3`) y por qué no interviene: fuera de un duelo, sin usos, aún no te toca o su efecto no puede |
+| Hucha de cerdito, Ristra de petardos | ➕ Dicen lo que hacen: el interés y por qué (o que no hay), y si el rival huye o empieza con ventaja |
+
+**Validación:** compila en Unity sin errores. Los tests de los objetos (`ItemEffectsTests`, `CardPaintTests`, `SecretRoomTests`: 32) pasan **llamados dentro del editor**. Fuera de Unity fallan 6 de ellos (hucha y petardos) porque ahora escriben en la consola y `Debug.Log` es una llamada nativa de Unity: es una limitación de ese ejecutor, no del juego. **Probado en Play** (Sandbox_Map), leyendo la consola: Q sin activo; Lentes fuera de la sala de la secreta (motivo y sin gastar carga) y desde el tesoro (▶, el efecto, «Sala secreta 4 descubierta» y luego «barra sin llenar»); petardos sin duelo al lado; barra a 1/3; hucha y bolsa al conseguirlas y el interés al salir del piso (+2 con 10 garbanzos); Pau fuera de un duelo.
 
 ---
 
@@ -248,6 +299,33 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ---
 
+## Steven Silva · domingo 13 de diciembre de 2026
+
+**Llave: nuevo objeto de la tienda y contador de llaves (GDD 9)**
+
+Decisiones de diseño: la Llave es un **consumible acumulable**, como las llaves de *The Binding of Isaac*: cada compra suma una y cada cerradura gastará una. Es **instantánea** y **común**, así que puede volver a salir en la tienda.
+
+| Pieza | Cambio |
+|---|---|
+| `Item_Llave.asset` | ➕ Llave: instantáneo, común, 8 garbanzos, efecto *Dar llaves* ×1. Texto: «Suma una llave a la expedición. Cada llave abre una puerta cerrada o un cofre con cerradura, y se gasta al usarla.» |
+| `Pool_Tienda` | 🔄 Añadida la Llave (peso 1). Al guardarla, Unity cambia `item:` por `loot:` en las demás entradas (el campo ya se llamaba así, con `FormerlySerializedAs`): mismo contenido |
+| `GrantKeysEffect` (*Dar llaves*) | ➕ Suma (o resta) llaves; nunca bajan de 0 |
+| `RunState.keys`, `SaveSystem` | ➕ Llaves de la expedición, guardadas con la partida. Las partidas de antes cargan con 0 (no cambia `FormatVersion`); un valor negativo se corrige a 0 |
+| `IItemContext.Keys`, `AddKeys` · `RunInventory` | ➕ Leer y sumar llaves; `TrySpendKey()` gasta una y guarda, para las cerraduras. `Clear()` también las vacía |
+| HUD (`ItemsHudView`) | ➕ Contador a la izquierda de la barra del activo: icono de la Llave (del catálogo) y «×N». Solo con alguna llave; sin icono, «Llaves ×N» |
+| `ItemCatalog` | 🔄 Incluye la Llave |
+| Icono `Art/Items/key.png` | ➕ Llave dorada de anillo redondo, de «Golden Key» de **pigeonmage** en Sketchfab (CC BY 4.0, hay que citarlo; crédito en la ficha del catálogo). Importada con el MCP de Blender de la comunidad a la colección `Key` de `item_icons.blend`, engordada y con el dorado de la familia de iconos, y renderizada con la luz y la cámara compartidas. `.meta` como el de las Lentes; asignado a `Item_Llave.icon` |
+| Tests | ➕ 2 en `ItemEffectsTests` (se acumulan; nunca bajan de 0) |
+| `Objetos_Catalogo.md`, `Objetos_Guia.md` | 🔄 Ficha de la Llave, pool de la tienda y efecto *Dar llaves* |
+
+**Validación:** compila en Unity sin errores. Tests de EditMode en Unity: 142 bien, incluidos los 2 nuevos; fallan 6 de `SpecialCardsTests` (cartas especiales, que no se han tocado). **Probado en Play** (escena `Tutorial_PruebaModelos`, que no guarda en disco): 3 llaves dadas y 1 gastada dejan `keys` = 2 y el HUD muestra «Llaves ×2»; con el icono ya puesto, 2 llaves muestran el icono `key_0` y «×2». La Llave puede volver a salir (`CanAppear`). El icono se revisó a 64 px sobre el fondo tinta junto a los demás. `run.json` no cambió.
+
+**Pendiente:** ⏳ citar el modelo en los créditos del juego cuando existan; ⏳ **no hay cerraduras todavía**: ni puertas cerradas (las puertas solo son pared, abiertas u ocultas) ni cofres (la sala de cofre aún no tiene comportamiento). Las llaves solo se cuentan hasta que existan.
+
+---
+
+---
+
 ## Codex · domingo 13 de diciembre de 2026
 
 **Aula 03 y seguimiento de cámara en Sandbox_Map**
@@ -255,6 +333,319 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 - **10.3.** El prefab del aula activa el seguimiento en perspectiva mediante la altura del muro norte. El encuadre usa los límites del suelo y tiene en cuenta la relación de aspecto.
 - **Exploración.** Cuatro filas de seis puestos con colisiones, librería y perchero. Las salidas activas muestran la hoja abierta y la placa exterior. El catálogo de prueba selecciona el aula 03. Se separaron el calendario y el reloj de la pizarra, se añadió colisión a las hojas y se elevaron las cajas de bloqueo del mobiliario bajo para evitar que el personaje se suba al rozarlo.
 - **Comprobación.** En Play Mode se confirmó el encuadre inicial y la salida este activa. Falta recorrer la sala y cruzar el pasillo con el personaje.
+
+---
+
+---
+
+## Steven Silva · domingo 13 de diciembre de 2026
+
+**Catálogo de objetos (GDD 9)**
+
+| Pieza | Cambio |
+|---|---|
+| `Objetos_Catalogo.md` | ➕ Documento nuevo con la ficha de cada uno de los siete objetos: asset, id, tipo, rareza, precio base, carga o usos, pools (con su peso), efecto con sus parámetros, icono, texto del juego, cómo funciona, cuándo no se puede usar y lo pendiente. Incluye un resumen, los tipos de objeto, las pools (con qué tiene cada una y dónde se usa) y la tabla de efectos |
+| `Objetos_Guia.md` | 🔄 Enlaza al catálogo y pide mantener la ficha al cambiar un objeto |
+
+**Revisado contra el código y los assets:** solo `Pool_Tienda` se usa en el juego (la tienda); `Pool_Recompensas`, `Pool_Eventos` y `Pool_SalaSecreta` aún no las usa nada, así que hoy Pau, Trufa y la Bolsa de garbanzos solo se consiguen con las herramientas de depuración.
+
+**Pendiente:** ⏳ la descripción de Pau dice «una vez por mano (3 por duelo)», pero el código solo limita los 3 usos por duelo: hay que decidir si se añade el límite por mano o se cambia el texto; ⏳ conectar las otras tres pools a las recompensas, los eventos y la sala secreta.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Iconos de los objetos (GDD 9 y 10.2)**
+
+Hasta ahora solo las Lentes de la verdad tenían icono; el resto salía con sus iniciales. Los nuevos imitan a las Lentes: objeto 3D de juguete, sin contorno, en 3/4 desde arriba y ocupando ~80 % del lienzo, con la paleta del sistema de diseño (§3).
+
+| Pieza | Cambio |
+|---|---|
+| `Art/Items/firecracker-string.png` | ➕ Ristra de petardos: manojo de petardos rojos con bandas oro y tapas crema, unidos por la mecha, con la chispa encendida |
+| `Art/Items/piggy-bank.png` | ➕ Hucha de cerdito: cerdito rosa de cerámica con un **garbanzo** (con su pico y su surco) entrando por la ranura |
+| `Art/Items/permanent-marker.png` | ➕ Rotulador permanente: cuerpo marfil con la franja de los cuatro palos (oros, copas, espadas, bastos), punta mojada y capuchón al lado. Capuchón y tinta en **rojo envit**: en azul marino desaparecían sobre el HUD oscuro |
+| `Art/Items/companion-pau.png` | ➕ Pau, el de las señas: busto chibi guiñando un ojo y haciendo la V junto a la cara. **Pelirrojo** con jersey verde, para que no se confunda con el protagonista (castaño, sudadera mostaza) y se lea sobre fondo oscuro |
+| `Art/Items/companion-trufa.png` | ➕ Trufa: perrita chibi color chocolate con un naipe de oros en la boca, collar rojo y las patas manchadas de tierra |
+| `Art/Items/chickpea-bag.png` | ➕ Bolsa de garbanzos: saco de tela atado con cuerda roja, con garbanzos asomando y otros caídos delante |
+| Importación de los PNG | ➕ Los mismos ajustes que `lenses-of-truth.png.meta`: Sprite (2D and UI), *Sprite Mode* Multiple con un único sprite `<nombre>_0` de 256×256, *Alpha Is Transparency*, sin mipmaps |
+| `Item_*.asset` (los seis) | 🔄 Campo `icon` asignado al sprite `_0` de su PNG. Unity, al guardarlos, parte en varias líneas las descripciones largas (el texto no cambia) y añade `usesPerDuel: 1` (su valor por defecto) a la Bolsa de garbanzos |
+| `ArtSource/Blender/item_icons.blend` | ➕ Fuente de los iconos, fuera de `Assets`. Una colección por objeto; cámara (`IconCam`, 70 mm), tres luces de área y el render (EEVEE, AgX Punchy, 256×256 transparente) compartidos en la colección `Rig`. El texto `icon_lib.py` trae `fit` (escala y centra cada objeto al 80 % del encuadre) y `render` (renderiza solo una colección) |
+| `Objetos_Guia.md` | 🔄 Dónde van los iconos, su estilo, cómo se importan y cómo hacer uno nuevo con el `.blend` |
+
+**Validación:** cada PNG revisado a 256 px y reducido a **64 px sobre fondo tinta** (el del HUD), junto a las Lentes. Con `AssetDatabase`, los siete `ItemDefinition` tienen `icon` (ninguno vacío). **Probado en Play** (Sandbox_Map, sin guardado): la ristra de petardos sale en el recuadro del activo y la hucha en la lista de pasivos; en la mesa de Truc, la carta del acompañante (`DuelCompanionSession`) muestra el icono de Pau y luego el de Trufa en lugar de las iniciales. Para abrir la mesa se desactivó un momento `DebugAutoWinDuels` y se volvió a dejar activado; `run.json` no cambió.
+
+**Pendiente:** ⏳ el recuadro del activo y la carta del acompañante muestran el icono bastante pequeño (el objeto ya deja un 10 % de margen por lado, más el margen de la propia UI); ⏳ el saco de garbanzos y la perrita son de tonos marrones oscuros y pierden algo de contraste sobre el fondo tinta.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Rotulador permanente: pintar una carta para el envit (GDD 9.2 «mejora temporal»)**
+
+Decisiones de diseño: la carta pintada cambia de palo **solo para el envit** (en las bazas conserva su fuerza, así no se pueden fabricar manillas) y se elige en la **gestión de mazo**.
+
+| Pieza | Cambio |
+|---|---|
+| Rotulador permanente (`RecolorDeckCardEffect`, instantáneo) | ✅ Funciona. Al conseguirlo se abre la gestión de mazo con el aviso arriba; tiemblan las cartas que se pueden pintar (con palo y que cuentan para el envit). Al pulsar una, se elige el palo entre los otros tres (el suyo sale como *(el suyo)* si ya estaba pintada) u *Otra carta*. Al pintarla, la franja aparece, el aviso dice «¡Carta pintada!» y la gestión se cierra sola al segundo. Salir (botón o Tab) sin elegir pide confirmación: se pierde el rotulador |
+| `CardModel` (Core) | ➕ `EnvitSuit`, `IsPainted` y `WithEnvitSuit(palo)`: la misma carta con otro palo para el envit; `Suit`, la fuerza y el nombre no cambian. 🔄 `EnvitCalculator` cuenta `EnvitSuit` |
+| `CardPaint`, `CardPaints` (Core) y `RunState.cardPaints` | ➕ Cartas pintadas de la expedición (clave de la carta y palo), guardadas con la partida. Volver a pintar cambia el palo; pintarla de su palo real la deja sin pintar. Con varias copias en el mazo, se pinta la primera |
+| Duelo (`RunDuel`, `PartidaCartasSetup`, `PartidaCartasLauncher`, `PartidaCartasManager`) | ➕ `CartasPintadasJugador`. El manager cambia en el mazo del jugador la carta pintada por una copia del `CardData` (así no se pinta la misma carta del rival) y la convierte con su palo del envit, también al reponer mano (Trufa). 🐛 El lanzador copiaba la configuración sin este campo y no llegaba al duelo: corregido |
+| `PaintedSuitBadge` (`Deck/`) | ➕ Franja del color del palo (oros amarillo, copas rojo, espadas azul, bastos verde) con su nombre en la parte baja de la carta, en la gestión de mazo (también en la carta seleccionada) y en la mano del duelo |
+| Gestión de mazo (`DeckManagementLauncher.LaunchToPick`, `DeckCardPick`, `DeckManagementController`) | ➕ Modo elección reutilizable: aviso, solo se pueden pulsar las cartas que admite, sin intercambios, confirmación al salir y cierre automático. 🔄 Tab no la cierra con un diálogo abierto |
+| `DeckPaintFlow` (`Run/`), `IItemContext.ChooseDeckCardToPaint()` | ➕ Monta la elección del rotulador y pinta la carta (`RunManager.PaintCard`, se guarda) |
+| Tienda | 🐛 Con la gestión de mazo abierta encima (rotulador comprado en la tienda), Esc ya no cierra la tienda de detrás |
+| Tests | ➕ `CardPaintTests` (5: el envit cuenta el palo pintado, la fuerza y el nombre no cambian, sin pintar usa el real, repintar y despintar, solo la primera copia) y 1 en `ItemEffectsTests` |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 122 bien; fallan los mismos 10 de antes. **Probado en Play** (Sandbox_Map): al dar el rotulador se abre la gestión de mazo con el aviso y las 22 cartas temblando; salir pide confirmación y *Seguir eligiendo* la deja abierta; al pulsar el 7 de copas salen Oros, Espadas, Bastos y Otra carta; con Espadas, `cardPaints` = `026 → Espadas`, aparece la franja y se cierra sola. Al volver a abrirla con Tab, la franja sigue. **Duelo** con un mazo de 7 de copas, 5 de espadas y 4 de bastos: el 7 de copas lleva la franja «ESPADAS», el envit es **32** (antes 7) y su fuerza sigue siendo 80 (el 7 de espadas es 98). Sandbox_Map no guarda en disco: **no se ha probado cargar una partida** con una carta pintada.
+
+**Pendiente:** ⏳ la franja no sale en las cartas de la colección (desplegable) si la pintada se saca del mazo; ⏳ textos sin localizar (como el resto de diálogos del objeto); ⏳ sin sonido ni animación al pintar.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Lentes de la verdad: descubrir la sala secreta (GDD 7.1 y 9)**
+
+| Pieza | Cambio |
+|---|---|
+| Lentes de la verdad (`RevealSecretRoomsEffect`) | ✅ Funcionan. Al usarlas en una sala con **entrada directa** a la sala secreta, la descubren: la pared falsa se abre, el pasillo se puede cruzar y la sala sale en el mapa. En cualquier otro sitio (otra sala, un pasillo, la propia secreta) no pasa nada: el recuadro tiembla y **no se gasta la carga** (`IItemUseCondition`). Descripción del objeto actualizada |
+| Sala secreta descubierta (`RoomNode.discovered`, `RoomNode.Concealed`) | ➕ Se guarda con el piso, así que sigue descubierta al cargar. Hasta ahora la secreta no se podía descubrir de ninguna forma: las Lentes son la manera |
+| `FloorMap` | ➕ `IsDoorConcealed` (la puerta aún parece pared), `ConcealedSecretsNextTo` y `DiscoverSecretsNextTo`. ✅ `IsHiddenDoor` sigue siendo solo la forma del piso: `CorridorPlanner` no cambia y los duelos tampoco |
+| `MapBuilder` (`IExplorationMap`, `MapExploration`) | ➕ Sabe en qué sala está el jugador (en un pasillo o cambiando de sala, ninguna) y descubre la secreta: abre la puerta (`RoomTransitionTrigger.Reveal`), quita `hidden` al pasillo y guarda. 🔄 Monta las puertas con `IsDoorConcealed` |
+| Mapa, brújula, salida y `MapDebugTool` | 🔄 Una secreta descubierta se trata como una visitada: sale en el mapa (apagada hasta entrar), guía la brújula y cuenta como sala sin visitar al salir del piso |
+| `IItemContext` | 🔄 `RevealSecretRooms()` pasa a `ConcealedSecretRoomsNextToPlayer` y `RevealSecretRoomsNextToPlayer()` (0 durante un duelo) |
+| Sonido (`AudioLibrary`) | ➕ **Secret Room Discovered** y su volumen, en *Efectos* de `Resources/AudioLibrary.asset`: suena al descubrir la secreta, sin posición en el espacio y con el volumen general y el de efectos de Opciones. Va en la biblioteca y no en la puerta porque la puerta está en cada prefab de sala (4 huecos por forma): habría que ponerlo en todos. ⏳ Falta el clip: vacío, no suena nada |
+| Tests | ➕ `SecretRoomTests` (4: solo desde la sala de la entrada, la forma no cambia, desde otra sala nada, la visitada no está oculta) y 2 en `ItemEffectsTests` |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 116 bien; fallan los mismos 10 de antes. **Probado en Play** (Sandbox_Map, semilla 1234, secreta = sala 4, con entrada desde el tesoro): desde la entrada, las Lentes no se usan y no gastan carga; desde el tesoro, se gasta la carga, la puerta sur pasa de oculta a abierta y el pasillo deja de estar oculto; se cruza el pasillo y se entra en la secreta. El estado pasa por JSON y vuelve igual (`discovered` y el pasillo). Sandbox_Map no guarda en disco, así que **no se ha probado cargar una partida** con la secreta descubierta. El sonido se probó poniendo un clip un momento en la biblioteca: suena al descubrirla (después se dejó vacío).
+
+**Pendiente:** el clip del sonido. Ningún efecto visual al descubrirla, solo se abre la pared.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Trufa, la perra: enterrar una carta para la mano siguiente (GDD 9.4)**
+
+| Pieza | Cambio |
+|---|---|
+| Trufa (`BuryCardForNextHandEffect`) | ✅ Funciona. Una vez por duelo, en tu turno de jugar carta, eliges una carta de tu mano (diálogo de opciones) y Trufa la entierra. En su lugar robas otra del mazo, para seguir con tres y poder jugar las tres bazas. La enterrada vuelve en la mano siguiente, en lugar de una de las que te repartan. Si cancelas, no gasta el uso. Si el duelo acaba antes de la mano siguiente, la carta se pierde |
+| Envit | 🔄 Si aún no se ha cantado ni jugado ninguna baza, tu envit se recalcula con la mano nueva (`TrucHand.TryReplaceCard`) y el panel lo muestra |
+| `TrucHand.TryReplaceCard` | ➕ Cambia una carta de la mano de un lado, solo cuando le toca jugar carta. Tests en `TrucHandTests` (3) |
+| `PartidaCartasManager` | ➕ `PuedeApartarCartaJugador` y `ApartarCartaJugadorParaSiguienteMano`: cambia la carta (lógica, datos y vista; la nueva entra como en el reparto) y guarda la apartada. `RobarCartas` la devuelve como primera carta del siguiente reparto. Se olvida al empezar otra partida |
+| `IDuelSession` / `IItemContext` | ➕ `CanSetAsideCard`, `SetAsideCardForNextHand` y `RefundCompanionUse` (devolver el uso si el jugador cancela) |
+| `CardNames` | ➕ Nombres de carta para los textos de los objetos («el 6 de espadas», «As de Bastos»); lo usan Trufa y el diálogo de elección |
+| Tests | ➕ 5 en `ItemEffectsTests` (condición de uso, entierro, cancelar y la mesa que se niega devuelven el uso, nombres de carta) |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 110 bien; fallan los mismos 10 de antes. **Probado en Play** (Sandbox_Map, duelo con `RunDuel`): cancelar devuelve el uso; enterrar el 6 de espadas lo cambia por el 6 de copas en la mano (lógica, datos y vista) y el envit pasa de 27 a 6; en el reparto siguiente vuelve el 6 de espadas como primera carta. 🐛 En la prueba, la carta enterrada seguía en el abanico: `HandManager.ForceUpdateLayout` vuelve a registrar a los hijos activos, así que ahora se desactiva y se saca de la mano antes de destruirla.
+
+**Pendiente:** la carta nueva se coloca al final del abanico, no en el hueco de la enterrada (el juego empareja las cartas por sus datos, así que no afecta a las jugadas). La carta enterrada no se ve en ningún sitio mientras espera.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Acompañantes en el duelo y la seña de Pau (GDD 9.4 y 10.2)**
+
+| Pieza | Cambio |
+|---|---|
+| Acompañante en la mesa de Truc (`Combat/DuelCompanionSession.cs`) | ➕ Si la expedición lleva acompañante, sale como una carta en `Seccion_Companeros` (encima de los reyes, el hueco que ya tenía la escena): nombre, icono o iniciales, y sus usos en este duelo (●●○). Clic o tecla **C**: interviene. Lo que dice sale en un bocadillo debajo de la carta durante unos segundos. Fuera de la ventana del GDD 9.4 (no te toca decidir) o sin usos, la carta está apagada; al pulsarla tiembla y explica por qué |
+| Partida vista desde los objetos (`IDuelSession`, `IItemContext.CurrentDuel`) | ➕ Lo que pueden leer y pedir los acompañantes: si te toca decidir, el marcador, las cartas que quedan en cada mano, `Announce` (el bocadillo) y `ChooseCard` (elegir una carta de una lista, con el diálogo de opciones). Sin referencias a la escena: los efectos se prueban con una partida falsa |
+| Usos por duelo (`RunInventory`) | ➕ `BeginDuel` (lo llama `RunDuel` antes de cada duelo) devuelve los usos; `CanUseCompanion` / `UseCompanion` comprueban la ventana, los usos y las condiciones del efecto, aplican y gastan. Los de un solo uso se marchan tras intervenir. Los usos no se guardan: los duelos no se guardan a medias |
+| `PartidaCartasManager` | 🔄 Una línea en `Awake`: añade `DuelCompanionSession`. Nada más del duelo cambia |
+| Pau, el de las señas (`SignalRivalTopCardsEffect`) | ✅ Funciona. Dice cuáles de las cartas grandes lleva el rival en esta mano (as de espadas, as de bastos, 7 de espadas, 7 de oros) o que no lleva ninguna. 3 usos por duelo |
+| Tests | ➕ 4 en `ItemEffectsTests` para Pau (solo dentro de un duelo, orden y lista de cartas, ninguna carta grande) |
+
+**Validación:** compila en Unity sin errores. Tests fuera de Unity: 102 bien; fallan los mismos 10 de antes (6 de `SpecialCardsTests` y 4 que el ejecutor propio no sabe correr). **Probado en Play** (Sandbox_Map, duelo lanzado con `RunDuel`): la carta sale encima de los reyes; Pau dice las cartas del rival; los usos bajan 3 → 0; con 0 usos la carta se apaga y avisa. No se ha probado la tecla C a mano ni el aviso de «espera a que te toque decidir» durante el turno del rival.
+
+**Pendiente:** Trufa necesita que el duelo deje quitar una carta de la mano y devolverla en la siguiente (hay que tocar el reparto de `PartidaCartasManager` y `TrucHand`). El acompañante aún no sale en el HUD de la mazmorra. Icono para Pau y Trufa (ahora, iniciales).
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Efectos de la Hucha de cerdito y la Ristra de petardos (GDD 9.5)**
+
+| Pieza | Cambio |
+|---|---|
+| Hucha de cerdito (`ChickpeaInterestEffect`) | ✅ Funciona. Pasivo que escucha `FloorLeft`: al salir de cada piso por la salida, +1 garbanzo por cada 5 de la bolsa, como mucho 10 (`ChickpeaRules.Interest`). Al conseguirla no hace nada. En la demo (2 pisos) cobra una vez por expedición, al salir del piso 1 |
+| Ristra de petardos (`ScareCorridorRivalEffect`) | ✅ Funciona. Condición de uso (`IItemUseCondition`): hace falta un duelo pendiente al lado (`CurrentEncounter`). Rival normal: huye (`Skip`), el pasillo queda despejado sin garbanzos ni carga y la barrera y el rival desaparecen. Guardián o jefe: no huyen, pero su duelo empieza 3–0 (`AddStartScore`, guardado en `RunState.duelBoons` hasta jugarlo; se acumula si se usa otra vez). Sin duelo al lado, o en el tutorial (sus rivales no se pueden pasar), el recuadro tiembla y no se gasta la carga |
+| Tests | ➕ `ItemEffectsTests` (11) con un contexto y un encuentro falsos: interés, tope, sin interés con otros sucesos, huida del rival normal, ventaja contra guardián y jefe, petardos sin duelo o en el tutorial, y el tope de 14 tantos de salida. El asmdef de los tests añade `Balatruc.Data` |
+
+**Validación:** compila sin errores (Core, Data, Game, Editor y tests). Tests de EditMode fuera de Unity con el ejecutor propio: 98 bien, incluidos los 11 nuevos. Fallan los mismos 6 de `SpecialCardsTests` de antes y 4 que el ejecutor no sabe correr. **No se ha probado en Play**: falta ver la huida del rival en el pasillo, el 3–0 en el marcador contra el guardián y el interés al bajar de piso.
+
+**Pendiente:** al usar los petardos contra el guardián no se ve nada hasta empezar el duelo (solo un mensaje en la consola). Haría falta un aviso en pantalla, por ejemplo «El guardián se pone nervioso: empiezas 3–0».
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Bases para los objetos: los duelos dan garbanzos, sucesos de la expedición, condiciones de uso y ventajas de salida (GDD 9.4, 9.5)**
+
+Antes de hacer los efectos de los objetos nuevos, se revisó de qué dependía cada uno. Faltaban piezas del juego que no son de ningún objeto concreto: los duelos no daban garbanzos, los pasivos solo actuaban al conseguirlos, un activo no podía negarse a usarse, los objetos no sabían qué duelo tenían delante y la mesa de Truc no podía empezar con ventaja. Los cinco «envoltorios» que había en `IItemContext` (uno por objeto) se quitan: ahora el contexto da capacidades generales y cada efecto hará su lógica.
+
+| Pieza | Cambio |
+|---|---|
+| 9.5 · Recompensa de los duelos (`RunManager.ReportDuel`, `DuelRewardTable`) | ➕ **Ganar un duelo da garbanzos a la bolsa**: 15 contra un rival normal, 20 contra el guardián y 25 contra el jefe (GDD 9.5: «15 o más»). Se ajusta en el inspector de `RunManager` (`duelRewards`). 🔄 La carga del activo por victorias pasa de `ActiveItemCharger` a `ReportDuel`, que también avisa a los objetos y guarda. `ActiveItemCharger` solo recarga por tiempo |
+| `RunDuel` | ➕ **Único punto para lanzar los duelos de la expedición**. `CorridorDuel`, `FloorExit` (jefe) y `TutorialDuel` dicen qué tipo de rival es (`DuelKind`: normal, guardián o jefe; la práctica del tutorial cuenta como jefe) en vez de deducirlo del id de la sala. Prepara el duelo (`DuelPreparation`) con la ventaja guardada y el suceso `DuelStarting`, y al acabar llama a `ReportDuel` antes de avisar a quien lo lanzó |
+| Mesa de Truc (`PartidaCartasSetup`, `PartidaCartasLauncher`, `PartidaCartasManager`) | ➕ `PuntosInicialesJugador` y `PuntosInicialesRival`: la partida puede empezar con tantos a favor de cada lado. Se quedan como mucho a uno de 15, para que siempre se juegue. Es el único cambio en el código del duelo |
+| Sucesos para los objetos (`RunEvent`, `IItemTriggeredEffect`, `RunInventory.Raise`) | ➕ Los efectos de lo que se lleva (activo, acompañante y pasivos) pueden escuchar `DuelStarting`, `DuelWon`, `DuelLost`, `DuelSkipped` y `FloorLeft`. Resuelve el aviso de la guía: los pasivos ya pueden durar toda la expedición. Un efecto que falla no para a los demás |
+| Condiciones de uso (`IItemUseCondition`) | ➕ Un activo cargado puede negarse a usarse (`RunInventory.UseResult.Unavailable`): no gasta la carga y el recuadro tiembla |
+| Encuentros (`IDuelEncounter`, `DuelEncounters`, `IItemContext.CurrentEncounter`) | ➕ Los objetos saben qué duelo pendiente tienen al lado sin buscar en la escena: el del pasillo en el que está el jugador (`CorridorDuel`) o el del jefe (`FloorExit`). Pueden pasarlo sin jugar (`Skip`, solo rivales normales y fuera del tutorial: pasillo despejado, sin recompensa ni carga, `DuelEvents.Skipped`) o guardarle una ventaja (`AddStartScore`) |
+| `RunState` | ➕ `duelBoons`: ventajas guardadas por duelo, con la partida, que se gastan al jugarlo o pasarlo y se borran al cambiar de piso. `SaveSystem` rellena los campos nuevos en partidas antiguas (sin cambiar `FormatVersion`) |
+| `IItemContext` | 🔄 Se quitan los cinco métodos de un solo objeto. ➕ `Chickpeas`, `FloorIndex`, `IsTutorial` y `CurrentEncounter`. Los cinco efectos nuevos siguen sin funcionalidad: avisan ellos mismos en la consola |
+| Teclas de prueba V y B (`ExplorationHud`) | 🔄 Simulan la victoria completa con `ReportDuel` (garbanzos, carga y sucesos) |
+| `Objetos_Guia.md` | 🔄 Sucesos, condiciones, contexto, `RunDuel` y piezas de código nuevas |
+
+**Validación:** el código compila sin errores (Core, Data, Game, Editor y tests de EditMode, fuera del Editor con el Roslyn de Unity 6000.3.24f1). Tests de EditMode ejecutados fuera de Unity con un ejecutor propio: 87 bien, incluidos los 5 nuevos de `ChickpeaRulesTests`. Fallan los mismos 6 de `SpecialCardsTests` de antes y 4 que el ejecutor no sabe correr (3 de `FallbackMapTests` con `[Values]` y `SaveRoundTripTests`, que necesita el motor). **No se ha abierto Unity ni probado en Play**: falta ver que la partida empieza con la ventaja en el marcador, que la bolsa sube al ganar y que el tutorial sigue igual.
+
+**Pendiente (otras bases):**
+- **Acompañantes en el duelo** (Pau y Trufa): botón para intervenir en la mesa de Truc con sus usos por duelo, lectura de la mano del rival y guardar una carta para la mano siguiente. Es código del duelo (`PartidaCartasManager`).
+- **Mazo de la expedición** (Rotulador): hoy el mazo es la colección permanente (`PlayerCardCollection`). Para cambiar el palo de una carta solo durante la expedición hace falta un mazo de la run con mejoras por carta (GDD 9.2, «mejora temporal»), que la mesa de Truc lea al convertir las cartas.
+- Enseñar la bolsa en el HUD de exploración (GDD 10.2); hoy solo se ve en la tienda.
+
+---
+
+---
+
+## Steven Silva · sábado 12 de diciembre de 2026
+
+**Cinco objetos nuevos y el tipo Acompañante, con efectos aún sin funcionalidad (GDD 9.2, 9.4 y 9.6)**
+
+| Pieza | Cambio |
+|---|---|
+| 9.4 · `ItemKind.Companion` | ➕ Cuarto tipo de objeto, el **acompañante**: interviene dentro del duelo unas veces por duelo (`usesPerDuel`, 1–5) o una sola vez (`singleUse`: se marcha tras intervenir). Solo cabe uno. `ItemDefinition` añade `IsCompanion` y `UsesPerDuel`; el inspector (`ItemDefinitionEditor`) solo enseña los campos del acompañante cuando toca |
+| `RunState`, `RunInventory` | ➕ `companionItemId`: la ranura del acompañante se guarda con la partida (sin cambiar `FormatVersion`: las partidas viejas la leen vacía). Cambiar de acompañante pide confirmación con el mismo diálogo que el activo (`WouldReplace`) y el anterior se pierde en la expedición. Mientras se lleva, no sale en las pools |
+| `IItemContext` + efectos | ➕ Cinco tipos de efecto, **todavía sin funcionalidad** (solo escriben un aviso `[Objetos]` en la consola, como *Revelar salas secretas*): *Asustar al rival del pasillo* (`guardianHeadStart`), *Seña de las cartas grandes del rival*, *Enterrar una carta para la mano siguiente*, *Interés de la hucha al cambiar de piso* (`perChickpeas`, `maxPerFloor`) y *Cambiar el palo de una carta del mazo* |
+| `Content/Items` | ➕ **Ristra de petardos** (activo, 3 partes, rara, 20), **Pau, el de las señas** (acompañante, 3 usos por duelo, rara, 25), **Trufa, la perra** (acompañante, 1 uso por duelo, rara, 25), **Hucha de cerdito** (pasivo, común, 15) y **Rotulador permanente** (instantáneo, común, 12). Sin icono: el HUD enseña las iniciales |
+| `Content/LootTables` | 🔄 Tienda: + petardos, hucha y rotulador. Recompensas: + petardos y rotulador. Eventos: + Pau y Trufa (el GDD 9.2 dice que los acompañantes salen en eventos). Sala secreta (antes vacía): hucha y rotulador |
+| `Objetos_Guia.md` | 🔄 Tipo acompañante, sus campos, los efectos nuevos y el contenido de las pools |
+
+**Validación:** el código compila sin errores (Core, Data, Game, Editor y tests de EditMode, compilados fuera del Editor con el Roslyn de Unity 6000.3.24f1, porque el Editor estaba cerrado y no hay SDK de .NET). **No se ha abierto Unity**: falta que importe los assets y los `.cs.meta` nuevos, actualice el catálogo de objetos y pasar *Balatruc › Validar contenido*. No se ha probado en Play.
+
+**Pendiente:** hacer la funcionalidad de cada efecto, uno a uno. Los acompañantes, además, necesitan el botón de intervenir en la mesa de Truc (`PartidaCartasManager`) y su recuadro en el HUD (hoy `ItemsHudView` no los enseña).
+
+---
+
+---
+
+## Steven Silva · lunes 7 de diciembre de 2026
+
+**Tienda provisional: el cubo de la sala abre la interfaz de compra (GDD 7.1, 9.1, 9.5)**
+
+| Pieza | Cambio |
+|---|---|
+| `ShopStall` (`Content_Shop`) | ➕ El cubo de la sala de la tienda es interactuable: «[E] Ver la tienda». Oferta de 3 huecos sacada de `Pool_Tienda` con el rng de botín de la run (misma run, misma oferta). Compra con la bolsa sin deuda (GDD 9.5) y entrega con `ItemPickup.Offer` (pregunta si cambia el activo). *Renovar* cuesta 5 garbanzos y vuelve a sortear. ⏳ La oferta aún no se guarda en la partida |
+| `ShopView` | ➕ Interfaz de la tienda creada por código con el Design System: título, bolsa, piso, *Renovar* (verde) y *Salir* (rojo) a la izquierda; objetos con precio, rareza y descripción a la derecha (GDD 9.1: «mostrar inventario, precio y resultado de cada compra»); sin bolsa, el botón dice cuánto falta. ⏳ Huecos de **cartas** y **mejoras** (GDD 9.2) vacíos, «Próximamente». Esc o *Salir* la cierran. En builds de desarrollo, botón *+25 garbanzos* |
+| `PauseMenu`, `ExplorationHud` | 🔄 Con la tienda abierta no se abre la pausa ni funcionan M, Tab, Q ni las teclas de prueba; el HUD de exploración se oculta y vuelve al cerrarla |
+| `MapGreyboxBuilder` | ➕ `Content_Shop` se crea con `ShopStall` y la pool de la tienda. ➕ *Balatruc > Mapa > Hacer interactuable la tienda (greybox)* lo añade al prefab que ya existe |
+| Tabla UI | ➕ `map.shop.prompt` y `shop.*` (22 textos, ids 10189–10210) en castellano, inglés y valenciano |
+
+**Validación:** compila sin errores. En Play, Sandbox_Map con la semilla 1234: tras ganar el duelo del pasillo de la tienda, en la sala se abre la tienda con *Lentes de la verdad* a 20 garbanzos (los otros dos huecos vacíos porque `Pool_Tienda` solo tiene ese objeto). Sin bolsa, «Te faltan 20»; con +25, se compra: la bolsa baja a 5, las lentes pasan a ser el activo y el hueco queda «Vendido». *Salir* cierra, devuelve el control y vuelve el HUD. Consola sin excepciones. **No se ha probado** la compra con otro activo puesto (diálogo de cambio), *Renovar* con objetos de sobra, el mando ni el tutorial.
+
+---
+
+---
+
+## Steven Silva · lunes 7 de diciembre de 2026
+
+**Sala del tesoro en todos los pisos, siempre tras un duelo, y un duelo más por piso (GDD 7.1)**
+
+| Pieza | Cambio |
+|---|---|
+| 7.1 · Tesoro (`MapGenerationSettings`, `MapGenerationConfig`) | 🔄 El tesoro pasa de estar en el 70 % de los pisos a estar **en todos** (mínimo 1, máximo 1), como la tienda. Con 6 salas, el piso 1 siempre lleva lo mismo: entrada, salida, tienda, tesoro, un evento y la secreta (ninguna vacía). En el piso 2, 1 sala vacía en el 20 % de los pisos (antes el 43 %). ✅ En el piso 1 el único callejón visible sigue siendo para la tienda, así que el tesoro va en la ruta; en el piso 2, los dos al fondo de un callejón |
+| 7.1 · Duelos (`CorridorPlanner`, `treasureDuel`) | ➕ **El tesoro siempre se gana**: duelo en el pasillo que entra en la sala del tesoro (`TreasureCorridor`; `MapValidator` lo exige). 🔄 **Un duelo más por piso**: 3 en el piso 1 y 4 en el 2 (`duelsByFloor`). En el piso 2 tienen duelo todos los pasillos visibles menos el del jefe, así que la tienda también va siempre tras un duelo (en el piso 1, en la mitad). 🔄 Para llegar a la salida hay que ganar al menos 2 duelos (antes, 1 en un tercio de los pisos); en la mitad de los pisos 1, 3 |
+
+**Validación:** consola, 20 000 expediciones de 2 pisos: tesoro en el 100 % de los pisos y siempre tras un pasillo con duelo, 3 y 4 duelos, al menos 2 en el mejor camino, 0 pisos inválidos, 0 mapas seguros, deterministas. Mapa seguro válido con cada combinación de reglas. Tests de EditMode: 100 bien (nuevo `Treasure_AlwaysBehindADuel`); los mismos 6 de `SpecialCardsTests` que ya fallaban. Los pisos de la semilla 1234 cambian (el sorteo de tipos ya no tira la presencia del tesoro). **No se ha probado** en Play.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Solo pasillos de duelo: sin salas de combate, guardián en el pasillo de la salida y una sala secreta por piso (GDD 7.1)**
+
+| Pieza | Cambio |
+|---|---|
+| 7.1 · Duelos (`CorridorPlanner`, `CorridorNode`) | 🔄 **Ya no hay salas de duelo**: todos los duelos van en los pasillos; la única sala con duelo es la del jefe. ➕ Número fijo por piso (`duelsByFloor`): 2 en el piso 1 y 3 en el 2 (antes, 2–4 salas de combate). ✅ Uno siempre obligatorio. Los demás, en pasillos al azar (pueden guardar la tienda o el tesoro). Nunca en el pasillo oculto de la secreta ni en el que entra en la salida o el jefe (salvo el guardián). Salen de un rng derivado del piso: misma semilla, mismos duelos, y no cambian las salas |
+| 7.1 · Guardián | 🔄 El guardián del piso deja de ser una sala (antesala de la salida) y pasa a ser **el duelo del pasillo que entra en la salida** (`CorridorNode.guardian`), obligatorio porque la salida tiene una sola puerta. ✅ Sin guardián en el piso del jefe: allí el duelo obligatorio es un pasillo obligatorio al azar |
+| 7.1 · Tipos de sala (`RoomType.Empty`) | ➕ **Sala vacía**: sin contenido, rellena los huecos (peso 10). 🔄 Más eventos para que haya pocas vacías: peso 40, hasta 3 contando la secreta (el 94 % de los pisos 1 y el 56 % de los 2 no tienen ninguna vacía). 🔄 Tesoro en el 70 % de los pisos (antes 99 %). ✅ Tienda siempre, al fondo de un callejón |
+| 7.1 · Tamaño y forma (`MapGenerationSettings`, `MapGenerationConfig`) | 🔄 Punto medio con el GDD (5 salas): **6 salas en el piso 1 y 7 en el 2** (antes 6–8 y 8). ➕ **Una sala secreta en cada piso** (`requireSecret`; antes 5 % desde 8 salas): si no cabe, el piso se reintenta. 🔄 Sin regla de adyacencia (`linkMinNeighbors` 0) ni ciclos: el piso es un árbol con 1 o 2 callejones visibles. 🔄 Se quita `linkOnlyFromCombat` (ya no hay salas de combate) |
+| `MapValidator` + mapa seguro | 🔄 Rechaza salas de combate y salas de guardián, exige la secreta y comprueba los duelos de los pasillos (`CorridorPlanner.Check`). 🔄 Mapa seguro nuevo de 7 salas (E–EV–vacía–S/J, tienda, tesoro y secreta) |
+| `CorridorDuel`, `TutorialDirector`, `ActiveItemCharger`, `MapBuilder` | 🔄 El duelo es del pasillo: corta el paso en los dos sentidos hasta ganarlo y al ganarlo se despeja el pasillo (antes se resolvía la sala de combate de destino). `DuelEvents.Won` sigue llevando la sala a la que se iba. El tutorial resuelve esa sala para abrir su puerta, como antes. La carga de objetos activos cuenta el guardián (avisa con la salida). El pasillo del guardián se nombra y monta con `CorridorNode.guardian` |
+| `RunManager`, `SaveSystem` | 🔄 Las runs y el tutorial son **siempre con pasillos** (el modo sala a sala queda sin uso, pendiente de borrar). 🔄 `FormatVersion` 2: se descartan las partidas guardadas con salas de duelo |
+| Minimapa, brújula, `MapDebugTool` + tabla UI | ➕ Sala vacía: color gris en el minimapa, «·» en el sandbox y texto `map.room.empty` («Sala vacía» / «Empty room» / «Sala buida») |
+| Tutorial (`TutorialLayout.Corridors`) | ✅ Sin cambios de recorrido: su duelo sigue en el pasillo Sueño → Primer duelo y la práctica en su sala. ⏳ Que la sala tras el duelo sea una tienda (la Corona hace de tesoro) |
+| `Tools/MapConsole` | 🔄 Vuelve a probar el código de Core (fuera el prototipo). ➕ `--duelos`, `--peso-eventos`, `--peso-vacias`, `--sin-guardian`, `--sin-secreta`, `--salas`. 🐛 `build.sh` ejecutaba el binario anterior si fallaba la compilación |
+
+**Validación:** consola, 20 000 expediciones de 2 pisos: 0 pisos inválidos, 0 mapas seguros, deterministas; secreta y guardián en el 100 % de los pisos que tocan; en el mejor camino hay que ganar 1 duelo en el 33 % de los pisos y 2 en el resto. Mapa seguro válido con cada combinación de reglas. Tests de EditMode: 99 bien; fallan 6 de `SpecialCardsTests` (cartas, no tocan el mapa; ya fallaban). En Play, Sandbox_Map con la semilla 1234: el piso 1 y el 2 salen igual que en la consola; el pasillo de la tienda tiene barrera y rival, al ganarlo (ganar sin jugar) se despeja y sigue despejado al volver; el guardián está en el pasillo de la salida y se despeja igual; el piso 2 tiene 3 duelos y el pasillo del jefe sin duelo. Tutorial: su pasillo de duelo funciona y al ganarlo se abre la puerta a la Corona. Consola sin excepciones. **No se ha probado** con el jugador andando (los pasos se dieron por código), ni el jefe, ni una partida guardada vieja.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Opción de depuración para ganar los duelos y sonido de la puerta**
+
+| Pieza | Cambio |
+|---|---|
+| `GameplaySettings` + `PartidaCartasLauncher` | ➕ **Ganar los duelos sin jugar** (depuración, para avanzar rápido): con `DebugAutoWinDuels`, `Launch` no carga `PartidaCartas` y devuelve victoria un fotograma después. Vale para todos los duelos (pasillo, tutorial y jefe), porque pasan por el launcher. ➕ Durante una partida, **F9** la gana (salida en 0,3 s). Las dos cosas solo existen en el editor y en builds de desarrollo (`DebugToolsAvailable` = `Debug.isDebugBuild`) |
+| `OptionsPanel` + tabla UI | ➕ Fila *Jugabilidad > Ganar los duelos sin jugar (depuración)* (Sí/No), que se crea sola y no se ve en una build normal. Texto nuevo `options.debug.autowin` («Ganar los duelos sin jugar (depuración)» / «Win duels without playing (debug)» / «Guanyar els duels sense jugar (depuració)») |
+| `AudioLibrary` + `NewRunCinematic` | ➕ Sonido de la puerta (`Audio/SFX/Casa/door_open.wav`) al abrirla en la cinemática de nueva partida, justo cuando empieza a girar la hoja. Clip en `AudioLibrary.doorOpen` con su volumen (`doorOpenVolume` 0,8), multiplicado por el general y el de efectos de Opciones. Sin posición en el espacio |
+
+**Validación:** compila sin errores. En Play: la cinemática de MainMenu suena con la puerta en el momento de abrirse (AudioSource sonando en `onDoorOpening`). En el pasillo del duelo del tutorial, con la opción activa, E delante del rival da la sala por ganada sin cargar `PartidaCartas` y el jugador sigue con el control. Con la opción apagada, una partida lanzada y F9 vuelve a la mazmorra con victoria. La fila sale en Jugabilidad con su texto y «No». **No se ha probado** en una build de desarrollo ni con el jefe (`FloorExit`).
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Marco de nubes sin vacío al alejar, Tab abre y cierra el mazo y los duelos de pasillo empiezan con E**
+
+| Pieza | Cambio |
+|---|---|
+| `DreamCloudField` (`CorridorFront`) + `DreamCloudSettings` | 🐛 Al alejar con la rueda, el marco de nubes se quedaba atrás y encogía (no va pegado a la cámara, `CorridorZoomFollow` con `follow` 0,5) y por debajo de sus nubes se veía el vacío. ➕ **Cuerpo del marco:** un degradado del color de sus nubes (`hazeMaterial`, el de los velos del mar) que empieza en el borde de abajo de la pantalla y baja 1,5 pantallas. Sin zoom no se ve; al alejar, lo que asoma bajo el marco es cuerpo de nube. Va delante de sus nubes para tapar el ribete claro de su borde de abajo, que sobre el cuerpo se veía como una raya. Ajustes nuevos: `corridorFrameFillColor` (alfa 0 = sin cuerpo), `corridorFrameFillTop` (0) y `corridorFrameFillFade` (0,08). ✅ Se mantienen el zoom y el marco sin pegar a la cámara |
+| `DeckManagementController` | 🔄 Tab abría la gestión de mazo (`ExplorationHud`) pero solo se cerraba con «Salir». Ahora Tab también la cierra. Como «Salir», no hace nada con un intercambio de cartas a medias. No se vuelve a abrir en el mismo fotograma (`DeckManagementLauncher.ClosedThisFrame`) |
+| `CorridorDuel` | 🔄 El duelo empezaba solo al entrar en el trigger del pasillo. Ahora es un `Interactable`: el trigger es el radio de interacción y el duelo empieza al pulsar E delante del rival, con el aviso «[E] Retar al rival». La barrera sigue cortando el paso hasta ganarlo. `TutorialDuel` y el jefe (`FloorExit`) ya funcionaban así |
+| Tabla UI | ➕ `map.corridor.duel.prompt` («Retar al rival» / «Challenge the rival» / «Reptar el rival»). 🔄 `tutorial.hint.duel.corridor`: «Avanza hasta el rival» → «Acércate al rival y pulsa E para retarle» (y en inglés y valenciano) |
+
+**Validación:** compila sin errores. En Play, en el pasillo del duelo del tutorial (`Tutorial_PruebaModelos`): renders sin zoom (igual que antes) y con el zoom al máximo (sin vacío ni raya bajo el marco). Con pulsaciones simuladas en el Input System: Tab abre el mazo, Tab lo cierra y no se reabre; junto al rival el duelo no empieza solo, sale el aviso «[E] Retar al rival» y con E se carga `PartidaCartas`. Consola sin errores. **No se ha probado** con mando ni el cuerpo del marco al cambiar la forma de la ventana.
+
+---
+
+---
+
+## Steven Silva · sábado 5 de diciembre de 2026
+
+**Sonido normalizado y niebla de las islas que deja ver al personaje**
+
+| Pieza | Cambio |
+|---|---|
+| Música (`AudioLibrary`, `MusicPlayer`) | 🔄 Las pistas no sonaban igual de fuertes. Medidas en RMS: menú −17,7 dBFS, combate −20,4 y tutorial −21,0. El menú, lo primero que se oye, iba 3 dB por encima. ➕ Cada pista tiene ahora su volumen de normalización en `AudioLibrary` (menú 0,68, combate 0,93, tutorial y exploración 1), sin tocar los WAV. `MusicPlayer` lo aplica también durante el fundido. Si se cambia una pista, hay que volver a medirla |
+| Volumen de la música por defecto (`GameplaySettings`) | 🔄 0,6 → 0,45. Solo afecta a quien no lo haya cambiado en Opciones (se guarda en PlayerPrefs) |
+| Pasos (`Audio/SFX/Casa`, `Audio/SFX/Madera`) | 🔄 Entre un paso y otro había hasta 7 dB de diferencia (`step_casa_04` mucho más flojo que `step_casa_05`). Los 12 WAV, reescalados a −15 dBFS en su ventana de 50 ms más fuerte, sin saturar (el pico más alto queda en −1,2 dBFS). Los de casa quedan unos 3 dB más bajos que antes |
+| Prefab `VFX_Niebla` | 🔄 Las capas a 0,5 y 0,9 m tapaban al niño (mide 1,25 m), que se veía gris y lavado, igual que el pedestal. Capas a 0,15 / 0,5 / 0,9 → **0,08 / 0,25 / 0,45 m**. `FogLayers` › *Densidad ×* 1,25 → 0,8 |
+| `SG_Niebla` + `NieblaDepthFade.hlsl` | ➕ Máscara de centro (`NieblaCenterMask`): la niebla se aclara hacia el centro del plano y se queda espesa junto a los bordes. Propiedades nuevas `_CenterDensity` (1 = sin efecto, valor por defecto, así que pasillos y colegio no cambian) y `_CenterStart` |
+| `M_Niebla_Sueno` | 🔄 La niebla cubría la isla por igual y parecía un estampado de camuflaje en el suelo. `_Contrast` (0,05, 0,55) → (0,15, 0,6): jirones con huecos. `_CenterDensity` 0,35 y `_CenterStart` 0,12: centro despejado. `_EdgeSoftness` 0,25 → 0,06: con 0,25 la niebla desaparecía en el cuarto exterior de la isla y quedaba una franja en el medio, al revés de lo buscado |
+
+**Validación:** compila sin errores y el shader importa sin errores ni avisos. Renders de la primera sala del tutorial (`Tutorial_PruebaModelos`) en Play, antes y después, con la cámara del juego y con una vista de toda la isla: el niño recupera sus colores, el centro se ve despejado y la niebla enmarca los bordes. Volúmenes medidos antes y después con un script propio (RMS y ventana de 50 ms). **No se ha escuchado en el juego** el nuevo equilibrio entre música y pasos.
 
 ---
 

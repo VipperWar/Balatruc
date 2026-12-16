@@ -13,11 +13,11 @@ namespace Balatruc.Core.Cards.Special
         public SirenHeadModifier() : base(
             CardId,
             "Siren Head · Frecuencia Terrorífica",
-            "Rey Pasivo: Otorga un bono de +8 de fuerza a las cartas de la familia Criaturas.")
+            "Rey pasivo: tus cartas de la familia Criaturas suben 0,8 niveles.")
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
             if (self != null && self.Family == CardFamily.Criaturas)
             {

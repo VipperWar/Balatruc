@@ -9,7 +9,7 @@ namespace Balatruc.Core.Cards
         Criaturas,
         Deportes,
         JuegosMesa,
-        TGCAnime,
+        Anime,
         Videojuegos,
         JuegosAzar
     }

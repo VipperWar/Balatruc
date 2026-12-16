@@ -1,4 +1,5 @@
 using System;
+using Balatruc.Presentation.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -112,6 +113,7 @@ namespace Balatruc.Deck
         public void Toggle()
         {
             if (IsLocked) return;
+            SfxPlayer.PlayDealCard(pitch: IsOpen ? 0.94f : 1.04f, pitchJitter: 0.03f);
             UserToggled?.Invoke(this);
             SetOpen(!IsOpen);
         }

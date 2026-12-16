@@ -752,6 +752,7 @@ namespace CraftCards
 
         public virtual void OnBeginDrag(PointerEventData eventData)
         {
+            if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
             _currentPointerPosition = eventData.position;
             if (!_isDraggable || IsLocked || IsPlaced) return;
 
@@ -782,6 +783,7 @@ namespace CraftCards
 
         public virtual void OnDrag(PointerEventData eventData)
         {
+            if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
             _currentPointerPosition = eventData.position;
             _pointerDeltaX = eventData.delta.x;
             if (_isDraggable && !IsLocked && !IsPlaced)
@@ -797,6 +799,7 @@ namespace CraftCards
 
         public virtual void OnEndDrag(PointerEventData eventData)
         {
+            if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
             bool wasInDropZone = _isInDropZone;
 
             IsDragging = false;
@@ -831,6 +834,7 @@ namespace CraftCards
 
         public virtual void OnPointerClick(PointerEventData eventData)
         {
+            if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
             if (_isClickable && !IsDragging && !IsLocked && !IsPlaced)
                 TriggerSelectionEffect();
         

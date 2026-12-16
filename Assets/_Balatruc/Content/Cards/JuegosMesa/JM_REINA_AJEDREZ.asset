@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23065481b0987dd4aac3aa767bd64db1, type: 3}
+  m_Name: JM_REINA_AJEDREZ
+  m_EditorClassIdentifier: CraftCards.Runtime::CraftCards.CardData
+  id: JM_REINA_AJEDREZ
+  cardName: "Reina de ajedrez \xB7 Libertad de movimiento"
+  rarity: {fileID: 0}
+  description: 'Al jugarla elige: subir 1 nivel en esta baza, escudo frente a bajadas
+    de nivel rivales o hacer que tu siguiente carta suba 1 nivel.'
+  playEffects: []
+  requiresTarget: 0
+  illustration: {fileID: 21300000, guid: e1ea8c3a9f542f6bfe0b6df566ffd5c1, type: 3}
+  isFullArt: 1
+  baseFrame: {fileID: 0}
+  useRarityTintColor: 0
+  backgroundColor: {r: 0.82, g: 0.82, b: 0.86, a: 1}
+  gemColor: {r: 0.95, g: 0.78, b: 0.2, a: 1}
+  gemIcon: {fileID: 0}
+  stats:
+  - statName: Numero
+    value: 7
+    icon: {fileID: 21300000, guid: 63ac0305bb97bc44cb8c44bcabc18957, type: 3}
+  tags:
+  - JuegosMesa
+  - Rara
+  - Copas
+  rewardNodeTypes: []
+  rewardRarityOverrideKey: 

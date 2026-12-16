@@ -12,11 +12,11 @@ namespace Balatruc.Core.Cards.Special
         public LuffyGearFifthModifier() : base(
             CardId,
             "Luffy · Gear Fifth",
-            "Juega esta carta y reutiliza la fuerza de una de tus cartas normales ya utilizadas en esta mano.")
+            "Al jugarla, adopta el nivel de tu mejor carta normal ya jugada en esta mano.")
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
             if (context == null) return currentPower;
 
@@ -29,7 +29,7 @@ namespace Balatruc.Core.Cards.Special
                 var card = played[i];
                 if (card != null && !card.IsSpecial)
                 {
-                    int power = TrickPowerTable.GetPower(card);
+                    int power = TrucPowerTable.GetPower(card);
                     if (power > highestPower)
                     {
                         highestPower = power;
@@ -40,11 +40,11 @@ namespace Balatruc.Core.Cards.Special
             return highestPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (context != null)
             {
-                result = new TrickResult(result.Winner, result.IsTie, "Gear Fifth: ¡fuerza reutilizada con éxito!");
+                result = new TrucResult(result.Winner, result.IsTie, "Gear Fifth: ¡fuerza reutilizada con éxito!");
             }
         }
     }

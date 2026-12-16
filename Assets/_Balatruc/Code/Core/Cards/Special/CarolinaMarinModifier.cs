@@ -1,0 +1,36 @@
+using Balatruc.Core.Truc;
+
+namespace Balatruc.Core.Cards.Special
+{
+    /// <summary>
+    /// DEP_MARIN_SHIELD: Carolina Marín · Mantener la iniciativa.
+    /// Si ganaste la baza anterior de esta mano, activa un escudo que bloquea la primera reducción rival de fuerza esta baza.
+    /// </summary>
+    public sealed class CarolinaMarinModifier : CardModifierBase
+    {
+        public const string CardId = "DEP_MARIN_SHIELD";
+
+        public CarolinaMarinModifier() : base(
+            CardId,
+            "Carolina Marín · Mantener la iniciativa",
+            "Si ganaste la baza anterior de esta mano, bloquea el primer efecto rival que intente bajar el nivel de tu carta.")
+        {
+        }
+
+        public override void BeforeTrucComparison(CardModel self, CardModel opponentCard, int selfSide, TrucContext context)
+        {
+            if (context != null && context.LastTrucWinner == selfSide)
+            {
+                context.GrantPenaltyShield(selfSide);
+            }
+        }
+
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
+        {
+            if (context != null && context.LastTrucWinner == selfSide && string.IsNullOrEmpty(result.SpecialMessage))
+            {
+                result = new TrucResult(result.Winner, result.IsTie, "Carolina Marín: ¡iniciativa protegida con escudo de fuerza!");
+            }
+        }
+    }
+}

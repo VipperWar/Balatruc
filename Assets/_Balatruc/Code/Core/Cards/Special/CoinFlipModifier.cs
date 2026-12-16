@@ -16,18 +16,21 @@ namespace Balatruc.Core.Cards.Special
         {
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public bool? LastFlipWasCara { get; private set; }
+
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
             if (context == null) return;
 
             bool isCara = context.Rng.Next(2) == 0;
+            LastFlipWasCara = isCara;
             if (isCara)
             {
                 if (context.ScoreBoard != null)
                 {
                     context.ScoreBoard.SetInstantWin(selfSide);
                 }
-                result = new TrickResult(selfSide, false, "¡Cara! Victoria instantánea.", instantMatchOver: true, matchWinner: selfSide);
+                result = new TrucResult(selfSide, false, "¡Cara! Victoria instantánea.", instantMatchOver: true, matchWinner: selfSide);
             }
             else
             {
@@ -36,7 +39,7 @@ namespace Balatruc.Core.Cards.Special
                 {
                     context.ScoreBoard.SetInstantLoss(selfSide);
                 }
-                result = new TrickResult(opponentSide, false, "Cruz. La expedición ha terminado.", instantMatchOver: true, matchWinner: opponentSide);
+                result = new TrucResult(opponentSide, false, "Cruz. La expedición ha terminado.", instantMatchOver: true, matchWinner: opponentSide);
             }
         }
     }

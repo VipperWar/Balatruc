@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10067
-    m_Localized: "En los pasillos se juegan los duelos. Avanza hasta el rival."
+    m_Localized: "En los pasillos se juegan los duelos. Ac\u00e9rcate al rival y pulsa E para retarle."
     m_Metadata:
       m_Items: []
   - m_Id: 10068
@@ -754,8 +754,108 @@ MonoBehaviour:
     m_Localized: "Efectos"
     m_Metadata:
       m_Items: []
+  - m_Id: 10186
+    m_Localized: "Retar al rival"
+    m_Metadata:
+      m_Items: []
   - m_Id: 10187
     m_Localized: "Ganar los duelos sin jugar (depuraci\u00f3n)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10188
+    m_Localized: "Sala vac\u00eda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10189
+    m_Localized: "Ver la tienda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10190
+    m_Localized: "Tienda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10191
+    m_Localized: "Mejora tu expedici\u00f3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10192
+    m_Localized: "Bolsa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10193
+    m_Localized: "{0} garbanzos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10194
+    m_Localized: "garbanzos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10195
+    m_Localized: "Piso {0} de {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10196
+    m_Localized: "Salir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10197
+    m_Localized: "Renovar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10198
+    m_Localized: "Objetos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10199
+    m_Localized: "Cartas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10200
+    m_Localized: "Mejoras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10201
+    m_Localized: "Pr\u00f3ximamente"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10202
+    m_Localized: "Comprar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10203
+    m_Localized: "Vendido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204
+    m_Localized: "No queda nada m\u00e1s a la venta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10205
+    m_Localized: "Te faltan {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10206
+    m_Localized: "Esto a\u00fan no se puede comprar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10207
+    m_Localized: "+25 garbanzos (depuraci\u00f3n)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10208
+    m_Localized: "Com\u00fan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10209
+    m_Localized: "Rara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10210
+    m_Localized: "Especial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10211
+    m_Localized: "Hablar"
     m_Metadata:
       m_Items: []
   references:

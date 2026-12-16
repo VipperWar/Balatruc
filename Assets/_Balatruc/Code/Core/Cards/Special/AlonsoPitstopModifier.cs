@@ -13,13 +13,13 @@ namespace Balatruc.Core.Cards.Special
         public AlonsoPitstopModifier() : base(
             CardId,
             "Fernando Alonso · Parada en boxes",
-            "Si juegas a Alonso en la primera baza, sacrifica la baza pero otorga +10 de fuerza a tu siguiente carta.")
+            "Si juegas a Alonso en la primera baza, pierdes esta baza, pero tu siguiente carta sube 1 nivel.")
         {
         }
 
-        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, int currentPower)
+        public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)
         {
-            if (context != null && context.CurrentTrickIndex == 0)
+            if (context != null && context.CurrentTrucIndex == 0)
             {
                 return 0; // Sacrifica la primera baza
             }
@@ -27,12 +27,12 @@ namespace Balatruc.Core.Cards.Special
             return currentPower;
         }
 
-        public override void OnTrickResolved(CardModel self, CardModel opponentCard, int selfSide, TrickContext context, ref TrickResult result)
+        public override void OnTrucResolved(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, ref TrucResult result)
         {
-            if (context != null && context.CurrentTrickIndex == 0)
+            if (context != null && context.CurrentTrucIndex == 0)
             {
                 context.SetPendingPowerBonus(selfSide, BonusPower);
-                result = new TrickResult(result.Winner, result.IsTie, "Alonso: ¡parada en boxes! Neumáticos nuevos: +10 fuerza en la próxima carta.");
+                result = new TrucResult(result.Winner, result.IsTie, "Alonso: ¡parada en boxes! Neumáticos nuevos: +10 fuerza en la próxima carta.");
             }
         }
     }

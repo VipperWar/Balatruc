@@ -314,97 +314,51 @@ El sistema añade:
 
 ---
 
+### Lote 4 · Cartas restantes del Brainstorming (29 a 63 — Catálogo Completo)
+
+| # | Carta | ID | Familia | Rareza | Imagen | Mecánica principal |
+|---|---|---|---|---|---|---|
+| 29 | **Jörmungandr · El ciclo** | `KING_JORMUNGANDR` | Criaturas | Rara (Rey) | `jormungandr.png` | Recuerda el palo de tu última carta de la mano anterior; +10 si abres la siguiente con ese palo. |
+| 30 | **Dragón azul · Glaucus atlanticus** | `MON_GLAUCUS_STEAL` | Criaturas | Rara | `glaucus.png` | Roba la bonificación temporal de fuerza pendiente del rival y se la aplica esta baza. |
+| 31 | **Mimic · Aprender de la derrota** | `MON_MIMIC_ADAPT` | Criaturas | Especial | `mimic.png` | 1/duelo: al perder tras jugarlo, conserva el reparto para la siguiente mano y otorga +10 de fuerza. |
+| 32 | **Dementor · Drenar la esperanza** | `MON_DEMENTOR_DRAIN` | Criaturas | Rara | `dementor.png` | Resta -2 al envit del rival (mínimo 0) a cambio de -10 de fuerza propia esta mano. |
+| 33 | **Fénix · Una oportunidad más** | `MON_FENIX_REBIRTH` | Criaturas | Especial | `fenix.png` | 1/duelo: al ganar su baza recupera un uso gastado de habilidad por duelo y prepara +10 de fuerza. |
+| 34 | **Hidra · Dos cabezas más** | `MON_HIDRA_GROWTH` | Criaturas | Rara | `hidra.png` | Cada baza perdida con Hidra le otorga +10 de fuerza permanente durante el duelo (máx. +20). |
+| 35 | **Basilisco · Mirada petrificante** | `MON_BASILISCO_GAZE` | Criaturas | Rara | `basilisco.png` | Bloquea el orden rival y marca el palo rival con -10 de fuerza en su próxima aparición. |
+| 36 | **Camaleón · El color adecuado** | `MON_CAMALEON_MIMIC` | Criaturas | Común | `camaleon.png` | Copia el palo de otra carta aliada antes del envit (+2 de adaptación de envit). |
+| 37 | **Carolina Marín · Mantener la iniciativa** | `DEP_MARIN_SHIELD` | Deportes | Común | `marin.png` | Si ganaste la baza anterior, otorga escudo que bloquea la primera reducción rival de fuerza. |
+| 38 | **Tony Hawk · Cadena de trucos** | `KING_TONY_HAWK` | Deportes | Especial (Rey) | `hawk.png` | 3 cartas seguidas de familias distintas otorgan +10 de fuerza a la tercera y reinician la cadena. |
+| 39 | **Faker · Lectura perfecta** | `DEP_FAKER_READ` | Deportes | Rara | `faker.png` | Al abrir baza anuncia un palo; si la carta rival coincide, Faker gana +20 de fuerza. |
+| 40 | **Usain Bolt · Salida explosiva** | `DEP_BOLT_START` | Deportes | Común | `bolt.png` | Si abre la primera baza de la mano, gana +10 de fuerza para esa baza. |
+| 41 | **Nicol Bolas · Someter al Rey** | `TGC_NICOL_BOLAS` | TGC/Anime | Especial | `nicol-bolas.png` | 1/duelo: si ganas con Truc aceptado, desactiva el Rey rival durante la siguiente mano. |
+| 42 | **Doraemon · Bolsillo de herramientas** | `KING_DORAEMON_POCKET` | TGC/Anime | Especial (Rey) | `doraemon.png` | 1/duelo: elige cambiar carta, revelar carta rival o proteger tu primera carta frente a reducciones. |
+| 43 | **Musashi Miyamoto · Duelo puro** | `TGC_MUSASHI_DUEL` | TGC/Anime | Rara | `musashi.png` | Ignora todos los modificadores temporales de fuerza de ambas cartas; compara fuerzas base puras. |
+| 44 | **Dio Brando · El mundo detenido** | `TGC_DIO_THE_WORLD` | TGC/Anime | Especial | `dio.png` | 1/duelo: detiene y aplaza el siguiente efecto rival de resolución durante la mano. |
+| 45 | **Magikarp · Potencial escondido** | `TGC_MAGIKARP_GYARADOS` | TGC/Anime | Especial | `magikarp.png` | Tras perder 2 bazas en el duelo, evoluciona a Gyarados con fuerza 99 para el resto del duelo. |
+| 46 | **Edward Elric · Intercambio equivalente** | `TGC_EDWARD_ELRIC` | TGC/Anime | Rara | `edward.png` | Elige +2 Envit / -10 fuerza o +10 fuerza / -2 Envit para la mano. |
+| 47 | **Rudeus Greyrat · Ojo de Premonición** | `SPC_RUDEUS_PREMONITION` | TGC/Anime | Especial | `rudeus.png` | Al cerrar su baza, revela las cartas que jugará el rival durante sus 3 próximos turnos. |
+| 48–52 | **Exodia · El Prohibido (5 piezas)** | `SPC_EXODIA_HEAD`, `ARM_L`, `ARM_R`, `LEG_L`, `LEG_R` | TGC/Anime | Especial (`SET_EXODIA`) | `exodia-*.png` | Sin palo, fuerza 0, sin envit. Jugar las 5 piezas distintas en el mismo duelo otorga victoria instantánea. |
+| 53 | **Reina de ajedrez · Libertad de movimiento** | `JM_REINA_AJEDREZ` | Juegos de mesa | Rara | `reina.png` | Elige +10 de fuerza esta baza, escudo contra reducción rival o +10 a tu próxima carta. |
+| 54 | **7 Wonders · Época I** | `JM_7WONDERS_EPOCA1` | Juegos de mesa | Común | `epoca-i.png` | Prepara +10 de fuerza para la siguiente carta y registra el hito Época I del duelo. |
+| 55 | **7 Wonders · Época II** | `JM_7WONDERS_EPOCA2` | Juegos de mesa | Rara | `epoca-ii.png` | +10 de fuerza (+20 si completaste Época I) y habilita el hito Época II. |
+| 56 | **7 Wonders · Época III** | `JM_7WONDERS_EPOCA3` | Juegos de mesa | Especial | `epoca-iii.png` | +10 de fuerza (+30 y escudo si completaste Época I → II), consumiendo la cadena. |
+| 57 | **Gato explosivo · Pásalo** | `JM_GATO_EXPLOSIVO` | Juegos de mesa | Especial | `gato.png` | Bomba que cambia de portador al ganar bazas; detona al fin de mano (-10 fuerza). |
+| 58 | **Máquina tragaperras · Línea premiada** | `KING_TRAGAPERRAS` | Juegos de mesa | Especial (Rey) | `tragaperras.png` | Pareja de fuerza base en reparto = +10 primera carta; trío = ¡JACKPOT +20! |
+| 59 | **Jenga · Una planta más** | `KING_JENGA` | Juegos de mesa | Especial (Rey) | `jenga.png` | Apila 1 bloque/mano ganada (máx. 5). Cobra 3+ para +20 fuerza; perder antes derrumba a 0. |
+| 60 | **Peón de ajedrez · Coronación** | `JM_PEON_AJEDREZ` | Juegos de mesa | Rara | `peon.png` | Tras ganar 2 bazas en el duelo se corona: elige +10 fuerza o escudo contra reducciones. |
+| 61 | **Doble de dominó · Encajar** | `JM_DOBLE_DOMINO` | Juegos de mesa | Común | `domino.png` | Si su fuerza base coincide con tu carta anterior de esta mano, gana +10 de fuerza. |
+| 62 | **Dado de veinte caras · Tirada decisiva** | `JM_DADO_D20` | Juegos de mesa | Rara | `d20.png` | Elige +10 seguro o lanza d20: 1–5 (-10), 6–15 (+10), 16–20 (+30 crítico). |
+| 63 | **Reloj de arena · A su tiempo** | `JM_RELOJ_ARENA` | Juegos de mesa | Rara | `reloj.png` | Cuenta atrás de 2 bazas posteriores; al completarse otorga +20 de fuerza a tu próxima carta. |
+
+---
+
 ## 3. Estructura de Archivos Añadidos y Modificados
 
-```
-Assets/
-├── _Balatruc/
-│   ├── Art/Cards/Special/                      # 58 Ilustraciones .png y sus .meta (Sprite 2D)
-│   ├── Docs/
-│   │   ├── CHANGELOG_Enrique_CartasEspeciales.md   # Registro de cambios detallado
-│   │   └── CartasEspeciales_Enrique.md             # Especificación completa de diseño
-│   ├── Code/
-│   │   ├── Core/Cards/
-│   │   │   ├── CardFamily.cs                   # Enum de familias/arquetipos
-│   │   │   ├── CardRarity.cs                   # Enum de rarezas
-│   │   │   ├── CardModel.cs                    # Modelo lógico ampliado (retrocompatible)
-│   │   │   ├── ICardModifier.cs                # Contrato de modificadores
-│   │   │   ├── CardModifierBase.cs             # Clase base de modificadores
-│   │   │   ├── SpecialCardCatalog.cs           # Catálogo central y fábricas (28 cartas)
-│   │   │   ├── TrickPowerTable.cs              # Tabla de fuerza con soporte para cartas especiales
-│   │   │   ├── EnvitCalculator.cs              # Cálculo de envit filtrando cartas sin palo
-│   │   │   └── Special/                        # Modificadores de cartas y Reyes
-│   │   │       ├── CoinFlipModifier.cs         # El 50/50
-│   │   │       ├── MessiComebackModifier.cs    # Messi Minuto 90
-│   │   │       ├── CreeperExplosionModifier.cs # Creeper
-│   │   │       ├── UnoReverseModifier.cs       # UNO Reverse
-│   │   │       ├── DittoTransformModifier.cs   # Ditto
-│   │   │       ├── BlueShellModifier.cs        # Caparazón Azul
-│   │   │       ├── SonicRingModifier.cs        # Sonic Último Anillo
-│   │   │       ├── LuffyGearFifthModifier.cs   # Luffy Gear 5
-│   │   │       ├── JordanClutchModifier.cs     # Michael Jordan
-│   │   │       ├── AlcarazReturnModifier.cs    # Carlos Alcaraz
-│   │   │       ├── KitsuneDisguiseModifier.cs  # Kitsune
-│   │   │       ├── LadronCatanModifier.cs      # Ladrón de Catán
-│   │   │       ├── UnoPlusFourModifier.cs      # UNO +4
-│   │   │       ├── BlackLotusModifier.cs       # Loto Negro
-│   │   │       ├── LeeroyJenkinsModifier.cs    # Leeroy Jenkins
-│   │   │       ├── MuhammadAliModifier.cs      # Muhammad Ali
-│   │   │       ├── AlonsoPitstopModifier.cs    # Fernando Alonso
-│   │   │       ├── NadalComebackModifier.cs    # Rafa Nadal
-│   │   │       ├── BilesRoutineModifier.cs     # Simone Biles
-│   │   │       ├── MagnusCarlsenModifier.cs    # Magnus Carlsen
-│   │   │       ├── VioletLetterModifier.cs     # Violet Evergarden
-│   │   │       ├── SubaruNatsukiModifier.cs    # Subaru Natsuki
-│   │   │       ├── ArceusMultitypeModifier.cs  # Arceus
-│   │   │       ├── DullahanMarkModifier.cs     # Dullahan
-│   │   │       ├── QuetzalcoatlRenewalModifier.cs # Quetzalcóatl
-│   │   │       ├── SirenHeadModifier.cs        # Siren Head
-│   │   │       ├── UnoPlusTwoModifier.cs       # ¡Uno! +2
-│   │   │       └── QuesitoTrivialModifier.cs   # Quesito Trivial
-│   │   ├── Core/Truc/
-│   │   │   ├── ScoreBoard.cs                   # Añadidos Subtract, SetInstantWin, SetInstantLoss
-│   │   │   ├── TrickContext.cs                 # Contexto de resolución de baza y duelo
-│   │   │   ├── TrickResolver.cs                # Sobrecarga contextual de resolución y consumo de bonos
-│   │   │   └── TrucHand.cs                     # Soporte de TrickContext y fin instantáneo
-│   │   ├── Combat/
-│   │   │   └── PartidaCartasManager.cs         # Mapeo de CardData de CraftCards a SpecialCardCatalog
-│   │   └── Tests/EditMode/
-│   │       └── SpecialCardsTests.cs            # Batería completa de pruebas unitarias EditMode (28+ pruebas)
-│   └── Content/Cards/                          # 25 ScriptableObjects CardData con Sprite enlazado
-│       ├── Deportistas/
-│       │   ├── SPC_MESSI_COMEBACK.asset
-│       │   ├── DEP_JORDAN_CLUTCH.asset
-│       │   ├── DEP_ALCARAZ_RETURN.asset
-│       │   ├── KING_MUHAMMAD_ALI.asset
-│       │   ├── DEP_ALONSO_PITSTOP.asset
-│       │   ├── DEP_NADAL_COMEBACK.asset
-│       │   └── DEP_BILES_ROUTINE.asset
-│       ├── JuegosMesa/
-│       │   ├── SPC_UNO_REVERSE.asset
-│       │   ├── JM_LADRON_CATAN.asset
-│       │   ├── JM_UNO_PLUS4.asset
-│       │   ├── JM_UNO_PLUS2.asset
-│       │   ├── KING_MAGNUS_CARLSEN.asset
-│       │   └── KING_QUESITO_TRIVIAL.asset
-│       ├── Monstruos/
-│       │   ├── MON_KITSUNE_DISGUISE.asset
-│       │   ├── MON_DULLAHAN_MARK.asset
-│       │   ├── MON_QUETZALCOATL_RENEWAL.asset
-│       │   └── KING_SIREN_HEAD.asset
-│       ├── TGC&Anime/
-│       │   ├── SPC_DITTO_TRANSFORM.asset
-│       │   ├── SPC_LUFFY_GEAR5.asset
-│       │   ├── SPC_BLACK_LOTUS.asset
-│       │   ├── TGC_LEEROY_JENKINS.asset
-│       │   ├── TGC_VIOLET_LETTER.asset
-│       │   ├── KING_SUBARU_NATSUKI.asset
-│       │   └── KING_ARCEUS_MULTITYPE.asset
-│       ├── Videojuegos/
-│       │   ├── SPC_CREEPER_EXPLOSION.asset
-│       │   ├── SPC_BLUE_SHELL.asset
-│       │   └── KING_SONIC_RING.asset
-│       └── JuegosAzar/
-│           └── SPC_COIN_FLIP.asset
-└── CARTAS_ESPECIALES.md                        # Documento central en la raíz
-```
+- **Ilustraciones:** **63 sprites 2D únicos (`300×450`)** (`.png` + `.png.meta`) en `Assets/_Balatruc/Art/Cards/Special/`, todos enlazados 1-a-1 (58 del brainstorming + 5 ilustraciones estilizadas creadas para `luffy-gear5.png`, `blue-shell.png`, `creeper.png`, `coin-flip.png` y `sonic-ring.png`).
+- **Núcleo lógico (`Assets/_Balatruc/Code/Core/`):**
+  - `Cards/SpecialCardCatalog.cs` — Catálogo completo con **63 cartas especiales y Reyes**.
+  - `Cards/ICardModifier.cs` y `CardModifierBase.cs` — Incluyen `ModifyPower`, `ModifyEnvitPoints`, `BeforeTrickComparison` y `OnTrickResolved`.
+  - `Cards/Special/*.cs` — 59 clases de modificadores (incluyendo `ExodiaPieceModifier` compartido por las 5 piezas).
+  - `Truc/TrickContext.cs` y `Truc/TrickResolver.cs` — Soporte completo de escudos, duelo puro (Musashi), aplazamiento (Dio), cadena 7 Wonders, bomba (Gato Explosivo), cuenta atrás (Reloj de Arena), 5 piezas de Exodia, premonición (Rudeus), racha de familias (Tony Hawk), etc.
+- **Assets Unity (`Assets/_Balatruc/Content/Cards/`):** 63 ScriptableObjects `CardData` (`.asset` + `.asset.meta`) organizados en `Deportistas`, `JuegosMesa`, `Monstruos`, `TGC&Anime`, `Videojuegos` y `JuegosAzar`, con etiqueta `Rey` en todos los Reyes para compatibilidad directa con `CardDataCatalog`.
+- **Pruebas EditMode (`Assets/_Balatruc/Code/Tests/EditMode/SpecialCardsTests.cs`):** Más de 55 pruebas unitarias cubriendo la totalidad del catálogo (63 cartas).
