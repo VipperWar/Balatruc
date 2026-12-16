@@ -13,7 +13,7 @@ namespace Balatruc.EditorTools
     /// <summary>
     /// Acabado visual: luz, sombras y color de fondo. Configura el URP Asset y las escenas de mapa. Se puede repetir: si
     /// todo está como debe, no guarda nada. Los colores salen del Design System (sectores «El colegio» y «El sueño del Truc»).
-    /// Los paisajes de las ventanas están en RenderingSetup.Windows.cs.
+    /// El antialiasing y el SSAO están en RenderingSetup.Quality.cs; los paisajes de las ventanas, en RenderingSetup.Windows.cs.
     /// </summary>
     public static partial class RenderingSetup
     {
@@ -69,11 +69,12 @@ namespace Balatruc.EditorTools
             Noche,
             45f);
 
-        [MenuItem("Balatruc/Rendering/Configurar luz y sombras")]
-        public static void ConfigureLightAndShadows()
+        [MenuItem("Balatruc/Rendering/Configurar escenas de mapa")]
+        public static void ConfigureMapScenes()
         {
             if (!CanRun()) return;
             ConfigureAsset();
+            ConfigureDungeonRenderer();
             ForEachMapScene(ConfigureOpenScene);
         }
 
@@ -107,6 +108,7 @@ namespace Balatruc.EditorTools
         {
             var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(UrpAssetPath);
             var so = new SerializedObject(asset);
+            so.FindProperty("m_MSAA").intValue = MsaaSamples;
             so.FindProperty("m_MainLightShadowmapResolution").intValue = 2048;
             so.FindProperty("m_ShadowCascadeCount").intValue = 1;
             so.FindProperty("m_ShadowDistance").floatValue = AssetShadowDistance;
@@ -130,8 +132,8 @@ namespace Balatruc.EditorTools
         }
 
         /// <summary>
-        /// Luz, ambiente, contraluz, distancia de sombras y color de fondo de la escena abierta. No toca el color ni la intensidad de la
-        /// luz principal. No guarda. También lo usa TutorialDreamBuilder.
+        /// Luz, ambiente, contraluz, distancia de sombras, color de fondo y calidad de la cámara de la escena abierta.
+        /// No toca el color ni la intensidad de la luz principal. No guarda. También lo usa TutorialDreamBuilder.
         /// </summary>
         public static void ConfigureOpenScene(Look look)
         {
@@ -171,6 +173,7 @@ namespace Balatruc.EditorTools
                 so.FindProperty("m_ClearFlags").intValue = (int)CameraClearFlags.SolidColor;
                 so.FindProperty("m_BackGroundColor").colorValue = look.Void;
             });
+            ConfigureCameraQuality(camera.GetComponent<Camera>());
 
             var distance = GetOrAdd<ShadowDistanceController>(camera.gameObject);
             Write(distance, so => so.FindProperty("roomDistance").floatValue = look.RoomShadowDistance);

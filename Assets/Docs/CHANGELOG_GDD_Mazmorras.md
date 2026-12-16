@@ -14,6 +14,24 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
+**2.2 · Acabado visual, fase 2: antialiasing y SSAO**
+
+| Pieza | Cambio |
+|---|---|
+| `UniversalRP.asset` | 🔄 MSAA 4x (antes, desactivado). Vale para todas las cámaras del juego |
+| Cámara de `Map`, `Sandbox_Map` y `Tutorial_PruebaModelos` | 🔄 SMAA en calidad alta. Para que URP lo aplique, la cámara tiene activado el postprocesado; el perfil por defecto es neutro y no cambia los colores |
+| `UniversalRenderer_Mazmorra.asset` | ➕ Copia del renderer normal (Forward) con SSAO: Depth Normals, intensidad 0,8, radio 0,25 y luz directa 0,25. Solo lo usa la cámara de mapa: el menú, la partida y el mazo siguen sin SSAO. Usa un patrón de ruido fijo porque el que trae URP por defecto cambia en cada fotograma y, sin TAA, parpadea |
+| `RenderingSetup` | 🔄 El menú *Configurar luz y sombras* pasa a llamarse *Balatruc > Rendering > Configurar escenas de mapa* y aplica también esto |
+
+- **Validado** en Play: aula, patio, pasillo interior y exterior, y sala y pasillo del sueño. En la verja del patio, los píxeles que dan saltos al mover la cámara menos de un píxel bajan de 13.613 a 1.885 (1280 × 720). La niebla se funde igual que antes y no deja halo alrededor del personaje, ni con MSAA 2x ni con 4x.
+- ⏳ Sin medir el coste en una build. No se ha comprobado con el Frame Debugger, sino comparando capturas.
+
+---
+
+---
+
+## Steven Silva · miércoles 16 de diciembre de 2026
+
 **2.2 · Fondo negro fuera de las salas y paisajes de las ventanas**
 
 | Pieza | Cambio |
