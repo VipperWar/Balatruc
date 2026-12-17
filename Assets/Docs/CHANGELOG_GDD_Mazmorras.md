@@ -14,6 +14,18 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · jueves 17 de diciembre de 2026
 
+**10.1 y 10.4 · Pausa y abandono en combate**
+
+Esc abre [PauseMenu](../_Balatruc/Code/Map/PauseMenu.cs) con Continuar, Opciones y Abandonar. Cerrar Opciones devuelve a la pausa. Al confirmar el abandono, [PartidaCartasLauncher](../_Balatruc/Code/Combat/PartidaCartasLauncher.cs) descarga el duelo sin resolver la victoria ni la derrota y devuelve el control al flujo de abandono de la expedición. Se bloquean los atajos de acompañante y victoria de depuración durante la pausa.
+
+Unity 6000.3.24f1 compiló el proyecto local sin errores, con dos avisos de API obsoleta en ShopView y DialogueView. Pendiente probar en Play Mode la cancelación, la reanudación y el regreso al menú al confirmar.
+
+---
+
+---
+
+## Steven Silva · jueves 17 de diciembre de 2026
+
 **10.4 · Opciones de jugabilidad**
 
 [OptionsPanel](../_Balatruc/Code/MainMenu/OptionsPanel.cs) retira el selector Sala–Sala y sus descripciones del menú principal y la pausa. En Unity se verificó que las filas antiguas quedan ocultas y se mantienen brújula y semilla. Pendiente revisar la navegación en partida.

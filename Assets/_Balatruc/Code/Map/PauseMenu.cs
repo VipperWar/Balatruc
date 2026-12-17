@@ -17,13 +17,13 @@ namespace Balatruc.Map
     /// <summary>
     /// Menú de pausa de la exploración (Esc, GDD 10.1 y 10.4). Va en la escena Map; si no está, MapBuilder lo añade.
     ///   · Continuar: cierra la pausa (también Esc).
-    ///   · Opciones: abre el panel de opciones (modo de mapa para la próxima run e idioma).
+    ///   · Opciones: abre el panel de opciones.
     ///   · Crear otro mapa: pide confirmación y regenera el piso actual con otra semilla (como R en el sandbox).
     ///   · Guardar y salir: guarda la expedición y cierra el juego.
     ///   · Abandonar: pide confirmación, borra la partida guardada y vuelve al menú principal.
     /// Mientras está abierto el tiempo se detiene (timeScale 0) y el jugador no responde a las teclas.
-    /// En una partida de cartas, Esc abre directamente Opciones por encima de la mesa, también con el tiempo detenido:
-    /// guardar, abandonar o crear otro mapa a mitad de un duelo dejaría la partida a medias.
+    /// En una partida de cartas, Esc muestra Continuar, Opciones y Abandonar, también con el tiempo detenido:
+    /// guardar o crear otro mapa a mitad de un duelo dejaría la partida a medias.
     /// La UI se crea por código, como el resto de paneles hasta que haya diseño.
     /// </summary>
     public sealed class PauseMenu : MonoBehaviour
@@ -106,7 +106,6 @@ namespace Balatruc.Map
             if (optionsClosedFrame == Time.frameCount) return;
 
             if (IsOpen) Close();
-            else if (Balatruc.Combat.PartidaCartasLauncher.IsActive) OpenOptionsInMatch();
             else Open();
         }
 
@@ -116,10 +115,16 @@ namespace Balatruc.Map
             IsOpen = true;
 
             if (root == null) Build();
+            bool match = Balatruc.Combat.PartidaCartasLauncher.IsActive;
+            root.GetComponent<Canvas>().sortingOrder = match ? UiLayers.Options - 1 : 300;
+            foreach (var button in explorationButtons) button.gameObject.SetActive(!match);
+            var abandon = (RectTransform)root.transform.Find("Dimmer/Window/Abandon");
+            abandon.anchoredPosition = new Vector2(0f, match ? -60f : -60f - 100f * explorationButtons.Count);
             root.SetActive(true);
             EnsureEventSystem();
 
             Time.timeScale = 0f;
+            if (match) return; // El duelo conserva el bloqueo del jugador.
             var player = builder != null && builder.Navigator != null ? builder.Navigator.Player : null;
             lockedPlayer = player != null ? player.GetComponent<PlayerInteractor>() : null;
             if (lockedPlayer != null) lockedPlayer.LockControls(true);
@@ -135,10 +140,10 @@ namespace Balatruc.Map
             lockedPlayer = null;
         }
 
-        // Ni durante un fundido, ni con un diálogo abierto, ni mientras Bootstrapper cambia de escena, ni durante una partida de cartas o gestión de mazo.
+        // Ni durante un fundido, ni con un diálogo abierto, ni mientras Bootstrapper cambia de escena, ni durante la carga de una partida de cartas o gestión de mazo.
         private bool CanPause()
         {
-            if (Balatruc.Combat.PartidaCartasLauncher.IsActive || DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return false;
+            if (Balatruc.Combat.PartidaCartasLauncher.IsTransitioning || DeckManagementLauncher.IsActive || Balatruc.Rewards.RewardSceneLauncher.IsActive) return false;
             if (ConfirmDialog.IsOpen || ShopView.IsOpen || Balatruc.Dialogue.DialogueView.IsOpen || Balatruc.Dialogue.DialogueShowcaseOverlay.IsOpen) return false;
             if (UiLayers.InSequence) return false; // despertar del tutorial, resolución de una baza…
             if (builder != null && builder.Navigator != null && builder.Navigator.IsTransitioning) return false;
@@ -159,7 +164,6 @@ namespace Balatruc.Map
                 {
                     optionsClosedFrame = Time.frameCount;
                     if (IsOpen && root != null) root.SetActive(true);
-                    if (!IsOpen) Time.timeScale = 1f; // se abrieron desde una partida
                 };
             }
             // La pausa se queda debajo: el panel de opciones va por encima de todo (OptionsPanel.SortingOrder)
@@ -167,13 +171,7 @@ namespace Balatruc.Map
             optionsPanel.Open();
         }
 
-        private void OpenOptionsInMatch()
-        {
-            // Cargándose o cerrándose no: la escena que viene después apagaría el panel con el tiempo detenido.
-            if (Balatruc.Combat.PartidaCartasLauncher.IsTransitioning || UiLayers.InSequence) return;
-            Time.timeScale = 0f;
-            OpenOptions();
-        }
+        private readonly List<Button> explorationButtons = new List<Button>();
 
         private void SaveAndQuit()
         {
@@ -221,10 +219,20 @@ namespace Balatruc.Map
         private void AskAbandon()
         {
             ConfirmDialog.Ask(abandonConfirm.GetLocalizedString(), abandonLabel.GetLocalizedString(), cancelLabel.GetLocalizedString(),
-                              onYes: Abandon);
+                              onYes: Abandon, sortingOrder: root.GetComponent<Canvas>().sortingOrder + 1);
         }
 
         private void Abandon()
+        {
+            if (Balatruc.Combat.PartidaCartasLauncher.IsActive)
+            {
+                Balatruc.Combat.PartidaCartasLauncher.ExitForAbandon(FinishAbandon);
+                return;
+            }
+            FinishAbandon();
+        }
+
+        private void FinishAbandon()
         {
             Close();
             var boot = Bootstrapper.Instance;
@@ -245,6 +253,7 @@ namespace Balatruc.Map
         private void Build()
         {
             root = new GameObject("PauseMenu", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            SceneManager.MoveGameObjectToScene(root, gameObject.scene);
             var canvas = root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 300; // por encima del juego y del HUD; por debajo de ConfirmDialog (400) y del fundido (500)
@@ -271,15 +280,15 @@ namespace Balatruc.Map
             AddButton(window.transform, "Options", optionsLabel, Crema, Tinta, ref y, OpenOptions);
             if (RunManager.Instance != null && RunManager.Instance.IsTutorial)
             {
-                // El tutorial no se guarda ni se regenera: solo se puede seguir o saltarlo.
-                AddButton(window.transform, "SkipTutorial", skipTutorialLabel, Oro, Tinta, ref y, SkipTutorial);
+                // El tutorial no se guarda ni se regenera: se puede seguir, saltarlo o abandonar.
+                explorationButtons.Add(AddButton(window.transform, "SkipTutorial", skipTutorialLabel, Oro, Tinta, ref y, SkipTutorial));
             }
             else
             {
-                AddButton(window.transform, "NewMap", newMapLabel, Crema, Tinta, ref y, AskNewMap);
-                AddButton(window.transform, "SaveQuit", saveQuitLabel, Crema, Tinta, ref y, SaveAndQuit);
-                AddButton(window.transform, "Abandon", abandonLabel, Rojo, Marfil, ref y, AskAbandon);
+                explorationButtons.Add(AddButton(window.transform, "NewMap", newMapLabel, Crema, Tinta, ref y, AskNewMap));
+                explorationButtons.Add(AddButton(window.transform, "SaveQuit", saveQuitLabel, Crema, Tinta, ref y, SaveAndQuit));
             }
+            AddButton(window.transform, "Abandon", abandonLabel, Rojo, Marfil, ref y, AskAbandon);
 
             root.SetActive(false);
         }

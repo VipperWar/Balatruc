@@ -28,8 +28,8 @@ namespace Balatruc.Presentation.Hud
         /// <summary>true durante el fotograma en que se cerró: la tecla que lo cerró no debe volver a abrir nada.</summary>
         public static bool ClosedThisFrame => closedFrame == Time.frameCount;
 
-        public static void Ask(string message, string yes, string no, Action onYes, Action onClosed = null, bool dimBackground = true, float panelYOffset = 0f) =>
-            Open(message, yes, no, onYes, onClosed, dimBackground, panelYOffset);
+        public static void Ask(string message, string yes, string no, Action onYes, Action onClosed = null, bool dimBackground = true, float panelYOffset = 0f, int? sortingOrder = null) =>
+            Open(message, yes, no, onYes, onClosed, dimBackground, panelYOffset, sortingOrder);
 
         public static void Show(string message, string ok, Action onClosed = null, bool dimBackground = true, float panelYOffset = 0f) =>
             Open(message, ok, null, null, onClosed, dimBackground, panelYOffset);
@@ -89,7 +89,7 @@ namespace Balatruc.Presentation.Hud
         /// <summary>Alto mínimo del panel; con mensajes largos crece (el texto ocupa el 65 % superior).</summary>
         private const float MinPanelHeight = 320f;
 
-        private static void Open(string message, string yes, string no, Action onYes, Action onClosed, bool dimBackground = true, float panelYOffset = 0f)
+        private static void Open(string message, string yes, string no, Action onYes, Action onClosed, bool dimBackground = true, float panelYOffset = 0f, int? sortingOrder = null)
         {
             if (current != null) current.Close(false);
 
@@ -97,7 +97,7 @@ namespace Balatruc.Presentation.Hud
             var canvas = canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             // Por encima de Opciones si se abre desde ella (Opciones va por encima de todo lo demás).
-            canvas.sortingOrder = UiLayers.OptionsOpen ? UiLayers.OptionsDialog : UiLayers.Dialog;
+            canvas.sortingOrder = sortingOrder ?? (UiLayers.OptionsOpen ? UiLayers.OptionsDialog : UiLayers.Dialog);
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);

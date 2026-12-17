@@ -153,7 +153,7 @@ namespace Balatruc.Combat
             uses.text = UsesText(items.CompanionUsesLeft, companion.UsesPerDuel, companion.SingleUse);
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard[UseKey].wasPressedThisFrame && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame)
+            if (Time.timeScale > 0f && keyboard != null && keyboard[UseKey].wasPressedThisFrame && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame)
                 Use();
 
             if (bubble.gameObject.activeSelf && Time.unscaledTime > bubbleUntil) bubble.gameObject.SetActive(false);

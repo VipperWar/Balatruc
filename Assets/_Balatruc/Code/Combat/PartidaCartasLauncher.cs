@@ -176,7 +176,7 @@ namespace Balatruc.Combat
         // Depuración: F9 gana la partida en curso (una vez cargada; no durante la carga ni la salida).
         private void Update()
         {
-            if (!IsActive || _isTransitioning || PendingSetup == null || !GameplaySettings.DebugToolsAvailable || UiLayers.OptionsOpen) return;
+            if (Time.timeScale == 0f || !IsActive || _isTransitioning || PendingSetup == null || !GameplaySettings.DebugToolsAvailable || UiLayers.OptionsOpen) return;
             var keyboard = Keyboard.current;
             if (keyboard == null || !keyboard[DebugWinKey].wasPressedThisFrame) return;
             Debug.Log($"[PartidaCartasLauncher] Depuración: partida ganada con {DebugWinKey}.");
@@ -273,7 +273,14 @@ namespace Balatruc.Combat
             _isTransitioning = false;
         }
 
-        private IEnumerator CompleteRoutine(bool victoriaJugador, float delayBeforeUnload, RewardSetup rewardOverride)
+        // Salir sin resolver el duelo ni disparar recompensas o la secuencia de derrota.
+        public static void ExitForAbandon(Action afterUnload)
+        {
+            if (!IsActive || _instance == null || IsTransitioning) return;
+            _instance.StartCoroutine(_instance.CompleteRoutine(false, 0f, null, afterUnload));
+        }
+
+        private IEnumerator CompleteRoutine(bool victoriaJugador, float delayBeforeUnload, RewardSetup rewardOverride, Action onAbandon = null)
         {
             if (_isTransitioning) yield break;
             _isTransitioning = true;
@@ -344,7 +351,8 @@ namespace Balatruc.Combat
 
             try
             {
-                completedSetup?.OnPartidaTerminada?.Invoke(victoriaJugador);
+                if (onAbandon != null) onAbandon();
+                else completedSetup?.OnPartidaTerminada?.Invoke(victoriaJugador);
             }
             catch (Exception e)
             {
