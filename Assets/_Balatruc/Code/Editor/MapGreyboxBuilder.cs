@@ -168,7 +168,12 @@ namespace Balatruc.EditorTools
             var root = new GameObject($"Content_{type}");
             bool big = type == RoomType.Boss;
             var size = big ? new Vector3(2f, 2.5f, 2f) : new Vector3(1.2f, 1.6f, 1.2f);
-            Cube("Marker", root.transform, Vector3.up * size.y * 0.5f, size, material);
+            if (type == RoomType.Shop)
+            {
+                var booth = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Balatruc/Art/Environment/CabinaSueno/CabinaSueno.prefab");
+                PrefabUtility.InstantiatePrefab(booth, root.transform);
+            }
+            else Cube("Marker", root.transform, Vector3.up * size.y * 0.5f, size, material);
 
             // Salida y jefe: acercarse y pulsar E (radio de interacción = trigger esférico).
             if (type == RoomType.Exit || type == RoomType.Boss)
@@ -406,6 +411,7 @@ namespace Balatruc.EditorTools
 
             var barrier = Cube("Barrier", root.transform, new Vector3(0f, WallHeight * 0.5f, 0f), new Vector3(0.3f, WallHeight, CorridorWidth), barrierMat);
 
+            barrier.GetComponent<MeshRenderer>().enabled = false;
             root.AddComponent<CorridorDuel>().SetUp(barrier, rival);
 
             string path = $"{ContentFolder}/{name}.prefab";

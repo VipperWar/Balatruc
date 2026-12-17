@@ -1,12 +1,24 @@
 # Balatruc · Changelog respecto al GDD v1.1
 
 > **Alcance:** cambios introducidos durante la fase **Creación de mazmorras** (GDD 2.2) frente al GDD v1.1 del 20/10/2026.
-> **Fechas:** 23/10/2026 – 02/12/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
+> **Fechas:** 23/10/2026 – 17/12/2026 · **Responsables de la fase:** Steven, Daniel. La entrada más reciente va primero.
 > Código en el repositorio de Unity (`Assets/_Balatruc/Code`, rama `feature/steven`), validado con los tests de EditMode y `Tools/MapConsole`. **Aún no se ha incorporado al GDD.**
 
 Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 error corregido
 
 **Formato de las entradas.** Cada entrada empieza con una doble línea y una cabecera con el autor (nombre y primer apellido) y la fecha completa al final de la línea. Debajo, el título de la entrada y sus apartados con la numeración del GDD.
+
+---
+
+---
+
+## Steven Silva · jueves 17 de diciembre de 2026
+
+**2.2 · Cabina de tienda y barreras de pasillo**
+
+La cabina de El sueño del Truc sustituye el cubo de Content_Shop y conserva ShopStall y su radio de interacción. Content_CorridorDuel y Content_CorridorGuardian ocultan la barrera hasta que el duelo libera el paso. MapGreyboxBuilder conserva ambos cambios al regenerar.
+
+El [editable](../../Blender_Source/CabinaSueno/Cabina.blend) incluye cinco texturas. El [prefab URP](../_Balatruc/Art/Environment/CabinaSueno/CabinaSueno.prefab) mide 2,78 m de alto. Se comprobaron escala unitaria y rotación cero en Blender y Unity, las cinco texturas y los dos colisionadores activos. Pendiente probar una compra y el desbloqueo en partida.
 
 ---
 
