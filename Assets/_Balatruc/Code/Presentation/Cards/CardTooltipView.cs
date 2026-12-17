@@ -54,6 +54,7 @@ namespace Balatruc.Presentation.Cards
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _instance = null;
 
+        private Canvas _canvas;
         private RectTransform _canvasRect;
         private RectTransform _panelRect;
         private GameObject _panelRoot;
@@ -143,6 +144,11 @@ namespace Balatruc.Presentation.Cards
 
             RefreshSuitIconsOnLadder();
             ApplyTooltipData(CardTooltipInfoBuilder.Build(data, owner.transform));
+
+            // El overlay vive en DontDestroyOnLoad. Al lanzar una partida, PartidaCartasLauncher apaga los Canvas
+            // raíz de las demás escenas, y este también si ya existía (p. ej. tras abrir el mazo o las recompensas):
+            // la ficha se activaba pero no se veía. La partida guiada funcionaba porque lo crea dentro de la partida.
+            if (_canvas != null && !_canvas.enabled) _canvas.enabled = true;
 
             _panelRoot.SetActive(true);
             PositionNextToTarget(targetRect);
@@ -298,6 +304,7 @@ namespace Balatruc.Presentation.Cards
         private void BuildUi()
         {
             var canvas = gameObject.AddComponent<Canvas>();
+            _canvas = canvas;
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 500;
             canvas.additionalShaderChannels =
