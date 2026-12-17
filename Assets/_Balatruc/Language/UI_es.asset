@@ -329,8 +329,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10077
-    m_Localized: "Aqu\xED se elige un Rey: un efecto pasivo para toda la expedici\xF3n.
-      Ac\xE9rcate a la corona."
+    m_Localized: "Aqu\xED se elige un Rey: un efecto pasivo durante tus duelos. Ac\xE9rcate
+      a la corona."
     m_Metadata:
       m_Items: []
   - m_Id: 10078
@@ -338,8 +338,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10079
-    m_Localized: "Elige tu Rey (provisional). Funciona como un comod\xEDn: un efecto
-      pasivo que dura toda la expedici\xF3n. Puedes llevar hasta dos distintos."
+    m_Localized: "Elige tu Rey. Funciona como un comod\xEDn: un efecto pasivo durante
+      tus duelos. Lo estrenar\xE1s en el \xFAltimo duelo del sue\xF1o."
     m_Metadata:
       m_Items: []
   - m_Id: 10080
@@ -355,35 +355,37 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10083
-    m_Localized: "Antes del duelo de pr\xE1ctica, alguien quiere ayudarte: busca
-      el avi\xF3n de papel."
+    m_Localized: "Antes del \xFAltimo duelo, alguien quiere ayudarte: busca a Trufa,
+      la perra."
     m_Metadata:
       m_Items: []
   - m_Id: 10084
-    m_Localized: "Con tu acompa\xF1ante a tu lado, reta al rival de pr\xE1ctica."
+    m_Localized: "Con Trufa a tu lado, reta al \xFAltimo rival."
     m_Metadata:
       m_Items: []
   - m_Id: 10085
-    m_Localized: "Coger el avi\xF3n de papel"
+    m_Localized: Llamar a Trufa
     m_Metadata:
       m_Items: []
   - m_Id: 10086
-    m_Localized: "\xA1Es la amiga estratega! Te acompa\xF1ar\xE1 en los duelos: una
-      vez por duelo podr\xE1 cambiar una de tus cartas."
+    m_Localized: "\xA1Guau! Trufa, la perra, se une a ti. Una vez por duelo entierra
+      una carta de tu mano y te la devuelve en la mano siguiente; mientras, robas
+      otra."
     m_Metadata:
       m_Items: []
   - m_Id: 10087
-    m_Localized: "Duelo de pr\xE1ctica"
+    m_Localized: "\xDAltimo duelo"
     m_Metadata:
       m_Items: []
   - m_Id: 10088
-    m_Localized: "Duelo de pr\xE1ctica (provisional). Ahora puedes pedir ayuda a
-      tu acompa\xF1ante y cantar Truc o Envit. Si rechazas una apuesta, el rival
-      se lleva los garbanzos del escal\xF3n anterior."
+    m_Localized: "\xA1El \xFAltimo duelo del sue\xF1o! Juegas con el Rey que has
+      elegido y con Trufa: cuando te toque, haz clic en su carta o pulsa C para que
+      entierre una de las tuyas. Puedes cantar Truc o Envit; si rechazas una apuesta,
+      el rival se lleva los garbanzos del escal\xF3n anterior."
     m_Metadata:
       m_Items: []
   - m_Id: 10089
-    m_Localized: "A\xFAn te falta algo... Busca el avi\xF3n de papel antes del duelo."
+    m_Localized: "A\xFAn te falta algo... Busca a Trufa antes del duelo."
     m_Metadata:
       m_Items: []
   - m_Id: 10090
@@ -1562,6 +1564,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 22248223740248089
     m_Localized: Abuela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133754748928
+    m_Localized: Sobres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691968
+    m_Localized: Sobre de Anime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691969
+    m_Localized: Sobre de Deportes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691970
+    m_Localized: Sobre de Criaturas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691971
+    m_Localized: Sobre de Juegos de Mesa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691972
+    m_Localized: Sobre misterioso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691973
+    m_Localized: '{0} cartas: te quedas {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691974
+    m_Localized: '{0} cartas: te las quedas todas'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691975
+    m_Localized: Abrir el cofre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691976
+    m_Localized: "\xA1Has encontrado: {0}!\n<size=80%>{1}</size>"
     m_Metadata:
       m_Items: []
   references:

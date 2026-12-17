@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a26c491adda751449a2f47002968e2d, type: 3}
+  m_Name: RivalCatalog
+  m_EditorClassIdentifier: Balatruc.Data::Balatruc.Data.RivalCatalog
+  entries:
+  - id: cascos
+    prefab: {fileID: 5236527881231347073, guid: 5e58478544a6ff845a707ad8fe619e40, type: 3}
+    roles: 1
+  - id: gorra
+    prefab: {fileID: 2844329209056833333, guid: 4e498fa158b32be46a0127e84d4bbf38, type: 3}
+    roles: 1
+  - id: falda
+    prefab: {fileID: 1257687482773485391, guid: 9848ee565fcc2e940af82836d34aff11, type: 3}
+    roles: 1
+  - id: sudadera
+    prefab: {fileID: 3710578960828336804, guid: 7f3c240f3d1faf4499bdc4a0273aed35, type: 3}
+    roles: 1
+  - id: guardian
+    prefab: {fileID: 1374694217800143451, guid: 2bfd86dc0861f2a4882ea0a0beeccb37, type: 3}
+    roles: 2
+  - id: campeon
+    prefab: {fileID: 8422428991206013687, guid: a268ecd44b50efe468ed5c1ae4c3ef18, type: 3}
+    roles: 4

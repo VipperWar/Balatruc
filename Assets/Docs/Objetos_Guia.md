@@ -42,6 +42,10 @@ Pools que hay:
 | `Pool_Recompensas` | Bolsa de garbanzos, ristra de petardos y rotulador permanente |
 | `Pool_Eventos` | Bolsa de garbanzos y los acompañantes: Pau, el de las señas, y Trufa, la perra |
 | `Pool_SalaSecreta` | Hucha de cerdito y rotulador permanente |
+| `Pool_Sobres` | Los sobres de cartas de la tienda: Anime, Deportes, Criaturas, Juegos de Mesa y misterioso |
+| `Pool_CofreTesoro` | El sobre misterioso, los acompañantes y todos los objetos menos la llave |
+
+Un **sobre** es otro tipo de botín (`BoosterPackDefinition`, *Create › Balatruc › Objetos*, en `Content/Packs`): palos, cuántas cartas trae y cuántas se queda el jugador. Su nombre en pantalla es la clave `pack.{id}` de la tabla `UI`. Puede ir en cualquier pool.
 
 ---
 

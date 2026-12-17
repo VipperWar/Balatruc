@@ -144,7 +144,8 @@ namespace Balatruc.Map
                             Lose(roomId, player);
                         }
                     },
-                    ResolverPersonalidadRival());
+                    ResolverPersonalidadRival(),
+                    recompensaVictoria: DuelCardRewards.For(Kind, EncounterKey));
             }
             catch (Exception e)
             {

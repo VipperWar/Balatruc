@@ -152,6 +152,7 @@ namespace Balatruc.EditorTools
             EditorUtility.SetDirty(corridorCatalog);
 
             AssetDatabase.SaveAssets();
+            GameContentSetup.SetUpTutorial(); // Reyes, Trufa y rivales, encima de los prefabs recién hechos
             SetUpScene(p, roomCatalog, corridorCatalog);
             AssetDatabase.SaveAssets();
             Debug.Log($"[TutorialDreamBuilder] Sueño creado: {RoomsFolder}, {DataFolder} y {ScenePath}. " +

@@ -48,6 +48,29 @@ El [editable](../../Blender_Source/CabinaSueno/Cabina.blend) incluye cinco textu
 
 ## Steven Silva · jueves 17 de diciembre de 2026
 
+**7.2, 9.2 y 9.4 · Personajes, sobres, cofre y final del tutorial**
+
+| Pieza | Cambio |
+|---|---|
+| Catálogo de personajes (`RivalCatalog`, `RivalModel`) | ➕ Guarda los prefabs de los rivales. Seis personajes sustituyen a los bloques rojo, naranja y negro de los duelos: cuatro normales, un guardián y un jefe |
+| Tienda (`ShopStall`, `ShopView`) | ➕ Vende tres sobres. Los de un palo cuestan 12 garbanzos y te quedas 1 de 3 cartas; el misterioso cuesta 20 y te quedas las 3 |
+| Duelos (`DuelCardRewards`) | ➕ Además de garbanzos dan cartas: 1 entre 3 (rival normal), 1 de un sobre a elegir entre 3 (guardián) o el sobre entero (jefe) |
+| Cofre (`TreasureChest`) | ➕ Se abre con E y da algo de `Pool_CofreTesoro`: el sobre misterioso, un objeto o un acompañante |
+| Corona del tutorial (`KingPedestal`) | 🔄 Se elige entre Goku y Magnus Carlsen, y el elegido se juega en el último duelo |
+| Último duelo (`TutorialDuel`, `CompanionPickup`) | 🔄 Trufa sustituye al avión de papel: se une, espera junto a la mesa y se puede usar en la partida. Antes de empezar se explican las reglas |
+| Primer duelo del sueño | 🔄 La rival es la abuela, con su retrato, en lugar de la cápsula roja |
+| `GameContentSetup` | ➕ Herramienta que monta todo lo anterior. Se puede repetir |
+
+- **Validado** en Play con la semilla 1234, en los dos pisos: duelos, cofre, tienda y jefe. También la corona, Trufa y el último duelo del tutorial. Los duelos se ganaron con las herramientas de depuración, sin jugarlos enteros.
+- ⏳ El personaje de los eventos y la salida de piso siguen siendo bloques de color.
+- ⏳ La llave no sale en el cofre: todavía no hay cerraduras.
+
+---
+
+---
+
+## Steven Silva · jueves 17 de diciembre de 2026
+
 **2.2 · Las salas del colegio pasan a Map, y perfiles de build para la feria**
 
 | Pieza | Cambio |

@@ -324,8 +324,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10077
-    m_Localized: 'Here you choose a King: a passive effect for the whole expedition.
-      Walk up to the crown.'
+    m_Localized: 'Here you choose a King: a passive effect during your duels. Walk
+      up to the crown.'
     m_Metadata:
       m_Items: []
   - m_Id: 10078
@@ -333,8 +333,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10079
-    m_Localized: 'Choose your King (placeholder). It works like a joker: a passive
-      effect that lasts the whole expedition. You can carry up to two different ones.'
+    m_Localized: 'Choose your King. It works like a joker: a passive effect during
+      your duels. You will try it in the last duel of the dream.'
     m_Metadata:
       m_Items: []
   - m_Id: 10080
@@ -350,36 +350,36 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10083
-    m_Localized: 'Before the practice duel, someone wants to help you: look for the
-      paper plane.'
+    m_Localized: 'Before the last duel, someone wants to help you: look for Trufa
+      the dog.'
     m_Metadata:
       m_Items: []
   - m_Id: 10084
-    m_Localized: With your companion beside you, challenge the practice rival.
+    m_Localized: With Trufa by your side, challenge the last rival.
     m_Metadata:
       m_Items: []
   - m_Id: 10085
-    m_Localized: Pick up the paper plane
+    m_Localized: Call Trufa
     m_Metadata:
       m_Items: []
   - m_Id: 10086
-    m_Localized: 'It''s the strategist friend! She will join you in duels: once per
-      duel she can swap one of your cards.'
+    m_Localized: Woof! Trufa the dog joins you. Once per duel she buries a card from
+      your hand and brings it back in the next hand; meanwhile, you draw another.
     m_Metadata:
       m_Items: []
   - m_Id: 10087
-    m_Localized: Practice duel
+    m_Localized: Last duel
     m_Metadata:
       m_Items: []
   - m_Id: 10088
-    m_Localized: Practice duel (placeholder). Now you can ask your companion for
-      help and call Truc or Envit. If you turn down a bet, the rival takes the chickpeas
-      of the previous step.
+    m_Localized: 'The last duel of the dream! You play with the King you chose and
+      with Trufa: on your turn, click her card or press C so she buries one of yours.
+      You can call Truc or Envit; if you turn down a bet, the rival takes the chickpeas
+      of the previous step.'
     m_Metadata:
       m_Items: []
   - m_Id: 10089
-    m_Localized: You are still missing something... Find the paper plane before the
-      duel.
+    m_Localized: You are still missing something... Find Trufa before the duel.
     m_Metadata:
       m_Items: []
   - m_Id: 10090
@@ -1548,6 +1548,48 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 22248223740248089
     m_Localized: Grandma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133754748928
+    m_Localized: Packs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691968
+    m_Localized: Anime Pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691969
+    m_Localized: Sports Pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691970
+    m_Localized: Creatures Pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691971
+    m_Localized: Board Games Pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691972
+    m_Localized: Mystery Pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691973
+    m_Localized: '{0} cards: keep {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691974
+    m_Localized: '{0} cards: keep them all'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691975
+    m_Localized: Open the chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691976
+    m_Localized: 'You found: {0}!
+
+      <size=80%>{1}</size>'
     m_Metadata:
       m_Items: []
   references:

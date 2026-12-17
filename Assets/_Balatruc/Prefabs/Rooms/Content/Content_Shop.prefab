@@ -78,6 +78,8 @@ MonoBehaviour:
     m_LocalVariables: []
   pool: {fileID: 11400000, guid: d010e392917a422986619abf928d4803, type: 2}
   offerCount: 3
+  packPool: {fileID: 11400000, guid: 8fa3f89718120fe458e6afb781e46df9, type: 2}
+  packCount: 3
   rerollPrice: 5
   shopPrompt:
     m_TableReference:

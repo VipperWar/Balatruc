@@ -3,6 +3,7 @@ using Balatruc.Core.Map;
 using Balatruc.Map;
 using Balatruc.Presentation.Hud;
 using Balatruc.Run;
+using CraftCards;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -19,7 +20,7 @@ namespace Balatruc.Tutorial
     ///   · Empieza la run del tutorial al cargar la escena (antes de que MapBuilder construya).
     ///   · Puertas hacia delante cerradas hasta resolver la sala (la luz de la puerta aparece al abrirse).
     ///     Sueño: leer la carta · Primer duelo: ganarlo (en la sala o en el pasillo) · Corona: elegir Rey ·
-    ///     Práctica: coger el avión de papel y ganar el duelo → despertar.
+    ///     Práctica: que Trufa se una y ganar el duelo → despertar.
     ///   · Avisos cortos por sala y por pasillo (TutorialHintView).
     ///   · Saltar (primer aviso y menú de pausa) y terminar: marca el tutorial como hecho y empieza la expedición.
     /// Nada de lo conseguido aquí pasa a la run real (GDD 6.1).
@@ -52,10 +53,10 @@ namespace Balatruc.Tutorial
         [SerializeField] private LocalizedString wakeLetter = new LocalizedString("UI", "tutorial.wake.letter");
         [SerializeField] private LocalizedString wakeStart = new LocalizedString("UI", "tutorial.wake.start");
 
-        /// <summary>Rey elegido en la corona (texto), o null. Solo vive en el tutorial.</summary>
-        public string ChosenKing { get; private set; }
+        /// <summary>Rey elegido en la corona, o null. Se juega con él el último duelo; solo vive en el tutorial.</summary>
+        public CardData ChosenKing { get; private set; }
 
-        /// <summary>La amiga estratega se ha unido (avión de papel).</summary>
+        /// <summary>Trufa se ha unido (CompanionPickup).</summary>
         public bool HasCompanion { get; private set; }
 
         public bool IsFinishing { get; private set; }
@@ -191,7 +192,7 @@ namespace Balatruc.Tutorial
             Show(hintDoor);
         }
 
-        public void ChooseKing(string king) => ChosenKing = king;
+        public void ChooseKing(CardData king) => ChosenKing = king;
 
         public void JoinCompanion()
         {

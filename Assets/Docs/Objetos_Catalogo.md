@@ -70,21 +70,23 @@ Una pool es la lista de lo que puede salir en un sitio y con qué peso (`LootTab
 | `Pool_Recompensas` | Bolsa de garbanzos (1), Ristra de petardos (1), Rotulador permanente (1) | 1 | ⏳ Aún no la usa nada |
 | `Pool_Eventos` | Bolsa de garbanzos (1), Pau, el de las señas (1), Trufa, la perra (1) | 1 | ⏳ Aún no la usa nada |
 | `Pool_SalaSecreta` | Hucha de cerdito (1), Rotulador permanente (1) | 1 | ⏳ Aún no la usa nada |
+| `Pool_CofreTesoro` | Sobre misterioso (3), Bolsa de garbanzos (1), Hucha de cerdito (1), Lentes de la verdad (1), Ristra de petardos (1), Rotulador permanente (1), Pau, el de las señas (1), Trufa, la perra (1) | 1 | ✅ El cofre del tesoro (`TreasureChest`, en `Prefabs/Rooms/Content/Content_Chest.prefab`) |
+| `Pool_Sobres` | Sobres de Anime, Deportes, Criaturas y Juegos de Mesa (1 cada uno, 12 garbanzos), Sobre misterioso (1, 20 garbanzos) | 1 | ✅ La fila de sobres de la tienda (`ShopStall`) |
 
-⚠️ Hoy **solo la tienda reparte objetos** en una partida normal. Los acompañantes (Pau y Trufa) y la Bolsa de garbanzos solo están en pools que todavía no usa nada, así que de momento solo se consiguen con las herramientas de depuración.
+Hoy reparten objetos **la tienda y el cofre del tesoro**. Los acompañantes (Pau y Trufa) y la Bolsa de garbanzos solo salen en el cofre. La llave no está en él porque todavía no hay cerraduras.
 
 **Por objeto:**
 
-| Objeto | Tienda | Recompensas | Eventos | Sala secreta |
-|---|:---:|:---:|:---:|:---:|
-| Lentes de la verdad | ● | | | |
-| Ristra de petardos | ● | ● | | |
-| Hucha de cerdito | ● | | | ● |
-| Bolsa de garbanzos | | ● | ● | |
-| Rotulador permanente | ● | ● | | ● |
-| Pau, el de las señas | | | ● | |
-| Trufa, la perra | | | ● | |
-| Llave | ● | | | |
+| Objeto | Tienda | Cofre | Recompensas | Eventos | Sala secreta |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Lentes de la verdad | ● | ● | | | |
+| Ristra de petardos | ● | ● | ● | | |
+| Hucha de cerdito | ● | ● | | | ● |
+| Bolsa de garbanzos | | ● | ● | ● | |
+| Rotulador permanente | ● | ● | ● | | ● |
+| Pau, el de las señas | | ● | | ● | |
+| Trufa, la perra | | ● | | ● | |
+| Llave | ● | | | | |
 
 ---
 
@@ -100,7 +102,7 @@ Una pool es la lista de lo que puede salir en un sitio y con qué peso (`LootTab
 | **Rareza** | Rara |
 | **Precio base** | 20 garbanzos |
 | **Carga** | Barra de **2 partes**, recarga por victorias (2 duelos normales o 1 contra el guardián o el jefe). Llega cargada |
-| **Pools** | `Pool_Tienda` (peso 1) |
+| **Pools** | `Pool_Tienda` (peso 1), `Pool_CofreTesoro` (peso 1) |
 | **Efecto** | *Revelar salas secretas* (`RevealSecretRoomsEffect`), sin parámetros |
 | **Icono** | `Art/Items/lenses-of-truth.png`: gafas moradas con filigrana dorada y pinchos |
 
@@ -124,7 +126,7 @@ Una pool es la lista de lo que puede salir en un sitio y con qué peso (`LootTab
 | **Rareza** | Rara |
 | **Precio base** | 20 garbanzos |
 | **Carga** | Barra de **3 partes**, recarga por victorias (3 duelos normales, o el guardián o el jefe más uno normal). Llega cargada |
-| **Pools** | `Pool_Tienda` (peso 1), `Pool_Recompensas` (peso 1) |
+| **Pools** | `Pool_Tienda` (peso 1), `Pool_Recompensas` (peso 1), `Pool_CofreTesoro` (peso 1) |
 | **Efecto** | *Asustar al rival del pasillo* (`ScareCorridorRivalEffect`) · `guardianHeadStart` = **3** |
 | **Icono** | `Art/Items/firecracker-string.png`: manojo de petardos rojos con bandas oro, unidos por la mecha, con la chispa encendida |
 
@@ -149,7 +151,7 @@ Una pool es la lista de lo que puede salir en un sitio y con qué peso (`LootTab
 | **Rareza** | Común |
 | **Precio base** | 15 garbanzos |
 | **Carga** | — |
-| **Pools** | `Pool_Tienda` (peso 1), `Pool_SalaSecreta` (peso 1) |
+| **Pools** | `Pool_Tienda` (peso 1), `Pool_SalaSecreta` (peso 1), `Pool_CofreTesoro` (peso 1) |
 | **Efecto** | *Interés de la hucha al cambiar de piso* (`ChickpeaInterestEffect`) · `perChickpeas` = **5** · `maxPerFloor` = **10** |
 | **Icono** | `Art/Items/piggy-bank.png`: cerdito rosa de cerámica con un garbanzo entrando por la ranura |
 
@@ -171,7 +173,7 @@ Una pool es la lista de lo que puede salir en un sitio y con qué peso (`LootTab
 | **Rareza** | Común |
 | **Precio base** | 0 (no se vende) |
 | **Carga** | — |
-| **Pools** | `Pool_Recompensas` (peso 1), `Pool_Eventos` (peso 1) |
+| **Pools** | `Pool_Recompensas` (peso 1), `Pool_Eventos` (peso 1), `Pool_CofreTesoro` (peso 1) |
 | **Efecto** | *Dar garbanzos* (`GrantChickpeasEffect`) · `amount` = **10** |
 | **Icono** | `Art/Items/chickpea-bag.png`: saco de tela atado con cuerda roja, con garbanzos asomando y otros caídos |
 
@@ -193,7 +195,7 @@ Una pool es la lista de lo que puede salir en un sitio y con qué peso (`LootTab
 | **Rareza** | Común |
 | **Precio base** | 12 garbanzos |
 | **Carga** | — |
-| **Pools** | `Pool_Tienda` (peso 1), `Pool_Recompensas` (peso 1), `Pool_SalaSecreta` (peso 1) |
+| **Pools** | `Pool_Tienda` (peso 1), `Pool_Recompensas` (peso 1), `Pool_SalaSecreta` (peso 1), `Pool_CofreTesoro` (peso 1) |
 | **Efecto** | *Cambiar el palo de una carta del mazo* (`RecolorDeckCardEffect`), sin parámetros |
 | **Icono** | `Art/Items/permanent-marker.png`: rotulador marfil con la franja de los cuatro palos, punta mojada y capuchón rojo al lado |
 
@@ -219,7 +221,7 @@ Una pool es la lista de lo que puede salir en un sitio y con qué peso (`LootTab
 | **Rareza** | Rara |
 | **Precio base** | 25 garbanzos |
 | **Usos** | **3 por duelo**, no es de un solo uso |
-| **Pools** | `Pool_Eventos` (peso 1) |
+| **Pools** | `Pool_Eventos` (peso 1), `Pool_CofreTesoro` (peso 1) |
 | **Efecto** | *Seña de las cartas grandes del rival* (`SignalRivalTopCardsEffect`), sin parámetros |
 | **Icono** | `Art/Items/companion-pau.png`: niño chibi pelirrojo con jersey verde, guiñando un ojo y haciendo la V junto a la cara |
 
@@ -243,7 +245,7 @@ Una pool es la lista de lo que puede salir en un sitio y con qué peso (`LootTab
 | **Rareza** | Rara |
 | **Precio base** | 25 garbanzos |
 | **Usos** | **1 por duelo**, no es de un solo uso |
-| **Pools** | `Pool_Eventos` (peso 1) |
+| **Pools** | `Pool_Eventos` (peso 1), `Pool_CofreTesoro` (peso 1) |
 | **Efecto** | *Enterrar una carta para la mano siguiente* (`BuryCardForNextHandEffect`), sin parámetros |
 | **Icono** | `Art/Items/companion-trufa.png`: perrita chibi color chocolate con un naipe de oros en la boca y las patas manchadas de tierra |
 

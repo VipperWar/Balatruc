@@ -16,7 +16,8 @@ namespace Balatruc.Tutorial
     /// (o la baraja española por defecto).
     /// Perder no penaliza (GDD 7.2): el rival sigue ahí y se repite. Al ganar, la sala queda resuelta
     /// y se avisa con DuelEvents.Won (el guion abre la puerta o, en la práctica, despierta al niño).
-    /// Con Requires Companion, el duelo no empieza hasta tener a la amiga estratega.
+    /// Con Requires Companion (el último duelo), no empieza hasta que se une Trufa; la primera vez explica antes las
+    /// reglas, y se juega con el Rey elegido en la corona.
     /// </summary>
     public sealed class TutorialDuel : Interactable
     {
@@ -47,6 +48,7 @@ namespace Balatruc.Tutorial
         [SerializeField] private LocalizedString okLabel = new LocalizedString("UI", "ui.dialog.ok");
 
         private bool busy;
+        private bool rulesShown;
         private bool Resolved => Room != null && Room.Node != null && Room.Node.resolved;
 
         public ParticipantDeckConfig MazoJugador => mazoJugador;
@@ -75,6 +77,19 @@ namespace Balatruc.Tutorial
                 return;
             }
 
+            if (requiresCompanion && !rulesShown && rules != null && !rules.IsEmpty)
+            {
+                rulesShown = true;
+                busy = true;
+                TutorialDialog.Say(player, rules.GetLocalizedString(), okLabel.GetLocalizedString(), () => StartDuel(player));
+                return;
+            }
+
+            StartDuel(player);
+        }
+
+        private void StartDuel(PlayerInteractor player)
+        {
             busy = true;
             if (player != null) player.LockControls(true);
 
@@ -85,7 +100,7 @@ namespace Balatruc.Tutorial
                 RunDuel.Launch(
                     practice ? DuelKind.Boss : DuelKind.Normal,
                     RunDuel.RoomKey(Room != null && Room.Node != null ? Room.Node.id : -1),
-                    mazoJugador,
+                    PlayerDeck(),
                     mazoRival,
                     victoria =>
                     {
@@ -120,6 +135,13 @@ namespace Balatruc.Tutorial
         {
             mazoJugador = new ParticipantDeckConfig(cartasJugador, reyesJugador);
             mazoRival = new ParticipantDeckConfig(cartasRival, reyesRival);
+        }
+
+        /// <summary>El mazo configurado con el Rey de la corona, si ya se ha elegido.</summary>
+        private ParticipantDeckConfig PlayerDeck()
+        {
+            var king = TutorialDirector.Instance != null ? TutorialDirector.Instance.ChosenKing : null;
+            return king != null ? new ParticipantDeckConfig(mazoJugador.cartas, new[] { king }) : mazoJugador;
         }
 
         private void Win()

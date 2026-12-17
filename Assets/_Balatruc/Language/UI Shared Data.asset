@@ -1399,6 +1399,46 @@ MonoBehaviour:
     m_Key: tutorial.match.speaker
     m_Metadata:
       m_Items: []
+  - m_Id: 22276133754748928
+    m_Key: shop.packs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691968
+    m_Key: pack.sobre_anime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691969
+    m_Key: pack.sobre_deportes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691970
+    m_Key: pack.sobre_criaturas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691971
+    m_Key: pack.sobre_juegos_mesa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691972
+    m_Key: pack.sobre_misterioso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691973
+    m_Key: pack.keep.some
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691974
+    m_Key: pack.keep.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691975
+    m_Key: map.chest.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691976
+    m_Key: map.chest.found
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

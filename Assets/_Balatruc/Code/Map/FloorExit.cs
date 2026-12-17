@@ -124,7 +124,8 @@ namespace Balatruc.Map
                                 if (roomId >= 0) DuelEvents.RaiseLost(roomId);
                             }
                         },
-                        ResolverPersonalidadJefe());
+                        ResolverPersonalidadJefe(),
+                        recompensaVictoria: DuelCardRewards.For(DuelKind.Boss, EncounterKey));
                 }
                 catch (Exception e)
                 {

@@ -1,13 +1,15 @@
 using System;
 using Balatruc.Data;
 using Balatruc.Presentation.Hud;
+using Balatruc.Rewards;
 using Balatruc.Run;
 using UnityEngine.Localization;
 
 namespace Balatruc.Map
 {
     /// <summary>
-    /// Dar un objeto o una carta al jugador desde el juego (tienda, cofre, evento, teclas de prueba).
+    /// Dar un objeto, una carta o un sobre al jugador desde el juego (tienda, cofre, evento, teclas de prueba).
+    /// Un sobre (BoosterPackDefinition) se abre en la escena Recompensa y sus cartas van a la colección.
     /// Si es un activable y ya lleva otro, antes pregunta (ConfirmDialog): al cambiarlo, el anterior se pierde
     /// en esta expedición y ya no vuelve a salir en las pools (RunInventory). Si no acepta, no se lo queda.
     /// </summary>
@@ -25,6 +27,17 @@ namespace Balatruc.Map
             if (run == null || run.State == null || loot == null)
             {
                 onDone?.Invoke(false);
+                return;
+            }
+
+            if (loot is BoosterPackDefinition pack)
+            {
+                if (player != null) player.LockControls(true);
+                BoosterPackOpener.Open(pack, seed: null, opened =>
+                {
+                    if (player != null) player.LockControls(false);
+                    onDone?.Invoke(opened);
+                });
                 return;
             }
 

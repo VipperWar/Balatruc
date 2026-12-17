@@ -9,8 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6098776114519016177}
-  - component: {fileID: 273964253491340304}
-  - component: {fileID: 3984305116633176310}
+  - component: {fileID: 3886230185466520608}
   m_Layer: 0
   m_Name: Rival
   m_TagString: Untagged
@@ -27,69 +26,28 @@ Transform:
   m_GameObject: {fileID: 2703038316264079520}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1, y: 0.8, z: 1.2}
-  m_LocalScale: {x: 0.8, y: 1.6, z: 0.8}
+  m_LocalPosition: {x: 1, y: 0, z: 1.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7722460317034803643}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &273964253491340304
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2703038316264079520}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &3984305116633176310
-MeshRenderer:
+--- !u!114 &3886230185466520608
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2703038316264079520}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 9308c8e1bf343a64bbfda7b97c4f5501, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10665c9c45806664a83c278e97874801, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.RivalModel
+  catalog: {fileID: 11400000, guid: 676c149e7a88db240be89cf69763c323, type: 2}
+  role: 1
+  fixedId: 
+  lookDistance: 7
 --- !u!1 &4079521088391597303
 GameObject:
   m_ObjectHideFlags: 0
@@ -270,8 +228,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06d66f1f33d7c5d4ab01111f54755949, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.CorridorDuel
+  prompt:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: interact.default
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   barrier: {fileID: 4079521088391597303}
   rival: {fileID: 2703038316264079520}
+  mazoJugador:
+    cartas: []
+    reyes: []
+  mazoRival:
+    cartas: []
+    reyes: []
+  forzarDificultad: 0
+  dificultadForzada: 1
+  duelPrompt:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: map.corridor.duel.prompt
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   pendingMessage:
     m_TableReference:
       m_TableCollectionName: UI
@@ -287,6 +271,33 @@ MonoBehaviour:
     m_TableEntryReference:
       m_KeyId: 0
       m_Key: map.corridor.duel.win
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  loseLabel:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  lostMessage:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  okLabel:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ui.dialog.ok
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []

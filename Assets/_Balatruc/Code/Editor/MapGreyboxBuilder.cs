@@ -86,6 +86,7 @@ namespace Balatruc.EditorTools
             LoadOrCreate<MapGenerationConfig>(ConfigPath);
 
             AssetDatabase.SaveAssets();
+            GameContentSetup.SetUpMap(); // personajes, sobres y cofre, encima de los cubos recién hechos
             AssetDatabase.Refresh();
             Selection.activeObject = catalog;
             Debug.Log($"[MapGreyboxBuilder] Greybox creado: {RoomsFolder}, {ContentFolder} y {DataFolder}.");

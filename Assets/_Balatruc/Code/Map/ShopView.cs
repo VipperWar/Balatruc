@@ -2,6 +2,7 @@ using System;
 using Balatruc.Core.Common;
 using Balatruc.Data;
 using Balatruc.Presentation.Hud;
+using Balatruc.Rewards;
 using Balatruc.Run;
 using TMPro;
 using UnityEngine;
@@ -16,7 +17,7 @@ namespace Balatruc.Map
     /// <summary>
     /// Interfaz provisional de la tienda (la abre ShopStall). Se crea por código, como ConfirmDialog, con los colores
     /// del Design System (§3, §8.4): columna izquierda con el título, la bolsa, el piso y los botones (Renovar, Salir);
-    /// a la derecha, los objetos a la venta con su precio y, debajo, los huecos de cartas y mejoras (aún sin contenido).
+    /// a la derecha, los objetos a la venta con su precio y, debajo, los sobres de cartas.
     /// Esc o «Salir» la cierran. Va por debajo de ConfirmDialog (el cambio de activo se pregunta encima).
     /// </summary>
     public sealed class ShopView : MonoBehaviour
@@ -46,9 +47,7 @@ namespace Balatruc.Map
         private static readonly LocalizedString LeaveText = Text("shop.leave");
         private static readonly LocalizedString RerollText = Text("shop.reroll");
         private static readonly LocalizedString ItemsText = Text("shop.items");
-        private static readonly LocalizedString CardsText = Text("shop.cards");
-        private static readonly LocalizedString UpgradesText = Text("shop.upgrades");
-        private static readonly LocalizedString SoonText = Text("shop.soon");
+        private static readonly LocalizedString PacksText = Text("shop.packs");
         private static readonly LocalizedString BuyText = Text("shop.buy");
         private static readonly LocalizedString SoldText = Text("shop.sold");
         private static readonly LocalizedString EmptyText = Text("shop.empty");
@@ -158,6 +157,18 @@ namespace Balatruc.Map
             });
         }
 
+        private void BuyPack(int index)
+        {
+            if (busy) return;
+            busy = true;
+            stall.BuyPack(index, _ =>
+            {
+                busy = false;
+                message = "";
+                if (this != null) Rebuild();
+            });
+        }
+
         private void Reroll()
         {
             if (busy || !stall.Reroll()) return;
@@ -177,7 +188,7 @@ namespace Balatruc.Map
 
             BuildSidebar();
             BuildItems();
-            BuildComingSoon();
+            BuildPacks();
         }
 
         /// <summary>Columna izquierda: título, bolsa, piso y botones.</summary>
@@ -303,20 +314,45 @@ namespace Balatruc.Map
                    affordable ? Oro : Gris, Tinta, affordable && !busy, () => Buy(index));
         }
 
-        /// <summary>Fila inferior: cartas y mejoras (GDD 9.2), todavía sin contenido.</summary>
-        private void BuildComingSoon()
+        /// <summary>Fila inferior: los sobres de cartas.</summary>
+        private void BuildPacks()
         {
-            var labels = new[] { CardsText.GetLocalizedString(), UpgradesText.GetLocalizedString() };
-            for (int i = 0; i < labels.Length; i++)
+            const float rowWidth = 1312f, slotWidth = 420f, slotHeight = 196f, packScale = 0.46f;
+            var panel = Box("Packs", root, new Vector2(240f, -342f), new Vector2(rowWidth, 252f), PanelOscuro, 12, shadow: false);
+            Label(panel, PacksText.GetLocalizedString().ToUpperInvariant(), 28f, Oro, new Vector2(-500f, 100f), new Vector2(260f, 44f), bold: true);
+
+            int count = stall.Packs.Count;
+            float start = -(count - 1) * slotWidth * 0.5f;
+            for (int i = 0; i < count; i++)
             {
-                var box = Box(labels[i], root, new Vector2(240f + (i == 0 ? -333f : 333f), -342f), new Vector2(646f, 252f), PanelOscuro, 12, shadow: false);
-                Label(box, labels[i].ToUpperInvariant(), 28f, Oro, new Vector2(-190f, 90f), new Vector2(240f, 44f), bold: true);
-                for (int s = 0; s < 2; s++)
+                int index = i;
+                var pack = stall.Packs[i];
+                var slot = Rect($"Pack {i}", panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                                new Vector2(start + i * slotWidth, -18f), new Vector2(slotWidth - 20f, slotHeight));
+                if (pack == null)
                 {
-                    var slot = Box($"Slot {s}", box, new Vector2(-190f + s * 180f, -20f), new Vector2(150f, 170f), Hueco, 12, shadow: false);
-                    Frame(slot, new Color(Crema.r, Crema.g, Crema.b, 0.2f), 12, 3);
+                    Rounded(slot, Hueco, 12);
+                    Frame(slot, new Color(Crema.r, Crema.g, Crema.b, 0.25f), 12, 3);
+                    Label(slot, SoldText.GetLocalizedString(), 26f, new Color(Crema.r, Crema.g, Crema.b, 0.5f), Vector2.zero, new Vector2(slotWidth, 40f));
+                    continue;
                 }
-                Label(box, SoonText.GetLocalizedString(), 24f, new Color(Crema.r, Crema.g, Crema.b, 0.7f), new Vector2(170f, -20f), new Vector2(240f, 40f));
+
+                // El mismo sobre que se abre en Recompensa, en pequeño y sin poder abrirlo aquí.
+                var view = RewardBoosterPackView.Create(slot, BoosterPackOpener.Preview(pack), i, null);
+                view.SetBaseTransform(new Vector2(-132f, 0f), packScale);
+                view.SetLocked(true);
+
+                var title = Label(slot, BoosterPackOpener.NameOf(pack), 26f, Crema, new Vector2(66f, 66f), new Vector2(250f, 52f), bold: true);
+                title.enableAutoSizing = true;
+                title.fontSizeMin = 18f;
+                title.fontSizeMax = 26f;
+                Label(slot, BoosterPackOpener.DescriptionOf(pack), 18f, Crema, new Vector2(66f, 12f), new Vector2(250f, 50f));
+
+                int price = stall.PriceOf(pack);
+                int missing = price - ShopStall.Chickpeas;
+                bool affordable = missing <= 0;
+                Button(slot, affordable ? $"{BuyText.GetLocalizedString()} · {price}" : MissingText.GetLocalizedString(missing),
+                       new Vector2(66f, -56f), new Vector2(240f, 60f), affordable ? Oro : Gris, Tinta, affordable && !busy, () => BuyPack(index), fontSize: 26f);
             }
         }
 

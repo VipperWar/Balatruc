@@ -326,7 +326,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10077
-    m_Localized: "Ac\xED es tria un Rei: un efecte passiu per a tota l'expedici\xF3.
+    m_Localized: "Ac\xED es tria un Rei: un efecte passiu durant els teus duels.
       Acosta't a la corona."
     m_Metadata:
       m_Items: []
@@ -335,8 +335,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10079
-    m_Localized: "Tria el teu Rei (provisional). Funciona com un comod\xED: un efecte
-      passiu que dura tota l'expedici\xF3. En pots portar fins a dos de distints."
+    m_Localized: "Tria el teu Rei. Funciona com un comod\xED: un efecte passiu durant
+      els teus duels. L'estrenar\xE0s en l'\xFAltim duel del somni."
     m_Metadata:
       m_Items: []
   - m_Id: 10080
@@ -352,36 +352,37 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10083
-    m_Localized: "Abans del duel de pr\xE0ctica, alg\xFA et vol ajudar: busca l'avi\xF3
-      de paper."
+    m_Localized: "Abans de l'\xFAltim duel, alg\xFA et vol ajudar: busca Trufa, la
+      gossa."
     m_Metadata:
       m_Items: []
   - m_Id: 10084
-    m_Localized: "Amb el teu acompanyant al costat, repta el rival de pr\xE0ctica."
+    m_Localized: "Amb Trufa al costat, repta l'\xFAltim rival."
     m_Metadata:
       m_Items: []
   - m_Id: 10085
-    m_Localized: "Agafar l'avi\xF3 de paper"
+    m_Localized: Cridar Trufa
     m_Metadata:
       m_Items: []
   - m_Id: 10086
-    m_Localized: "\xC9s l'amiga estratega! T'acompanyar\xE0 en els duels: una vegada
-      per duel podr\xE0 canviar una de les teues cartes."
+    m_Localized: "Guau! Trufa, la gossa, s'unix a tu. Una vegada per duel soterra
+      una carta de la teua m\xE0 i te la torna en la m\xE0 seg\xFCent; mentrestant,
+      en robes una altra."
     m_Metadata:
       m_Items: []
   - m_Id: 10087
-    m_Localized: "Duel de pr\xE0ctica"
+    m_Localized: "\xDAltim duel"
     m_Metadata:
       m_Items: []
   - m_Id: 10088
-    m_Localized: "Duel de pr\xE0ctica (provisional). Ara pots demanar ajuda al teu
-      acompanyant i cantar Truc o Envit. Si rebutges una aposta, el rival s'emporta
-      els cigrons de l'escal\xF3 anterior."
+    m_Localized: "L'\xFAltim duel del somni! Jugues amb el Rei que has triat i amb
+      Trufa: quan et toque, fes clic en la seua carta o prem C perqu\xE8 soterre
+      una de les teues. Pots cantar Truc o Envit; si rebutges una aposta, el rival
+      s'emporta els cigrons de l'escal\xF3 anterior."
     m_Metadata:
       m_Items: []
   - m_Id: 10089
-    m_Localized: "Encara et falta alguna cosa... Busca l'avi\xF3 de paper abans del
-      duel."
+    m_Localized: Encara et falta alguna cosa... Busca Trufa abans del duel.
     m_Metadata:
       m_Items: []
   - m_Id: 10090
@@ -1559,6 +1560,48 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 22248223740248089
     m_Localized: "\xC0via"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133754748928
+    m_Localized: Sobres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691968
+    m_Localized: Sobre d'Anime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691969
+    m_Localized: Sobre d'Esports
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691970
+    m_Localized: Sobre de Criatures
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691971
+    m_Localized: Sobre de Jocs de Taula
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691972
+    m_Localized: "Sobre misteri\xF3s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691973
+    m_Localized: '{0} cartes: te''n quedes {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691974
+    m_Localized: '{0} cartes: te les quedes totes'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691975
+    m_Localized: Obrir el cofre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22276133796691976
+    m_Localized: 'Has trobat: {0}!
+
+      <size=80%>{1}</size>'
     m_Metadata:
       m_Items: []
   references:
