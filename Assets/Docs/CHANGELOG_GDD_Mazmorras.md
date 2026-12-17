@@ -14,6 +14,16 @@ Leyenda: 🔄 cambiado · ➕ nuevo · ✅ se mantiene · ⏳ pendiente · 🐛 
 
 ## Steven Silva · jueves 17 de diciembre de 2026
 
+**10.4 · Opciones de jugabilidad**
+
+[OptionsPanel](../_Balatruc/Code/MainMenu/OptionsPanel.cs) retira el selector Sala–Sala y sus descripciones del menú principal y la pausa. En Unity se verificó que las filas antiguas quedan ocultas y se mantienen brújula y semilla. Pendiente revisar la navegación en partida.
+
+---
+
+---
+
+## Steven Silva · jueves 17 de diciembre de 2026
+
 **2.2 · Cabina de tienda y barreras de pasillo**
 
 La cabina de El sueño del Truc sustituye el cubo de Content_Shop y conserva ShopStall y su radio de interacción. Content_CorridorDuel y Content_CorridorGuardian ocultan la barrera hasta que el duelo libera el paso. MapGreyboxBuilder conserva ambos cambios al regenerar.

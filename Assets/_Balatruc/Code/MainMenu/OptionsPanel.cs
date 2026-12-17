@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Balatruc.Core.Map;
 using Balatruc.Presentation.Hud;
 using Balatruc.Run;
 using UnityEngine;
@@ -20,7 +19,7 @@ namespace Balatruc.MainMenu
     ///   · General: idioma (un botón por idioma, con su nombre en ese idioma) y ver el tutorial.
     ///   · Gráficos: modo de pantalla y resolución (con «¿Mantener?» y vuelta atrás a los 10 s), VSync, límite de FPS,
     ///     calidad y niebla (DisplayOptions).
-    ///   · Jugabilidad: modo de mapa (sala a sala o salas y pasillos, para la siguiente run), brújula y semilla.
+    ///   · Jugabilidad: brújula y semilla.
     ///   · Sonido: volumen general, de la música y de los efectos (MusicPlayer, ChibiFootsteps).
     ///   · Controles: zoom con la rueda del ratón y, debajo, todas las teclas del juego y para qué sirve cada una
     ///     (GameControls), con su tecla en el teclado y el ratón y en el mando. De momento solo se leen.
@@ -142,12 +141,6 @@ namespace Balatruc.MainMenu
 
         [Header("Textos (tabla UI)")]
         [SerializeField] private LocalizedString title = new LocalizedString("UI", "menu.item.options");
-        [SerializeField] private LocalizedString mapLabel = new LocalizedString("UI", "options.map.label");
-        [SerializeField] private LocalizedString roomsLabel = new LocalizedString("UI", "options.map.rooms");
-        [SerializeField] private LocalizedString corridorsLabel = new LocalizedString("UI", "options.map.corridors");
-        [SerializeField] private LocalizedString roomsDescription = new LocalizedString("UI", "options.map.rooms.desc");
-        [SerializeField] private LocalizedString corridorsDescription = new LocalizedString("UI", "options.map.corridors.desc");
-        [SerializeField] private LocalizedString note = new LocalizedString("UI", "options.map.note");
         [SerializeField] private LocalizedString closeLabel = new LocalizedString("UI", "ui.close");
         [SerializeField] private LocalizedString languageLabel = new LocalizedString("UI", "options.language.label");
         [SerializeField] private LocalizedString minimapLabel = new LocalizedString("UI", "options.minimap.label");
@@ -188,8 +181,6 @@ namespace Balatruc.MainMenu
 
         private readonly List<(LocalizedString text, LocalizedString.ChangeHandler handler)> bindings =
             new List<(LocalizedString, LocalizedString.ChangeHandler)>();
-        private string roomsDescriptionValue = "";
-        private string corridorsDescriptionValue = "";
         private string yesValue = "Sí";
         private string noValue = "No";
         private readonly List<(Locale locale, Button button, Text label)> languageButtons = new List<(Locale, Button, Text)>();
@@ -255,8 +246,6 @@ namespace Balatruc.MainMenu
             SetUpVolume(musicVolumeRow, v => GameplaySettings.MusicVolume = v);
             SetUpVolume(sfxVolumeRow, v => GameplaySettings.SfxVolume = v);
 
-            roomsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomToRoom);
-            corridorsButton.onClick.AddListener(() => GameplaySettings.MapLayout = MapLayoutMode.RoomCorridorRoom);
             closeButton.onClick.AddListener(Close);
 
             opacitySlider.minValue = GameplaySettings.MinimapOpacityMin;
@@ -278,12 +267,6 @@ namespace Balatruc.MainMenu
         private void OnEnable()
         {
             Bind(title, v => Set(titleText, v));
-            Bind(mapLabel, v => Set(mapLabelText, v));
-            Bind(roomsLabel, v => Set(roomsText, v));
-            Bind(corridorsLabel, v => Set(corridorsText, v));
-            Bind(roomsDescription, v => { roomsDescriptionValue = v; Refresh(); });
-            Bind(corridorsDescription, v => { corridorsDescriptionValue = v; Refresh(); });
-            Bind(note, v => Set(noteText, v));
             Bind(closeLabel, v => Set(closeText, v));
             Bind(languageLabel, v => Set(languageLabelText, v));
             Bind(minimapLabel, v => Set(minimapLabelText, v));
@@ -380,12 +363,6 @@ namespace Balatruc.MainMenu
 
         private void Refresh()
         {
-            if (roomsButton == null) return;
-            bool corridors = GameplaySettings.MapLayout == MapLayoutMode.RoomCorridorRoom;
-            Paint(roomsButton, roomsText, selected: !corridors);
-            Paint(corridorsButton, corridorsText, selected: corridors);
-            Set(descriptionText, corridors ? corridorsDescriptionValue : roomsDescriptionValue);
-
             if (opacitySlider != null)
             {
                 opacitySlider.SetValueWithoutNotify(GameplaySettings.MinimapOpacity);
@@ -695,6 +672,10 @@ namespace Balatruc.MainMenu
             Row(Tab.Gameplay, "MapButtons", 104f, (roomsButton, -200f), (corridorsButton, 200f));
             Row(Tab.Gameplay, "Description", 120f, (descriptionText, 0f));
             Row(Tab.Gameplay, "Note", 50f, (noteText, 0f));
+            // Ocultar las filas del selector antiguo en los prefabs existentes.
+            foreach (var legacy in new[] { "MapLabel", "MapButtons", "Description", "Note" })
+                pages[(int)Tab.Gameplay].Find(legacy).gameObject.SetActive(false);
+
             Row(Tab.Gameplay, "Compass", 64f, (compassLabelText, LabelX), (compassToggleButton, ToggleX));
             Row(Tab.Gameplay, "Seed", 64f, (seedLabelText, LabelX), (seedToggleButton, ToggleX));
             Row(Tab.Gameplay, "DebugAutoWin", 64f, (debugAutoWinRow.label, LabelX), (debugAutoWinRow.button, ToggleX));
