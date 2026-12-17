@@ -97,9 +97,11 @@ namespace Balatruc.Tutorial
             {
                 // La práctica es la sala Boss del tutorial: carga y recompensa como un jefe.
                 bool practice = Room != null && Room.Node != null && Room.Node.type == RoomType.Boss;
+                DuelKind kind = practice ? DuelKind.Boss : DuelKind.Normal;
+                string encounterKey = RunDuel.RoomKey(Room != null && Room.Node != null ? Room.Node.id : -1);
                 RunDuel.Launch(
-                    practice ? DuelKind.Boss : DuelKind.Normal,
-                    RunDuel.RoomKey(Room != null && Room.Node != null ? Room.Node.id : -1),
+                    kind,
+                    encounterKey,
                     PlayerDeck(),
                     mazoRival,
                     victoria =>
@@ -116,7 +118,8 @@ namespace Balatruc.Tutorial
                             Lose(player);
                         }
                     },
-                    NpcPersonality.ForDifficulty(dificultadRival));
+                    NpcPersonality.ForDifficulty(dificultadRival),
+                    recompensaVictoria: DuelCardRewards.For(kind, encounterKey));
             }
             catch (Exception e)
             {

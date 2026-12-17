@@ -73,7 +73,7 @@ namespace Balatruc.Map
                 Debug.Log($"[RunDuel] Duelo {kind} ({encounterKey}): empieza {preparation.PlayerStartScore}–{preparation.RivalStartScore}.");
 
             if (inRun && run.State.tutorial && kind == DuelKind.Normal)
-                PartidaCartasLauncher.LaunchTutorial(setup.OnPartidaTerminada);
+                PartidaCartasLauncher.LaunchTutorial(setup.OnPartidaTerminada, setup.RecompensaVictoria);
             else
                 PartidaCartasLauncher.Launch(setup);
         }

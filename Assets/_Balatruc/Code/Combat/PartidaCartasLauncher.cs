@@ -112,10 +112,15 @@ namespace Balatruc.Combat
 
         /// <summary>
         /// Lanza la escena de partida tutorial guionizada (<c>PartidaCartasTutorial</c>) de forma aditiva.
+        /// Sin mazos en el setup: el guion reparte sus propias manos. Con <paramref name="recompensaVictoria"/>, al ganar
+        /// pasa a <c>Recompensa</c> como cualquier otro duelo.
         /// </summary>
-        public static void LaunchTutorial(Action<bool> onPartidaTerminada = null)
+        public static void LaunchTutorial(Action<bool> onPartidaTerminada = null, RewardSetup recompensaVictoria = null)
         {
-            LaunchScene(TUTORIAL_SCENE_NAME, new PartidaCartasSetup(onPartidaTerminada: onPartidaTerminada));
+            LaunchScene(TUTORIAL_SCENE_NAME, new PartidaCartasSetup(onPartidaTerminada: onPartidaTerminada)
+            {
+                RecompensaVictoria = recompensaVictoria
+            });
         }
 
         private static void LaunchScene(string sceneName, PartidaCartasSetup setup)

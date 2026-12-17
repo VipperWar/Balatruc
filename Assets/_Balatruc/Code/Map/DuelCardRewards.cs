@@ -11,16 +11,25 @@ namespace Balatruc.Map
     ///   · Rival normal: 1 carta entre 3.
     ///   · Guardián: 1 sobre entre 3, del que te quedas 1 de sus 3 cartas.
     ///   · Jefe: 1 sobre entre 3, con sus 3 cartas.
-    /// En el tutorial no hay: lo de allí no pasa a la colección (GDD 6.1).
+    /// En el tutorial los dos duelos dan sobre, y lo elegido pasa a la colección:
+    ///   · Duelo de la abuela (Normal): como el guardián, 1 sobre entre 3 y te quedas 1 de sus 3 cartas.
+    ///   · Práctica (Boss): como el jefe, 1 sobre entre 3 con sus 3 cartas.
     /// </summary>
     public static class DuelCardRewards
     {
         public static RewardSetup For(DuelKind kind, string encounterKey)
         {
             var run = RunManager.Instance;
-            if (run == null || run.State == null || run.State.tutorial) return null;
+            if (run == null || run.State == null) return null;
 
             int seed = SeededRng.Derive(run.State.seed, run.State.floorIndex, KeyNumber(encounterKey));
+            if (run.State.tutorial)
+            {
+                return kind == DuelKind.Boss
+                    ? RewardSetup.CreateBoosterChoice(seed: seed)
+                    : RewardSetup.CreateBoosterChoice(cardsToPickFromPack: 1, seed: seed);
+            }
+
             switch (kind)
             {
                 case DuelKind.Guardian: return RewardSetup.CreateBoosterChoice(cardsToPickFromPack: 1, seed: seed);
