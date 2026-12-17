@@ -1,7 +1,5 @@
 {
   "dependencies": {
-    "com.unity.springbone": "file:com.unity.springbone",
-    "com.unity.toonshader": "0.15.0-preview",
     "com.unity.2d.animation": "13.0.6",
     "com.unity.2d.aseprite": "3.0.2",
     "com.unity.2d.psdimporter": "12.0.2",
@@ -20,8 +18,12 @@
     "com.unity.multiplayer.center": "1.0.1",
     "com.unity.pipeline": "0.8.0-exp.1",
     "com.unity.render-pipelines.universal": "17.3.0",
+    "com.unity.sdk.linux-x86_64": "1.1.1",
+    "com.unity.springbone": "file:com.unity.springbone",
     "com.unity.test-framework": "1.6.0",
     "com.unity.timeline": "1.8.13",
+    "com.unity.toolchain.win-x86_64-linux": "1.1.1",
+    "com.unity.toonshader": "0.15.0-preview",
     "com.unity.ugui": "2.0.0",
     "com.unity.visualscripting": "1.9.12",
     "com.unity.modules.accessibility": "1.0.0",

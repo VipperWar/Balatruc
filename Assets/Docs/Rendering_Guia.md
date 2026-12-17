@@ -80,7 +80,7 @@ RTX 5070 Ti, i9-14900K, Direct3D 12, 1920 × 1080. Milisegundos de GPU, mediana 
 | Sueño, sala | 0,38 | 0,62 | 0,72 | 0,24 | 0,48 |
 | Sueño, pasillo | 0,38 | 0,60 | 0,63 | 0,24 | 0,39 |
 
-El aula, el patio y el pasillo se midieron en una build con los catálogos `RoomCatalog_Patio_Test` y `CorridorCatalog_School_Test` puestos en `Map`, que de momento usa los greybox. El camino exterior del patio no está medido.
+El aula, el patio y el pasillo se midieron en una build con los catálogos `RoomCatalog_Patio_Test` y `CorridorCatalog_School_Test` puestos en `Map`, que entonces usaba los greybox y ahora usa esos dos. El camino exterior del patio no está medido.
 
 Lo más caro es el SSAO (0,2–0,4 ms), y es lo primero que conviene bajar en un equipo flojo. La memoria máxima fue de 1,1 GB de RAM y 0,7 GB de gráfica.
 

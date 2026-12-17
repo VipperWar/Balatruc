@@ -46,6 +46,24 @@ El [editable](../../Blender_Source/CabinaSueno/Cabina.blend) incluye cinco textu
 
 ---
 
+## Steven Silva · jueves 17 de diciembre de 2026
+
+**2.2 · Las salas del colegio pasan a Map, y perfiles de build para la feria**
+
+| Pieza | Cambio |
+|---|---|
+| `Map` | 🔄 Usa los modelos de `Sandbox_Map`: aula, patio en los eventos, pasillo interior y camino exterior. También su cámara en perspectiva y su luz, con las que se diseñaron |
+| `SchoolMapSetup` | ➕ Herramienta que trae esos ajustes de `Sandbox_Map`. Se puede repetir |
+| `MapGreyboxBuilder` | 🐛 *Preparar escena abierta* ya no cambia los catálogos de una escena por los greybox |
+| `Feria_Windows`, `Feria_Linux` | ➕ Perfiles de build. El de Linux usa IL2CPP y necesita dos paquetes nuevos (`com.unity.sdk.linux-x86_64` y `com.unity.toolchain.win-x86_64-linux`) |
+
+- **Validado** en Play con la semilla 1234: se recorren todas las salas y pasillos sin bloqueos. Los dos perfiles compilan y el ejecutable de Windows arranca.
+- ⏳ El ejecutable de Linux no se ha probado en un equipo con Linux.
+
+---
+
+---
+
 ## Steven Silva · miércoles 16 de diciembre de 2026
 
 **7.2 · La partida de la abuela es el primer duelo del sueño**

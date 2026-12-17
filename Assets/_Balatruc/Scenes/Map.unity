@@ -152,13 +152,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d120438580a969e42b2c5821307348fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.MapBuilder
-  catalog: {fileID: 11400000, guid: 0d14a732838558441857f86d2b8c6b78, type: 2}
+  catalog: {fileID: 11400000, guid: 17cc864580520204bac89ec907c565d8, type: 2}
   doorFrames: []
   corridorCards: []
   roomsParent: {fileID: 515800825}
   navigator: {fileID: 125752682}
   buildOnStart: 1
-  corridorCatalog: {fileID: 11400000, guid: 7cd97c43861c0b64db5ba3911a1324de, type: 2}
+  corridorCatalog: {fileID: 11400000, guid: c40d053482cc39348a2415f2e0f0e2bb, type: 2}
   corridorNavigator: {fileID: 125752683}
   corridorsParent: {fileID: 442045982}
   corridorsOrigin: {x: 0, y: 0, z: -200}
@@ -753,7 +753,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
-  m_Intensity: 1
+  m_Intensity: 0.5
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -964,7 +964,7 @@ Camera:
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
-  orthographic: 1
+  orthographic: 0
   orthographic size: 5
   m_Depth: -1
   m_CullingMask:
@@ -1054,7 +1054,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.RoomCamera
   pitch: 20
   distance: 30
-  orthographic: 1
+  orthographic: 0
   visibleWidth: 0
   margin: 1.1
   offset: {x: 0, y: 1.5, z: 0}
@@ -1075,12 +1075,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c0196dfd9b5830459a1d2e516680877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Balatruc.Game::Balatruc.Map.CorridorCamera
-  pitch: 5
+  pitch: 3.75
   distance: 30
-  orthographic: 1
-  fieldOfView: 22
-  visibleWidth: 16
-  offset: {x: 0, y: 1.5, z: 0}
+  orthographic: 0
+  fieldOfView: 26
+  visibleWidth: 8.2
+  offset: {x: 0, y: 1.38, z: 0}
   smoothing: 8
 --- !u!114 &921215396
 MonoBehaviour:

@@ -622,6 +622,10 @@ namespace Balatruc.EditorTools
                 EditorUtility.SetDirty(interactor);
             }
 
+            // Los greybox son solo para empezar: si la escena ya tiene sus catálogos (p. ej. el colegio), se respetan.
+            var current = new SerializedObject(builder);
+            if (current.FindProperty("catalog").objectReferenceValue is RoomCatalog ownRooms) catalog = ownRooms;
+            if (current.FindProperty("corridorCatalog").objectReferenceValue is CorridorCatalog ownCorridors) corridorCatalog = ownCorridors;
             builder.SetUp(catalog, roomsGo.transform, navigator);
             builder.SetUpCorridors(corridorCatalog, corridorNavigator, corridorsGo.transform);
 

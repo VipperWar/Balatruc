@@ -148,6 +148,8 @@ Continuar una partida solo repite el paso 2.
 **Herramientas.**
 
 - *Balatruc > Mapa > Crear greybox de salas*: crea la sala gris de 4 puertas, el contenido de color por tipo, el catálogo y la configuración.
+- *Balatruc > Mapa > Traer las salas del colegio de Sandbox_Map a Map* (`SchoolMapSetup`): copia a `Map` los catálogos, el encuadre de las cámaras de sala y pasillo y la intensidad de la luz. `Map` ya usa el aula, el patio y los dos pasillos. *Preparar escena abierta* respeta los catálogos que ya tenga la escena.
+- *Perfiles de build* (`Assets/Settings/Build Profiles/`): `Feria_Windows` (Mono) y `Feria_Linux` (IL2CPP, con su propia copia de Player Settings: un cambio en los ajustes generales no le llega). **Primero *Switch Profile* y, cuando termine, *Build*:** si se cambia de plataforma y se compila de una vez, los textos (Addressables) se empaquetan para la plataforma anterior y el juego sale sin traducciones.
 - *Balatruc > Mapa > Crear prefab de jugador*: crea `Prefabs/Characters/<modelo>.prefab` con `CharacterController`, `ChibiController` (acciones Move y Sprint) y el Animator, a partir del FBX seleccionado (o del chibi).
 - *Balatruc > Mapa > Preparar escena abierta*: en Map o Sandbox_Map añade y enlaza `MapBuilder`, `RoomNavigator`, `RoomCamera`, el jugador con `PlayerInteractor` (si no hay uno) y, en las escenas `Sandbox_*`, `MapDebugTool`. En **Boot** añade `RunManager` (con la configuración del mapa) y `Bootstrapper`.
 - En Sandbox_Map, `MapDebugTool` crea su propio `RunManager` si no está Boot, así que el flujo es el mismo que en el juego.
