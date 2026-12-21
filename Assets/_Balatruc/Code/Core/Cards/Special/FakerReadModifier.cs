@@ -39,7 +39,7 @@ namespace Balatruc.Core.Cards.Special
 
         public static string FormatSuitAndFamilyLabel(Suit suit, CardFamily? family)
         {
-            string suitName = suit.ToString();
+            string suitName = suit.DisplayName();
             if (!family.HasValue) return suitName;
 
             string familyName = family.Value switch
@@ -47,23 +47,32 @@ namespace Balatruc.Core.Cards.Special
                 CardFamily.Anime => "Anime",
                 CardFamily.Criaturas => "Criaturas",
                 CardFamily.Deportes => "Deportes",
-                CardFamily.JuegosMesa => "Juegos Mesa",
+                CardFamily.JuegosMesa => "Juegos de Mesa",
                 CardFamily.Videojuegos => "Videojuegos",
                 CardFamily.JuegosAzar => "Azar",
                 _ => family.Value.ToString()
             };
+            if (string.Equals(suitName, familyName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return suitName;
+            }
             return $"{suitName}/{familyName}";
         }
 
         private bool MatchesPrediction(CardModel opponentCard)
         {
             if (opponentCard == null) return false;
+            if (opponentCard.HasSuit && opponentCard.Suit == PredictedSuit)
+            {
+                return true;
+            }
+
             if (opponentCard.IsSpecial && PredictedFamily.HasValue)
             {
                 return opponentCard.Family == PredictedFamily.Value;
             }
 
-            return opponentCard.HasSuit && opponentCard.Suit == PredictedSuit;
+            return false;
         }
 
         public override int ModifyPower(CardModel self, CardModel opponentCard, int selfSide, TrucContext context, int currentPower)

@@ -35,8 +35,8 @@ namespace Balatruc.Presentation.Hud
             Open(message, ok, null, null, onClosed, dimBackground, panelYOffset);
 
         /// <summary>
-        /// Varias opciones en fila. onChosen recibe el índice pulsado. E / Intro = la primera; Esc = cancelIndex
-        /// (o nada, si es -1). Pensado para 2–4 opciones.
+        /// Varias opciones en fila (o en dos filas si hay más de 4 opciones). onChosen recibe el índice pulsado.
+        /// E / Intro = la primera; Esc = cancelIndex (o nada, si es -1).
         /// </summary>
         public static void Choose(string message, string[] options, Action<int> onChosen, int cancelIndex = -1, bool dimBackground = true, float panelYOffset = 0f)
         {
@@ -47,28 +47,47 @@ namespace Balatruc.Presentation.Hud
 
             var panel = dialog.transform.Find("Panel");
             var panelRect = (RectTransform)panel;
-            float buttonWidth = options.Length <= 2 ? 320f : (options.Length == 3 ? 280f : 240f);
-            float buttonHeight = 84f;
-            float spacing = 24f;
-            float step = buttonWidth + spacing;
-            float panelWidth = Mathf.Max(820f, options.Length * step + 60f);
 
-            float panelHeight = Mathf.Max(MinPanelHeight, 340f);
+            int rows = options.Length > 4 ? 2 : 1;
+            int colsPerRow = rows == 1 ? options.Length : Mathf.CeilToInt(options.Length / 2f);
+            float buttonWidth = colsPerRow <= 2 ? 320f : (colsPerRow == 3 ? 280f : 240f);
+            float buttonHeight = rows == 1 ? 84f : 72f;
+            float spacingX = 24f;
+            float spacingY = 16f;
+            float stepX = buttonWidth + spacingX;
+            float panelWidth = Mathf.Max(820f, colsPerRow * stepX + 60f);
+
+            float buttonsBlockHeight = rows * buttonHeight + (rows - 1) * spacingY + 60f;
+            float panelHeight = Mathf.Max(MinPanelHeight, buttonsBlockHeight + 200f);
             var messageTmp = panel.Find("Message")?.GetComponent<TextMeshProUGUI>();
             if (messageTmp != null)
             {
+                float msgAnchorBottom = Mathf.Clamp(buttonsBlockHeight / panelHeight, 0.38f, 0.56f);
                 var msgRect = messageTmp.rectTransform;
-                msgRect.anchorMin = new Vector2(0f, 0.38f);
+                msgRect.anchorMin = new Vector2(0f, msgAnchorBottom);
                 float textHeight = messageTmp.GetPreferredValues(message ?? "", panelWidth - 80f, 0f).y;
-                panelHeight = Mathf.Max(panelHeight, textHeight / 0.60f + 70f);
+                float neededHeight = buttonsBlockHeight + textHeight + 70f;
+                if (neededHeight > panelHeight)
+                {
+                    panelHeight = neededHeight;
+                    msgRect.anchorMin = new Vector2(0f, Mathf.Clamp(buttonsBlockHeight / panelHeight, 0.34f, 0.58f));
+                }
             }
 
             panelRect.sizeDelta = new Vector2(panelWidth, panelHeight);
-            float start = -(options.Length - 1) * step * 0.5f;
-            for (int i = 0; i < options.Length; i++)
+            for (int row = 0; row < rows; row++)
             {
-                int index = i;
-                dialog.Button(panel, options[i], start + i * step, () => dialog.Choose(index), buttonWidth, buttonHeight, 32f);
+                int rowStartIdx = row * colsPerRow;
+                int rowCount = Mathf.Min(colsPerRow, options.Length - rowStartIdx);
+                if (rowCount <= 0) break;
+
+                float startX = -(rowCount - 1) * stepX * 0.5f;
+                float bottomY = 28f + (rows - 1 - row) * (buttonHeight + spacingY);
+                for (int col = 0; col < rowCount; col++)
+                {
+                    int index = rowStartIdx + col;
+                    dialog.Button(panel, options[index], startX + col * stepX, () => dialog.Choose(index), buttonWidth, buttonHeight, bottomY);
+                }
             }
         }
 

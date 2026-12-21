@@ -24,7 +24,7 @@ namespace Balatruc.Core.Cards.Special
         {
             if (allyCard != null && allyCard.HasSuit)
             {
-                CopiedSuit = allyCard.Suit;
+                CopiedSuit = allyCard.EnvitSuit;
             }
         }
 

@@ -116,6 +116,10 @@ namespace Balatruc.Rewards
             if (data.HasTag("Copas")) { suit = Suit.Copas; return true; }
             if (data.HasTag("Espadas")) { suit = Suit.Espadas; return true; }
             if (data.HasTag("Bastos")) { suit = Suit.Bastos; return true; }
+            if (data.HasTag("Anime")) { suit = Suit.Anime; return true; }
+            if (data.HasTag("Deportes")) { suit = Suit.Deportes; return true; }
+            if (data.HasTag("Criaturas")) { suit = Suit.Criaturas; return true; }
+            if (data.HasTag("JuegosMesa")) { suit = Suit.JuegosMesa; return true; }
 
             string combined = $"{data.cardName} {data.name}";
             if (combined.IndexOf("Oros", StringComparison.OrdinalIgnoreCase) >= 0) { suit = Suit.Oros; return true; }
@@ -392,17 +396,7 @@ namespace Balatruc.Rewards
                 cards: cards);
         }
 
-        public static string FormatSuitName(Suit suit)
-        {
-            return suit switch
-            {
-                Suit.Oros => "Oros",
-                Suit.Copas => "Copas",
-                Suit.Espadas => "Espadas",
-                Suit.Bastos => "Bastos",
-                _ => suit.ToString()
-            };
-        }
+        public static string FormatSuitName(Suit suit) => suit.DisplayName();
 
         public static string FormatFamilyName(CardFamily family)
         {
@@ -427,6 +421,10 @@ namespace Balatruc.Rewards
                 Suit.Copas => CopasColor,
                 Suit.Espadas => EspadasColor,
                 Suit.Bastos => BastosColor,
+                Suit.Anime => AnimeColor,
+                Suit.Deportes => DeportesColor,
+                Suit.Criaturas => CriaturasColor,
+                Suit.JuegosMesa => JuegosMesaColor,
                 _ => OrosColor
             };
         }

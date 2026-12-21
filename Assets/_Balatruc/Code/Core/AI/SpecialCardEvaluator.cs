@@ -608,11 +608,19 @@ namespace Balatruc.Core.AI
                     break;
 
                 case CoinFlipModifier.CardId:
-                    // Todo o nada: evitar si vamos ganando o empatados; solo considerarlo si vamos perdiendo muy mal
-                    if (enemyScore >= context.TargetScore - 2 && myScore <= enemyScore - 4)
-                        score += 15.0;
+                    // Todo o nada (decide la mano): útil para remontar una mano cuesta arriba, evitar si vamos ganando la mano
+                    if (losingThisTrucLosesHand || (hand.TrucWinners.Count > 0 && myWins < enemyWins))
+                        score += 18.0;
+                    else if (myWins > enemyWins)
+                        score -= 45.0;
                     else
-                        score -= 80.0;
+                        score -= 12.0;
+                    break;
+
+                case RelojArenaModifier.CardId:
+                    // Cuenta atrás de 2 bazas persistente entre manos: buena jugada de preparación si no hay ya uno corriendo
+                    if (hand.Context == null || hand.Context.GetHourglassRemaining(selfSide) <= 0)
+                        score += 14.0;
                     break;
             }
 

@@ -140,8 +140,7 @@ namespace Balatruc.Core.Truc
             context?.PassBombOnTrickWin(result.Winner);
 
             // Tick del Reloj de Arena antes de nuevos efectos de esta baza
-            context?.TickHourglass(firstSide);
-            context?.TickHourglass(secondSide);
+            string hourglassMessage = TickHourglassesWithMessage(context, firstSide, secondSide);
 
             // Hook OnTrucResolved (respetando aplazamiento de Dio Brando y anulación de Pikachu) + Reyes activos
             if (!firstOwnSilenced)
@@ -155,12 +154,65 @@ namespace Balatruc.Core.Truc
             InvokeActiveKingsOnResolved(firstCard, secondCard, firstSide, context, ref result);
             InvokeActiveKingsOnResolved(secondCard, firstCard, secondSide, context, ref result);
 
+            if (!string.IsNullOrEmpty(hourglassMessage))
+            {
+                AppendSpecialMessage(ref result, hourglassMessage);
+            }
+
             if (context != null)
             {
                 context.LastTrucWinner = result.Winner;
             }
 
             return result;
+        }
+
+        private static string TickHourglassesWithMessage(TrucContext context, int firstSide, int secondSide)
+        {
+            if (context == null) return null;
+
+            string msg1 = TickSingleHourglass(context, firstSide);
+            string msg2 = secondSide != firstSide ? TickSingleHourglass(context, secondSide) : null;
+
+            if (!string.IsNullOrEmpty(msg1) && !string.IsNullOrEmpty(msg2))
+                return $"{msg1} | {msg2}";
+            return !string.IsNullOrEmpty(msg1) ? msg1 : msg2;
+        }
+
+        private static string TickSingleHourglass(TrucContext context, int side)
+        {
+            int before = context.GetHourglassRemaining(side);
+            if (before <= 0) return null;
+
+            bool completed = context.TickHourglass(side, RelojArenaModifier.CompletionBonus);
+            int remaining = context.GetHourglassRemaining(side);
+            string actor = side == ScoreBoard.Player ? "Reloj de arena" : "Reloj de arena (Rival)";
+
+            if (completed)
+            {
+                return side == ScoreBoard.Player
+                    ? $"{actor}: ¡cuenta atrás completada! Tu siguiente carta sube +2 niveles."
+                    : $"{actor}: ¡cuenta atrás completada! Su siguiente carta sube +2 niveles.";
+            }
+
+            string bazaWord = remaining == 1 ? "baza" : "bazas";
+            return $"{actor}: falta {(remaining == 1 ? "1 baza" : $"{remaining} {bazaWord}")} para +2 niveles.";
+        }
+
+        private static void AppendSpecialMessage(ref TrucResult result, string extra)
+        {
+            if (string.IsNullOrWhiteSpace(extra)) return;
+            string combined = string.IsNullOrWhiteSpace(result.SpecialMessage)
+                ? extra
+                : $"{result.SpecialMessage} | {extra}";
+            result = new TrucResult(
+                result.Winner,
+                result.IsTie,
+                combined,
+                result.InstantMatchOver,
+                result.MatchWinner,
+                result.InstantHandOver,
+                result.HandWinner);
         }
 
         private static void InvokeActiveKingsBeforeComparison(CardModel card, CardModel opponentCard, int side, TrucContext context)
@@ -262,13 +314,48 @@ namespace Balatruc.Core.Truc
         private static void InvokeOnTrucResolved(CardModel self, CardModel opponent, int side, TrucContext context, ref TrucResult result)
         {
             if (self?.Modifier == null) return;
+            if (result.InstantMatchOver) return;
+            if (result.InstantHandOver && self.Modifier is CoinFlipModifier) return;
+
             if (context != null && context.ConsumeDelayedEffect(side))
             {
-                result = new TrucResult(result.Winner, result.IsTie, "El Mundo Detenido: efecto rival aplazado por Dio Brando.", result.InstantMatchOver, result.MatchWinner);
+                result = new TrucResult(
+                    result.Winner,
+                    result.IsTie,
+                    "El Mundo Detenido: efecto rival aplazado por Dio Brando.",
+                    result.InstantMatchOver,
+                    result.MatchWinner,
+                    result.InstantHandOver,
+                    result.HandWinner);
                 return;
             }
 
+            TrucResult prev = result;
             self.Modifier.OnTrucResolved(self, opponent, side, context, ref result);
+
+            // Proteger fines instantáneos de duelo o mano frente a modificadores posteriores que reconstruyan TrucResult
+            if (prev.InstantMatchOver && !result.InstantMatchOver)
+            {
+                result = new TrucResult(
+                    prev.Winner,
+                    prev.IsTie,
+                    !string.IsNullOrWhiteSpace(prev.SpecialMessage) ? prev.SpecialMessage : result.SpecialMessage,
+                    instantMatchOver: true,
+                    matchWinner: prev.MatchWinner,
+                    instantHandOver: prev.InstantHandOver,
+                    handWinner: prev.HandWinner);
+            }
+            else if (prev.InstantHandOver && !result.InstantMatchOver && !result.InstantHandOver)
+            {
+                result = new TrucResult(
+                    prev.Winner,
+                    prev.IsTie,
+                    !string.IsNullOrWhiteSpace(prev.SpecialMessage) ? prev.SpecialMessage : result.SpecialMessage,
+                    instantMatchOver: false,
+                    matchWinner: -1,
+                    instantHandOver: true,
+                    handWinner: prev.HandWinner);
+            }
         }
 
         private static void ValidateSide(int side)
@@ -285,13 +372,17 @@ namespace Balatruc.Core.Truc
             bool isTie,
             string specialMessage = null,
             bool instantMatchOver = false,
-            int matchWinner = -1)
+            int matchWinner = -1,
+            bool instantHandOver = false,
+            int handWinner = -1)
         {
             Winner = winner;
             IsTie = isTie;
             SpecialMessage = specialMessage;
             InstantMatchOver = instantMatchOver;
             MatchWinner = matchWinner;
+            InstantHandOver = instantHandOver;
+            HandWinner = handWinner;
         }
 
         public static TrucResult Tie => new TrucResult(-1, true);
@@ -302,5 +393,7 @@ namespace Balatruc.Core.Truc
         public string SpecialMessage { get; }
         public bool InstantMatchOver { get; }
         public int MatchWinner { get; }
+        public bool InstantHandOver { get; }
+        public int HandWinner { get; }
     }
 }

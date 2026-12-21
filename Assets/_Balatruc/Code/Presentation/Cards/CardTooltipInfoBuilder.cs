@@ -483,7 +483,15 @@ namespace Balatruc.Presentation.Cards
                     float delta = remainingPendingBonus / PowerPerLevel;
                     totalLevels += delta;
                     activePowerEffectCount++;
-                    entries.Add($"Bono pendiente {FormatSignedLevels(delta)}");
+                    string bonusSource = context.HasHourglassBonusReady(side) ? "Reloj de arena" : "Bono pendiente";
+                    entries.Add($"{bonusSource} {FormatSignedLevels(delta)}");
+                }
+
+                int hourglassRemaining = context.GetHourglassRemaining(side);
+                if (hourglassRemaining > 0)
+                {
+                    entries.Add(hourglassRemaining == 1 ? "Reloj de arena (1 baza)" : $"Reloj de arena ({hourglassRemaining} bazas)");
+                    hasPositiveSpecial = true;
                 }
 
                 if (context.TryGetPendingFamilyPowerBonus(side, out CardFamily requiredFamily, out int familyBonus) &&
@@ -661,14 +669,10 @@ namespace Balatruc.Presentation.Cards
 
             if (id.Equals(DementorDrainModifier.CardId, StringComparison.OrdinalIgnoreCase))
             {
-                bool active = model.Modifier is not DementorDrainModifier dem || dem.IsDrainActivated;
-                if (active)
+                if (currentTrickIndex == 0)
                 {
                     AddLevelEntry(entries, shortName, -DementorDrainModifier.SelfPowerCost / PowerPerLevel, ref totalLevels);
-                    if (hand.CanCallEnvit)
-                    {
-                        entries.Add($"-{DementorDrainModifier.EnvitDrain} Envit rival");
-                    }
+                    entries.Add($"-{DementorDrainModifier.EnvitDrain} Envit rival");
                 }
                 return;
             }
@@ -1454,7 +1458,24 @@ namespace Balatruc.Presentation.Cards
         /// </summary>
         private static int ResolveBaseRankSlot(CardModel model, bool hasModel)
         {
-            if (!hasModel || model == null || model.Number <= 0) return -1;
+            if (!hasModel || model == null) return -1;
+
+            if (model.IsSpecial)
+            {
+                if (model.BasePower <= 0) return -1;
+                if (model.BasePower >= TrucPowerTable.AceEspadasPower) return 8;
+                if (model.BasePower >= TrucPowerTable.AceBastosPower) return 7;
+                if (model.BasePower >= TrucPowerTable.SevenEspadasPower) return 6;
+                if (model.BasePower >= TrucPowerTable.SevenOrosPower) return 5;
+                if (model.BasePower >= TrucPowerTable.ThreePower) return 4;
+                if (model.BasePower >= TrucPowerTable.SevenWeakPower) return 3;
+                if (model.BasePower >= TrucPowerTable.SixPower) return 2;
+                if (model.BasePower >= TrucPowerTable.FivePower) return 1;
+                if (model.BasePower >= TrucPowerTable.FourPower) return 0;
+                return -1;
+            }
+
+            if (model.Number <= 0) return -1;
 
             return model.Number switch
             {
@@ -1671,17 +1692,7 @@ namespace Balatruc.Presentation.Cards
             return false;
         }
 
-        private static string FormatSuitName(Suit suit)
-        {
-            return suit switch
-            {
-                Suit.Oros => "Oros",
-                Suit.Copas => "Copas",
-                Suit.Espadas => "Espadas",
-                Suit.Bastos => "Bastos",
-                _ => suit.ToString()
-            };
-        }
+        private static string FormatSuitName(Suit suit) => suit.DisplayName();
 
         private static string FormatFamilyName(CardFamily family)
         {

@@ -32,15 +32,20 @@ namespace Balatruc.Deck
             Layout((RectTransform)badge.transform, parent);
             badge.transform.SetAsLastSibling();
             badge.GetComponent<Image>().color = ColorOf(paintedSuit.Value);
-            badge.GetComponentInChildren<TextMeshProUGUI>().text = paintedSuit.Value.ToString().ToUpperInvariant();
+            badge.GetComponentInChildren<TextMeshProUGUI>().text = paintedSuit.Value.ShortLabel();
         }
 
-        /// <summary>Color de cada palo: oros amarillo, copas rojo, espadas azul y bastos verde.</summary>
+        /// <summary>Color de cada palo (los 4 clásicos + los 4 palos especiales).</summary>
         public static Color ColorOf(Suit suit) => suit switch
         {
             Suit.Oros => new Color(0.95f, 0.72f, 0.12f, 0.95f),
             Suit.Copas => new Color(0.86f, 0.2f, 0.2f, 0.95f),
             Suit.Espadas => new Color(0.2f, 0.42f, 0.9f, 0.95f),
+            Suit.Bastos => new Color(0.25f, 0.62f, 0.28f, 0.95f),
+            Suit.Anime => new Color(0.54f, 0.36f, 0.77f, 0.95f),
+            Suit.Deportes => new Color(0.94f, 0.49f, 0.10f, 0.95f),
+            Suit.Criaturas => new Color(0.18f, 0.55f, 0.49f, 0.95f),
+            Suit.JuegosMesa => new Color(0.75f, 0.22f, 0.42f, 0.95f),
             _ => new Color(0.25f, 0.62f, 0.28f, 0.95f),
         };
 

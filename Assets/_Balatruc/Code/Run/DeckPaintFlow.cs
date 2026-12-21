@@ -15,7 +15,7 @@ namespace Balatruc.Run
     /// </summary>
     public static class DeckPaintFlow
     {
-        private static readonly Suit[] Suits = { Suit.Oros, Suit.Copas, Suit.Espadas, Suit.Bastos };
+        private static readonly Suit[] Suits = SuitExtensions.All;
 
         public static void Begin()
         {
@@ -71,7 +71,8 @@ namespace Balatruc.Run
             {
                 if (suit == current) continue;
                 suits.Add(suit);
-                options.Add(suit == model.Suit ? $"{suit} (el suyo)" : suit.ToString());
+                string label = suit.DisplayName();
+                options.Add(suit == model.Suit ? $"{label} (el suyo)" : label);
             }
             options.Add("Otra carta");
             int cancel = options.Count - 1;

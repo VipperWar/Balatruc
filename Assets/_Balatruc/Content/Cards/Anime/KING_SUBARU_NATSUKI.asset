@@ -15,8 +15,8 @@ MonoBehaviour:
   id: KING_SUBARU_NATSUKI
   cardName: "Subaru Natsuki \xB7 Retorno por la Muerte"
   rarity: {fileID: 0}
-  description: 'Rey pasivo: al confirmarse la derrota en un duelo, resucita al jugador
-    dejando el marcador en 14-14.'
+  description: 'Rey pasivo (1 uso): al confirmarse la derrota en un duelo, resucita
+    al jugador dejando el marcador en 14-14 y desaparece del mazo.'
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: ce242ebdb902972ff62139257697750a, type: 3}

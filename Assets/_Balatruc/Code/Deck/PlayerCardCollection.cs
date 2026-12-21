@@ -284,6 +284,130 @@ namespace Balatruc.Deck
             return true;
         }
 
+        /// <summary>
+        /// Consume permanentemente un rey activo del mazo del jugador (ej. Subaru tras activarse),
+        /// eliminándolo sin devolverlo a la colección y rellenando su hueco con el primer rey guardado
+        /// en <see cref="OwnedCardIds"/> o, si no hay ninguno guardado, con un rey clásico por defecto.
+        /// Devuelve la carta de reemplazo si el rey existía en el mazo activo, o null si no estaba equipado.
+        /// </summary>
+        public static CardData ConsumeActiveKingAndReplace(
+            string kingKey,
+            int preferredSlotIndex = -1,
+            CardDataCatalog catalogOverride = null)
+        {
+            if (string.IsNullOrEmpty(kingKey)) return null;
+
+            EnsureLoaded();
+            CardDataCatalog catalog = catalogOverride != null ? catalogOverride : CardDataCatalog.Instance;
+            EnsureActiveDeckMaterialized(catalog);
+
+            int activeIndex = -1;
+            if (preferredSlotIndex >= 0 &&
+                preferredSlotIndex < _data.activeKingIds.Count &&
+                string.Equals(_data.activeKingIds[preferredSlotIndex], kingKey, StringComparison.OrdinalIgnoreCase))
+            {
+                activeIndex = preferredSlotIndex;
+            }
+            else
+            {
+                activeIndex = _data.activeKingIds.FindIndex(id => string.Equals(id, kingKey, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (activeIndex < 0) return null;
+
+            CardData replacement = null;
+            string replacementKey = null;
+
+            // 1. Buscar el primer rey guardado en la colección del jugador
+            if (_data.ownedCardIds != null && catalog != null)
+            {
+                for (int i = 0; i < _data.ownedCardIds.Count; i++)
+                {
+                    CardData candidate = catalog.Find(_data.ownedCardIds[i]);
+                    if (candidate != null && CardDataCatalog.IsKing(candidate))
+                    {
+                        replacement = candidate;
+                        replacementKey = _data.ownedCardIds[i];
+                        _data.ownedCardIds.RemoveAt(i);
+                        break;
+                    }
+                }
+            }
+
+            // 2. Si no hay reyes guardados, rellenar con un rey clásico por defecto del catálogo
+            if (replacement == null && catalog != null && catalog.DefaultActiveKings != null && catalog.DefaultActiveKings.Count > 0)
+            {
+                CardData fallback = PickDefaultReplacementKing(catalog.DefaultActiveKings, activeIndex);
+                if (fallback != null)
+                {
+                    replacement = fallback;
+                    replacementKey = CardDataCatalog.GetCardKey(fallback);
+                }
+            }
+
+            if (!string.IsNullOrEmpty(replacementKey))
+            {
+                _data.activeKingIds[activeIndex] = replacementKey;
+            }
+            else
+            {
+                _data.activeKingIds.RemoveAt(activeIndex);
+            }
+
+            Save();
+            Changed?.Invoke();
+            return replacement;
+        }
+
+        private static CardData PickDefaultReplacementKing(IReadOnlyList<CardData> defaults, int activeIndex)
+        {
+            if (defaults == null || defaults.Count == 0) return null;
+
+            // Preferir el rey por defecto del mismo hueco si no está ya repetido en otro hueco activo
+            if (activeIndex >= 0 && activeIndex < defaults.Count && defaults[activeIndex] != null)
+            {
+                string preferredKey = CardDataCatalog.GetCardKey(defaults[activeIndex]);
+                if (!IsKingActiveInOtherSlot(preferredKey, activeIndex))
+                {
+                    return defaults[activeIndex];
+                }
+            }
+
+            // Si ya estaba en el otro hueco, buscar otro rey por defecto no repetido
+            for (int i = 0; i < defaults.Count; i++)
+            {
+                if (defaults[i] == null) continue;
+                string candidateKey = CardDataCatalog.GetCardKey(defaults[i]);
+                if (!IsKingActiveInOtherSlot(candidateKey, activeIndex))
+                {
+                    return defaults[i];
+                }
+            }
+
+            // Último recurso: el rey del índice correspondiente o el primero válido
+            if (activeIndex >= 0 && activeIndex < defaults.Count && defaults[activeIndex] != null)
+                return defaults[activeIndex];
+
+            for (int i = 0; i < defaults.Count; i++)
+            {
+                if (defaults[i] != null) return defaults[i];
+            }
+
+            return null;
+        }
+
+        private static bool IsKingActiveInOtherSlot(string candidateKey, int excludedSlotIndex)
+        {
+            if (string.IsNullOrEmpty(candidateKey) || _data?.activeKingIds == null) return false;
+            for (int i = 0; i < _data.activeKingIds.Count; i++)
+            {
+                if (i == excludedSlotIndex) continue;
+                if (string.Equals(_data.activeKingIds[i], candidateKey, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
         /// <summary>Vacía la lista de cartas recibidas del jugador y guarda.</summary>
         public static void ClearOwnedCards()
         {

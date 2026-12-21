@@ -69,5 +69,22 @@ namespace Balatruc.Tests
             Assert.AreEqual(Suit.Oros, slots[1]);
             Assert.AreEqual(0, CardPaints.PaintedSlots(new List<string> { "A", "C" }, paints).Count); // no está en el mazo
         }
+
+        [Test]
+        public void PaintedCard_SupportsSpecialSuitsInBothDirections()
+        {
+            var sevenOfCups = new CardModel(Suit.Copas, 7);
+            var luffy = SpecialCardCatalog.CreateLuffy(); // Anime 4
+            var fourOfClubs = new CardModel(Suit.Bastos, 4);
+
+            // Sin pintar no hacen Envit (Copas vs Anime vs Bastos)
+            Assert.AreEqual(7, EnvitCalculator.Calculate(sevenOfCups, luffy, fourOfClubs));
+
+            // Pintando el 7 de Copas a Anime -> pareja Anime: 20 + 7 + 4 = 31
+            Assert.AreEqual(31, EnvitCalculator.Calculate(sevenOfCups.WithEnvitSuit(Suit.Anime), luffy, fourOfClubs));
+
+            // Pintando Luffy (Anime) a Copas -> pareja Copas: 20 + 7 + 4 = 31
+            Assert.AreEqual(31, EnvitCalculator.Calculate(sevenOfCups, luffy.WithEnvitSuit(Suit.Copas), fourOfClubs));
+        }
     }
 }

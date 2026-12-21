@@ -30,6 +30,7 @@ namespace Balatruc.Core.Truc
         private readonly bool[] sevenWondersEra1 = new bool[2];
         private readonly bool[] sevenWondersEra2 = new bool[2];
         private readonly int[] hourglassCountdown = new int[2];
+        private readonly bool[] hourglassBonusReady = new bool[2];
         private readonly int[] pendingEnvitDelta = new int[2];
         private readonly bool[] orderBlocked = new bool[2];
         private readonly bool[] recoveredDuelAbility = new bool[2];
@@ -130,7 +131,11 @@ namespace Balatruc.Core.Truc
 
         public void ConsumePowerBonus(int side)
         {
-            if (IsValidSide(side)) pendingPowerBonus[side] = 0;
+            if (IsValidSide(side))
+            {
+                pendingPowerBonus[side] = 0;
+                hourglassBonusReady[side] = false;
+            }
         }
 
         // --- Bonificación pendiente condicionada por familia (Xavi e Iniesta) ---
@@ -315,7 +320,7 @@ namespace Balatruc.Core.Truc
             }
         }
 
-        // --- Reloj de arena (cuenta atrás de 2 bazas) ---
+        // --- Reloj de arena (cuenta atrás de 2 bazas, persistente entre manos del duelo) ---
 
         public void StartHourglass(int side, int tricks = 2)
         {
@@ -325,7 +330,20 @@ namespace Balatruc.Core.Truc
             }
         }
 
+        public void SetHourglassState(int side, int remainingTricks, bool bonusReady, int bonusAmount = 20)
+        {
+            if (!IsValidSide(side)) return;
+            hourglassCountdown[side] = Math.Max(0, remainingTricks);
+            hourglassBonusReady[side] = bonusReady;
+            if (bonusReady && bonusAmount > 0)
+            {
+                SetPendingPowerBonus(side, Math.Max(GetPendingPowerBonus(side), bonusAmount));
+            }
+        }
+
         public int GetHourglassRemaining(int side) => IsValidSide(side) ? hourglassCountdown[side] : 0;
+
+        public bool HasHourglassBonusReady(int side) => IsValidSide(side) && hourglassBonusReady[side] && pendingPowerBonus[side] > 0;
 
         public bool TickHourglass(int side, int bonusOnComplete = 20)
         {
@@ -333,6 +351,7 @@ namespace Balatruc.Core.Truc
             hourglassCountdown[side]--;
             if (hourglassCountdown[side] == 0)
             {
+                hourglassBonusReady[side] = true;
                 SetPendingPowerBonus(side, Math.Max(GetPendingPowerBonus(side), bonusOnComplete));
                 return true;
             }

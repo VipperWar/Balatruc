@@ -51,14 +51,19 @@ namespace Balatruc.Presentation.Cards
 
         public Sprite GetSuitSprite(Suit suit)
         {
-            return suit switch
+            Sprite candidate = suit switch
             {
                 Suit.Oros => logoOros,
                 Suit.Copas => logoCopas,
                 Suit.Espadas => logoEspadas,
                 Suit.Bastos => logoBastos,
+                Suit.Anime => logoAnime,
+                Suit.Deportes => logoDeportes,
+                Suit.Criaturas => logoCriaturas,
+                Suit.JuegosMesa => logoJuegosMesa,
                 _ => logoEspadas
             };
+            return candidate != null ? candidate : logoEspadas;
         }
 
         public Sprite GetSpecialFamilySprite(CardFamily family)

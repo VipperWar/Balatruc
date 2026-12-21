@@ -3,6 +3,7 @@ namespace Balatruc.Core.Truc
     using System;
     using System.Collections.Generic;
     using Balatruc.Core.Cards;
+    using Balatruc.Core.Cards.Special;
 
     /// <summary>
     /// Máquina de estados de una mano de Truc: reparto, ventana de envit, apuestas, 3 bazas y puntuación.
@@ -184,6 +185,23 @@ namespace Balatruc.Core.Truc
             CardModel card = hands[side][cardIndex];
             hands[side].RemoveAt(cardIndex);
 
+            // Dementor solo se activa si se juega en la 1.ª baza (y no está silenciado por Pikachu/contexto)
+            if (trucWinners.Count == 0 && card?.Modifier is DementorDrainModifier dementor)
+            {
+                bool silencedByContext = context.IsNextCardSilenced(side);
+                bool silencedByPikachu = firstCard != null &&
+                                         firstCard.Modifier is PikachuShockModifier &&
+                                         !context.IsNextCardSilenced(firstCardSide);
+                if (!silencedByContext && !silencedByPikachu)
+                {
+                    dementor.ActivateBeforeEnvit(side, context);
+                    if (EnvitResolved && !EnvitWasRejected)
+                    {
+                        EnvitWinner = ResolveEnvit();
+                    }
+                }
+            }
+
             if (firstCard == null)
             {
                 firstCard = card;
@@ -199,6 +217,12 @@ namespace Balatruc.Core.Truc
             if (LastTruc.InstantMatchOver)
             {
                 Finish(LastTruc.MatchWinner, rules.PointsFor(Bets.Level));
+                return true;
+            }
+
+            if (LastTruc.InstantHandOver)
+            {
+                Finish(LastTruc.HandWinner, rules.PointsFor(Bets.Level));
                 return true;
             }
 

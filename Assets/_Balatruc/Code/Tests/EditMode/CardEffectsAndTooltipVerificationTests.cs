@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text.RegularExpressions;
 using Balatruc.Combat;
 using Balatruc.Core.Cards;
@@ -10,6 +11,7 @@ using Balatruc.Presentation.Cards;
 using CraftCards;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace Balatruc.Tests
 {
@@ -164,9 +166,9 @@ namespace Balatruc.Tests
         {
             var playerCards = new[]
             {
-                SpecialCardCatalog.CreateMessi(),    // Deportes (Copas 4)
-                SpecialCardCatalog.CreateDobleDomino(), // JuegosMesa (Copas 6) -> 20 + 6 + 4 = 30 base
-                SpecialCardCatalog.CreateCamaleon()  // Criaturas (Espadas 5) -> 3 familias distintas!
+                SpecialCardCatalog.CreateMessi(),       // Deportes (4)
+                SpecialCardCatalog.CreateDobleDomino(), // JuegosMesa (6)
+                SpecialCardCatalog.CreateCamaleon()     // Criaturas (5) -> 3 familias y 3 palos distintos
             };
             var oppCards = new[]
             {
@@ -179,8 +181,8 @@ namespace Balatruc.Tests
             ctx.SetActiveKings(ScoreBoard.Player, new[] { SpecialCardCatalog.CreateQuesito() });
 
             var trucHand = new TrucHand(playerCards, oppCards, ScoreBoard.Player, new MatchRules(), ctx);
-            // Base = 30 (Copas 6 + Copas 4) + Quesito (3 familias × 2 = +6) = 36
-            Assert.AreEqual(36, trucHand.PlayerEnvit);
+            // Base = 6 (carta más alta entre 3 palos especiales distintos) + Quesito (3 familias × 2 = +6) = 12
+            Assert.AreEqual(12, trucHand.PlayerEnvit);
         }
 
         [Test]
@@ -189,13 +191,13 @@ namespace Balatruc.Tests
             var board = new ScoreBoard();
             board.Add(ScoreBoard.Opponent, 4); // Jugador va perdiendo -> Quetzalcóatl activo (+3 Envit)
 
-            var quetzal = SpecialCardCatalog.CreateQuetzalcoatl(); // Espadas 1 (envit 1)
-            var camaleon = SpecialCardCatalog.CreateCamaleon();    // Espadas 5 (envit 5)
-            ((CamaleonSuitModifier)camaleon.Modifier).CopySuitFrom(new CardModel(Suit.Oros, 7)); // Copia Oros (+2 Envit)
-            var edward = SpecialCardCatalog.CreateEdwardElric();   // Oros 5 (envit 5)
+            var quetzal = SpecialCardCatalog.CreateQuetzalcoatl(); // Criaturas 1 (envit 1)
+            var camaleon = SpecialCardCatalog.CreateCamaleon();    // Criaturas 5 (envit 5)
+            var edward = SpecialCardCatalog.CreateEdwardElric();   // Anime 5 (envit 5)
+            ((CamaleonSuitModifier)camaleon.Modifier).CopySuitFrom(edward); // Copia Anime (+2 Envit)
             ((EdwardElricModifier)edward.Modifier).Mode = EquivalentExchangeMode.BoostEnvitReducePower; // +2 Envit
 
-            var dementor = SpecialCardCatalog.CreateDementor(); // Rival tiene Dementor activo (-2 Envit al jugador)
+            var dementor = SpecialCardCatalog.CreateDementor(); // Rival tiene Dementor en mano (inactivo hasta jugarse en 1.ª baza)
             var oppHand = new[]
             {
                 dementor,
@@ -206,13 +208,15 @@ namespace Balatruc.Tests
             var ctx = new TrucContext(board);
             var trucHand = new TrucHand(new[] { quetzal, camaleon, edward }, oppHand, ScoreBoard.Player, new MatchRules(), ctx);
 
-            // Base con Camaleón copiando Oros: Oros 5 (Camaleón) + Oros 5 (Edward) = 20 + 5 + 5 = 30
-            // + Quetzalcóatl (+3) + Camaleón (+2) + Edward (+2) - Dementor rival (-2) = 35
-            Assert.AreEqual(35, trucHand.PlayerEnvit);
+            // Base con Camaleón copiando Anime: Anime 5 (Camaleón) + Anime 5 (Edward) = 20 + 5 + 5 = 30
+            // + Quetzalcóatl (+3) + Camaleón (+2) + Edward (+2) = 37 (Dementor aún no se jugó)
+            Assert.AreEqual(37, trucHand.PlayerEnvit);
 
-            // Si además el rival activa explícitamente ActivateBeforeEnvit, no debe restar doble
+            // Al activarse el Dementor rival (al jugarse en 1.ª baza), resta -2 sin duplicar
             ((DementorDrainModifier)dementor.Modifier).ActivateBeforeEnvit(ScoreBoard.Opponent, ctx);
-            Assert.AreEqual(35, trucHand.PlayerEnvit, "Dementor no debe drenar dos veces al llamar ActivateBeforeEnvit.");
+            Assert.AreEqual(35, trucHand.PlayerEnvit, "Dementor activado en 1.ª baza debe restar -2 al Envit del jugador.");
+            ((DementorDrainModifier)dementor.Modifier).ActivateBeforeEnvit(ScoreBoard.Opponent, ctx);
+            Assert.AreEqual(35, trucHand.PlayerEnvit, "Dementor no debe drenar dos veces al llamarse ActivateBeforeEnvit.");
 
             // Delta pendiente extra en contexto también se refleja
             ctx.AddPendingEnvitDelta(ScoreBoard.Player, 4);
@@ -489,7 +493,7 @@ namespace Balatruc.Tests
                 ctx.RecordCardPlayed(ScoreBoard.Player, SpecialCardCatalog.CreateHidra()); // Criaturas
                 ctx.RecordFamilyForStreak(ScoreBoard.Player, CardFamily.Deportes);
                 ctx.RecordFamilyForStreak(ScoreBoard.Player, CardFamily.Criaturas);
-                ctx.SetLastHandLastSuit(ScoreBoard.Player, Suit.Copas);
+                ctx.SetLastHandLastSuit(ScoreBoard.Player, Suit.JuegosMesa);
 
                 var tony = SpecialCardCatalog.CreateTonyHawk();
                 var jorm = SpecialCardCatalog.CreateJormungandr();
@@ -502,7 +506,7 @@ namespace Balatruc.Tests
                     new MatchRules(),
                     ctx);
 
-                // 7 Wonders Época III (JuegosMesa, Copas): +3 propios + Tony Hawk (+1) + Jörmungandr (+1) = +5
+                // 7 Wonders Época III (JuegosMesa): +3 propios + Tony Hawk (+1) + Jörmungandr (+1) = +5
                 var era3 = SpecialCardCatalog.CreateSevenWondersEra3();
                 CardTooltipData tipEra3 = CardTooltipInfoBuilder.BuildForModelInMatch(era3, false, hand, ScoreBoard.Player);
                 Assert.AreEqual(5f, tipEra3.ActiveLevelDelta, 0.01f);
@@ -523,6 +527,152 @@ namespace Balatruc.Tests
                 Assert.AreEqual("OFF", tipTonyDisabled.ActiveLevelTotalText);
                 Assert.IsTrue(tipTonyDisabled.IsNegativeState);
                 AssertNoConditionLeak(tipTonyDisabled, tony.Id);
+            }
+        }
+
+        [Test]
+        public void Dementor_TooltipShowsEffectOnlyInFirstTrick()
+        {
+            var dementor = SpecialCardCatalog.CreateDementor();
+            var hand = new TrucHand(
+                new[] { new CardModel(Suit.Oros, 4), dementor, new CardModel(Suit.Bastos, 5) },
+                new[] { new CardModel(Suit.Copas, 4), new CardModel(Suit.Copas, 5), new CardModel(Suit.Espadas, 6) },
+                ScoreBoard.Player);
+
+            // Baza 1: muestra -1 y -2 Envit rival
+            CardTooltipData tipBaza1 = CardTooltipInfoBuilder.BuildForModelInMatch(dementor, false, hand, ScoreBoard.Player);
+            Assert.AreEqual(-1f, tipBaza1.ActiveLevelDelta, 0.01f);
+            StringAssert.Contains("-2 Envit rival", tipBaza1.ActiveEffectBreakdown);
+
+            // Jugar 1.ª baza con otras cartas -> pasar a 2.ª baza
+            Assert.IsTrue(hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0)));
+            Assert.IsTrue(hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
+
+            // Baza 2: Dementor no tiene efecto
+            CardTooltipData tipBaza2 = CardTooltipInfoBuilder.BuildForModelInMatch(dementor, false, hand, ScoreBoard.Player);
+            Assert.AreEqual(0f, tipBaza2.ActiveLevelDelta, 0.01f);
+            Assert.IsTrue(string.IsNullOrEmpty(tipBaza2.ActiveEffectBreakdown));
+        }
+
+        [Test]
+        public void RelojArena_TooltipShowsCountdownAndReadyBonus()
+        {
+            var ctx = new TrucContext(new ScoreBoard());
+            ctx.SetHourglassState(ScoreBoard.Player, remainingTricks: 2, bonusReady: false);
+
+            var card = new CardModel(Suit.Oros, 4);
+            var hand = new TrucHand(
+                new[] { card, new CardModel(Suit.Copas, 5), new CardModel(Suit.Bastos, 6) },
+                new[] { new CardModel(Suit.Espadas, 4), new CardModel(Suit.Oros, 5), new CardModel(Suit.Copas, 6) },
+                ScoreBoard.Player,
+                new MatchRules(),
+                ctx);
+
+            CardTooltipData tip2 = CardTooltipInfoBuilder.BuildForModelInMatch(card, false, hand, ScoreBoard.Player);
+            Assert.AreEqual(0f, tip2.ActiveLevelDelta, 0.01f);
+            StringAssert.Contains("Reloj de arena (2 bazas)", tip2.ActiveEffectBreakdown);
+            AssertNoConditionLeak(tip2, "Reloj_Countdown2");
+
+            ctx.SetHourglassState(ScoreBoard.Player, remainingTricks: 0, bonusReady: true, bonusAmount: RelojArenaModifier.CompletionBonus);
+            CardTooltipData tipReady = CardTooltipInfoBuilder.BuildForModelInMatch(card, false, hand, ScoreBoard.Player);
+            Assert.AreEqual(2f, tipReady.ActiveLevelDelta, 0.01f);
+            StringAssert.Contains("Reloj de arena +2", tipReady.ActiveEffectBreakdown);
+            AssertNoConditionLeak(tipReady, "Reloj_Ready");
+        }
+
+        [Test]
+        public void Subaru_ConsumeActiveKingAndReplace_PromotesFirstOwnedKingOrFallsBackToClassic()
+        {
+            string filePath = PlayerCardCollection.FilePath;
+            string backupPath = filePath + ".bak";
+            bool hadFile = File.Exists(filePath);
+            bool hadBackup = File.Exists(backupPath);
+            string originalFile = hadFile ? File.ReadAllText(filePath) : null;
+            string originalBackup = hadBackup ? File.ReadAllText(backupPath) : null;
+
+            var created = new List<UnityEngine.Object>();
+            CardData MakeKing(string id, string cardName)
+            {
+                var c = ScriptableObject.CreateInstance<CardData>();
+                c.name = id;
+                c.id = id;
+                c.cardName = cardName;
+                c.tags = new List<string> { "Rey" };
+                created.Add(c);
+                return c;
+            }
+            CardData MakeNormal(string id, string cardName)
+            {
+                var c = ScriptableObject.CreateInstance<CardData>();
+                c.name = id;
+                c.id = id;
+                c.cardName = cardName;
+                c.tags = new List<string> { "Espanyola" };
+                created.Add(c);
+                return c;
+            }
+
+            try
+            {
+                CardData subaru = MakeKing(SubaruNatsukiModifier.CardId, "Subaru");
+                CardData reyEspadas = MakeKing("Rey_Espadas", "Rey de Espadas");
+                CardData reyOros = MakeKing("Rey_Oros", "Rey de Oros");
+                CardData goku = MakeKing(GokuInstinctModifier.CardId, "Goku");
+                CardData arceus = MakeKing(ArceusMultitypeModifier.CardId, "Arceus");
+                CardData cuatroOros = MakeNormal("4_Oros", "4_Oros");
+
+                var catalog = ScriptableObject.CreateInstance<CardDataCatalog>();
+                created.Add(catalog);
+                catalog.SetData(
+                    new[] { subaru, reyEspadas, reyOros, goku, arceus, cuatroOros },
+                    new[] { reyEspadas, reyOros },
+                    new[] { cuatroOros });
+
+                // Caso 1: Jugador tiene reyes guardados (Goku primero, luego Arceus) y una carta normal antes -> debe equipar a Goku y destruir a Subaru
+                PlayerCardCollection.ResetToSpanishDeckAndClearCollection();
+                PlayerCardCollection.SetActiveDeck(new[] { cuatroOros }, new[] { subaru, reyOros });
+                PlayerCardCollection.GiveCards(new[] { cuatroOros, goku, arceus });
+
+                CardData replaced1 = PlayerCardCollection.ConsumeActiveKingAndReplace(SubaruNatsukiModifier.CardId, preferredSlotIndex: 0, catalogOverride: catalog);
+                Assert.AreEqual(goku, replaced1, "Debe equipar el primer rey guardado de la lista (Goku).");
+
+                ParticipantDeckConfig deck1 = PlayerCardCollection.GetActiveDeckConfig(catalog);
+                Assert.AreEqual(2, deck1.reyes.Count);
+                Assert.AreEqual(goku, deck1.reyes[0]);
+                Assert.AreEqual(reyOros, deck1.reyes[1]);
+
+                List<CardData> ownedKings1 = PlayerCardCollection.GetOwnedKings(catalog);
+                Assert.AreEqual(1, ownedKings1.Count, "Goku pasó a activo y Subaru desapareció sin volver a la colección.");
+                Assert.AreEqual(arceus, ownedKings1[0]);
+
+                // Caso 2: Jugador NO tiene reyes guardados -> debe rellenar con el rey clásico por defecto sin duplicar el otro slot
+                PlayerCardCollection.ResetToSpanishDeckAndClearCollection();
+                PlayerCardCollection.SetActiveDeck(new[] { cuatroOros }, new[] { subaru, reyEspadas });
+                PlayerCardCollection.GiveCard(cuatroOros); // Solo una carta normal guardada, ningún rey
+
+                CardData replaced2 = PlayerCardCollection.ConsumeActiveKingAndReplace(SubaruNatsukiModifier.CardId, preferredSlotIndex: 0, catalogOverride: catalog);
+                Assert.AreEqual(reyOros, replaced2, "Sin reyes guardados debe rellenar con un rey clásico no duplicado (Rey de Oros).");
+
+                ParticipantDeckConfig deck2 = PlayerCardCollection.GetActiveDeckConfig(catalog);
+                Assert.AreEqual(2, deck2.reyes.Count);
+                Assert.AreEqual(reyOros, deck2.reyes[0]);
+                Assert.AreEqual(reyEspadas, deck2.reyes[1]);
+                Assert.AreEqual(0, PlayerCardCollection.GetOwnedKings(catalog).Count, "Subaru no debe quedar en la colección.");
+            }
+            finally
+            {
+                for (int i = 0; i < created.Count; i++)
+                {
+                    if (created[i] != null) UnityEngine.Object.DestroyImmediate(created[i]);
+                }
+
+                if (hadFile) File.WriteAllText(filePath, originalFile);
+                else if (File.Exists(filePath)) File.Delete(filePath);
+
+                if (hadBackup) File.WriteAllText(backupPath, originalBackup);
+                else if (File.Exists(backupPath)) File.Delete(backupPath);
+
+                PlayerCardCollection.Reload();
             }
         }
 

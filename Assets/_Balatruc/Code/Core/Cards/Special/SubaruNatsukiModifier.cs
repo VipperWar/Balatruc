@@ -3,7 +3,8 @@ using Balatruc.Core.Truc;
 namespace Balatruc.Core.Cards.Special
 {
     /// <summary>
-    /// KING_SUBARU_NATSUKI: Rey pasivo. Si el rival alcanza los 15 tantos para ganar el duelo, Subaru resucita al jugador ajustando el marcador a 14-14.
+    /// KING_SUBARU_NATSUKI: Rey pasivo de un solo uso. Si el rival alcanza los 15 tantos para ganar el duelo,
+    /// Subaru resucita al jugador ajustando el marcador a 14-14 y desaparece del mazo del jugador.
     /// </summary>
     public sealed class SubaruNatsukiModifier : CardModifierBase
     {
@@ -12,7 +13,7 @@ namespace Balatruc.Core.Cards.Special
         public SubaruNatsukiModifier() : base(
             CardId,
             "Subaru Natsuki · Regreso por muerte",
-            "Rey pasivo: al confirmarse la derrota en un duelo, resucita al jugador dejando el marcador en 14-14.")
+            "Rey pasivo (1 uso): al confirmarse la derrota en un duelo, resucita al jugador dejando el marcador en 14-14 y desaparece del mazo.")
         {
             IsAvailable = true;
         }

@@ -3,7 +3,7 @@ using Balatruc.Core.Truc;
 namespace Balatruc.Core.Cards.Special
 {
     /// <summary>
-    /// SPC_COIN_FLIP: Todo o nada. Lanza una moneda: 50% cara (victoria instantánea) / 50% cruz (derrota de expedición).
+    /// SPC_COIN_FLIP: Todo o nada. Lanza una moneda: 50% cara (ganas esta mano al instante) / 50% cruz (pierdes esta mano al instante).
     /// </summary>
     public sealed class CoinFlipModifier : CardModifierBase
     {
@@ -12,7 +12,7 @@ namespace Balatruc.Core.Cards.Special
         public CoinFlipModifier() : base(
             CardId,
             "El 50/50 · Todo o nada",
-            "Lanza una moneda. Cara: ganas el duelo al instante. Cruz: pierdes la expedición.")
+            "Lanza una moneda. Cara: ganas esta mano al instante. Cruz: pierdes esta mano al instante.")
         {
         }
 
@@ -24,23 +24,31 @@ namespace Balatruc.Core.Cards.Special
 
             bool isCara = context.Rng.Next(2) == 0;
             LastFlipWasCara = isCara;
-            if (isCara)
+            int opponentSide = 1 - selfSide;
+            int handWinner = isCara ? selfSide : opponentSide;
+
+            string message;
+            if (selfSide == ScoreBoard.Player)
             {
-                if (context.ScoreBoard != null)
-                {
-                    context.ScoreBoard.SetInstantWin(selfSide);
-                }
-                result = new TrucResult(selfSide, false, "¡Cara! Victoria instantánea.", instantMatchOver: true, matchWinner: selfSide);
+                message = isCara
+                    ? "El 50/50: ¡Cara! Ganas la mano al instante."
+                    : "El 50/50: Cruz. Pierdes la mano al instante.";
             }
             else
             {
-                int opponentSide = 1 - selfSide;
-                if (context.ScoreBoard != null)
-                {
-                    context.ScoreBoard.SetInstantLoss(selfSide);
-                }
-                result = new TrucResult(opponentSide, false, "Cruz. La expedición ha terminado.", instantMatchOver: true, matchWinner: opponentSide);
+                message = isCara
+                    ? "El 50/50 (Rival): ¡Cara! El rival gana la mano al instante."
+                    : "El 50/50 (Rival): Cruz. ¡Ganas la mano al instante!";
             }
+
+            result = new TrucResult(
+                handWinner,
+                isTie: false,
+                specialMessage: message,
+                instantMatchOver: false,
+                matchWinner: -1,
+                instantHandOver: true,
+                handWinner: handWinner);
         }
     }
 }

@@ -15,8 +15,8 @@ MonoBehaviour:
   id: MON_DEMENTOR_DRAIN
   cardName: "Dementor \xB7 Drenar la esperanza"
   rarity: {fileID: 0}
-  description: "Antes del envit resta 2 puntos al Envit del rival (m\xEDnimo 0),
-    pero esta carta baja 1 nivel durante esta mano."
+  description: "Si se juega en la 1.\xAA baza, resta 2 puntos al Envit del rival (m\xEDnimo
+    0) y baja 1 nivel. En bazas siguientes no tiene efecto."
   playEffects: []
   requiresTarget: 0
   illustration: {fileID: 21300000, guid: d963d8ccc5b665510e928421281d8616, type: 3}

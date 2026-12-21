@@ -4,18 +4,19 @@ namespace Balatruc.Core.Cards.Special
 {
     /// <summary>
     /// JM_RELOJ_ARENA: Reloj de arena · A su tiempo.
-    /// Al jugarlo inicia una cuenta atrás de 2 bazas posteriores.
-    /// Tras resolverse esas 2 bazas, prepara +20 de fuerza (+2 escalones) para la siguiente carta que juegues.
+    /// Al jugarlo inicia una cuenta atrás de 2 bazas posteriores (persistente entre manos del duelo).
+    /// Tras resolverse esas 2 bazas, prepara +20 de fuerza (+2 niveles) para la siguiente carta que juegues.
     /// </summary>
     public sealed class RelojArenaModifier : CardModifierBase
     {
         public const string CardId = "JM_RELOJ_ARENA";
         public const int CountdownTricks = 2;
+        public const int CompletionBonus = 20;
 
         public RelojArenaModifier() : base(
             CardId,
             "Reloj de arena · A su tiempo",
-            "Inicia una cuenta atrás de 2 bazas; al completarse, tu siguiente carta sube 2 niveles.")
+            "Inicia una cuenta atrás de 2 bazas; al completarse, tu siguiente carta del duelo sube 2 niveles.")
         {
         }
 
@@ -24,7 +25,19 @@ namespace Balatruc.Core.Cards.Special
             if (context != null && context.GetHourglassRemaining(selfSide) <= 0)
             {
                 context.StartHourglass(selfSide, CountdownTricks);
-                result = new TrucResult(result.Winner, result.IsTie, "Reloj de arena: ¡cuenta atrás de 2 bazas iniciada! (+20 fuerza al terminar).");
+                string actor = selfSide == ScoreBoard.Player ? "Reloj de arena" : "Reloj de arena (Rival)";
+                string msg = $"{actor}: cuenta atrás iniciada (faltan {CountdownTricks} bazas para +2 niveles).";
+                string combined = string.IsNullOrWhiteSpace(result.SpecialMessage)
+                    ? msg
+                    : $"{result.SpecialMessage} | {msg}";
+                result = new TrucResult(
+                    result.Winner,
+                    result.IsTie,
+                    combined,
+                    result.InstantMatchOver,
+                    result.MatchWinner,
+                    result.InstantHandOver,
+                    result.HandWinner);
             }
         }
     }

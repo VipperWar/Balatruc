@@ -21,7 +21,7 @@ namespace Balatruc.Tests
             Assert.IsTrue(SpecialCardCatalog.TryGet(MessiComebackModifier.CardId, out var messi));
             Assert.AreEqual(CardFamily.Deportes, messi.Family);
             Assert.AreEqual(CardRarity.Rara, messi.Rarity);
-            Assert.AreEqual(Suit.Copas, messi.Suit);
+            Assert.AreEqual(Suit.Deportes, messi.Suit);
             Assert.IsTrue(messi.CountsForEnvit);
             Assert.AreEqual(4, messi.EnvitValue);
 
@@ -42,12 +42,12 @@ namespace Balatruc.Tests
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(LuffyGearFifthModifier.CardId, out var luffy));
             Assert.AreEqual(CardFamily.Anime, luffy.Family);
-            Assert.AreEqual(Suit.Bastos, luffy.Suit);
+            Assert.AreEqual(Suit.Anime, luffy.Suit);
 
             // Nuevas cartas
             Assert.IsTrue(SpecialCardCatalog.TryGet(JordanClutchModifier.CardId, out var jordan));
             Assert.AreEqual(CardFamily.Deportes, jordan.Family);
-            Assert.AreEqual(Suit.Bastos, jordan.Suit);
+            Assert.AreEqual(Suit.Deportes, jordan.Suit);
 
             Assert.IsTrue(SpecialCardCatalog.TryGet(AlcarazReturnModifier.CardId, out var alcaraz));
             Assert.AreEqual(CardFamily.Deportes, alcaraz.Family);
@@ -82,12 +82,23 @@ namespace Balatruc.Tests
             int envit = EnvitCalculator.Calculate(new[] { coinFlip, cuatroOros, cincoOros });
             Assert.AreEqual(29, envit);
 
-            // Messi es 4 de Copas; con un 7 de Copas debe formar pareja: 20 + 7 + 4 = 31
+            // Messi (Deportes 4) NO hace pareja con un 7 de Copas clásico -> solo la carta más alta (7)
             var messi = SpecialCardCatalog.CreateMessi();
             var sieteCopas = new CardModel(Suit.Copas, 7);
             var tresEspadas = new CardModel(Suit.Espadas, 3);
-            int envitMessi = EnvitCalculator.Calculate(new[] { messi, sieteCopas, tresEspadas });
-            Assert.AreEqual(31, envitMessi);
+            Assert.AreEqual(7, EnvitCalculator.Calculate(new[] { messi, sieteCopas, tresEspadas }));
+
+            // Los 4 palos especiales cuentan como 4 palos extra independientes para el Envit:
+            // Deportes: Messi (4) + Jordan (7) = 20 + 7 + 4 = 31
+            Assert.AreEqual(31, EnvitCalculator.Calculate(new[] { messi, SpecialCardCatalog.CreateJordan(), tresEspadas }));
+            // Anime: Luffy (4) + Violet (6) = 20 + 6 + 4 = 30
+            Assert.AreEqual(30, EnvitCalculator.Calculate(new[] { SpecialCardCatalog.CreateLuffy(), SpecialCardCatalog.CreateViolet(), tresEspadas }));
+            // Criaturas: Dementor (6) + Fénix (7) = 20 + 7 + 6 = 33
+            Assert.AreEqual(33, EnvitCalculator.Calculate(new[] { SpecialCardCatalog.CreateDementor(), SpecialCardCatalog.CreateFenix(), tresEspadas }));
+            // Juegos de Mesa: Doble dominó (6) + Reina ajedrez (7) = 20 + 7 + 6 = 33
+            Assert.AreEqual(33, EnvitCalculator.Calculate(new[] { SpecialCardCatalog.CreateDobleDomino(), SpecialCardCatalog.CreateReinaAjedrez(), tresEspadas }));
+            // Dos palos especiales distintos NO forman pareja entre sí
+            Assert.AreEqual(6, EnvitCalculator.Calculate(new[] { messi, SpecialCardCatalog.CreateDobleDomino(), SpecialCardCatalog.CreateLuffy() }));
         }
 
         [Test]
@@ -215,14 +226,34 @@ namespace Balatruc.Tests
             var context = new TrucContext(score, deterministicRng);
 
             var coinFlip = SpecialCardCatalog.CreateCoinFlip();
-            var cuatroOros = new CardModel(Suit.Oros, 4);
+            var biles = SpecialCardCatalog.CreateBiles(); // Carta especial con OnTrucResolved propio no debe borrar el resultado del 50/50
 
-            var result = TrucResolver.Resolve(coinFlip, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
+            var result = TrucResolver.Resolve(coinFlip, ScoreBoard.Player, biles, ScoreBoard.Opponent, context);
 
-            Assert.IsTrue(result.InstantMatchOver);
-            Assert.AreEqual(ScoreBoard.Player, result.MatchWinner);
-            Assert.IsTrue(score.IsFinished);
-            Assert.AreEqual(ScoreBoard.Player, score.Winner);
+            Assert.IsFalse(result.InstantMatchOver, "El 50/50 no debe terminar la partida ni la expedición.");
+            Assert.IsTrue(result.InstantHandOver, "El 50/50 debe terminar la mano al instante.");
+            Assert.AreEqual(ScoreBoard.Player, result.HandWinner);
+            Assert.IsFalse(score.IsFinished, "El marcador del duelo no debe cerrarse por ganar una mano desde 0-0.");
+            StringAssert.Contains("Cara", result.SpecialMessage);
+
+            // En una TrucHand completa (con Truc aceptado = 2 tantos), cierra la mano y otorga los puntos de la apuesta
+            var ctxHand = new TrucContext(score, new DeterministicMockRng(0));
+            var hand = new TrucHand(
+                new[] { SpecialCardCatalog.CreateCoinFlip(), new CardModel(Suit.Oros, 4), new CardModel(Suit.Bastos, 5) },
+                new[] { SpecialCardCatalog.CreateBiles(), new CardModel(Suit.Copas, 6), new CardModel(Suit.Espadas, 7) },
+                openingSide: ScoreBoard.Player,
+                context: ctxHand);
+            Assert.IsTrue(hand.TryApply(PlayerAction.CallTruc(ScoreBoard.Player)));
+            Assert.IsTrue(hand.TryApply(PlayerAction.Accept(ScoreBoard.Opponent)));
+            Assert.IsTrue(hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0)));
+            Assert.IsTrue(hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
+
+            Assert.AreEqual(HandPhase.Finished, hand.Phase);
+            Assert.AreEqual(ScoreBoard.Player, hand.Winner);
+            Assert.AreEqual(2, hand.PointsAwarded);
+            score.ApplyHand(hand);
+            Assert.AreEqual(2, score.PlayerScore);
+            Assert.IsFalse(score.IsFinished);
         }
 
         [Test]
@@ -238,10 +269,26 @@ namespace Balatruc.Tests
 
             var result = TrucResolver.Resolve(coinFlip, ScoreBoard.Player, cuatroOros, ScoreBoard.Opponent, context);
 
-            Assert.IsTrue(result.InstantMatchOver);
-            Assert.AreEqual(ScoreBoard.Opponent, result.MatchWinner);
-            Assert.IsTrue(score.IsFinished);
-            Assert.AreEqual(ScoreBoard.Opponent, score.Winner);
+            Assert.IsFalse(result.InstantMatchOver, "Cruz no debe terminar la partida ni la expedición.");
+            Assert.IsTrue(result.InstantHandOver, "Cruz debe perder la mano al instante.");
+            Assert.AreEqual(ScoreBoard.Opponent, result.HandWinner);
+            Assert.IsFalse(score.IsFinished);
+            StringAssert.Contains("Cruz", result.SpecialMessage);
+
+            // En TrucHand, la mano acaba en derrota (1 punto para el rival), pero el duelo continúa
+            var hand = new TrucHand(
+                new[] { SpecialCardCatalog.CreateCoinFlip(), new CardModel(Suit.Oros, 4), new CardModel(Suit.Bastos, 5) },
+                new[] { new CardModel(Suit.Copas, 4), new CardModel(Suit.Copas, 6), new CardModel(Suit.Espadas, 7) },
+                openingSide: ScoreBoard.Player,
+                context: new TrucContext(score, new DeterministicMockRng(1)));
+            Assert.IsTrue(hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0)));
+            Assert.IsTrue(hand.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
+
+            Assert.AreEqual(HandPhase.Finished, hand.Phase);
+            Assert.AreEqual(ScoreBoard.Opponent, hand.Winner);
+            score.ApplyHand(hand);
+            Assert.AreEqual(1, score.OpponentScore);
+            Assert.IsFalse(score.IsFinished);
         }
 
         [Test]
@@ -457,6 +504,11 @@ namespace Balatruc.Tests
             Assert.AreEqual(14, score.PlayerScore);
             Assert.AreEqual(14, score.OpponentScore);
             Assert.IsFalse(mod.IsAvailable); // Uso único
+
+            // Si el rival vuelve a llegar a 15, Subaru ya no puede volver a activarse
+            score.Add(ScoreBoard.Opponent, 1);
+            Assert.IsTrue(score.IsFinished);
+            Assert.IsFalse(mod.TryReturnByDeath(score));
         }
 
         [Test]
@@ -549,7 +601,11 @@ namespace Balatruc.Tests
             var jorm = SpecialCardCatalog.CreateJormungandr();
             var cincoEspadas = new CardModel(Suit.Espadas, 5);
             int power = jorm.Modifier.ModifyPower(cincoEspadas, null, ScoreBoard.Player, context, 60);
-            Assert.AreEqual(70, power);
+            // Jörmungandr también reconoce los 4 palos especiales
+            var ctxSpecial = new TrucContext { CurrentTrucIndex = 0 };
+            ctxSpecial.SetLastHandLastSuit(ScoreBoard.Player, Suit.Anime);
+            var luffy = SpecialCardCatalog.CreateLuffy();
+            Assert.AreEqual(60, jorm.Modifier.ModifyPower(luffy, null, ScoreBoard.Player, ctxSpecial, 50));
         }
 
         [Test]
@@ -582,14 +638,76 @@ namespace Balatruc.Tests
         [Test]
         public void Dementor_DrenaEnvitRivalACambioDeFuerzaPropia()
         {
-            var context = new TrucContext();
+            var contextBaza1 = new TrucContext { CurrentTrucIndex = 0 };
+            var contextBaza2 = new TrucContext { CurrentTrucIndex = 1 };
             var dementor = SpecialCardCatalog.CreateDementor();
             var mod = (DementorDrainModifier)dementor.Modifier;
 
-            mod.ActivateBeforeEnvit(ScoreBoard.Player, context);
-            Assert.AreEqual(-2, context.GetPendingEnvitDelta(ScoreBoard.Opponent));
-            Assert.AreEqual(60, mod.ModifyPower(dementor, null, ScoreBoard.Player, context, 70));
-            Assert.AreEqual(25, mod.ModifyEnvitPoints(dementor, ScoreBoard.Opponent, context, 27));
+            // Antes de jugarse en 1.ª baza está inactivo para el Envit, pero en baza 1 bajaría 1 nivel al jugarse
+            Assert.IsFalse(mod.IsDrainActivated);
+            Assert.AreEqual(27, mod.ModifyEnvitPoints(dementor, ScoreBoard.Opponent, contextBaza1, 27));
+            Assert.AreEqual(60, mod.ModifyPower(dementor, null, ScoreBoard.Player, contextBaza1, 70));
+            // En bazas posteriores (baza 2/3) no baja nivel
+            Assert.AreEqual(70, mod.ModifyPower(dementor, null, ScoreBoard.Player, contextBaza2, 70));
+
+            // Al activarse en 1.ª baza drena -2 al Envit rival y baja 1 nivel (-10)
+            mod.ActivateBeforeEnvit(ScoreBoard.Player, contextBaza1);
+            Assert.AreEqual(-2, contextBaza1.GetPendingEnvitDelta(ScoreBoard.Opponent));
+            Assert.AreEqual(60, mod.ModifyPower(dementor, null, ScoreBoard.Player, contextBaza1, 70));
+            Assert.AreEqual(25, mod.ModifyEnvitPoints(dementor, ScoreBoard.Opponent, contextBaza1, 27));
+        }
+
+        [Test]
+        public void Dementor_EnTrucHand_SoloActuaEnPrimeraBazaYNadaEnBazasSiguientes()
+        {
+            // Caso 1: Jugado en la 1.ª baza -> baja Envit rival en 2 y baja 1 nivel (6 -> 5, pierde contra 6 clásico)
+            var dementor1 = SpecialCardCatalog.CreateDementor(); // 6 (base 70)
+            var hand1 = new TrucHand(
+                new[] { dementor1, new CardModel(Suit.Oros, 4), new CardModel(Suit.Bastos, 4) },
+                new[] { new CardModel(Suit.Copas, 6), new CardModel(Suit.Copas, 5), new CardModel(Suit.Oros, 7) },
+                openingSide: ScoreBoard.Player);
+
+            // Mientras sigue en mano sin jugarse, el Envit rival no ha bajado (20 + 6 + 5 = 31)
+            Assert.AreEqual(31, hand1.OpponentEnvit);
+
+            // Se juega Dementor en 1.ª baza: baja Envit rival a 29 y Dementor baja de 70 a 60 (pierde vs 6 de Copas = 70)
+            Assert.IsTrue(hand1.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0)));
+            Assert.AreEqual(29, hand1.OpponentEnvit);
+            Assert.IsTrue(hand1.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
+            Assert.AreEqual(ScoreBoard.Opponent, hand1.LastTruc.Winner, "Dementor en 1.ª baza baja 1 nivel (60 < 70).");
+
+            // Caso 2: Si el Envit ya se aceptó en 1.ª baza (31 vs 31 empate a favor del rival mano), jugar Dementor en 1.ª baza lo voltea a 31 vs 29
+            var dementor1b = SpecialCardCatalog.CreateDementor(); // Criaturas 6
+            var fenix1b = SpecialCardCatalog.CreateFenix();       // Criaturas 5? No, Fénix es 7 -> 20+7+6=33; usemos Glaucus (4) + Fénix (7) -> 31
+            var hand1b = new TrucHand(
+                new[] { dementor1b, SpecialCardCatalog.CreateGlaucus(), new CardModel(Suit.Oros, 4) }, // Criaturas 6+4 = 30
+                new[] { new CardModel(Suit.Copas, 6), new CardModel(Suit.Copas, 5), new CardModel(Suit.Oros, 7) }, // Copas 6+5 = 31
+                openingSide: ScoreBoard.Opponent);
+            Assert.IsTrue(hand1b.TryApply(PlayerAction.CallEnvit(ScoreBoard.Opponent, EnvitLevel.Envit)));
+            Assert.IsTrue(hand1b.TryApply(PlayerAction.Accept(ScoreBoard.Player)));
+            Assert.AreEqual(ScoreBoard.Opponent, hand1b.EnvitWinner, "Antes de jugar Dementor gana rival 31 vs 30.");
+            Assert.IsTrue(hand1b.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
+            Assert.IsTrue(hand1b.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0))); // Juega Dementor en 1.ª baza
+            Assert.AreEqual(29, hand1b.OpponentEnvit);
+            Assert.AreEqual(ScoreBoard.Player, hand1b.EnvitWinner, "Al jugar Dementor en 1.ª baza el Envit rival baja a 29 y gana el jugador (30 vs 29).");
+
+            // Caso 3: Jugado en la 2.ª baza -> NO baja Envit rival ni baja 1 nivel (empata 70 vs 70 contra 6 clásico)
+            var dementor2 = SpecialCardCatalog.CreateDementor(); // 6 (base 70)
+            var hand2 = new TrucHand(
+                new[] { new CardModel(Suit.Oros, 4), dementor2, new CardModel(Suit.Bastos, 4) },
+                new[] { new CardModel(Suit.Copas, 5), new CardModel(Suit.Copas, 6), new CardModel(Suit.Oros, 7) },
+                openingSide: ScoreBoard.Player);
+
+            // Baza 1: 4 Oros vs 5 Copas (gana rival)
+            Assert.IsTrue(hand2.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0)));
+            Assert.IsTrue(hand2.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
+            Assert.AreEqual(31, hand2.OpponentEnvit);
+
+            // Baza 2: rival tira 6 Copas (70), jugador tira Dementor (base 70, sin penalización -> parda)
+            Assert.IsTrue(hand2.TryApply(PlayerAction.PlayCard(ScoreBoard.Opponent, 0)));
+            Assert.IsTrue(hand2.TryApply(PlayerAction.PlayCard(ScoreBoard.Player, 0)));
+            Assert.AreEqual(31, hand2.OpponentEnvit, "Dementor en 2.ª baza no debe bajar el Envit rival.");
+            Assert.IsTrue(hand2.LastTruc.IsTie, "Dementor en 2.ª baza no debe bajar 1 nivel (70 empata con 70).");
         }
 
         [Test]
@@ -633,6 +751,12 @@ namespace Balatruc.Tests
             TrucResolver.Resolve(basilisco, ScoreBoard.Player, cincoCopas, ScoreBoard.Opponent, context);
             Assert.IsTrue(context.IsOrderBlocked(ScoreBoard.Opponent));
             Assert.AreEqual(Suit.Copas, context.GetMarkedWeakSuit(ScoreBoard.Opponent));
+
+            // Basilisco también marca palos especiales
+            var ctxSpecial = new TrucContext();
+            var messi = SpecialCardCatalog.CreateMessi();
+            TrucResolver.Resolve(basilisco, ScoreBoard.Player, messi, ScoreBoard.Opponent, ctxSpecial);
+            Assert.AreEqual(Suit.Deportes, ctxSpecial.GetMarkedWeakSuit(ScoreBoard.Opponent));
         }
 
         [Test]
@@ -645,6 +769,12 @@ namespace Balatruc.Tests
             mod.CopySuitFrom(sieteOros);
             Assert.AreEqual(Suit.Oros, mod.CopiedSuit);
             Assert.AreEqual(7, mod.ModifyEnvitPoints(camaleon, ScoreBoard.Player, null, 5));
+
+            // También copia palos especiales (ej. Anime) y palos pintados con Rotulador
+            mod.CopySuitFrom(SpecialCardCatalog.CreateLuffy());
+            Assert.AreEqual(Suit.Anime, mod.CopiedSuit);
+            mod.CopySuitFrom(sieteOros.WithEnvitSuit(Suit.JuegosMesa));
+            Assert.AreEqual(Suit.JuegosMesa, mod.CopiedSuit);
         }
 
         [Test]
@@ -698,6 +828,11 @@ namespace Balatruc.Tests
             var nicolBolas = SpecialCardCatalog.CreateNicolBolas(); // Anime, base 90 -> Faker 80 + 20 = 100 gana
             var resEspecial = TrucResolver.Resolve(faker, ScoreBoard.Player, nicolBolas, ScoreBoard.Opponent, new TrucContext());
             Assert.AreEqual(ScoreBoard.Player, resEspecial.Winner);
+
+            // Predicción directa de palo especial independiente (Suit.Anime acierta Anime, NO acierta Oros)
+            modFaker.SetPrediction(Suit.Anime);
+            Assert.AreEqual(ScoreBoard.Player, TrucResolver.Resolve(faker, ScoreBoard.Player, nicolBolas, ScoreBoard.Opponent, new TrucContext()).Winner);
+            Assert.AreEqual(ScoreBoard.Opponent, TrucResolver.Resolve(faker, ScoreBoard.Player, tresOros, ScoreBoard.Opponent, new TrucContext()).Winner);
         }
 
         [Test]
@@ -981,18 +1116,38 @@ namespace Balatruc.Tests
             var reloj = SpecialCardCatalog.CreateRelojArena();
             var c4 = new CardModel(Suit.Oros, 4);
 
-            // Baza 1: se juega Reloj -> inicia cuenta en 2
-            TrucResolver.Resolve(reloj, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
+            // Baza 1: se juega Reloj -> inicia cuenta en 2 con mensaje claro
+            var r1 = TrucResolver.Resolve(reloj, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
             Assert.AreEqual(2, context.GetHourglassRemaining(ScoreBoard.Player));
+            Assert.IsFalse(context.HasHourglassBonusReady(ScoreBoard.Player));
+            StringAssert.Contains("2 bazas", r1.SpecialMessage);
 
-            // Baza 2: baja a 1
-            TrucResolver.Resolve(c4, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
+            // Baza 2: baja a 1 con aviso de progreso
+            var r2 = TrucResolver.Resolve(c4, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
             Assert.AreEqual(1, context.GetHourglassRemaining(ScoreBoard.Player));
+            Assert.IsFalse(context.HasHourglassBonusReady(ScoreBoard.Player));
+            StringAssert.Contains("1 baza", r2.SpecialMessage);
 
-            // Baza 3: llega a 0 -> otorga +20 de bono para la siguiente carta
-            TrucResolver.Resolve(c4, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
+            // Baza 3: llega a 0 -> otorga +20 (+2 niveles) y avisa al completarse
+            var r3 = TrucResolver.Resolve(c4, ScoreBoard.Player, c4, ScoreBoard.Opponent, context);
             Assert.AreEqual(0, context.GetHourglassRemaining(ScoreBoard.Player));
+            Assert.IsTrue(context.HasHourglassBonusReady(ScoreBoard.Player));
             Assert.AreEqual(20, context.GetPendingPowerBonus(ScoreBoard.Player));
+            StringAssert.Contains("+2 niveles", r3.SpecialMessage);
+
+            // Simulación de cambio de mano: al trasladar el estado al nuevo TrucContext, la siguiente carta recibe +2 niveles (4 -> 6)
+            var nextHandCtx = new TrucContext();
+            nextHandCtx.SetHourglassState(
+                ScoreBoard.Player,
+                context.GetHourglassRemaining(ScoreBoard.Player),
+                context.HasHourglassBonusReady(ScoreBoard.Player),
+                RelojArenaModifier.CompletionBonus);
+
+            var cincoCopas = new CardModel(Suit.Copas, 5); // base 60
+            var rNext = TrucResolver.Resolve(c4, ScoreBoard.Player, cincoCopas, ScoreBoard.Opponent, nextHandCtx);
+            Assert.AreEqual(ScoreBoard.Player, rNext.Winner, "El 4 con +2 niveles del Reloj (70) debe ganar al 5 (60) en la siguiente mano.");
+            Assert.IsFalse(nextHandCtx.HasHourglassBonusReady(ScoreBoard.Player));
+            Assert.AreEqual(0, nextHandCtx.GetPendingPowerBonus(ScoreBoard.Player));
         }
 
         // --- Lote 5: Reclasificaciones y 8 cartas nuevas ---

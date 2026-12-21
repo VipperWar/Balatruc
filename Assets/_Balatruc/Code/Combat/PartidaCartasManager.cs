@@ -152,6 +152,11 @@ namespace Balatruc.Combat
         private TrucHand _currentHand;
         private readonly int[] _exodiaProgressPorBando = new int[2];
         private readonly int[] _peonTrickWinsPorBando = new int[2];
+        private readonly int[] _relojArenaRestantePorBando = new int[2];
+        private readonly bool[] _relojArenaBonoListoPorBando = new bool[2];
+        private readonly Suit?[] _ultimoPaloManoAnteriorPorBando = new Suit?[2];
+        private CardData _reyEspadasPorDefecto;
+        private CardData _reyOrosPorDefecto;
         private List<CardModel> _modelosReyesJugador;
         private List<CardModel> _modelosReyesRival;
         private bool _esperandoEleccionCarta;
@@ -392,6 +397,12 @@ namespace Balatruc.Combat
                 _exodiaProgressPorBando[1] = 0;
                 _peonTrickWinsPorBando[0] = 0;
                 _peonTrickWinsPorBando[1] = 0;
+                _relojArenaRestantePorBando[0] = 0;
+                _relojArenaRestantePorBando[1] = 0;
+                _relojArenaBonoListoPorBando[0] = false;
+                _relojArenaBonoListoPorBando[1] = false;
+                _ultimoPaloManoAnteriorPorBando[0] = null;
+                _ultimoPaloManoAnteriorPorBando[1] = null;
                 _doraemonOfrecidoEnDuelo = false;
                 _nextOpeningSide = ScoreBoard.Player;
                 _modelosReyesJugador = null;
@@ -1149,6 +1160,8 @@ namespace Balatruc.Combat
 
             CardData reyEspadasDefault = _reyEspadasData;
             CardData reyOrosDefault = _reyOrosData;
+            if (_reyEspadasPorDefecto == null) _reyEspadasPorDefecto = reyEspadasDefault;
+            if (_reyOrosPorDefecto == null) _reyOrosPorDefecto = reyOrosDefault;
 
             // 1. Mazo y reyes del Jugador (primero setup explícito; si no especifica, mazo activo guardado en PlayerCardCollection; si no, baraja española)
             ParticipantDeckConfig mazoJugador = setup?.MazoJugador;
@@ -1412,12 +1425,127 @@ namespace Balatruc.Combat
             for (int i = 0; i < reyes.Count; i++)
             {
                 if (reyes[i]?.Modifier is SubaruNatsukiModifier subaru && subaru.TryReturnByDeath(ScoreBoard))
+                {
+                    ConsumirYReemplazarReySubaruEnCombate(reyes[i]);
                     return true;
+                }
                 if (reyes[i]?.Modifier is SonicRingModifier sonic && sonic.TryRescue(ScoreBoard))
                     return true;
             }
 
             return false;
+        }
+
+        private void ConsumirYReemplazarReySubaruEnCombate(CardModel subaruModel)
+        {
+            int slotIndex = EncontrarSlotReyJugadorPorId(SubaruNatsukiModifier.CardId);
+            CardData reemplazo = Balatruc.Deck.PlayerCardCollection.ConsumeActiveKingAndReplace(
+                SubaruNatsukiModifier.CardId,
+                slotIndex);
+
+            if (reemplazo == null)
+            {
+                reemplazo = ObtenerReyClasicoReemplazo(slotIndex);
+            }
+
+            if (slotIndex == 0)
+            {
+                _reyEspadasData = reemplazo;
+                if (_reyEspadasRenderer != null)
+                {
+                    _reyEspadasRenderer.gameObject.SetActive(reemplazo != null);
+                    if (reemplazo != null) ConfigurarReyPasivo(_reyEspadasRenderer, reemplazo, 0);
+                }
+            }
+            else if (slotIndex == 1)
+            {
+                _reyOrosData = reemplazo;
+                if (_reyOrosRenderer != null)
+                {
+                    _reyOrosRenderer.gameObject.SetActive(reemplazo != null);
+                    if (reemplazo != null) ConfigurarReyPasivo(_reyOrosRenderer, reemplazo, 1);
+                }
+            }
+
+            // Reemplazar solo la entrada de Subaru en _modelosReyesJugador sin reiniciar el estado del otro rey
+            if (_modelosReyesJugador != null)
+            {
+                int modelIdx = _modelosReyesJugador.IndexOf(subaruModel);
+                CardModel nuevoModelo = null;
+                if (reemplazo != null && TryConvertirCardDataAModelo(reemplazo, out CardModel parsed) && parsed != null)
+                {
+                    if (parsed.Modifier is DoraemonPocketModifier doraemon)
+                    {
+                        doraemon.AutoTriggerProtectOnFirstTrick = false;
+                    }
+                    nuevoModelo = parsed;
+                }
+
+                if (modelIdx >= 0)
+                {
+                    if (nuevoModelo != null)
+                        _modelosReyesJugador[modelIdx] = nuevoModelo;
+                    else
+                        _modelosReyesJugador.RemoveAt(modelIdx);
+                }
+                else if (nuevoModelo != null)
+                {
+                    _modelosReyesJugador.Add(nuevoModelo);
+                }
+            }
+
+            if (_currentHand?.Context != null)
+            {
+                _currentHand.Context.SetActiveKings(ScoreBoard.Player, ObtenerModelosReyesJugador());
+            }
+
+            Debug.Log($"[PartidaCartas] Subaru Natsuki activó Retorno por la Muerte (14-14) y desapareció del mazo. Reemplazo: {(reemplazo != null ? reemplazo.cardName : "ninguno")}.");
+        }
+
+        private int EncontrarSlotReyJugadorPorId(string cardId)
+        {
+            if (EsReyConId(_reyEspadasData, cardId)) return 0;
+            if (EsReyConId(_reyOrosData, cardId)) return 1;
+            return -1;
+        }
+
+        private static bool EsReyConId(CardData data, string cardId)
+        {
+            if (data == null || string.IsNullOrEmpty(cardId)) return false;
+            return string.Equals(data.id, cardId, StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(data.name, cardId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private CardData ObtenerReyClasicoReemplazo(int slotIndex)
+        {
+            var catalog = Balatruc.Deck.CardDataCatalog.Instance;
+            if (catalog != null && catalog.DefaultActiveKings != null && catalog.DefaultActiveKings.Count > 0)
+            {
+                CardData otherSlot = slotIndex == 0 ? _reyOrosData : _reyEspadasData;
+                string otherKey = Balatruc.Deck.CardDataCatalog.GetCardKey(otherSlot);
+
+                if (slotIndex >= 0 && slotIndex < catalog.DefaultActiveKings.Count && catalog.DefaultActiveKings[slotIndex] != null)
+                {
+                    string key = Balatruc.Deck.CardDataCatalog.GetCardKey(catalog.DefaultActiveKings[slotIndex]);
+                    if (!string.Equals(key, otherKey, StringComparison.OrdinalIgnoreCase))
+                        return catalog.DefaultActiveKings[slotIndex];
+                }
+
+                for (int i = 0; i < catalog.DefaultActiveKings.Count; i++)
+                {
+                    CardData candidate = catalog.DefaultActiveKings[i];
+                    if (candidate == null) continue;
+                    string key = Balatruc.Deck.CardDataCatalog.GetCardKey(candidate);
+                    if (!string.Equals(key, otherKey, StringComparison.OrdinalIgnoreCase))
+                        return candidate;
+                }
+
+                return catalog.DefaultActiveKings[0];
+            }
+
+            return slotIndex == 1
+                ? (_reyOrosPorDefecto != null ? _reyOrosPorDefecto : _reyEspadasPorDefecto)
+                : (_reyEspadasPorDefecto != null ? _reyEspadasPorDefecto : _reyOrosPorDefecto);
         }
 
         private void VincularReferenciasMano()
@@ -2115,6 +2243,12 @@ namespace Balatruc.Combat
             _exodiaProgressPorBando[1] = 0;
             _peonTrickWinsPorBando[0] = 0;
             _peonTrickWinsPorBando[1] = 0;
+            _relojArenaRestantePorBando[0] = 0;
+            _relojArenaRestantePorBando[1] = 0;
+            _relojArenaBonoListoPorBando[0] = false;
+            _relojArenaBonoListoPorBando[1] = false;
+            _ultimoPaloManoAnteriorPorBando[0] = null;
+            _ultimoPaloManoAnteriorPorBando[1] = null;
             _doraemonOfrecidoEnDuelo = false;
             _npcBrain = CrearCerebroNpc();
             _nextOpeningSide = ScoreBoard.Player;
@@ -2388,6 +2522,8 @@ namespace Balatruc.Combat
             var context = new TrucContext(ScoreBoard);
             context.SetExodiaProgress(ScoreBoard.Player, _exodiaProgressPorBando[ScoreBoard.Player]);
             context.SetExodiaProgress(ScoreBoard.Opponent, _exodiaProgressPorBando[ScoreBoard.Opponent]);
+            context.SetLastHandLastSuit(ScoreBoard.Player, _ultimoPaloManoAnteriorPorBando[ScoreBoard.Player]);
+            context.SetLastHandLastSuit(ScoreBoard.Opponent, _ultimoPaloManoAnteriorPorBando[ScoreBoard.Opponent]);
             List<CardModel> reyesJugador = ObtenerModelosReyesJugador();
             List<CardModel> reyesRival = ObtenerModelosReyesRival();
             context.SetActiveKings(ScoreBoard.Player, reyesJugador);
@@ -2395,6 +2531,16 @@ namespace Balatruc.Combat
 
             EvaluarReyesAlInicioDeMano(reyesJugador, manoLogicaJugador, ScoreBoard.Player, context);
             EvaluarReyesAlInicioDeMano(reyesRival, manoLogicaRival, ScoreBoard.Opponent, context);
+            context.SetHourglassState(
+                ScoreBoard.Player,
+                _relojArenaRestantePorBando[ScoreBoard.Player],
+                _relojArenaBonoListoPorBando[ScoreBoard.Player],
+                RelojArenaModifier.CompletionBonus);
+            context.SetHourglassState(
+                ScoreBoard.Opponent,
+                _relojArenaRestantePorBando[ScoreBoard.Opponent],
+                _relojArenaBonoListoPorBando[ScoreBoard.Opponent],
+                RelojArenaModifier.CompletionBonus);
             PrepararCartasAlInicioDeMano(manoLogicaJugador);
             PrepararCartasAlInicioDeMano(manoLogicaRival);
             SincronizarEstadoPeonEnMano(manoLogicaJugador, ScoreBoard.Player);
@@ -2707,6 +2853,18 @@ namespace Balatruc.Combat
 
             if (_currentHand.Phase == HandPhase.Finished)
             {
+                if (_currentHand.Context != null)
+                {
+                    Suit? lastPlayerSuit = _currentHand.Context.GetLastHandLastSuit(ScoreBoard.Player);
+                    Suit? lastOppSuit = _currentHand.Context.GetLastHandLastSuit(ScoreBoard.Opponent);
+                    if (lastPlayerSuit.HasValue) _ultimoPaloManoAnteriorPorBando[ScoreBoard.Player] = lastPlayerSuit;
+                    if (lastOppSuit.HasValue) _ultimoPaloManoAnteriorPorBando[ScoreBoard.Opponent] = lastOppSuit;
+
+                    _relojArenaRestantePorBando[ScoreBoard.Player] = _currentHand.Context.GetHourglassRemaining(ScoreBoard.Player);
+                    _relojArenaRestantePorBando[ScoreBoard.Opponent] = _currentHand.Context.GetHourglassRemaining(ScoreBoard.Opponent);
+                    _relojArenaBonoListoPorBando[ScoreBoard.Player] = _currentHand.Context.HasHourglassBonusReady(ScoreBoard.Player);
+                    _relojArenaBonoListoPorBando[ScoreBoard.Opponent] = _currentHand.Context.HasHourglassBonusReady(ScoreBoard.Opponent);
+                }
                 NotificarReyesFinDeMano(_currentHand.Winner);
                 NpcBrain.ObserveHandFinished(_currentHand);
 
@@ -2735,10 +2893,12 @@ namespace Balatruc.Combat
                     OnScoreChanged?.Invoke(ScoreBoard);
                 }
 
+                bool huboRescateRey = false;
                 if (ScoreBoard.IsFinished && ScoreBoard.Winner == ScoreBoard.Opponent)
                 {
                     if (IntentarRescateReyesJugador())
                     {
+                        huboRescateRey = true;
                         if (_marcadorGarbanzosView != null)
                             _marcadorGarbanzosView.ActualizarDesdeScoreBoard(ScoreBoard);
                         OnScoreChanged?.Invoke(ScoreBoard);
@@ -2752,48 +2912,69 @@ namespace Balatruc.Combat
 
                 if (ScoreBoard.IsFinished)
                 {
-                    ReproducirAudioFinPartida(ScoreBoard.Winner);
-                    if (_anunciosPartidaView != null)
-                    {
-                        _anunciosPartidaView.AnunciarFinDePartida(
-                            ScoreBoard.Winner,
-                            _puntosJugadorEnManoActual,
-                            _puntosRivalEnManoActual,
-                            _currentHand.EnvitResolved,
-                            _currentHand.EnvitWinner,
-                            _currentHand.LastTruc.SpecialMessage);
-                    }
-                    OnMatchFinished?.Invoke(ScoreBoard.Winner);
+                    int ganadorFinal = ScoreBoard.Winner;
+                    int ptsJug = _puntosJugadorEnManoActual;
+                    int ptsRiv = _puntosRivalEnManoActual;
+                    bool envitRes = _currentHand.EnvitResolved;
+                    int envitWin = _currentHand.EnvitWinner;
+                    string msgEspecial = _currentHand.LastTruc.SpecialMessage;
 
-                    Action finalizarDuelo = () =>
+                    Action cerrarPartida = () =>
                     {
+                        ReproducirAudioFinPartida(ganadorFinal);
+                        if (_anunciosPartidaView != null)
+                        {
+                            _anunciosPartidaView.AnunciarFinDePartida(
+                                ganadorFinal,
+                                ptsJug,
+                                ptsRiv,
+                                envitRes,
+                                envitWin,
+                                msgEspecial);
+                        }
+                        OnMatchFinished?.Invoke(ganadorFinal);
+
                         if (Application.isPlaying && !_modoGuionizadoExterno && PartidaCartasLauncher.IsActive)
                         {
-                            PartidaCartasLauncher.CompleteMatch(ScoreBoard.Winner == ScoreBoard.Player);
+                            PartidaCartasLauncher.CompleteMatch(ganadorFinal == ScoreBoard.Player);
                         }
                     };
 
-                    if (!IntentarMostrarResultadoAleatorioBazaYContinuar(finalizarDuelo))
+                    if (!IntentarMostrarResultadoAleatorioBazaYContinuar(cerrarPartida, huboRescateRey))
                     {
-                        finalizarDuelo();
+                        cerrarPartida();
                     }
                 }
                 else
                 {
-                    ReproducirAudioFinMano(_currentHand.Winner);
-                    if (_anunciosPartidaView != null)
+                    int ganadorMano = _currentHand.Winner;
+                    int ptsJug = _puntosJugadorEnManoActual;
+                    int ptsRiv = _puntosRivalEnManoActual;
+                    bool envitRes = _currentHand.EnvitResolved;
+                    int envitWin = _currentHand.EnvitWinner;
+                    string msgEspecial = _currentHand.LastTruc.SpecialMessage;
+                    if (huboRescateRey)
                     {
-                        _anunciosPartidaView.AnunciarFinDeMano(
-                            _currentHand.Winner,
-                            _puntosJugadorEnManoActual,
-                            _puntosRivalEnManoActual,
-                            _currentHand.EnvitResolved,
-                            _currentHand.EnvitWinner,
-                            _currentHand.LastTruc.SpecialMessage);
+                        const string avisoRescate = "¡Tu Rey pasivo evitó la derrota del duelo!";
+                        msgEspecial = string.IsNullOrWhiteSpace(msgEspecial)
+                            ? avisoRescate
+                            : $"{msgEspecial}\n{avisoRescate}";
                     }
 
-                    Action programarSiguienteMano = () =>
+                    Action cerrarManoYContinuar = () =>
                     {
+                        ReproducirAudioFinMano(ganadorMano);
+                        if (_anunciosPartidaView != null)
+                        {
+                            _anunciosPartidaView.AnunciarFinDeMano(
+                                ganadorMano,
+                                ptsJug,
+                                ptsRiv,
+                                envitRes,
+                                envitWin,
+                                msgEspecial);
+                        }
+
                         if (Application.isPlaying && _autoSiguienteMano && !_modoGuionizadoExterno && isActiveAndEnabled)
                         {
                             if (_corutinaSiguienteMano != null)
@@ -2802,9 +2983,9 @@ namespace Balatruc.Combat
                         }
                     };
 
-                    if (!IntentarMostrarResultadoAleatorioBazaYContinuar(programarSiguienteMano))
+                    if (!IntentarMostrarResultadoAleatorioBazaYContinuar(cerrarManoYContinuar, huboRescateRey))
                     {
-                        programarSiguienteMano();
+                        cerrarManoYContinuar();
                     }
                 }
                 return;
@@ -3274,23 +3455,16 @@ namespace Balatruc.Combat
             else if (cartaModeloJugada.Modifier is FakerReadModifier faker && _currentHand.CurrentTrucFirstCard == null)
             {
                 mensaje = "Faker · Lectura perfecta\nAbres la baza. Predice el palo de la carta rival (+2 niveles si aciertas):";
-                opciones = new[]
+                Suit[] allSuits = SuitExtensions.All;
+                opciones = new string[allSuits.Length];
+                for (int s = 0; s < allSuits.Length; s++)
                 {
-                    "Oros/Anime",
-                    "Copas/Juegos Mesa",
-                    "Espadas/Criaturas",
-                    "Bastos/Deportes"
-                };
+                    opciones[s] = allSuits[s].DisplayName();
+                }
                 aplicarEleccion = idx =>
                 {
-                    Suit palo = idx switch
-                    {
-                        1 => Suit.Copas,
-                        2 => Suit.Espadas,
-                        3 => Suit.Bastos,
-                        _ => Suit.Oros
-                    };
-                    faker.SetPrediction(palo, FakerReadModifier.GetDefaultFamilyForSuit(palo));
+                    Suit palo = (idx >= 0 && idx < allSuits.Length) ? allSuits[idx] : Suit.Oros;
+                    faker.SetPrediction(palo);
                 };
             }
 
@@ -3335,12 +3509,12 @@ namespace Balatruc.Combat
             return true;
         }
 
-        private bool IntentarMostrarResultadoAleatorioBazaYContinuar(Action onContinue)
+        private bool IntentarMostrarResultadoAleatorioBazaYContinuar(Action onContinue, bool huboRescateRey = false)
         {
             if (!Application.isPlaying || _modoGuionizadoExterno || _currentHand?.Context == null)
                 return false;
 
-            string aviso = ConstruirAvisoResultadoAleatorioBaza();
+            string aviso = ConstruirAvisoResultadoAleatorioBaza(huboRescateRey);
             if (string.IsNullOrEmpty(aviso))
                 return false;
 
@@ -3367,18 +3541,18 @@ namespace Balatruc.Combat
             return true;
         }
 
-        private string ConstruirAvisoResultadoAleatorioBaza()
+        private string ConstruirAvisoResultadoAleatorioBaza(bool huboRescateRey = false)
         {
             if (_currentHand?.Context == null) return null;
 
             var lineas = new List<string>(2);
-            RecogerResultadosAleatoriosDeBando(ScoreBoard.Player, lineas);
-            RecogerResultadosAleatoriosDeBando(ScoreBoard.Opponent, lineas);
+            RecogerResultadosAleatoriosDeBando(ScoreBoard.Player, lineas, huboRescateRey);
+            RecogerResultadosAleatoriosDeBando(ScoreBoard.Opponent, lineas, huboRescateRey);
 
             return lineas.Count > 0 ? string.Join("\n\n", lineas) : null;
         }
 
-        private void RecogerResultadosAleatoriosDeBando(int side, List<string> destino)
+        private void RecogerResultadosAleatoriosDeBando(int side, List<string> destino, bool huboRescateRey)
         {
             IReadOnlyList<CardModel> jugadas = _currentHand.Context.GetPlayedCards(side);
             if (jugadas == null) return;
@@ -3400,8 +3574,12 @@ namespace Balatruc.Combat
                     _resultadosAleatoriosAnunciados.Add(mod);
                     bool cara = moneda.LastFlipWasCara.Value;
                     string resultadoTexto = esJugador
-                        ? (cara ? "¡Ha salido CARA! Ganas el duelo al instante." : "Ha salido CRUZ. Pierdes el duelo.")
-                        : (cara ? "El rival sacó CARA. Gana el duelo al instante." : "El rival sacó CRUZ. ¡Ganas el duelo!");
+                        ? (cara ? "¡Ha salido CARA! Ganas esta mano al instante." : "Ha salido CRUZ. Pierdes esta mano al instante.")
+                        : (cara ? "El rival sacó CARA. Gana esta mano al instante." : "El rival sacó CRUZ. ¡Ganas esta mano al instante!");
+                    if (huboRescateRey)
+                    {
+                        resultadoTexto += "\n¡Tu Rey pasivo evitó la derrota del duelo!";
+                    }
                     destino.Add($"El 50/50 · Lanzamiento de moneda\n{resultadoTexto}");
                 }
             }
@@ -3742,9 +3920,9 @@ namespace Balatruc.Combat
             }
             else if (cartaRival.Modifier is FakerReadModifier faker && _currentHand.CurrentTrucFirstCard == null)
             {
-                int roll = ctx?.Rng != null ? ctx.Rng.Next(4) : UnityEngine.Random.Range(0, 4);
-                Suit palo = (Suit)roll;
-                faker.SetPrediction(palo, FakerReadModifier.GetDefaultFamilyForSuit(palo));
+                Suit[] allSuits = SuitExtensions.All;
+                int roll = ctx?.Rng != null ? ctx.Rng.Next(allSuits.Length) : UnityEngine.Random.Range(0, allSuits.Length);
+                faker.SetPrediction(allSuits[roll]);
             }
         }
 
